@@ -1,0 +1,1 @@
+2026-11-29T17:35Z live chat session with Carter ("merge whatever needed"): re-syncing PR #191 (loop/vr-stick-findable) onto origin/main, checks, independent delta check, then the per-item merge. Leave loop/vr-stick-findable alone until this file is gone.
