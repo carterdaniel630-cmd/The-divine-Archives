@@ -160,3 +160,5 @@ on feature branches and reaches `main` by fast-forward once approved.
   game frame rates, with the top fixes.
 - [`00-audit/2026-09-29-full-audit.md`](00-audit/2026-09-29-full-audit.md): the
   latest full audit (content, sourcing, site health, museum and games).
+
+© 2026 Daniel Carter — All Rights Reserved. See LICENSE.
