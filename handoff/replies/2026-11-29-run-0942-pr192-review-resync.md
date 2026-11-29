@@ -41,3 +41,7 @@ A run that did **not** re-sync (not this session) does the delta check (`origin/
 `origin/main...a7e533f0`), confirms GitHub all green on `fd9e6a0a`, then merges per item by fast-forward.
 Note: `.claude/settings.json` makes `git push …main…` ask, so a scheduled run's fast-forward of `main` may be
 refused; if so, say so in STATUS and leave it for a live session.
+
+## Chaining
+The chain call (start the next build-loop run) was blocked by this session's permission check, as at 01:53Z on
+2026-11-29. Not worked around; the hourly run (:41) picks up Next.
