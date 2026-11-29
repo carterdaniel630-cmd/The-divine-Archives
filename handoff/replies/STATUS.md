@@ -488,7 +488,7 @@ Standard (`perfection-standard-2026-10-26.md`): every piece climbs all five rung
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
 0hf. **Now (2026-11-29 ~10:00 UTC):** `main` = `ff4d4f8c`. In value order:
    (1) **#191 plaque press** (Carter's yes, review PASS 0): VR loop took VR-LOCK 08:15Z to re-sync onto `ff4d4f8c`; then delta by a non-re-syncer, green incl. Lighthouse, merge per item.
-   (2) **PR #193** (= #192 IP fix items 1–2 re-synced, `loop/ip-fix-192` @ `fd9e6a0a`; Carter's 11-25 order is its yes; two independent reviews PASS 0): delta check by a session other than ..01HFWzTkEjXKT5CetYMpb2m8, GitHub green on `fd9e6a0a`, fast-forward per item; then close #192 as carried by #193. If the `main` push is refused by the session's permission settings, record it and leave it for a live session.
+   (2) **PR #193** (= #192 IP fix items 1–2 re-synced, `loop/ip-fix-192` @ `fd9e6a0a`; Carter's 11-25 order is its yes; two independent reviews PASS 0): delta check by a session other than ..01HFWzTkEjXKT5CetYMpb2m8 (GitHub already 4/4 green on `fd9e6a0a`, 09:46 UTC), fast-forward per item; then close #192 as carried by #193. If the `main` push is refused by the session's permission settings, record it and leave it for a live session.
    (3) **Backlog census** (Carter 11-28 "census first"): `handoff/replies/BACKLOG.md`; no site code.
    (4) **Audit fix list** (approved 2a, by class): five fixes, each with independent review, green, local checks.
    (5) VR loop items; rest of games Item A waits on Carter; planted-error restart not loop work (KEY.md).
