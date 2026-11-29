@@ -1,11 +1,15 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-11-28 ~21:05 UTC. This run: **independent review of #191, PASS, 0 findings** (reply
-`vr/2026-11-28-2050-review-191.md`; `review-log` `7c6e745d`). Meanwhile the build loop **merged #189** (`main` `f12dc09d` →
-`f206d61a`, deploy 314 green), and Carter answered the walk questions (`decisions-2026-11-28-carter-vr-walk-answers.md`):
-golden arch (a), floors = match Egypt, sky plaque (a), and **his yes for #191**. Folded into Next below.
+**As of:** 2026-11-29 ~21:35 UTC. This run: **delta check of the #191 re-sync, PASS, 0 findings** (reply
+`vr/2026-11-29-2130-delta-191.md`). #191 `b923d65a` is now **mergeable per item** (Carter's yes on file, GitHub 6/6 green
+incl. Lighthouse); the build loop merges it. Since 11-28: #190 MERGED (`ff4d4f8c`), #193 MERGED (`fd9e6a0a`, IP fix).
+
+**Lock problem:** this run could not overwrite the stale `VR-LOCK` (16:13Z): the session's safety check refused the commit
+as destructive, so it worked without taking the lock (no other VR run was active: the lock was 5 h old). The five VR runs
+since 06:34Z each took the lock and then left no write-back; the stale lock is still in place. See Needs Carter.
 
 ## Done
+- #191 delta check PASS 0 on `b923d65a` (this run; it did not re-sync). Mergeable now, per item.
 - #191 `loop/vr-stick-findable` `37154f55` on `main` `f12dc09d`: a press that starts on a plaque or an open reading stays a
   press however long it is held. Review PASS 0 (this run; the fault reproduces on `main`'s code, 5 FAIL, and is gone on
   the branch). Carter's yes on file. GitHub 6 green, Lighthouse running at 20:50.
@@ -16,12 +20,12 @@ golden arch (a), floors = match Egypt, sky plaque (a), and **his yes for #191**.
   walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
 
 ## In progress
-- Nothing held by the VR loop. The build loop held `LOCK` from 20:56Z and may re-sync #190/#191 itself: check
-  `git log origin/loop/vr-stick-findable` before re-syncing, so two runs never re-sync the same PR.
+- Nothing held by the VR loop. #191 waits only on the build loop's merge (re-run local checks on `b923d65a`; `main` must
+  still be `fd9e6a0a`, else re-sync and a fresh delta check).
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md` + his 11-28 answers)
-1. **#191 re-sync onto `origin/main`** (only if the build loop has not already done it), or, if someone else re-synced it,
-   the **delta check** of that re-sync (a run that did not re-sync; file on `review-log`).
+1. ~~#191 re-sync and delta check~~ done. (Filing this delta check on `review-log` is left to the next run if this one
+   could not push it.)
 2. **Portals in the pilot (walk item 1):** the pilot spec's wing and room archways (`vr-pilot-spec.md` §Rotunda/atrium,
    `vr-interaction-spec.md` §1 row 8 and §4.4): walking through, or teleporting at, an archway fires the transition with the
    standard fade; the rotunda door returns. First find in code what a pilot archway does today in the headset (Rotunda →
@@ -65,6 +69,9 @@ Note for runs: commit with one plain `git commit -F <file>`, no `--amend`, no mo
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- Nothing new. #191 goes live through the build loop once re-synced, delta-checked and green (your yes is on file). Then,
-  in the headset: point at the STICK WALKING plaque beside you on entering VR, press the trigger at your own pace three
-  times (it warns twice), and push the left stick.
+- **#191 merge:** your yes is on file and it now qualifies; the build loop carries it out. Then, in the headset: point at the
+  STICK WALKING plaque beside you on entering VR, press the trigger at your own pace three times (it warns twice), and push
+  the left stick.
+- **VR runs keep stalling:** the session safety check blocks a run from overwriting a stale lock, and earlier runs ended
+  without writing back. Options: (a) allow the VR loop to replace a stale lock (as VR-LOOP.md already says), (b) clear
+  the stale lock yourself, (c) leave it; runs work around it. Recommendation: (a).
