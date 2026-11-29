@@ -1,11 +1,14 @@
-# Handoff — updated 2026-11-29 (15:50 UTC)
+# Handoff — updated 2026-11-29 (21:52 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #193 IP fix merged (2026-11-29 12:44 UTC)
+## Latest: #191 VR plaque press merged (2026-11-29 21:49 UTC)
+`main` = `b923d65a` (deploy run 317 green), fast-forwarded per item on Carter's yes (`decisions-2026-11-28-carter-vr-walk-answers.md` 4). In the headset, pointing at a plaque and pressing now always presses it, never fires a teleport arc. Reply `replies/2026-11-29-run-2143-pr191-merged.md`.
+
+## Earlier: #193 IP fix merged (2026-11-29 12:44 UTC)
 `main` = `fd9e6a0a` (deploy run 316 green), fast-forwarded per item on Carter's 2026-11-25 order. Adds an All Rights Reserved `LICENSE`, a copyright line in the README and secret-file patterns in `.gitignore` (carries #192; item 3 cancelled). No site page changed. Delta check recorded after the fact (`replies/2026-11-29-run-1543-pr193-merged-record.md`). Next: #191 plaque press (VR loop); backlog census.
 
 ## Earlier: #190 VR draw ledger merged (2026-11-29 ~01:50 UTC)
