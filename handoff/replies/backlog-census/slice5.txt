@@ -1,0 +1,13 @@
+handoff/vault-hero-ark-tablet-entry.md
+handoff/vault-hero-flood-tablet-entry.md
+handoff/verdict-headings-unify-order.md
+handoff/visual-floor-plan-staging-note-2026-11-04.md
+handoff/vr-architecture.md
+handoff/vr-artistry-addendum.md
+handoff/vr-audio-brief.md
+handoff/vr-benchmark-brief.md
+handoff/vr-comfort-brief.md
+handoff/vr-decisions-2026-11-01.md
+handoff/vr-expert-walkthrough-2026-11-15.md
+handoff/vr-fix-order-2026-11-22-carters-walk.md
+handoff/vr-interaction-spec.md

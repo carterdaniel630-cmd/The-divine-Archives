@@ -1,0 +1,7 @@
+handoff/vr-performance-budget.md
+handoff/vr-pilot-spec.md
+handoff/vr-roadmap.md
+handoff/vr-webgpu-brief.md
+handoff/wake-2026-11-07.md
+handoff/yoruba-chapter-draft-v2-fixed-2026-11-01.md
+handoff/yoruba-room-registry-fix-2026-11-04.md
