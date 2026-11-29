@@ -24,8 +24,7 @@ since 06:34Z each took the lock and then left no write-back; the stale lock is s
   still be `fd9e6a0a`, else re-sync and a fresh delta check).
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md` + his 11-28 answers)
-1. ~~#191 re-sync and delta check~~ done. (Filing this delta check on `review-log` is left to the next run if this one
-   could not push it.)
+1. ~~#191 re-sync and delta check~~ done; filed on `review-log` `98e8ad10`.
 2. **Portals in the pilot (walk item 1):** the pilot spec's wing and room archways (`vr-pilot-spec.md` §Rotunda/atrium,
    `vr-interaction-spec.md` §1 row 8 and §4.4): walking through, or teleporting at, an archway fires the transition with the
    standard fade; the rotunda door returns. First find in code what a pilot archway does today in the headset (Rotunda →
