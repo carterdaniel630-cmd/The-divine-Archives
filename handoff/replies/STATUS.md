@@ -486,6 +486,7 @@ Standard (`perfection-standard-2026-10-26.md`): every piece climbs all five rung
 - **PR #87** is merged (by its own thread); its review record is now filed on `review-log` (`40371d3`).
 
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
+0hd. **Added 2026-11-29 ~01:30 UTC** (`2026-11-29-run-0125-state-check-190-ipfix.md`): **#190 re-synced `ff4d4f8c`** by ..01HFWzTkiswjZCRdX7PmTty8 → delta check by another session, green, merge per item. **PR #192** IP fix items 1–2 → independent review, green, Carter's merge yes. IP fix item 3 (untrack settings.json) **on hold**: would undo #186; asked Carter.
 0hq. **Now (2026-11-28 ~21:45 UTC):** `main` = `f206d61a`. Weekly audit DONE (auto-pass now OFF: every reviewer pass goes to Carter until a fresh test batch is scored). In value order:
    (1) **#190 draw ledger** (Carter's yes, review PASS 0, audit agreed): merge-only re-sync of `loop/vr-corridor-measure` onto `f206d61a` (no shared files), delta by a non-re-syncer, GitHub green, merge per item. The 21:00 run's re-sync was refused by its permission settings; try again.
    (2) **#191 plaque press** (Carter's yes): independent review PASS 0 (VR loop, 20:56), audit agreed; re-sync onto `f206d61a` (keep app.js v=62), delta by a non-re-syncer, green incl. Lighthouse, merge per item.
