@@ -24,20 +24,20 @@ export const R_WALK = 5.2;        // how far out from the centre the visitor may
 export const R_POOL = 1.95;       // the pool's outer kerb
 export const EXIT_HREF = "../museum.html#@02-bronze-age";
 
-// the eleven games, in chapter order, with the setting at each cabinet's base. The list (id, chapter, title)
+// the eleven games, in chapter order, with the prop by each cabinet. The list (id, chapter, title)
 // is the one on the Symbols page (docs/symbols.html); scores are the games' own (docs/assets/games/archive-games.js)
 export const GAMES = [
-  { id: "chess", ch: "ch02", chName: "Egypt", title: "Archive Chess", sub: "A board of gods: Egyptian, Greek, or Norse.", deg: 145, setting: "limestone", prop: "saucer", note: "Limestone paving and a clay saucer lamp, after the Egypt room." },
-  { id: "ziggurat", ch: "ch03", chName: "Mesopotamia", title: "Ziggurat Builder", sub: "Raise the temple-mountain, course by course.", deg: 123, setting: "mudbrick", prop: "bricks", note: "Mud brick, the building stuff of Mesopotamia." },
-  { id: "excavation", ch: "ch04", chName: "Indus Valley", title: "The Excavation", sub: "Clear the buried dig without striking a hazard.", deg: 101, setting: "brick", note: "Fired brick, as in the Indus cities." },
-  { id: "antithesis", ch: "ch06", chName: "Zoroaster", title: "Antithesis", sub: "Two cosmic principles volley the sacred orb.", deg: 79, setting: "ashlar", prop: "glow", note: "Dressed stone and a warm glow on the floor: a fire's light, without the altar." },
-  { id: "fighter", ch: "ch08", chName: "Early Greece", title: "Divine Casualties", sub: "Zeus, Poseidon, Athena and Hades duel, drawn from real myth.", deg: 57, setting: "ashlar", prop: "brazier", note: "Dressed ashlar and a bronze tripod brazier." },
-  { id: "dominion", ch: "ch13", chName: "Rome", title: "Dominion of the Ancients", sub: "A conquest campaign of the ancient world.", deg: 35, setting: "tessellated", note: "A Roman tessellated pavement." },
-  { id: "reliquary", ch: "ch22", chName: "Patristic Christianity", title: "The Reliquary", sub: "A trivia game drawn from the archive's own chapters.", deg: 325, setting: "marble", prop: "terracotta", note: "Marble and a terracotta oil lamp, candlelight of late antiquity." },
-  { id: "labyrinth", ch: "ch29", chName: "The Maya", title: "The Labyrinth", sub: "Thread the maze of the dead; outrun the shades.", deg: 303, setting: "limestone", prop: "jungle", note: "Pale limestone with a screen of green behind it." },
-  { id: "ouroboros", ch: "ch37", chName: "Theosophy & the Occult Revival", title: "Ouroboros", sub: "The serpent that devours its own tail: a game of Snake.", deg: 281, setting: "oak", prop: "brass", note: "Oak boards and a plain brass ring on a post." },
-  { id: "seeker", ch: "ch40", chName: "African Diaspora Religions", title: "The Seeker's Path", sub: "Follow the clues into the chapters.", deg: 259, setting: "plain", note: "A plain floor: the ritual drawings of this tradition are not arcade decoration." },
-  { id: "treasure", ch: "ch43", chName: "The Aztec", title: "The Unfinished Journal", sub: "Four ancient sites; carry out the relics.", deg: 237, setting: "basalt", note: "A low plinth of dark basalt." }
+  { id: "chess", ch: "ch02", chName: "Egypt", title: "Archive Chess", sub: "A board of gods: Egyptian, Greek, or Norse.", deg: 145, prop: "saucer" },
+  { id: "ziggurat", ch: "ch03", chName: "Mesopotamia", title: "Ziggurat Builder", sub: "Raise the temple-mountain, course by course.", deg: 123, prop: "bricks" },
+  { id: "excavation", ch: "ch04", chName: "Indus Valley", title: "The Excavation", sub: "Clear the buried dig without striking a hazard.", deg: 101 },
+  { id: "antithesis", ch: "ch06", chName: "Zoroaster", title: "Antithesis", sub: "Two cosmic principles volley the sacred orb.", deg: 79, prop: "glow" },
+  { id: "fighter", ch: "ch08", chName: "Early Greece", title: "Divine Casualties", sub: "Zeus, Poseidon, Athena and Hades duel, drawn from real myth.", deg: 57, prop: "brazier" },
+  { id: "dominion", ch: "ch13", chName: "Rome", title: "Dominion of the Ancients", sub: "A conquest campaign of the ancient world.", deg: 35 },
+  { id: "reliquary", ch: "ch22", chName: "Patristic Christianity", title: "The Reliquary", sub: "A trivia game drawn from the archive's own chapters.", deg: 325, prop: "terracotta" },
+  { id: "labyrinth", ch: "ch29", chName: "The Maya", title: "The Labyrinth", sub: "Thread the maze of the dead; outrun the shades.", deg: 303, prop: "jungle" },
+  { id: "ouroboros", ch: "ch37", chName: "Theosophy & the Occult Revival", title: "Ouroboros", sub: "The serpent that devours its own tail: a game of Snake.", deg: 281, prop: "brass" },
+  { id: "seeker", ch: "ch40", chName: "African Diaspora Religions", title: "The Seeker's Path", sub: "Follow the clues into the chapters.", deg: 259 },
+  { id: "treasure", ch: "ch43", chName: "The Aztec", title: "The Unfinished Journal", sub: "Four ancient sites; carry out the relics.", deg: 237 }
 ];
 const RAD = Math.PI / 180;
 export const cabPos = (g, r) => { const a = g.deg * RAD, rr = r == null ? R_CAB : r; return { x: Math.sin(a) * rr, z: -Math.cos(a) * rr }; };
@@ -97,7 +97,7 @@ const info = GAMES.map((g) => {
   Object.defineProperty(card, "html", { enumerable: true, get() {
     const b = bestOf(g.id);
     return `<p>${esc(g.sub)}</p><p class="mu-meta">Your best on this device: <strong>${b ? esc(b) : "&mdash;"}</strong></p>` +
-      `<p class="tiny">The cabinet stands on a piece of its chapter: ${esc(g.note)} The game opens on the Symbols page, where it lives with the rest of the archive's games.</p>`;
+      `<p class="tiny">The game opens on the Symbols page, where it lives with the rest of the archive's games.</p>`;
   } });
   return card;
 });
@@ -110,10 +110,10 @@ info.push({ id: "exit", section: "a", pos: [0, 1.6, 7.7], noMarker: true, cat: "
   html: "<p>Walk into the golden portal to step back into the museum, in the Bronze Age hallway.</p>", links: [{ href: EXIT_HREF, label: "Back to the museum" }] });
 
 const about = { id: "about", cat: "About this room", title: "What is this place?",
-  html: "<p>A hidden room of the archive: its eleven games in one hall, each on a cabinet standing on a piece of its chapter. It is the archive&rsquo;s own furniture, not a model of any real building.</p>" +
+  html: "<p>A hidden room of the archive: its eleven games in one hall, every cabinet on the same plain stone, since no game belongs to a room. It is the archive&rsquo;s own furniture, not a model of any real building.</p>" +
     "<p><strong>Built from what the archive already has:</strong> the floor is the museum&rsquo;s period floors, one wedge per era; the falling signs are the museum&rsquo;s Bronze Age, Early Iron Age and Axial Age symbol walls; the flames are its saucer lamp, oil lamp, lampstand and brazier; the sky is a plain starfield.</p>" +
     "<p><strong>Kept out:</strong> Vault objects, sacred objects and every sign the symbol walls hold back on sensitivity grounds.</p>" +
     "<p>The games themselves, and their sources, live on the Symbols page; each card links to its chapter.</p>",
   links: [{ href: "../symbols.html", label: "All the games" }, { href: EXIT_HREF, label: "Back to the museum", ghost: true }] };
 
-export default { title: "The Archive Arcade", version: 3, stones: ["gallery"], sections, regions, route, info, about };
+export default { title: "The Archive Arcade", version: 4, stones: ["gallery"], sections, regions, route, info, about };
