@@ -6,7 +6,7 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 ## Latest: #194 Arcade plain-stone plinths merged (2026-11-30 00:06 UTC)
-`main` = `4162a8b7` (deploy run 318 green), fast-forwarded per item on Carter's 3a (`decisions-2026-11-30-carter-answers-pr194-and-standing-rule.md`). Every Arcade cabinet now stands on the same plain stone plinth instead of its old room's floor (games call 4); games call 3 = A recorded. Independent review PASS 0 (`replies/2026-11-30-pr194-independent-review.md`). No open PRs. Next: audit fixes 1, 2, 5.
+`main` = `4162a8b7` (deploy run 318 green), fast-forwarded per item on Carter's 3a (`decisions-2026-11-30-carter-answers-pr194-and-standing-rule.md`). Every Arcade cabinet now stands on the same plain stone plinth instead of its old room's floor (games call 4); games call 3 = A recorded. Independent review PASS 0 (`replies/2026-11-30-pr194-independent-review.md`). Open PR since 00:40 UTC: **#195** audit fixes 1 and 2 (`228ac964`; by class (b); waits on an independent review + green incl. Lighthouse). Audit fix 5 needs Carter (commit refused twice); fixes 3–4 wait on sources. Reply `replies/2026-11-30-run-0009-audit-fixes-pr195.md`.
 
 ## Earlier: #191 VR plaque press merged (2026-11-29 21:49 UTC)
 `main` = `b923d65a` (deploy run 317 green), fast-forwarded per item on Carter's yes (`decisions-2026-11-28-carter-vr-walk-answers.md` 4). In the headset, pointing at a plaque and pressing now always presses it, never fires a teleport arc. Reply `replies/2026-11-29-run-2143-pr191-merged.md`.
