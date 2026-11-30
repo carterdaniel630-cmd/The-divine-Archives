@@ -1,11 +1,14 @@
-# Handoff — updated 2026-11-30 (00:10 UTC)
+# Handoff — updated 2026-11-30 (02:50 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #194 Arcade plain-stone plinths merged (2026-11-30 00:06 UTC)
+## Latest: #195 audit fixes 1 and 2 merged (2026-11-30 02:47 UTC)
+`main` = `228ac964` (deploy run 319 green), fast-forwarded by class (b) (audit list Carter approved as 2a, `decisions-2026-11-28-carter-census-first-1a-2a-3a.md` 2). The museum directory now says Zeus is from a scan of a plaster cast; the ch02 and ch18 research logs no longer carry Wikipedia lines the published pages dropped (ch18 log adds a gap note on its Julian entry). No chapter page changed. Independent review PASS 0 (`replies/2026-11-30-pr195-independent-review.md`). No open loop PRs. Still open from that audit list: fix 5 (VR snap turn, commit refused twice → Carter), fixes 3–4 (need source texts read).
+
+## Earlier: #194 Arcade plain-stone plinths merged (2026-11-30 00:06 UTC)
 `main` = `4162a8b7` (deploy run 318 green), fast-forwarded per item on Carter's 3a (`decisions-2026-11-30-carter-answers-pr194-and-standing-rule.md`). Every Arcade cabinet now stands on the same plain stone plinth instead of its old room's floor (games call 4); games call 3 = A recorded. Independent review PASS 0 (`replies/2026-11-30-pr194-independent-review.md`). Open PR since 00:40 UTC: **#195** audit fixes 1 and 2 (`228ac964`; by class (b); waits on an independent review + green incl. Lighthouse). Audit fix 5 needs Carter (commit refused twice); fixes 3–4 wait on sources. Reply `replies/2026-11-30-run-0009-audit-fixes-pr195.md`.
 
 ## Earlier: #191 VR plaque press merged (2026-11-29 21:49 UTC)
