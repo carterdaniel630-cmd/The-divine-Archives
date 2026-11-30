@@ -8,7 +8,8 @@
 // top speed 2.0 m/s, speeding up 0 → 2.0 m/s over 1.0 s; slowing at 4 m/s², the most §a.4 allows, so the visitor never
 // drifts on after letting go), in the direction the head faces, level (no roll or pitch, §a.5), stopped by walls as
 // walking is; the vignette is on for the whole glide (§b.7: "any artificial motion"; the interaction spec's 1.2 m/s
-// line is inside that). The right stick still snap-turns; teleport works as before.
+// line is inside that). The right stick still snap-turns; teleport works as before. The left stick walks only while a
+// second controller is held: with one controller alone, left or right, its stick snap-turns (audit fix 5).
 //
 // Everything moves the RIG (xr.js), never the camera: the headset owns the camera's pose inside the rig.
 // One hand is enough (Comfort §d.16): either controller's trigger aims and either stick turns.
@@ -161,8 +162,11 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     // xr-standard puts the thumbstick on axes 2–3; some runtimes report only 0–1 (do not hardcode, arch §6)
     return gp.axes.length >= 4 ? [gp.axes[2] || 0, gp.axes[3] || 0] : [gp.axes[0] || 0, gp.axes[1] || 0];
   }
-  // the hand that walks: the left one, and only while stick walking is on (one controller alone keeps turning with it)
-  function walkHand() { return walkOn ? hands.find((h) => h.source && h.source.handedness === "left") || null : null; }
+  // the hand that walks: the left one, only while stick walking is on AND another controller is held too. A lone
+  // controller, left or right, keeps its stick for snap turn (Comfort §d.16: one hand is enough), so nobody loses turning.
+  function leftHand() { return hands.find((h) => h.source && h.source.handedness === "left") || null; }
+  function canWalk() { const l = leftHand(); return !!l && hands.some((h) => h !== l && h.source); }
+  function walkHand() { return walkOn && canWalk() ? leftHand() : null; }
 
   // one frame of stick walking: ease the velocity toward where the stick points, then move the rig unless a wall says no
   function glide(dt, h) {
@@ -241,5 +245,5 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
   // stick walking on or off (xr-walk.js decides, after the visitor's confirmations)
   function setWalk(on) { walkOn = !!on; dbg.walk = walkOn; if (!walkOn) { vx = vz = 0; dbg.speed = 0; } }
 
-  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return hands.some((h) => h.source && h.source.handedness === "left"); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
+  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
 }

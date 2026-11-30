@@ -29,7 +29,7 @@ export const WALK = {
 export function walkText(state, left) {
   if (state === "ask1") return { title: "MORE INTENSE", lines: ["The room glides past you;", "some people feel queasy.", "Tap again to go on (1 of 2)"] };
   if (state === "ask2") return { title: "MORE INTENSE", lines: ["Left stick walks, 2 m/s top.", "Teleport still works.", "Tap to turn it on (2 of 2)"] };
-  if (state === "on") return { title: "STICK WALKING", lines: [left ? "On: the left stick walks" : "On: needs the left controller", "Teleport still works", "Point here and tap: off"] };
+  if (state === "on") return { title: "STICK WALKING", lines: [left ? "On: the left stick walks" : "On: needs both controllers", "Teleport still works", "Point here and tap: off"] };
   return { title: "STICK WALKING", lines: ["Off: you move by teleport", "Point here and tap", "to turn stick walking on"] };
 }
 
@@ -45,7 +45,7 @@ export function walkPress(state, t) {
 
 // camera, scene: the museum's own; anchor: the posture plaque (xr-height.js), whose height this plaque follows;
 // clear(ax, az, bx, bz): is the line between two floor points free of walls? load()/save(v): this device's choice;
-// onChange(on): stick walking switched on or off; hasLeft(): is a left-hand controller connected?
+// onChange(on): stick walking switched on or off; hasLeft(): can the left stick walk (a left controller and a second one both held)?
 export function createXRWalk({ camera, scene, anchor, clear, load, save, onChange, hasLeft }) {
   const dbg = { state: "off", on: false, placed: null, dist: null, hover: false, presses: 0, title: null, lines: null, overflow: null, bodyDeg: null, titleDeg: null, y: null };
   let live = false, state = "off", since = null, idle = 0, shown = null, left = null;
