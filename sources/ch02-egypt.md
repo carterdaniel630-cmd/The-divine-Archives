@@ -12,14 +12,13 @@ Per the project sourcing standard, this citation log records the real, checkable
   [Ancient Egypt Online: Negative Confession](https://ancientegyptonline.co.uk/negativeconfession/);
   [TheCollector: The Weighing of the Heart Ceremony](https://www.thecollector.com/weighing-heart-ceremony-ancient-egypt/).
 - Plutarch, *On Isis and Osiris* (fullest continuous Osiris narrative, c. 2nd c.
-  CE). See [Wikipedia: Osiris myth](https://en.wikipedia.org/wiki/Osiris_myth).
+  CE).
 
 *Deities, cosmology, and the Osiris myth*
 - [Birmingham Egyptology: Osiris and the origins of mummification](https://more.bham.ac.uk/birminghamegyptology/eton-myers-project/virtual-museum/toward-the-horizon/osiris-the-mythological-origins-of-mummification/).
 - [Facts and Details: Book of the Dead and Egyptian religious texts](https://africame.factsanddetails.com/article/entry-1098.html).
 
 *The Amarna period and the monotheism debate*
-- [Wikipedia: Atenism](https://en.wikipedia.org/wiki/Atenism).
 - [ASOR: Monotheism or Monopoly? Akhenaten and His Religious-Political Reform](https://www.asor.org/anetoday/2021/05/monotheism-monopoly-akhenaten).
 - [Britannica: Akhenaten — Religion of the Aton](https://www.britannica.com/biography/Akhenaten/Religion-of-the-Aton).
 - [The Past: Breaking Ma'at — Akhenaten and the battle for Egyptian tradition](https://the-past.com/feature/breaking-maat-akhenaten-and-the-battle-for-egyptian-tradition-and-identity/).

@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2037,
+ "count": 2034,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -2293,6 +2293,15 @@
     "chapter:ch34"
    ],
    "from": "sources/ch34-sikhism.md"
+  },
+  {
+   "id": "source:britannica-com/685301a06c",
+   "type": "source",
+   "label": "https://www.britannica.com/topic/Sol-Invictus",
+   "links": [
+    "chapter:ch18"
+   ],
+   "from": "sources/ch18-roman-mystery-cults.md"
   },
   {
    "id": "source:britannica-com/692e5b0449",
@@ -5536,15 +5545,6 @@
    "from": "sources/ch21-islam.md"
   },
   {
-   "id": "source:en-wikipedia-org/15b6105f56",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Mysteries_of_Isis",
-   "links": [
-    "chapter:ch18"
-   ],
-   "from": "sources/ch18-roman-mystery-cults.md"
-  },
-  {
    "id": "source:en-wikipedia-org/16984a3b77",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Book_of_Enoch",
@@ -5769,15 +5769,6 @@
     "relic:v10"
    ],
    "from": "sources/v10-copper-scroll.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/2665de2885",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Atenism",
-   "links": [
-    "chapter:ch02"
-   ],
-   "from": "sources/ch02-egypt.md"
   },
   {
    "id": "source:en-wikipedia-org/267d33a20f",
@@ -6232,15 +6223,6 @@
     "chapter:ch75"
    ],
    "from": "sources/ch75-siberian-arctic-shamanism.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/4964a567f8",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Osiris_myth",
-   "links": [
-    "chapter:ch02"
-   ],
-   "from": "sources/ch02-egypt.md"
   },
   {
    "id": "source:en-wikipedia-org/49ce8cd062",
@@ -7556,15 +7538,6 @@
    "from": "sources/v08-nag-hammadi-codices.md"
   },
   {
-   "id": "source:en-wikipedia-org/a7a0578fc8",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Parallelomania",
-   "links": [
-    "chapter:ch18"
-   ],
-   "from": "sources/ch18-roman-mystery-cults.md"
-  },
-  {
    "id": "source:en-wikipedia-org/a8111cb39b",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Santer%C3%ADa",
@@ -8147,15 +8120,6 @@
     "chapter:ch57"
    ],
    "from": "sources/ch57-hittite-anatolian.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/d178081d52",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Dying-and-rising_god",
-   "links": [
-    "chapter:ch18"
-   ],
-   "from": "sources/ch18-roman-mystery-cults.md"
   },
   {
    "id": "source:en-wikipedia-org/d1c260c445",
@@ -17920,6 +17884,15 @@
     "chapter:ch77"
    ],
    "from": "sources/ch77-etruscans.md"
+  },
+  {
+   "id": "source:worldhistory-org/8ed7766334",
+   "type": "source",
+   "label": "https://www.worldhistory.org/Eleusis/",
+   "links": [
+    "chapter:ch18"
+   ],
+   "from": "sources/ch18-roman-mystery-cults.md"
   },
   {
    "id": "source:worldhistory-org/8fe28c15d2",
