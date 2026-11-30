@@ -1,11 +1,14 @@
-# Handoff — updated 2026-11-29 (21:52 UTC)
+# Handoff — updated 2026-11-30 (00:10 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #191 VR plaque press merged (2026-11-29 21:49 UTC)
+## Latest: #194 Arcade plain-stone plinths merged (2026-11-30 00:06 UTC)
+`main` = `4162a8b7` (deploy run 318 green), fast-forwarded per item on Carter's 3a (`decisions-2026-11-30-carter-answers-pr194-and-standing-rule.md`). Every Arcade cabinet now stands on the same plain stone plinth instead of its old room's floor (games call 4); games call 3 = A recorded. Independent review PASS 0 (`replies/2026-11-30-pr194-independent-review.md`). No open PRs. Next: audit fixes 1, 2, 5.
+
+## Earlier: #191 VR plaque press merged (2026-11-29 21:49 UTC)
 `main` = `b923d65a` (deploy run 317 green), fast-forwarded per item on Carter's yes (`decisions-2026-11-28-carter-vr-walk-answers.md` 4). In the headset, pointing at a plaque and pressing now always presses it, never fires a teleport arc. Reply `replies/2026-11-29-run-2143-pr191-merged.md`.
 
 ## Earlier: #193 IP fix merged (2026-11-29 12:44 UTC)
