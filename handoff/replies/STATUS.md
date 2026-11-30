@@ -419,7 +419,7 @@ Standard (`perfection-standard-2026-10-26.md`): every piece climbs all five rung
   mergeable list; audit + fold; Protection charter drafted; over-claims fixed; trademark ids removed.
 
 ## In progress
-- **PR #198** Journal part 2 (B015), `loop/journal-part-2` `f3220e45`, built ~03:15 UTC by ..01HFWzTonsdjRs4doP11atTi. Local checks green; screenshots `handoff/previews/journal-part-2/`. **Needs:** independent review (another session), GitHub green incl. Lighthouse, Carter's per-item yes.
+- **PR #198** Journal part 2 (B015), `loop/journal-part-2` `f3220e45`, built ~03:15 UTC by ..01HFWzTonsdjRs4doP11atTi. Local checks green; screenshots `handoff/previews/journal-part-2/`. **GitHub 7/7 green incl. Lighthouse on `f3220e45` (03:24 UTC).** **Needs:** independent review (another session), Carter's per-item yes.
 - **PR #197** VR one-controller fix (audit fix 5), `601da458`, saved by the live session ..TknfQZ on Carter's "a". **Needs:** independent review (not ..TknfQZ), green incl. Lighthouse, merge by class (b).
 - ~~**PR #136**~~ **MERGED 2026-11-14 ~21:17 UTC per item**, live `52df97bf`, deploy 264 green. Carter's Nov 9 merge list (#137, #128, #129, #136) is now fully merged.
 - ~~**PR #138**~~ **MERGED 2026-11-14 ~21:08 UTC per item**, live `bd8bbd81`, deploy 263 green. Carries #128 + #129; close those two PRs as merged-via-#138 (closing PRs is a GitHub action, not a deletion; branches kept).
