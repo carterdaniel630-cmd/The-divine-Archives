@@ -69,3 +69,5 @@ pass one ref at a time.
    distant archway or door sign carries you just inside it, with the usual dip to dark (a shortcut down the long Spine) ·
    **c** build the spec's Rotunda of nine arches and a Wing II atrium (a new build). Recommendation: b.
 - The stale-lock question of 11-29 is moot for now: this run replaced the stale lock without trouble.
+- Chaining: this run's call to start the next VR run straight away was refused by the session's safety check (as the
+  build loop's was on 11-29). The hourly :11 schedule carries the loop on; nothing is lost but the wait.
