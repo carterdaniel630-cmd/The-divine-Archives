@@ -20,7 +20,8 @@
 //     rooms nothing opens; the flat card still opens the same way.
 // 10. the golden Pilgrimage arch: walking or teleporting into it leaves VR and opens the site flat;
 // 11. teleporting at an archway (xr-arches.js): the pilot's five arches, both ways, the door signs included, land the
-//     visitor just inside with the dip; the floor arc, the wall beside an arch, a door outside the pilot and an arch
+//     visitor just inside with the dip; the floor arc (also aimed at the floor a few metres past a near arch), the wall
+//     beside an arch, a door outside the pilot and an arch
 //     behind a wall are unchanged.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
@@ -838,6 +839,43 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     let m = await aim();
     check(m.arch === null && m.valid && Math.hypot(m.marker[0] - 0, m.marker[1] + 6) <= 8.01, `aimed at the floor toward the north arch: the ordinary arc (${m.marker}), no archway jump`);
     await cancel();
+    // aimed at the floor a few metres PAST a near archway (within the ordinary 8 m), the ordinary arc applies: the marker is
+    // where the ordinary teleport's arc lands, not 1.2 m inside (the review of PR #202, Finding 1, and its probes)
+    const arcLanding = () => page.evaluate(() => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+      const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c;
+      // the controller's -Z in the rig, then in the world (yaw about y, pitch up)
+      const lx = -Math.sin(k.yaw) * Math.cos(k.pitch), ly = Math.sin(k.pitch), lz = -Math.cos(k.yaw) * Math.cos(k.pitch);
+      const dx = lx * c + lz * sn, dz = -lx * sn + lz * c, V = 7, vy = ly * V, tt = (vy + Math.sqrt(vy * vy + 2 * 9.8 * wy)) / 9.8;
+      return [wx + dx * V * tt, wz + dz * V * tt];
+    });
+    const nearSide = (a, back) => { const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz); return (s) => [mx + s * (-sz / L) * back, mz + s * (sx / L) * back]; };
+    for (const [id, back, past, s0] of [["rotunda-north", 1.9, 5.6, null], ["wing-02-bronze-age", 2.5, 4.5, null], ["room-ch02", 2.0, 4.0, null]]) {
+      const a = A[id];
+      // the near side: the side the earlier walk approached from (the Rotunda, the Spine, the corridor)
+      const approach = { "rotunda-north": [0, -6], "wing-02-bronze-age": [0, -27.5], "room-ch02": [5.2, -60] }[id];
+      const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
+      const s = Math.sign((approach[0] - mx) * nx + (approach[1] - mz) * nz);
+      const [fx, fz] = nearSide(a, back)(s), [tx, tz] = nearSide(a, past)(-s);
+      await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
+      await pointAt(tx, 0, tz);
+      m = await aim();
+      const want = await arcLanding();
+      check(m.arch === null && m.valid && Math.hypot(m.marker[0] - want[0], m.marker[1] - want[1]) < 0.05,
+        `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m from the hand): the ordinary arc lands at (${m.marker}), as the arc says (${want.map((v) => v.toFixed(3))}), no jump (${m.arch})`);
+      await cancel();
+    }
+    // the boundary is the ordinary teleport's 8 m: aimed at the floor 12 m away through the same near arch, the straight ray
+    // is beyond the ordinary reach, so the archway shortcut applies
+    {
+      const a = A["rotunda-north"], [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
+      const s = Math.sign((0 - mx) * nx + (-6 - mz) * nz), [fx, fz] = nearSide(a, 1.9)(s), [tx, tz] = nearSide(a, 10.1)(-s);
+      await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
+      await pointAt(tx, 0, tz);
+      m = await aim();
+      check(m.arch === "rotunda-north" && m.valid && m.floorReach > 8, `aimed at the floor 12 m away through the north arch (floor ${m.floorReach} m, beyond the ordinary 8 m): the archway shortcut (${m.arch})`);
+      await cancel();
+    }
     // the wall beside an archway is not the archway
     await pointAt(3.5, 2.0, -25.4);
     m = await aim();

@@ -4,8 +4,9 @@
 // The museum is one building, so its archways are plain doorways: walking or teleporting through them already works. This
 // adds the shortcut: while the teleport is aimed, if the controller's straight pointing ray meets an archway's opening, or
 // the door sign over it, the landing marker jumps to just inside that archway, on the far side from the visitor; releasing
-// carries them there with the usual dip to dark. Pointing at the floor is the ordinary teleport, unchanged (a ray aimed
-// down meets the floor before any archway). Pilot scope only (VR-LOOP.md): the arches the visitor passes between the
+// carries them there with the usual dip to dark. Pointing at the floor within the ordinary teleport's 8 m is the ordinary
+// teleport, unchanged, even when the ray crosses a near archway's opening on its way down to a spot past it (xr-move.js
+// decides that before asking here; the review of PR #202, Finding 1). Pilot scope only (VR-LOOP.md): the arches the visitor passes between the
 // entrance passage, the Rotunda, the Spine, the Wing II corridor and the ch02 / ch03 rooms, each usable both ways.
 //
 // Plain JS, no imports. Checked in a stand-in headset by tools/xr-entry-check.js, section 11.
