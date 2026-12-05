@@ -1632,8 +1632,13 @@ function portalTick(dt, xr) {
   if (d < 22 && P.fx.group.parent && P.fx.group.parent.visible !== false) { if (P.fx.update(dt)) S.dirty = true; }
   // inside the opening: within its width, and within a hand's breadth of its plane
   pLocal.set(S.pos.x - P.pos.x, 0, S.pos.z - P.pos.z).applyQuaternion(P.inv);
-  // not from a VR headset: the Pilgrimage has no VR yet (a later phase), and leaving the page would drop the session
-  if (!P.fired && !xr && Math.abs(pLocal.x) < 0.62 && Math.abs(pLocal.z) < 0.22) { P.fired = true; stepThroughPortal(); }
+  if (!P.fired && Math.abs(pLocal.x) < 0.62 && Math.abs(pLocal.z) < 0.22) {
+    if (!xr) { P.fired = true; stepThroughPortal(); }
+    // in a VR headset (Carter's (a), 2026-11-28): the Pilgrimage has no VR, so stepping into the arch, on foot or by a
+    // teleport landing in it, dips the view to dark, ends the VR session and opens the site on the flat page, as the
+    // flat step-through does. A dip is refused while a teleport's own dip is still clearing: the next frame tries again.
+    else if (S.xrMove && S.xrMove.dip(() => { Promise.resolve(S.xr.exit()).catch(() => { /* ended already */ }).then(() => stepThroughPortal()); })) P.fired = true;
+  }
   if (P.fired && Math.abs(pLocal.z) > 1.2) P.fired = false;
 }
 function stepThroughPortal(href) {

@@ -676,6 +676,92 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     await ctx.close();
   }
 
+  console.log("10. the golden Pilgrimage arch in the headset: step in, leave VR, open the site flat (Carter's (a), 2026-11-28)");
+  {
+    // the arch: against the entrance hall's north wall at (5.6, 0.45), facing +z; its opening is |x| < 0.62 and within
+    // 0.22 m of its plane (app.js portalTick, the same zone the flat museum uses)
+    const AX = 5.6, AZ = 0.45;
+    const enter = async (page, frames, z, yaw) => {
+      await page.evaluate(([x, z, yaw]) => { window.__MU.place(x, z, yaw || 0, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.source.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; }, [AX, z, yaw]);
+      await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+      await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 1, null, { timeout: 30000 });
+      await frames(3);
+    };
+    // the arch is built with the entrance hall's exhibits, a moment after the page opens: wait for it
+    const live = async (page) => (await page.waitForFunction(() => window.__MU.exhibits().some((e) => e.type === "pilgrimage"), null, { timeout: 60000 }), page.evaluate(() => ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).filter((x) => x.status === "live").map((x) => x.id)));
+    // a. walking in (room-scale steps of the head toward the wall)
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+      const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+      const ids = await live(page), want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      await enter(page, frames, AZ + 2.4);
+      // standing in front of it, reading its plaque, does nothing
+      await page.evaluate(() => { window.__fx.head.z = -1.4; }); await frames(10);
+      const front = await page.evaluate(() => ({ x: window.__MU.xr(), u: location.pathname, m: window.__MU.xrMove() }));
+      check(front.x.presenting && /museum\.html$/.test(front.u) && front.m.fadePeak === 0, "standing a metre in front of the arch: still in VR, nothing happens");
+      // step into it: one 10 cm step per frame, as a walking head moves
+      let fadeSeen = 0;
+      for (let k = 0; k < 30; k++) {
+        // (no frames() wait here: once the session ends no more headset frames come)
+        const on = await page.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; return window.__MU.xr().presenting; }, k).catch(() => false);
+        if (!on) break;
+        await page.waitForTimeout(50);
+        const s = await page.evaluate(() => ({ on: window.__MU.xr().presenting, peak: window.__MU.xrMove().fadePeak })).catch(() => ({ on: false, peak: 0 }));
+        fadeSeen = Math.max(fadeSeen, s.peak); if (!s.on) break;
+      }
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(page.url().endsWith(want), `walking into the arch leaves VR and opens ${want} (now ${page.url().replace(/^.*\/\/[^/]+/, "")})`);
+      check(fadeSeen >= 0.45, `the view dips to dark in the headset first (peak ${fadeSeen})`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+    // b. a teleport that lands in the arch
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+      const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+      const ids = await live(page), want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      // entered facing away from the wall, so the posture plaque (placed in front of the visitor) is not in the aim's way
+      await enter(page, frames, AZ + 3.6, Math.PI);
+      const ends = [];
+      await page.exposeFunction("__noteEnd", (u) => ends.push(u));
+      await page.evaluate(() => window.__fx.session.addEventListener("end", () => window.__noteEnd(location.pathname)));
+      // aim the right controller at the arch's floor point (the controller's pose is in the rig's space)
+      await page.evaluate(([x, z]) => {
+        const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+        const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c, dx = x - wx, dz = z - wz, d = Math.hypot(dx, dz);
+        // the arc's launch at 7 m/s: pick the pitch whose throw lands d away (search, the arc is monotone in pitch here)
+        let best = 0, err = 1e9; for (let p = -1.2; p <= 0.6; p += 0.002) { const vy = Math.sin(p) * 7, vh = Math.cos(p) * 7, t = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * wy))) / 9.8, e = Math.abs(vh * t - d); if (e < err) { err = e; best = p; } }
+        const lx = dx * c - dz * sn, lz = dx * sn + dz * c; k.yaw = Math.atan2(-lx, -lz); k.pitch = best;
+      }, [AX, AZ]);
+      await frames(2);
+      await page.evaluate(() => window.__fx.press("selectstart"));
+      await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 }).catch(() => {});
+      await frames(2);
+      const aim = await page.evaluate(() => window.__MU.xrMove());
+      check(aim.valid && Math.abs(aim.marker[0] - AX) < 0.3 && Math.abs(aim.marker[1] - AZ) < 0.2, `test setup: the arc lands in the arch's opening (${aim.marker}), a valid spot`);
+      await page.evaluate(() => window.__fx.press("selectend"));
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(page.url().endsWith(want), `a teleport into the arch leaves VR and opens ${want}`);
+      check(ends.length === 1 && /museum\.html$/.test(ends[0]), `the VR session ends once, before the page changes (${JSON.stringify(ends)})`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+    // c. the flat screen: unchanged (walking in steps through, with no VR)
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: DESK });
+      const ids = await live(page), want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      // walk up to it and in, 10 cm at a time (the page change may start mid-walk: that is the outcome, not an error)
+      for (let k = 0; k <= 23; k++) {
+        const on = await page.evaluate(([x, z]) => { window.__MU.place(x, z, 0, 0); return /museum\.html$/.test(location.pathname); }, [AX, AZ + 2.4 - k * 0.1]).catch(() => false);
+        if (!on) break; await page.waitForTimeout(60);
+      }
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(page.url().endsWith(want), `flat screen: stepping into the arch still opens ${want}`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+  }
+
   await b.close(); srv.close();
   console.log(fails.length ? `\n${fails.length} check(s) failed` : "\nall XR entry checks passed");
   process.exit(fails.length ? 1 : 0);
