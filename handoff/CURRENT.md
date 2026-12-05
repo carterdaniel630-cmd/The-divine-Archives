@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-05 (22:35 UTC)
+# Handoff — updated 2026-12-05 (22:55 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #202's review finding fixed (2026-12-05 ~23:30 UTC)
+## Latest: four fixes merged; Newgrange and Chichén Itzá rewordings opened (2026-12-05 ~22:55 UTC)
+`main` = `69c1506b` (deploy run 320 green), fast-forwarded per item on Carter's live yes (`decisions-2026-12-05-carter-merge-four-newgrange-chichen.md` 1), as one stack **#203** carrying **#199** (barred source out of the Ark Tablet and Flood body text), **#200** (Newgrange comment, Chichén Itzá source note), **#197** (VR one-controller snap turn) and **#198** (The Unfinished Journal part 2). All 10 GitHub checks green incl. Lighthouse on `69c1506b`; live Ark Tablet page read after deploy: no Wikipedia/Wikisource, 1985/2009 left open. New PRs on Carter's 2a/3a: **#204** Newgrange size range 76–80 m (base `main`) and **#205** Chichén Itzá "pyramid inside" reworded to the 2018 survey with a visible change note (stacked on #204). Both need an independent review by a session that wrote neither, and green checks; Carter's yes covers the merge. **#201/#202** (VR) now need a re-sync onto `69c1506b`. Reply `replies/2026-12-05-live-2240-merge-batch.md`.
+
+## Earlier: VR PR #202's review finding fixed (2026-12-05 ~23:30 UTC)
 `main` unchanged by the VR loop. The one problem the review of **#202** found (in the headset, aiming at the floor through a nearby doorway landed 1.2 m inside instead of where aimed) is fixed on `loop/vr-arch-teleport` `03a6024d`: within the ordinary 8 m it is the ordinary teleport; the doorway shortcut is for distant doorways and door signs. All local checks pass (`replies/vr/2026-12-05-2330-fix-202-finding-1.md`). Next: a delta review by a run that wrote neither commit, and GitHub green; then Carter's yes, after #201.
 
 ## Earlier: VR PR #202 reviewed: 1 finding, back for a fix (2026-12-05 ~22:30 UTC)
