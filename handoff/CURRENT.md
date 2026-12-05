@@ -5,7 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #202 reviewed: 1 finding, back for a fix (2026-12-05 ~22:30 UTC)
+## Latest: VR PR #202's review finding fixed (2026-12-05 ~23:30 UTC)
+`main` unchanged by the VR loop. The one problem the review of **#202** found (in the headset, aiming at the floor through a nearby doorway landed 1.2 m inside instead of where aimed) is fixed on `loop/vr-arch-teleport` `03a6024d`: within the ordinary 8 m it is the ordinary teleport; the doorway shortcut is for distant doorways and door signs. All local checks pass (`replies/vr/2026-12-05-2330-fix-202-finding-1.md`). Next: a delta review by a run that wrote neither commit, and GitHub green; then Carter's yes, after #201.
+
+## Earlier: VR PR #202 reviewed: 1 finding, back for a fix (2026-12-05 ~22:30 UTC)
 `main` = `228ac964` (unchanged). The independent review of **#202** found one fixable problem: in the headset, aiming at the floor through a nearby pilot doorway always lands 1.2 m inside instead of where aimed (`replies/vr/2026-12-05-2230-review-202.md`). GitHub 7/7 green. A VR run fixes it on `loop/vr-arch-teleport`, then a delta review. Nothing merged.
 
 ## Earlier: VR PR #202 opened (2026-12-05 ~21:55 UTC)

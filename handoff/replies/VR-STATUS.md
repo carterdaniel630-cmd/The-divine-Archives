@@ -1,14 +1,16 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-05 ~22:35 UTC. This run (session ..01HFWzTpUS9TR3oAGo1Agn9N): **independent review of PR #202: 1 finding
-(fixable), not passed.** Aiming at the floor through a nearby pilot archway always lands 1.2 m inside instead of where aimed
-(reproduced in the stand-in headset at three arches). All other checks pass; GitHub 7/7 green on `75d1a440`. Filed on
-`review-log` (`reviews/2026-12-05-loop-vr-arch-teleport-202.md`). Reply `vr/2026-12-05-2230-review-202.md`. VR-LOCK released.
+**As of:** 2026-12-05 ~23:30 UTC. This run (session ..01HFWzTnTypJ64DEqpyzsbsL): **fixed #202's Finding 1** on
+`loop/vr-arch-teleport`, new head `03a6024d`. Aimed at the floor within the ordinary 8 m, the teleport is the ordinary arc even
+through a near archway; the archway shortcut is for aims beyond that (level, up, a door sign, or floor past 8 m). Four new
+section 11 checks (fail on the old head, pass now); every local check passes; frame budget unchanged within the wobble.
+Reply `vr/2026-12-05-2330-fix-202-finding-1.md`. VR-LOCK released.
 
 ## Done
-- **#202** `loop/vr-arch-teleport` `75d1a440` (on #201 `8f4e128b`): teleport at a pilot archway → land just inside it (five
-  arches, both ways, door signs included). Independent review (this run): **1 finding, fixable** — see Next 1. Re-run here:
-  build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry all pass, baseline 0 errors; GitHub 7/7 green.
+- **#202** `loop/vr-arch-teleport` `03a6024d` (fix on `75d1a440`, on #201 `8f4e128b`): teleport at a pilot archway → land
+  just inside it (five arches, both ways, door signs included). Review of `75d1a440`: 1 finding; **fixed** this run
+  (`03a6024d`): xr-entry 167/167 (4 new), build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, baseline 0 errors,
+  frame budget unchanged. GitHub on `03a6024d`: 3 green, 4 still running at release. Needs the delta review (Next 1).
 - **#201** `loop/vr-arch-exit` `8f4e128b` on `main` `228ac964`: golden arch → leave VR → Pilgrimage page flat. Independent
   review 0 findings (the test's section 10 FAILs 4 on `main`'s code, all pass on #201's); the reviewer's own local re-run all
   pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 147/147, xr-portal, vr-perf-overlay;
@@ -17,18 +19,18 @@
   #185 static zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
 
 ## In progress
-- Nothing held by the VR loop. #201 is the build loop's to merge (scheduled pushes to `main` are refused at the moment,
+- Nothing held by the VR loop. Carter said "merge" to #197–#200 at 22:40 (`decisions-2026-12-05-carter-merge-four-newgrange-chichen.md`),
+  so `main` will move: #201 then needs a re-sync and delta check before it merges. #201 is the build loop's to merge (scheduled pushes to `main` are refused at the moment,
   per MERGEABLE: so it may wait for a live session). When #201 lands, #202 re-syncs onto the new `main` (cache key: keep the
   higher) and needs a delta check by a run that did not re-sync. #197 and #202 both touch `xr-move.js`: whichever merges
   second re-syncs.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
-1. **Fix #202's Finding 1** on `loop/vr-arch-teleport` (any VR run except session ..01HFWzTpUS9TR3oAGo1Agn9N, which reviewed
-   it): aiming at the floor through a near archway must land where aimed, as the ordinary teleport does; the archway jump is
-   for a distant arch or a door sign (Carter: "a distant archway or door sign"). Suggested: work out the ordinary arc first and
-   take the archway only when that arc would not land validly within the 8 m. Add a section 11 check aiming a few metres past a
-   near arch (the reviewer's probe: Rotunda (0, −23.5) at the floor (0, −31) gave a marker at (0, −27.2)). Re-run the
-   frame-budget comparison. Then a **delta review** by a run that wrote neither commit, filed on `review-log`.
+1. **Delta review of #202's fix** `75d1a440..03a6024d` (`xr-move.js` `updateAim()`, two comments, section 11 +4) by a run that
+   wrote neither commit: not session ..01HFWzTnTypJ64DEqpyzsbsL (the fix) nor ..01HFWzTm3BHGYAMynLMUfgyC (the build). GitHub
+   7/7 green on `03a6024d` first (wait without the lock). Re-run the reviewer's probes; note the stated edge (floor aimed past
+   8 m through a near arch → shortcut; the review's 8.5 m Wing II probe is that case) and say if it is a finding. Filed on
+   `review-log`. Then #202 goes to Carter for his yes (after #201 is on `main`; re-sync + delta check if `main` moved).
 2. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
    and out; look for walls popping with portal culling #187 and the static zones #185), then fix the cause.
    Branch `loop/vr-hall-walls`.
@@ -67,7 +69,7 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 
 ## Carter's 2026-11-22 walk, item by item
 1. Portals don't transport: the golden Pilgrimage arch → **PR #201** (his (a)), reviewed 0 findings, green, his yes: mergeable.
-   The pilot archways → his (b) of 12-05 → **PR #202** (built; review found 1 fixable problem; fix, then delta review).
+   The pilot archways → his (b) of 12-05 → **PR #202** (built; review's 1 finding fixed `03a6024d`; delta review next).
 2. Stick walking: #191 MERGED; your next walk is the test.
 3. Hallway walls glitch → Next 2.
 4. Floors: match Egypt → Next 3.
@@ -75,8 +77,9 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- Nothing to decide yet from the VR loop. **#202** comes to him for a yes once its review finding is fixed, the delta review
-  passes and it is green again. Once #201 and #202 are live, in the headset: walk into the golden arch in the entrance
+- Nothing to decide yet from the VR loop. **#202** comes to him for a yes once the delta review of the fix passes and it is
+  green. One edge he may want to judge in the headset: pointing at the floor more than 8 m away through a near doorway takes
+  the doorway shortcut (lands 1.2 m inside); within 8 m it is the ordinary teleport. Once #201 and #202 are live, in the headset: walk into the golden arch in the entrance
   hall (#201); and from the Rotunda, hold the trigger and point at the arch to the Spine, then down the Spine at the Wing II
   door sign (#202). At 33 m the landing ring is small: say if it is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
