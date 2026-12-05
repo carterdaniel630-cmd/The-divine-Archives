@@ -11,4 +11,4 @@ recommend 3. whatever recommended" → `decisions-2026-12-05-carter-merge-four-n
   note; `REF.cas` (barred) removed from `site.js`. The paper could not be opened by this session (DOI, Elsevier redirect,
   ScienceDirect all failed): the reviewer must re-read it.
 - Both written by this session, so another session reviews them. #201/#202 (VR) need re-sync onto the new `main`.
-- The #200 review's `review-log` copy: retried below.
+- The #200 review is filed on `review-log` (`ca5b0caa`).
