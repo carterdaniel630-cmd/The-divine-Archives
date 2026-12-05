@@ -132,7 +132,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   **VR, per item** (a VR piece; Carter's walk item 1, his build (a) of 2026-11-28 covers building it, not merging it). Local checks
   all pass (verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry-check 147/147 incl. 10 new, 4 of which FAIL on
   `main`'s code; museum-baseline flat unchanged). Missing: independent review by a run other than ..01HFWzTogXQ63cKGkaoEWEry;
-  GitHub green incl. Lighthouse; Carter's per-item yes. After #197 lands: re-sync (museum.html app.js key: keep v=64) + delta check.
+  GitHub green incl. Lighthouse. **Carter's per-item yes on file** (2026-12-05, `decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1). After #197 lands: re-sync (museum.html app.js key: keep v=64) + delta check.
   Reply `vr/2026-12-05-2120-arch-exit.md`.
 - **PR #197** VR one-controller fix (audit fix 5, B007), `loop/vr-one-controller` `601da458` on `main` `228ac964`. **Class (b)**: a fix from the audit list Carter approved as 2a (2026-11-28), and Carter's "a" 2026-11-30 (`decisions-2026-11-30-carter-a-vr-fix-pr197.md`). Missing: independent review by a session other than ..01HFWzTknfQZTNrvxGxTLZ2R; every GitHub check green incl. Lighthouse; local checks on the exact head.
 - **PR #198** The Unfinished Journal part 2 (B015), `loop/journal-part-2` `f3220e45` on `main` `228ac964`. **Per item** (game change, new look of set pieces; never by class). **GitHub 7/7 green incl. Lighthouse on `f3220e45` (03:24 UTC), no conflict.** Missing: independent review by a session other than ..01HFWzTonsdjRs4doP11atTi; Carter's per-item yes.

@@ -20,6 +20,10 @@ behaviour put to Carter (reply `vr/2026-12-05-2120-arch-exit.md`). Since 11-29: 
   #201 re-syncs onto the new `main` (museum.html cache key: keep v=64) and gets a delta check by a run that did not re-sync.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md` + his 11-28 answers)
+0. **Carter 2026-12-05 live: yes to #201** (per item, `decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1),
+   and **archways (b)**: build next after the review, branch `loop/vr-arch-teleport`: in the headset, pointing the teleport
+   at a distant archway or door sign (pilot scope: Rotunda arch, the Spine's Wing II arch, the corridor's ch02 / ch03
+   doors, and the way back) carries the visitor to just inside it, with the usual dip to dark. Measure draw calls before/after.
 1. **Independent review of #201** by a VR run that wrote none of it (not session ..01HFWzTogXQ63cKGkaoEWEry), filed on
    `review-log` (LOOP.md step 7). Check the test's new section 10 against the code in the same commit.
 2. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
@@ -37,7 +41,6 @@ behaviour put to Carter (reply `vr/2026-12-05-2120-arch-exit.md`). Since 11-29: 
 8. Readings, later steps: near-field poke and magnification; the A button as a select; the pilot spec's verbatim era
    plaques (§4.3); the shaft-of-light beam (artistry pass).
 9. Day and weather, later steps. More creatures (each needs a source first).
-- Waiting on Carter (not buildable yet): the pilot archways' behaviour in the headset (Needs Carter 2).
 - Small tidy for whoever next touches `portals.js`: its comment on the order rooms are checked in is wrong (harmless).
 - GPU headroom is tight: the worst view in Egypt is about 158 of 160 calls with a reading open. Items 2 and 4 may add a
   plaque or a trigger: measure calls before and after.
@@ -62,12 +65,9 @@ pass one ref at a time.
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-1. **#201, the golden arch leaves VR:** yes to merge once its independent review passes and it is green? **a** yes ·
-   **b** not yet. Recommendation: a. Then in the headset: walk into the golden arch in the entrance hall.
-2. **The museum's archways in the headset:** they walk and teleport through fine; they don't carry you anywhere, because the
-   museum is one building, not the spec's hub of portals. **a** leave them as doorways · **b** pointing the teleport at a
-   distant archway or door sign carries you just inside it, with the usual dip to dark (a shortcut down the long Spine) ·
-   **c** build the spec's Rotunda of nine arches and a Wing II atrium (a new build). Recommendation: b.
-- The stale-lock question of 11-29 is moot for now: this run replaced the stale lock without trouble.
+- Nothing new from the VR loop. Carter answered both questions on 2026-12-05 (yes to #201; archways (b)). #201 still needs
+  its independent review and green checks before the build loop merges it.
+- Not VR: his report that the whole site is too dark is recorded for the build loop with measurements and a plan in
+  `decisions-2026-12-05-carter-vr-201-archways-and-darkness.md`.
 - Chaining: this run's call to start the next VR run straight away was refused by the session's safety check (as the
-  build loop's was on 11-29). The hourly :11 schedule carries the loop on; nothing is lost but the wait.
+  build loop's was on 11-29). The hourly :11 schedule carries the loop on.
