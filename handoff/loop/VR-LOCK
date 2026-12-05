@@ -1,1 +1,1 @@
-2026-11-29T16:13Z vr loop session_01HFWzTmp13L1WWe3fhsXSFu (the 14:13Z lock was over 90 minutes old: stale, overwritten per VR-LOOP.md step 3; the 06:34Z, 08:13Z, 11:12Z and 14:13Z VR runs each took this lock and ended without writing back). Piece: re-sync #191 onto origin/main fd9e6a0a.
+2026-12-05T20:14Z vr loop session_01HFWzTogXQ63cKGkaoEWEry (the 2026-11-29 16:13Z lock was over 90 minutes old: stale, overwritten per VR-LOOP.md step 3). Piece: Next 2, portals in the pilot (loop/vr-portals).
