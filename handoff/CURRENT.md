@@ -5,7 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: two open PRs (2026-11-30 03:20 UTC)
+## Latest: VR PR #201 opened (2026-12-05 ~21:20 UTC)
+`main` = `228ac964` (unchanged by the VR loop). **#201** `loop/vr-arch-exit`: in the headset, walking into the golden Pilgrimage arch leaves VR and opens the site flat (Carter's walk item 1, his (a)). VR, per item: waits on an independent review, green incl. Lighthouse, and Carter's yes. Reply `replies/vr/2026-12-05-2120-arch-exit.md`; VR-STATUS has the two questions for Carter.
+
+## Earlier: two open PRs (2026-11-30 03:20 UTC)
 `main` = `228ac964` (unchanged). **#197** VR one-controller fix (audit fix 5; Carter's "a"; by class (b) after an independent review and green). **#198** The Unfinished Journal part 2 (B015: plumb-line instead of the whip, sand torrent and scree instead of the boulder, zoomed camera, 5-tile spike pit; the Archivist unchanged); needs an independent review, green incl. Lighthouse, and Carter's per-item yes. Screenshots `handoff/previews/journal-part-2/`. Reply `replies/2026-11-30-run-0250-journal-part-2-pr198.md`.
 
 ## Earlier: #195 audit fixes 1 and 2 merged (2026-11-30 02:47 UTC)
