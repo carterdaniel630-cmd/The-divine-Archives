@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-05 (21:58 UTC)
+# Handoff — updated 2026-12-05 (22:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #202 opened (2026-12-05 ~21:55 UTC)
+## Latest: VR PR #202 reviewed: 1 finding, back for a fix (2026-12-05 ~22:30 UTC)
+`main` = `228ac964` (unchanged). The independent review of **#202** found one fixable problem: in the headset, aiming at the floor through a nearby pilot doorway always lands 1.2 m inside instead of where aimed (`replies/vr/2026-12-05-2230-review-202.md`). GitHub 7/7 green. A VR run fixes it on `loop/vr-arch-teleport`, then a delta review. Nothing merged.
+
+## Earlier: VR PR #202 opened (2026-12-05 ~21:55 UTC)
 `main` = `228ac964` (unchanged by the VR loop). **#202** `loop/vr-arch-teleport` (built on #201): in the headset, pointing the teleport at one of the pilot's five archways (or its door sign) lands the visitor just inside it (Carter's (b) of 2026-12-05). VR, per item: waits on an independent review, green incl. Lighthouse, Carter's yes, and #201 on `main` first. Open PRs now: #197, #198, #199, #200, #201, #202. Reply `replies/vr/2026-12-05-2155-arch-teleport.md`.
 
 ## Earlier: VR PR #201 opened (2026-12-05 ~21:20 UTC)
