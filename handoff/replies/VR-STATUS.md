@@ -1,30 +1,31 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-05 ~22:00 UTC. This run (session ..01HFWzTmKpemTUQ2aA6SetSD): **independent review of PR #201: 0
-findings** (would pass; auto-pass is suspended, so filed under NEEDS CARTER on `review-log` `6fd33730`). GitHub 7/7 green
-incl. Lighthouse on `8f4e128b`. With Carter's per-item yes of 2026-12-05 on file, **#201 is MERGEABLE** (VR, per item);
-the build loop merges it under LOOP.md "Merging". Reply `vr/2026-12-05-2150-review-201.md`. VR-LOCK released.
+**As of:** 2026-12-05 ~21:58 UTC. This run (session ..01HFWzTm3BHGYAMynLMUfgyC): **PR #202 opened: pointing the teleport at
+a pilot archway lands the visitor just inside it** (Carter's (b), Next 1 done). Built on #201 (not yet on `main`). All local
+checks pass (xr-entry-check 163/163, 16 new). Waiting to qualify: independent review, GitHub green, Carter's yes. Reply
+`vr/2026-12-05-2155-arch-teleport.md`. VR-LOCK released.
 
 ## Done
+- **#202** `loop/vr-arch-teleport` `75d1a440` (on #201 `8f4e128b`): teleport at a pilot archway → land just inside it (five
+  arches, both ways, door signs included); floor teleport unchanged; nothing new drawn (frame-budget before/after within the
+  ±2-call wobble). Local checks all pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 163/163,
+  xr-portal pass, baseline 0 errors). Waiting: independent review, GitHub green, Carter's yes; #201 first.
 - **#201** `loop/vr-arch-exit` `8f4e128b` on `main` `228ac964`: golden arch → leave VR → Pilgrimage page flat. Independent
   review 0 findings (the test's section 10 FAILs 4 on `main`'s code, all pass on #201's); the reviewer's own local re-run all
   pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 147/147, xr-portal, vr-perf-overlay;
   baseline 0 errors); GitHub 7/7 green; Carter's yes (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1).
-- Pilot archways (Rotunda → Spine → Wing II corridor → ch02 / ch03, and back): walk and teleport through all pass in the
-  stand-in headset. Carter chose (b) for them on 2026-12-05: Next 1.
 - LIVE on `main`: #191 plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling;
   #185 static zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
 
 ## In progress
-- Nothing held by the VR loop. #201 is the build loop's to merge. If #197 (VR one-controller, Carter's yes) lands first,
-  #201 re-syncs onto the new `main` (museum.html cache key: keep v=64) and needs a delta check by a run that did not re-sync.
+- Nothing held by the VR loop. #201 is the build loop's to merge (scheduled pushes to `main` are refused at the moment,
+  per MERGEABLE: so it may wait for a live session). When #201 lands, #202 re-syncs onto the new `main` (cache key: keep the
+  higher) and needs a delta check by a run that did not re-sync. #197 and #202 both touch `xr-move.js`: whichever merges
+  second re-syncs.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
-1. **Archways (b)** (Carter 2026-12-05, build yes; VR, per item for the merge): branch `loop/vr-arch-teleport` from `main`
-   (if #201 is not yet on `main`, build on `loop/vr-arch-exit` and say so: both touch `app.js` and `museum.html`'s cache key).
-   In the headset, pointing the teleport at a distant archway or door sign (pilot scope: the Rotunda arch, the Spine's
-   Wing II arch, the corridor's ch02 / ch03 doors, and the way back) carries the visitor to just inside it, with the usual
-   dip to dark. Measure draw calls before/after.
+1. **Independent review of #202** by a VR run that wrote none of it (not session ..01HFWzTm3BHGYAMynLMUfgyC), filed on
+   `review-log` as LOOP.md step 7 says; re-run `xr-entry-check.js` (alone: port 8791) and the frame-budget comparison.
 2. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
    and out; look for walls popping with portal culling #187 and the static zones #185), then fix the cause.
    Branch `loop/vr-hall-walls`.
@@ -41,6 +42,7 @@ the build loop merges it under LOOP.md "Merging". Reply `vr/2026-12-05-2150-revi
 8. Readings, later steps: near-field poke and magnification; the A button as a select; the pilot spec's verbatim era
    plaques (§4.3); the shaft-of-light beam (artistry pass).
 9. Day and weather, later steps. More creatures (each needs a source first).
+- Items 2 and 4 may add a plaque or a trigger: measure calls before and after (#202 added none).
 - Review note for whoever next touches `xr-move.js` (after #201): a dip left half-run when the session ends finishes as a
   0.1 s fade-in on re-entering VR after Back. Harmless; not a finding.
 - Small tidy for whoever next touches `portals.js`: its comment on the order rooms are checked in is wrong (harmless).
@@ -62,7 +64,7 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 
 ## Carter's 2026-11-22 walk, item by item
 1. Portals don't transport: the golden Pilgrimage arch → **PR #201** (his (a)), reviewed 0 findings, green, his yes: mergeable.
-   The pilot archways → his (b) of 12-05 → Next 1.
+   The pilot archways → his (b) of 12-05 → **PR #202** (built; waiting on review, green and his yes).
 2. Stick walking: #191 MERGED; your next walk is the test.
 3. Hallway walls glitch → Next 2.
 4. Floors: match Egypt → Next 3.
@@ -70,8 +72,9 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- Nothing new from the VR loop. Once #201 is live: in the headset, walk into the golden arch in the entrance hall.
-- Not VR: his report that the whole site is too dark is recorded for the build loop with measurements and a plan in
-  `decisions-2026-12-05-carter-vr-201-archways-and-darkness.md`.
-- Chaining: see this run's reply for whether the call to start the next VR run went through; the hourly :11 schedule is the
-  backstop.
+- Nothing to decide yet from the VR loop. **#202** comes to him for a yes once it has passed its independent review and gone
+  green (the next VR run reviews it). Once #201 and #202 are live, in the headset: walk into the golden arch in the entrance
+  hall (#201); and from the Rotunda, hold the trigger and point at the arch to the Spine, then down the Spine at the Wing II
+  door sign (#202). At 33 m the landing ring is small: say if it is hard to see.
+- Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
+- Chaining: see this run's reply; the hourly :11 schedule is the backstop.
