@@ -143,3 +143,29 @@ author and year added. Not touched: `eras/07-high-medieval/ch29-maya-high-mediev
   days". Both cards now say this, not that equinoxes did not matter. Peabody: "Most of" the finds (Wikipedia, Sacred
   Cenote: "Much of Thompson's findings … at the Peabody"). De Anda studied the 2,500 bones "retrieved in the 1960s"
   (World Archaeology); he did not recover them.
+
+## Re-sourcing check for the barred source, 2026-12-05 (build loop; no page text changed)
+
+The "pyramid inside" card still credits the barred source (`REF.cas` in `docs/pilgrimage/sites/chichen-itza/site.js`),
+and `dims.js` comments name it for the pyramid's sizes, the sacbe and the cenote. A replacement was looked for;
+the house rule is that a stronger source never changes what a claim says, so where it disagrees the card waits for Carter.
+
+- A. Tejero-Andrade, D. L. Argote-Espino, G. Cifuentes-Nava, E. Hernández-Quintero, R. E. Chávez and A. García-Serrano,
+  "'Illuminating' the interior of Kukulkan's Pyramid, Chichén Itzá, Mexico, by means of a non-conventional ERT
+  geophysical survey", *Journal of Archaeological Science* 90 (2018), 1–11, https://doi.org/10.1016/j.jas.2017.12.006
+  (ScienceDirect page opened through a fetch tool's summary: abstract, introduction and snippets only; full text paywalled). Supports:
+  built over an earlier pyramid; excavations 1931–1936 (Erosa Peniche) found an almost intact temple; "By 1936" a chac
+  mool and "a red jaguar throne (Cirerol Sansores, 1936)"; "two older pyramids" within (the scans' earlier phase);
+  "four staircases with 91 steps each"; 9 bodies; outer pyramid "probably built between the years 900 and 1000/1100 CE";
+  "a large cavity partially filled with water beneath the pyramid (Chávez et al., 2015)".
+  **Differs from the card:** it dates the earlier phase "probably … between 800 and 900 CE" (card: 600–800, from the
+  barred page); gives no 1935 date for the chac mool; does not name cinnabar or jade on the throne; gives no size for
+  the cavity (card: about 25 × 35 m). Not applied: to Carter.
+- Britannica, "What's Inside the Pyramid at Chichén Itzá?", https://www.britannica.com/story/whats-inside-the-pyramid-at-chichen-itza :
+  NOT OPENED (fetch refused). Found through search results only.
+- R. E. Chávez-Segura et al., "Karst Detection Beneath the Pyramid of El Castillo, Chichen Itza, Mexico, by Non-Invasive
+  ERT-3D Methods", *Scientific Reports* 8 (2018), 15391, https://www.nature.com/articles/s41598-018-33888-9 :
+  NOT OPENED (fetch not permitted from the build environment). Citation seen only as a citing-article listing; the
+  likeliest source for the cavity's size, still to be read.
+- Still without a non-barred source: base 55.3 m, 24 m to the top platform, temple about 6 m; sacbe about 300 m
+  (Adams 1991); cenote about 60 m across and 27 m to the water (Cano 2002).
