@@ -16,7 +16,7 @@
    ========================================================================== */
 export const D = {};
 
-// ---- the mound: about 80 m across (sources give 76–85 m), about 12 m high, over about an acre
+// ---- the mound: about 80 m across (sources give 76–80 m), about 12 m high, over about an acre
 D.R = 40;               // kerb radius. SURVEY (World Heritage Ireland: "approximately 80m in diameter")
 D.H = 12;               // SURVEY (12 m: WorldHistory.org)
 D.wallH = 3.0;          // the reconstructed revetment wall above the kerb. APPROX
