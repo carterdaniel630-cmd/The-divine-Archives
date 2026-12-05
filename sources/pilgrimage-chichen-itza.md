@@ -169,3 +169,19 @@ the house rule is that a stronger source never changes what a claim says, so whe
   likeliest source for the cavity's size, still to be read.
 - Still without a non-barred source: base 55.3 m, 24 m to the top platform, temple about 6 m; sacbe about 300 m
   (Adams 1991); cenote about 60 m across and 27 m to the water (Cano 2002).
+
+## The "pyramid inside" card reworded, 2026-12-05 (Carter's ruling 3a)
+
+Carter, 2026-12-05 (`handoff/decisions-2026-12-05-carter-merge-four-newgrange-chichen.md` 3): reword the card to what the
+*Journal of Archaeological Science* 2018 paper says, flagged as a change. Done on `loop/chichen-inner-pyramid`:
+- The card now credits only Tejero-Andrade et al. 2018 (`REF.jas`); the barred-source credit (`REF.cas`) is gone from
+  `site.js`. Kept from the paper as logged above: built over an earlier pyramid; 1931–1936 excavations, temple almost intact;
+  by 1936 a chac mool and a red jaguar throne; outer pyramid probably 900–1000/1100 CE; earlier phase probably 800–900 CE;
+  an older phase within; a cavity partly filled with water beneath (the paper citing Chávez et al. 2015).
+- Dropped, and said so on the card ("Changed December 2026"): inner pyramid 600–800; 1935 for the chac mool; cinnabar and
+  jade on the throne; the cavity's size of about 25 × 35 m.
+- **Read limitation:** the paper is paywalled. Every point above rests on the 2026-12-05 builder's reading of the
+  ScienceDirect page through a fetch tool's summary (abstract, introduction, snippets). This session's own attempts to
+  open it (the DOI, its Elsevier redirect and the ScienceDirect page) all failed, so the reviewer must re-read it.
+- Still naming the barred source: `dims.js` comments for the pyramid's sizes (55.3 m base, 24 m, temple 6 m), the
+  azimuth note, the sacbe (Adams 1991) and the cenote (Cano 2002). B020 register.
