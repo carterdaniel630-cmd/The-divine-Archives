@@ -9,6 +9,8 @@
 // drifts on after letting go), in the direction the head faces, level (no roll or pitch, §a.5), stopped by walls as
 // walking is; the vignette is on for the whole glide (§b.7: "any artificial motion"; the interaction spec's 1.2 m/s
 // line is inside that). The right stick still snap-turns; teleport works as before.
+// Pointing the teleport at an archway of the pilot rooms (the opening or the door sign over it) lands the visitor just
+// inside it, however far it is (Carter's (b), 2026-12-05; xr-arches.js); the dip to dark is the same.
 //
 // Everything moves the RIG (xr.js), never the camera: the headset owns the camera's pose inside the rig.
 // One hand is enough (Comfort §d.16): either controller's trigger aims and either stick turns.
@@ -43,8 +45,10 @@ function canvasTexture(w, h, draw) {
 // onPanel(ctrl): does that hand point at a panel it can press (the posture or walking plaque, an open reading)? A press
 // that starts on one is always a press, however long the trigger is held: it never turns into a teleport arc (Carter's
 // headset walk, 2026-11-22, item 2: a natural, unhurried press on the walking plaque passed HOLD and aimed instead).
-export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap, onPanel }) {
-  const dbg = { fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
+// pickArch(origin, dir): while aiming, does the controller's straight ray point at an archway (xr-arches.js)? Returns where
+// to land, just inside it ({ x, z, id }), or null for the ordinary arc. The archway's own reach replaces RANGE.
+export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap, onPanel, pickArch }) {
+  const dbg = { arch: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
 
   // ---- controllers: target-ray and grip spaces live in the rig, so they move with it
   const hands = [0, 1].map((i) => {
@@ -116,8 +120,9 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
   function stopAim(release) {
     const h = aim; aim = null; arc.visible = false; marker.visible = false; dbg.aiming = false;
     if (!h) return;
-    if (release && valid) { fade = { t: 0, moved: false, to: target.clone() }; vx = vz = 0; }
+    if (release && valid) { fade = { t: 0, moved: false, to: target.clone(), arch: dbg.arch }; vx = vz = 0; }
     else if (release) dbg.cancelled++;   // an invalid release cancels silently
+    dbg.arch = null;
   }
 
   function headPos() { camera.getWorldPosition(head); return head; }
@@ -128,11 +133,18 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     h.ctrl.getWorldPosition(p0);
     h.ctrl.getWorldDirection(dir).negate();      // the target ray points down the controller's -Z
     // where a stone thrown along the ray would land on the floor, then held to RANGE
-    const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
-    target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
-    const hp = headPos(), dx = target.x - hp.x, dz = target.z - hp.z, d = Math.hypot(dx, dz);
-    if (d > MOVE.RANGE) target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE);
-    valid = !!canStand(target.x, target.z, hp.x, hp.z);
+    // pointing at an archway (Carter's (b), 2026-12-05): land just inside it, however far; otherwise the ordinary arc
+    const ar = pickArch ? pickArch(p0, dir) : null;
+    dbg.arch = ar ? ar.id : null;
+    let hp, d;
+    if (ar) { target.set(ar.x, floorY, ar.z); hp = headPos(); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = true; }
+    else {
+      const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
+      target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
+      hp = headPos(); const dx = target.x - hp.x, dz = target.z - hp.z; d = Math.hypot(dx, dz);
+      if (d > MOVE.RANGE) target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE);
+      valid = !!canStand(target.x, target.z, hp.x, hp.z);
+    }
     ctl.copy(p0).addScaledVector(dir, Math.max(0.3, p0.distanceTo(target) * 0.5));
     bez.v0.copy(p0); bez.v1.copy(ctl); bez.v2.copy(target);
     const a = arcGeo.attributes.position;
@@ -209,7 +221,7 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
       else if (!fade.moved && fade.t >= MOVE.FADE_OUT) {
         const hp = headPos();
         rig.position.x += fade.to.x - hp.x; rig.position.z += fade.to.z - hp.z; rig.updateMatrixWorld(true);
-        fade.moved = true; dbg.teleports++;
+        fade.moved = true; dbg.teleports++; if (fade.arch) dbg.archJumps++;
         if (onMoved) onMoved();
       }
       const o = fade.t < MOVE.FADE_OUT ? fade.t / MOVE.FADE_OUT : Math.max(0, 1 - (fade.t - MOVE.FADE_OUT) / MOVE.FADE_IN);

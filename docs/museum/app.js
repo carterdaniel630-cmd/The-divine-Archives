@@ -30,7 +30,8 @@ import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
 import { createXR, probeXR, XRProbe } from "./xr.js?v=1";
-import { createXRMove } from "./xr-move.js?v=5";
+import { createXRMove } from "./xr-move.js?v=7";
+import { createArches, ARCH } from "./xr-arches.js?v=1";
 import { createXRHeight } from "./xr-height.js?v=2";
 import { createXRWalk } from "./xr-walk.js?v=2";
 import { createStyle, styleOf } from "./style.js?v=16";
@@ -437,6 +438,12 @@ function build() {
   PG.rect("passage", "hall", -2, 2, ROT.cz + ROT.r, HALL.z0);
   PG.door("hall", "passage", -2, HALL.z0, 2, HALL.z0);
   PG.door("passage", "rotunda", -2, ROT.cz + ROT.r, 2, ROT.cz + ROT.r);
+  // the pilot's archways for teleporting at in the headset (xr-arches.js; Carter's (b), 2026-12-05). The Rotunda's two
+  // arches are the wall's gaps (segments within asin(2.1 / r) of due north and south: |x| < 1.566), checked at their
+  // passage and Spine lines; the wing door and room doors take the door sign over them as well
+  const AR = S.arches = createArches(), ROT_GAP = 1.5;
+  AR.add("rotunda-south", "the Rotunda's entrance arch", -ROT_GAP, ROT.cz + ROT.r, ROT_GAP, ROT.cz + ROT.r, 4.2);
+  AR.add("rotunda-north", "the Rotunda's arch to the Spine", -ROT_GAP, SPINE_Z0, ROT_GAP, SPINE_Z0, WING_DOOR_H);
   lamp(0, 5.6, 7, 1.3); lamp(-6, 4.5, 3); lamp(6, 4.5, 3);
   for (const x of [-5, 5]) for (const zc of [4, 10]) zh.trim.push(new THREE.CylinderGeometry(0.42, 0.5, HALL.h, 12).translate(x, HALL.h / 2, zc));
   for (const x of [-5, 5]) for (const zc of [4, 10]) addBox(x, zc, 0.5);
@@ -511,6 +518,9 @@ function build() {
     region("wing-" + e.slug, "Wing " + e.num + " · " + e.name, xa, xb, zk - COR_W / 2, zk + COR_W / 2, { era: e.slug });
     PG.rect("cor:" + e.slug, e.slug, cx0, cx1, zk - COR_W / 2, zk + COR_W / 2);
     PG.door("spine", "cor:" + e.slug, xa, zk - WING_DOOR / 2, xa, zk + WING_DOOR / 2);
+    // the VR pilot's wing (the one holding ch02 and ch03): its door off the Spine, sign over it included (top 5.33 m)
+    const pilotWing = ids.some((id) => XR_PILOT_ROOMS.has(id));
+    if (pilotWing) S.arches.add("wing-" + e.slug, "the Wing " + e.num + " door", xa, zk - WING_DOOR / 2, xa, zk + WING_DOOR / 2, WING_DOOR_H + 0.75 + 0.38);
     const gapsN = [], gapsS = [];
     ids.forEach((id, i) => {
       const j = Math.floor(i / 2), north = i % 2 === 0;
@@ -533,6 +543,7 @@ function build() {
       region("room-" + id, r.title, x0, x1, ez, bz, { room: id, era: e.slug });
       PG.rect(id, e.slug, x0, x1, rz0, rz1);
       PG.door(id, "cor:" + e.slug, cx - 1.75, ez, cx + 1.75, ez);   // as wide as the door sign over it (3.4 m), not only the 2.6 m door
+      if (pilotWing && XR_PILOT_ROOMS.has(id)) S.arches.add("room-" + id, "the " + id + " door", cx - 1.7, ez, cx + 1.7, ez, DOOR_H + 0.6 + 0.31);
       if (roomStyle && roomStyle.fittings) decorate(zw, id, { W, f, hole: roomHole, twoRows: Math.ceil((r.homeFigs || []).length / 2) > 6, box: new THREE.Box3(new THREE.Vector3(x0, 0, rz0), new THREE.Vector3(x1, ROOM_H, rz1)) });
       else lamp(cx, 4.4, (ez + bz) / 2, 1);
     });
@@ -1715,6 +1726,27 @@ function xrCanStand(x, z, fx, fz) {
   if (Math.hypot(p.x - x, p.z - z) > 0.01) return false;
   return !wallBetween(fx, fz, x, z);
 }
+// pointing the teleport at a pilot archway (xr-arches.js): where to land, just inside it, or null for the ordinary arc.
+// The archway must be in plain view (none of the building's walls between the hand and where the ray meets it: a low
+// case or the star projector does not hide a door 4 m tall) and the landing must be a spot the visitor could walk to from
+// the near side of the opening (no wall, no exhibit in the way)
+function xrPickArch(o, d) {
+  const h = S.arches && S.arches.hit(o, d, ARCH.REACH); if (!h) return null;
+  const P = S.arches.places(h);
+  if (buildingWallBetween(o.x, o.z, P.seen.x, P.seen.z)) return null;
+  if (!xrCanStand(P.to.x, P.to.z, P.from.x, P.from.z)) return null;
+  return { x: P.to.x, z: P.to.z, id: h.arch.id };
+}
+function buildingWallBetween(ax, az, bx, bz) {
+  const rx = bx - ax, rz = bz - az;
+  for (const g of WALLS) {
+    const sx = g[2] - g[0], sz = g[3] - g[1], den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) continue;
+    const qx = g[0] - ax, qz = g[1] - az, t = (qx * sz - qz * sx) / den, u = (qx * rz - qz * rx) / den;
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return true;
+  }
+  return false;
+}
 function wallBetween(ax, az, bx, bz) {
   const x0 = Math.floor(Math.min(ax, bx) / CELL) - 1, x1 = Math.floor(Math.max(ax, bx) / CELL) + 1;
   const z0 = Math.floor(Math.min(az, bz) / CELL) - 1, z1 = Math.floor(Math.max(az, bz) / CELL) + 1;
@@ -1822,7 +1854,7 @@ function initXR() {
     },
     onMessage: xrNote
   });
-  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, onMoved: () => { xrFollow(); manageZones(); locate(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
+  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
     onPanel: (ctrl) => S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false) });
   S.xrHeight = createXRHeight({
     camera, rig: S.xr.rig, scene, floorY: 0, standEye: EYE, seatedEye: 1.2,
@@ -1957,6 +1989,9 @@ window.__MU = {
   xrExhibits: () => S.exhibits.filter((e) => xrPilot(e)).map((e) => ({ id: e.data.id || null, type: e.data.type, zone: e.zone, room: xrRoomOf(e), held: xrHeld(e.data), c: e.center.toArray() })),
   xrReading: (i) => { const e = S.exhibits.filter((x) => xrPilot(x))[i]; const r = e && xrReading(e); return r ? { id: e.data.id || null, type: e.data.type, held: r.held, blocks: r.blocks, note: r.note || null, flat: e.data.type === "directory" ? null : cardHTML(e.data) } : null; },
   xrCanStand: (x, z, fx, fz) => xrCanStand(x, z, fx, fz),
+  xrArches: () => S.arches ? S.arches.list() : [],
+  // checks only: put the visitor in the headset at (x, z) facing yaw, as a teleport and a turn would (no dip)
+  xrPlace: (x, z, yaw) => { const r = S.xr.rig; r.rotation.y = yaw; r.updateMatrixWorld(true); camera.getWorldPosition(xrTmp); r.position.x += x - xrTmp.x; r.position.z += z - xrTmp.z; r.updateMatrixWorld(true); xrFollow(); manageZones(); locate(); S.dirty = true; },
   // one area's ground (world.js): raised to the floor or under glass, its height range sampled on a 0.2 m grid,
   // the water level, and where its creatures stand (ground-check.js)
   ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0;

@@ -18,6 +18,10 @@
 //     between; paging and closing (tap the plaque, tap at nothing, B, walking away); a held press aims a teleport and
 //     never opens a reading; seated re-anchors its height; pending elements outside Egypt are veiled; outside the pilot
 //     rooms nothing opens; the flat card still opens the same way.
+// 10. the golden Pilgrimage arch: walking or teleporting into it leaves VR and opens the site flat;
+// 11. teleporting at an archway (xr-arches.js): the pilot's five arches, both ways, the door signs included, land the
+//     visitor just inside with the dip; the floor arc, the wall beside an arch, a door outside the pilot and an arch
+//     behind a wall are unchanged.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
 // device), which a build session cannot wear.
@@ -760,6 +764,101 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
       await ctx.close();
     }
+  }
+
+  console.log("11. teleporting at an archway in the headset: the pilot's arches carry the visitor just inside (Carter's (b), 2026-12-05)");
+  {
+    const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+    const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+    const M = () => page.evaluate(() => window.__MU.xrMove());
+    const arches = await page.evaluate(() => window.__MU.xrArches());
+    const A = Object.fromEntries(arches.map((a) => [a.id, a]));
+    check(arches.length === 5 && ["rotunda-south", "rotunda-north", "wing-02-bronze-age", "room-ch02", "room-ch03"].every((k) => A[k]), `five pilot archways, no others: ${arches.map((a) => a.id).join(", ")}`);
+    let inVR = false;
+    // stand at (x, z) facing yaw, in the headset (entering once; later moves place the rig directly)
+    const standAt = async (x, z, yaw) => {
+      if (!inVR) {
+        // entered facing away, so the posture plaque (placed in front of the visitor on entering) is not in the aim's way
+        await page.evaluate(([x, z, yaw]) => { window.__MU.place(x, z, yaw + Math.PI, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.source.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; }, [x, z, yaw]);
+        await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+        await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 1, null, { timeout: 30000 });
+        inVR = true; await frames(3);
+      }
+      {
+        await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [x, z, yaw]); await frames(3); }
+    };
+    // point the right controller's straight ray at a world point (x, y, z)
+    const pointAt = (x, y, z) => page.evaluate(([x, y, z]) => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+      const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c, dx = x - wx, dz = z - wz;
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c; k.yaw = Math.atan2(-lx, -lz); k.pitch = Math.atan2(y - wy, Math.hypot(dx, dz));
+    }, [x, y, z]);
+    const aim = async () => { await page.evaluate(() => window.__fx.press("selectstart")); await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 }); await frames(2); return M(); };
+    const release = async (n) => { await page.evaluate(() => window.__fx.press("selectend")); await page.waitForFunction((n) => window.__MU.xrMove().teleports === n && window.__MU.xrMove().fade === 0, n, { timeout: 20000 }); await frames(2); return page.evaluate(() => ({ s: window.__MU.state(), m: window.__MU.xrMove() })); };
+    const cancel = async () => { await page.evaluate(() => window.__fx.press("selectend")); await frames(3); };
+    const mid = (a) => [(a.ax + a.bx) / 2, (a.az + a.bz) / 2];
+    // landing just inside: 1.2 m past the opening's middle, on the far side
+    const inside = (a, fx, fz) => { const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L, s = Math.sign((fx - mx) * nx + (fz - mz) * nz); return [mx - s * nx * 1.2, mz - s * nz * 1.2]; };
+    let n = 0, jumps = 0;
+    const calls = [];
+    // the walk Carter takes (hall passage → Rotunda → Spine → Wing II → ch02, back out, → ch03, and home), each leg a
+    // teleport at the archway from well back (beyond the ordinary 8 m where the room allows)
+    const legs = [
+      ["from the entrance hall to the Rotunda", 0, 10, "rotunda-south", 2.0, "rotunda"],
+      ["across the Rotunda to the Spine", 0, -6, "rotunda-north", 2.0, "spine"],
+      ["down the Spine to the Wing II door (about 33 m)", 0, -27.5, "wing-02-bronze-age", 4.6, "02-bronze-age"],
+      ["along the corridor into ch02 Egypt", 5.2, -60, "room-ch02", 3.9, "02-bronze-age"],
+      ["back out of ch02 into the corridor", null, null, "room-ch02", 3.9, "02-bronze-age"],
+      ["into ch03 Mesopotamia", null, null, "room-ch03", 3.9, "02-bronze-age"],
+      ["back out of ch03", null, null, "room-ch03", 3.9, "02-bronze-age"],
+      ["from the corridor back to the Spine", 12, -60, "wing-02-bronze-age", 2.0, "spine"],
+      ["up the Spine back to the Rotunda (about 33 m)", null, null, "rotunda-north", 2.0, "rotunda"],
+      ["from the Rotunda back to the entrance passage", 3, -12, "rotunda-south", 2.0, "hall"]
+    ];
+    for (const [what, x, z, id, y, zoneWant] of legs) {
+      const a = A[id], [mx, mz] = mid(a);
+      if (x != null) { const yaw = Math.atan2(-(mx - x), -(mz - z)); await standAt(x, z, yaw); }
+      else { const s = await page.evaluate(() => window.__MU.state()); await standAt(s.x, s.z, Math.atan2(-(mx - s.x), -(mz - s.z))); }
+      const from = await page.evaluate(() => window.__MU.state());
+      // the door sign over a door counts too: the legs into the wing and the rooms aim at the sign (above the 4.2 m and
+      // 3.3 m openings), the rest at the opening
+      await pointAt(mx, y, mz);
+      const m = await aim();
+      const want = inside(a, from.x, from.z);
+      const far = Math.hypot(want[0] - from.x, want[1] - from.z);
+      const ok = m.valid && m.arch === id && Math.hypot(m.marker[0] - want[0], m.marker[1] - want[1]) < 0.02;
+      const r = await release(++n);
+      jumps++;
+      check(ok && Math.hypot(r.s.x - want[0], r.s.z - want[1]) < 0.05 && r.m.archJumps === jumps && r.m.fadePeak >= 0.45 && r.m.vignettePeak === 0,
+        `${what}: aiming at ${id} (${far.toFixed(1)} m) lands just inside at (${r.s.x.toFixed(2)}, ${r.s.z.toFixed(2)}), with the dip, no vignette${ok ? "" : ` [aim ${JSON.stringify({ v: m.valid, a: m.arch, mk: m.marker })}]`}`);
+    }
+    // the ordinary teleport is unchanged next to an archway: aimed at the floor in front of it, the arc lands on the floor
+    await standAt(0, -6, 0);
+    await page.evaluate(() => { window.__fx.ctrl.yaw = 0; window.__fx.ctrl.pitch = -0.5; });
+    let m = await aim();
+    check(m.arch === null && m.valid && Math.hypot(m.marker[0] - 0, m.marker[1] + 6) <= 8.01, `aimed at the floor toward the north arch: the ordinary arc (${m.marker}), no archway jump`);
+    await cancel();
+    // the wall beside an archway is not the archway
+    await pointAt(3.5, 2.0, -25.4);
+    m = await aim();
+    check(m.arch === null, `aimed at the Rotunda wall beside the north arch: no archway (${m.arch})`);
+    await cancel();
+    // a door outside the pilot (Wing I's, across the Spine) does nothing special
+    await standAt(0, -40, Math.PI / 2);
+    await pointAt(-4, 2.0, -44);
+    m = await aim();
+    check(m.arch === null, `aimed at the Wing I door (outside the pilot): no archway jump (${m.arch})`);
+    await cancel();
+    // an archway behind a wall is not picked: from inside ch02, aiming at ch03's door through the side wall
+    const c2 = mid(A["room-ch02"]), c3 = mid(A["room-ch03"]);
+    await standAt(c2[0] + 3, c2[1] - 4, 0);
+    await pointAt(c3[0], 2.0, c3[1]);
+    m = await aim();
+    check(m.arch !== "room-ch03", `from inside ch02, ch03's door behind the wall is not picked (${m.arch})`);
+    await cancel();
+    check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+    await page.evaluate(() => window.__MU.xrExit());
+    await ctx.close();
   }
 
   await b.close(); srv.close();
