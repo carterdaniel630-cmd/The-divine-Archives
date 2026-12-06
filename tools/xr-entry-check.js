@@ -815,7 +815,9 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     }, [x, y, z]);
     const aim = async () => { await page.evaluate(() => window.__fx.press("selectstart")); await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 }); await frames(2); return M(); };
     const release = async (n) => { await page.evaluate(() => window.__fx.press("selectend")); await page.waitForFunction((n) => window.__MU.xrMove().teleports === n && window.__MU.xrMove().fade === 0, n, { timeout: 20000 }); await frames(2); return page.evaluate(() => ({ s: window.__MU.state(), m: window.__MU.xrMove() })); };
-    const cancel = async () => { await page.evaluate(() => window.__fx.press("selectend")); await frames(3); };
+    // ends the aim by letting go of the trigger. Not a cancel: a valid aim completes its teleport, so a check after it must
+    // place the visitor itself (standAt) rather than lean on where this leaves them (the second delta review of PR #202)
+    const endAim = async () => { await page.evaluate(() => window.__fx.press("selectend")); await frames(3); };
     const mid = (a) => [(a.ax + a.bx) / 2, (a.az + a.bz) / 2];
     // landing just inside: 1.2 m past the opening's middle, on the far side
     const inside = (a, fx, fz) => { const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L, s = Math.sign((fx - mx) * nx + (fz - mz) * nz); return [mx - s * nx * 1.2, mz - s * nz * 1.2]; };
@@ -857,7 +859,7 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     await page.evaluate(() => { window.__fx.ctrl.yaw = 0; window.__fx.ctrl.pitch = -0.5; });
     let m = await aim();
     check(m.arch === null && m.valid && Math.hypot(m.marker[0] - 0, m.marker[1] + 6) <= 8.01, `aimed at the floor toward the north arch: the ordinary arc (${m.marker}), no archway jump`);
-    await cancel();
+    await endAim();
     // aimed at the floor a few metres PAST a near archway (within the ordinary 8 m), the ordinary arc applies: the marker is
     // where the ordinary teleport's arc lands, not 1.2 m inside (the review of PR #202, Finding 1, and its probes)
     const arcLanding = () => page.evaluate(() => {
@@ -882,7 +884,7 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       const want = await arcLanding();
       check(m.arch === null && m.valid && Math.hypot(m.marker[0] - want[0], m.marker[1] - want[1]) < 0.05,
         `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m from the hand): the ordinary arc lands at (${m.marker}), as the arc says (${want.map((v) => v.toFixed(3))}), no jump (${m.arch})`);
-      await cancel();
+      await endAim();
     }
     // the boundary is the ordinary teleport's 8 m: aimed at the floor 12 m away through the same arch from 4 m back, the
     // straight ray is beyond the ordinary reach and the archway lands farther than the arc would, so the shortcut applies
@@ -895,7 +897,7 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       const hd = await page.evaluate(() => window.__MU.state()), land = Math.hypot(m.marker[0] - hd.x, m.marker[1] - hd.z);
       check(m.arch === "rotunda-north" && m.valid && m.floorReach > 8 && m.arcLand != null && land > m.arcLand,
         `4 m before the north arch, aimed at the floor 12 m away through it (floor ${m.floorReach} m, beyond the ordinary 8 m): the archway shortcut (${m.arch}), landing ${land.toFixed(2)} m, farther than the arc's ${m.arcLand} m`);
-      await cancel();
+      await endAim();
     }
     // close to an arch, a low far aim through it never lands shorter than the ordinary teleport would (the delta review of
     // PR #202, Finding 1: 0.6 m before the north arch it had landed 1.80 m against the arc's 3.29 m; 1.0 m before the Wing II
@@ -909,26 +911,31 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       const hd = await page.evaluate(() => window.__MU.state()), land = Math.hypot(m.marker[0] - hd.x, m.marker[1] - hd.z);
       check(m.valid && m.floorReach > 8 && m.arcLand != null && land >= m.arcLand - 0.01,
         `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m): lands ${land.toFixed(2)} m away, no shorter than the ordinary arc's ${m.arcLand} m (${m.arch || "ordinary arc"})`);
-      await cancel();
+      await endAim();
     }
-    // the wall beside an archway is not the archway
-    await pointAt(3.5, 2.0, -25.4);
-    m = await aim();
-    check(m.arch === null, `aimed at the Rotunda wall beside the north arch: no archway (${m.arch})`);
-    await cancel();
+    // the wall beside an archway is not the archway: standing on the Spine just past the Rotunda's north arch, pointing at the
+    // wall 3.5 m either side of the opening finds no archway, and pointing at the opening from the same spot finds the arch
+    for (const [wx, what] of [[3.5, "east of"], [-3.5, "west of"], [0, null]]) {
+      await standAt(0, -27.2, Math.atan2(-(wx - 0), -(-25.4 + 27.2)));
+      await pointAt(wx, 2.0, -25.4);
+      m = await aim();
+      if (what) check(m.arch === null, `on the Spine beside the north arch, aimed at the Rotunda wall 3.5 m ${what} the opening: no archway (${m.arch})`);
+      else check(m.arch === "rotunda-north", `on the Spine beside the north arch, aimed at the opening from the same spot: the arch (${m.arch})`);
+      await endAim();
+    }
     // a door outside the pilot (Wing I's, across the Spine) does nothing special
     await standAt(0, -40, Math.PI / 2);
     await pointAt(-4, 2.0, -44);
     m = await aim();
     check(m.arch === null, `aimed at the Wing I door (outside the pilot): no archway jump (${m.arch})`);
-    await cancel();
+    await endAim();
     // an archway behind a wall is not picked: from inside ch02, aiming at ch03's door through the side wall
     const c2 = mid(A["room-ch02"]), c3 = mid(A["room-ch03"]);
     await standAt(c2[0] + 3, c2[1] - 4, 0);
     await pointAt(c3[0], 2.0, c3[1]);
     m = await aim();
     check(m.arch !== "room-ch03", `from inside ch02, ch03's door behind the wall is not picked (${m.arch})`);
-    await cancel();
+    await endAim();
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await page.evaluate(() => window.__MU.xrExit());
     await ctx.close();
