@@ -77,7 +77,7 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
   trigger and point at the arch to the Spine, then down the Spine at the Wing II door sign; say if the small landing ring at
   33 m is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- **#209 (hallway walls): ready for your yes.** Reviewed, 0 findings, all checks green. It goes live right after #202. Then in the
+- **#209 (hallway walls): Carter said yes** (2026-12-06 ~14:00, `decisions-2026-12-06-carter-yes-merge-209.md`); #202 is on `main` and #209 fast-forwards from it with no re-sync; the build loop merges it. Was: ready for your yes. Reviewed, 0 findings, all checks green. It goes live right after #202. Then in the
   headset: walk the Wing II corridor end to end and in and out of ch02/ch03; say if walls or floor still flare, darken or
   shimmer, and whether the soft half-second dim as a light moves to the next lamp feels fine.
 - **Floors (new question):** Egypt's ground-at-your-feet covers the pilot rooms (Mesopotamia's water share being fixed in #210). Carry it to the Spine and the entrance
