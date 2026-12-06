@@ -1,0 +1,54 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--bg:#140d07;--panel:#1d150d;--ink:#cdbb96;--dim:#9c8a6a;--gold:#c79a54;--gold2:#e7c680;--line:#3a2c1b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,serif}
+header{padding:14px 16px 8px;border-bottom:1px solid var(--line)}
+.brand{letter-spacing:.32em;font-size:13px;color:var(--gold2)}
+h1{font-weight:normal;font-size:24px;margin:10px 0 2px;color:var(--gold2)}
+.sub{font-size:13px;color:var(--dim);margin:0 0 10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:var(--dim)}
+.chip.on{border-color:var(--gold);color:var(--gold2);background:#2a1e10}
+.search{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--dim);background:var(--panel)}
+svg{display:block}
+.card{position:absolute;left:12px;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--gold);border-radius:14px;padding:14px 16px;box-shadow:0 -6px 30px #0008}
+.card .k{font-size:11px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.card h2{font-weight:normal;margin:4px 0 6px;font-size:20px;color:var(--gold2)}
+.card p{margin:0 0 10px;font-size:13px;line-height:1.45}
+.row{display:flex;gap:8px}.btn{flex:1;text-align:center;border:1px solid var(--gold);border-radius:10px;padding:10px;font-size:13px;color:var(--gold2)}
+.btn.s{border-color:var(--line);color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;padding:6px 16px;font-size:11px;color:var(--dim)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.wrap{position:relative}.tag{position:absolute;top:8px;right:12px;font-size:10px;color:#7d6b4f;letter-spacing:.15em}
+</style></head><body>
+<header><div class="brand">THE DIVINE ARCHIVES</div><h1>Explore the web</h1>
+<p class="sub">Every chapter, and what it points to. Tap a light to follow its threads.</p>
+<div class="chips"><span class="chip on">Chapters</span><span class="chip">Gods &amp; figures</span><span class="chip">Vault objects</span><span class="chip">Pilgrimage sites</span></div>
+<div class="search">Find a tradition, god or object…</div></header>
+<div class="legend" id="lg"></div>
+<div class="wrap"><span class="tag">MOCK-UP · REAL LINKS</span><svg id="g" width="390" height="560"></svg><div class="card" id="card" style="display:none"></div></div>
+<script>
+const G=window.G, W=390,H=560, focus=new URLSearchParams(location.search).get('focus');
+const col=["#8a7a5a","#d0a35a","#b5713f","#c9b46a","#8fa36a","#6f9aa8","#9c7fb4","#b8687a","#7d8fc4"];
+const eraIx={};G.eras.forEach((e,i)=>eraIx[e.slug]=i);
+document.getElementById('lg').innerHTML=G.eras.map((e,i)=>`<span><i style="background:${col[i]}"></i>${e.name.replace(/^The /,'')}</span>`).join('')+'<span><i style="background:#e7c680"></i>Themes</span>';
+const N=G.nodes.map((n,i)=>({...n,x:W/2+Math.cos(i*2.4)*140*Math.sqrt(i/84),y:H/2+Math.sin(i*2.4)*200*Math.sqrt(i/84),vx:0,vy:0,deg:0}));
+const byId={};N.forEach(n=>byId[n.id]=n);const L=G.links.map(([a,b])=>({s:byId[a],t:byId[b]}));L.forEach(l=>{l.s.deg++;l.t.deg++});
+for(let it=0;it<600;it++){const a=1-it/600;
+ for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const p=N[i],q=N[j];let dx=q.x-p.x,dy=q.y-p.y,d2=Math.max(dx*dx+dy*dy,64);const f=Math.min(70/d2,1.2)*a;dx*=f;dy*=f;p.vx-=dx;p.vy-=dy;q.vx+=dx;q.vy+=dy}
+ for(const l of L){let dx=l.t.x-l.s.x,dy=l.t.y-l.s.y,d=Math.sqrt(dx*dx+dy*dy)||1,f=(d-30)*.006*a;dx=dx/d*f;dy=dy/d*f;l.s.vx+=dx;l.s.vy+=dy;l.t.vx-=dx;l.t.vy-=dy}
+ for(const n of N){n.vx+=(W/2-n.x)*.03;n.vy+=(H/2-n.y)*.018;n.vx=Math.max(-6,Math.min(6,n.vx));n.vy=Math.max(-6,Math.min(6,n.vy));n.x+=n.vx;n.y+=n.vy;n.vx*=.5;n.vy*=.5;n.x=Math.max(16,Math.min(W-16,n.x));n.y=Math.max(16,Math.min(H-16,n.y))}}
+{const xs=N.map(n=>n.x),ys=N.map(n=>n.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);N.forEach(n=>{n.x=24+(n.x-x0)/(x1-x0||1)*(W-48);n.y=24+(n.y-y0)/(y1-y0||1)*(H-48)})}
+const F=focus&&byId[focus], nb=new Set();if(F){L.forEach(l=>{if(l.s===F)nb.add(l.t);if(l.t===F)nb.add(l.s)});
+ const cx=W/2,cy=H*0.34,R=118;F.x=cx;F.y=cy;[...nb].forEach((n,i,arr)=>{const t=-Math.PI/2+i/arr.length*2*Math.PI;n.x=cx+Math.cos(t)*R;n.y=cy+Math.sin(t)*R*1.15;n.ang=t});
+ N.filter(n=>n!==F&&!nb.has(n)).forEach((n,i)=>{const t=i*2.4;n.x=cx+Math.cos(t)*(R+40+ (i%3)*14);n.y=cy+Math.sin(t)*(R+40+(i%3)*14)*1.15});}
+const c=n=>eraIx[n.era]!=null?col[eraIx[n.era]]:'#e7c680';
+let s='';for(const l of L){const on=F&&(l.s===F||l.t===F);s+=`<line x1="${l.s.x}" y1="${l.s.y}" x2="${l.t.x}" y2="${l.t.y}" stroke="${on?'#e7c680':'#5a4428'}" stroke-opacity="${F?(on?.9:.12):.45}" stroke-width="${on?1.4:.7}"/>`}
+for(const n of N){const on=!F||n===F||nb.has(n);const r=n===F?11:3+Math.sqrt(n.deg)*1.3;
+ s+=`<circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${c(n)}" fill-opacity="${on?1:.18}" ${n===F?'stroke="#fff3d0" stroke-width="2"':''}/>`;
+ if(F&&on&&n!==F){const left=Math.cos(n.ang)<0;const tt=n.t.length>16?n.t.slice(0,15)+'…':n.t;s+=`<text x="${n.x+(left?-(r+3):r+3)}" y="${n.y+3}" text-anchor="${left?'end':'start'}" font-size="9" fill="#cdbb96">${tt}</text>`}
+ if(!F&&n.deg>=16)s+=`<text x="${n.x+r+3}" y="${n.y+4}" font-size="10" fill="#cdbb96" fill-opacity=".85">${n.t}</text>`}
+document.getElementById('g').innerHTML=s;
+if(F){s+=`<text x="${F.x}" y="${F.y-16}" text-anchor="middle" font-size="12" fill="#e7c680">${F.t}</text>`;document.getElementById('g').innerHTML=s;const cd=document.getElementById('card');cd.style.display='block';
+ cd.innerHTML=`<div class="k">Comparative theme · ${F.id}</div><h2>${F.t}</h2><p>Linked to <b>${nb.size} chapters</b> in the archive's text${F.id==='ch49'?', plus 10 Pantheon figures and 13 Vault objects (shown with their switches on)':''}.</p><div class="row"><span class="btn">Open the chapter</span><span class="btn s">Follow a thread</span></div>`}
+</script></body></html>
