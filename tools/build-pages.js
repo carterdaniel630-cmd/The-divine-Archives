@@ -34,7 +34,7 @@ const SEO = require("./seo");
 
 const ROOT = path.join(__dirname, "..");
 const DOCS = path.join(ROOT, "docs");
-const SITE = "https://getconexto.com";
+const SITE = "https://www.getconexto.com";
 
 // --- load the browser authoring files in a window-shim sandbox ------------
 const noopNode = { textContent: "", appendChild() {}, setAttribute() {} };
