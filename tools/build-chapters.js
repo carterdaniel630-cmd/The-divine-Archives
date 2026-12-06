@@ -122,8 +122,8 @@ function figuresFor(ch) {
   const figs = PANTHEON.figures.filter((f) => f.ch.indexOf(ch.id) !== -1).sort((a, b) => a.n.localeCompare(b.n));
   if (!figs.length || !PANTHEON_ART) return "";
   return '\n      <div class="pantheon-links" id="figures">' +
-    '<p class="eyebrow center">In the Pantheon &middot; figures in this chapter</p>' +
-    '<p class="tiny center" style="margin:-.3rem 0 1rem">Gods, spirits and mythic figures discussed here, each with an entry in <a href="../pantheon.html">the Pantheon</a>. Their emblems are interpretive drawings of traditional attributes.</p>' +
+    '<p class="eyebrow center">In the Pantheon &middot; connected figures</p>' +
+    '<p class="tiny center" style="margin:-.3rem 0 1rem">Gods, spirits and mythic figures connected with this chapter, each with an entry in <a href="../pantheon.html">the Pantheon</a>. Their emblems are interpretive drawings of traditional attributes.</p>' +
     '<div class="pl-list">\n' + figs.map((f) => {
       const tr = PANTHEON.traditions[f.t] || { color: "#c79a54" };
       return '        <a class="pl-item" href="../pantheon.html#' + f.id + '" style="--acc:' + tr.color + '"><span class="pl-art">' + PANTHEON_ART.svg(f, tr.color, "ch" + ch.id + f.id) + "</span>" +

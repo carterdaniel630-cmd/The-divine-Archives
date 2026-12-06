@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2037,
+ "count": 2041,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -7673,6 +7673,15 @@
    "from": "sources/ch07-pre-exilic-israel.md"
   },
   {
+   "id": "source:en-wikipedia-org/b372f3a087",
+   "type": "source",
+   "label": "https://en.wikipedia.org/wiki/Humanity_Declaration",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:en-wikipedia-org/b3ef7a8c17",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Lion-man",
@@ -9798,6 +9807,15 @@
    "from": "sources/ch61-aboriginal-australian-dreaming.md"
   },
   {
+   "id": "source:hekint-org/3737b40c92",
+   "type": "source",
+   "label": "https://hekint.org/2024/06/24/touching-for-the-kings-evil/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:hellenicfaith-com/7f1e63c812",
    "type": "source",
    "label": "https://hellenicfaith.com/do-ut-des/",
@@ -11062,6 +11080,15 @@
     "chapter:ch51"
    ],
    "from": "sources/ch51-sacrifice.md"
+  },
+  {
+   "id": "source:janes-scholasticahq-com/e100226bfc",
+   "type": "source",
+   "label": "https://janes.scholasticahq.com/article/2432-the-babylonian-akitu-festival-rectifying-the-king-or-renewing-the-cosmos",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:japan-travel/3c6540c86f",
@@ -13147,6 +13174,15 @@
     "chapter:ch01"
    ],
    "from": "sources/ch01-the-flood.md"
+  },
+  {
+   "id": "source:ndl-go-jp/6c34984cf0",
+   "type": "source",
+   "label": "https://www.ndl.go.jp/constitution/e/shiryo/03/056shoshi.html",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:nelc-yale-edu/d3cceeb79f",
