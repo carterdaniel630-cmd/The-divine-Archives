@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-06 (08:00 UTC)
+# Handoff — updated 2026-12-06 (14:05 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #209 reviewed, PASS 0 (2026-12-06 ~10:20 UTC)
+## Latest: VR PR #202 merged (2026-12-06 ~14:00 UTC)
+`main` = **`249a4077`** (deploy run 324 green), fast-forwarded **per item** on Carter's yes (`decisions-2026-12-06-carter-yes-merge-202.md`): **#202** in the headset, pointing the teleport at a pilot archway or its sign lands the visitor just inside it. Re-sync delta check PASS 0, GitHub 8/8 green incl. Lighthouse, local checks pass (`replies/2026-12-06-run-1243-merge-202.md`). Open PRs: #206, #208, #209 — each now needs a re-sync onto `249a4077`.
+
+## Earlier: VR PR #209 reviewed, PASS 0 (2026-12-06 ~10:20 UTC)
 `main` = `54504247` (unchanged by the VR loop). **#209** `loop/vr-hall-walls` `7c9d01c9` (built on #202; headset lamp lights
 fade from lamp to lamp instead of jumping, Carter's walk item 3): independent review PASS, 0 findings; with the fix off the
 corridor walls jump 11 times their average in one step, with it 0.65. GitHub 7/7 green incl. Lighthouse. VR, per item: needs
