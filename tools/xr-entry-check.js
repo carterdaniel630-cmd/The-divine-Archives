@@ -523,13 +523,13 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await t.ctx.close();
 
-    // g. only a right-hand controller, stick walking kept on: the plaque says it needs the left one; the stick turns
+    // g. only a right-hand controller, stick walking kept on: the plaque says walking needs both; the stick turns
     const u = await openWalk({ controller: true });
     await u.page.evaluate(() => localStorage.setItem("mu-vr-walk", "on"));
     const s2 = await u.page.evaluate(() => window.__MU.state());
     await u.enterAt(s2.x, s2.z, s2.yaw, 1);
     const w2 = await u.W();
-    check(w2.state === "on" && w2.lines[0] === "On: needs the left controller", `one right controller only: plaque reads "${w2.lines[0]}"`);
+    check(w2.state === "on" && w2.lines[0] === "On: needs both controllers", `one right controller only: plaque reads "${w2.lines[0]}"`);
     const n1 = (await u.M()).snaps;
     await u.page.evaluate(() => { window.__fx.source.gamepad.axes = [0, 0, 1, 0]; });
     await u.page.waitForFunction((n) => window.__MU.xrMove().snaps === n + 1, n1, { timeout: 20000 });
@@ -538,6 +538,25 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     await u.exit();
     check(u.errors.length === 0, `0 script errors${u.errors.length ? " — " + u.errors.join(" | ") : ""}`);
     await u.ctx.close();
+
+    // h. only a left-hand controller, stick walking kept on: one hand is enough (Comfort §d.16), so its stick snap-turns
+    // and walks nowhere, and the plaque says walking needs both controllers
+    const v = await openWalk({ controller: true, leftOnly: true });
+    await v.page.evaluate(() => localStorage.setItem("mu-vr-walk", "on"));
+    const s3 = await v.page.evaluate(() => window.__MU.state());
+    await v.enterAt(s3.x, s3.z, s3.yaw, 1);
+    const w3 = await v.W();
+    check(w3.state === "on" && w3.lines[0] === "On: needs both controllers", `one left controller only: plaque reads "${w3.lines[0]}"`);
+    const n3 = (await v.M()).snaps;
+    await v.page.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 1, 0]; });
+    await v.page.waitForFunction((n) => window.__MU.xrMove().snaps === n + 1, n3, { timeout: 20000 });
+    await v.page.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 0, -1]; });
+    await v.frames(30);
+    await v.page.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 0, 0]; });
+    check((await v.M()).walked === 0, "the left stick snap-turns, and pushed forward walks nowhere");
+    await v.exit();
+    check(v.errors.length === 0, `0 script errors${v.errors.length ? " — " + v.errors.join(" | ") : ""}`);
+    await v.ctx.close();
   }
 
   console.log("9. pointing and reading: tap a relic in a pilot room, read its plaque (simulated Quest 2, one controller)");

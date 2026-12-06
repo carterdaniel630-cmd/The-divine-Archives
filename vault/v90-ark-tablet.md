@@ -52,7 +52,7 @@ The Flood (ch01) and Mesopotamia (ch03). Compare the Flood Tablet (V89), the sam
 
 **What's genuinely open**
 
-- **How the two dates fit.** *Historia* and the *Jewish Chronicle* (and the Wikipedia article on the 2014 replica) put a first viewing in 1985; the *Jewish Chronicle* and one later summary (historyofinformation.com) put Finkel's study from 2009, and the 2014 news reports checked give no year. *Historia* gives no year for that, but says it was "another 14 years" before Finkel met the owner again, which would be about 1999. The sources do not line up exactly, and this entry does not resolve it.
+- **How the two dates fit.** *Historia* and the *Jewish Chronicle* put a first viewing in 1985; the *Jewish Chronicle* and one later summary (historyofinformation.com) put Finkel's study from 2009, and the 2014 news reports checked give no year. *Historia* gives no year for that, but says it was "another 14 years" before Finkel met the owner again, which would be about 1999. The sources do not line up exactly, and this entry does not resolve it.
 - The tablet's **exact date** within c. 1900–1700 BCE. It is dated by its script and language. Where it was found is not recorded.
 - How this instruction-form telling relates to the ***Atrahasis*** epic itself: an extract from it, a scribe's expansion, or a separate retelling.
 - Whether a full-size boat, built exactly to the tablet with ancient materials and skills, would have kept the water out. The 2014 build does not decide it.

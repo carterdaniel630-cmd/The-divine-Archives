@@ -4,7 +4,7 @@
 // vignette on teleport; snap turn 30°, cooldown 250 ms, with the vignette (40–60 %, onset ≤ 100 ms, clearing over
 // 300–400 ms). Smooth turn is not offered. Stick walking (Carter's "a", 2026-11-21) is opt-in only: off until the
 // visitor turns it on at the walking plaque (xr-walk.js, two confirmations), so a first session is the most comfortable
-// one (Comfort §f.25). When on, the LEFT-hand stick walks inside the Warden's envelope (Comfort §a.4, architecture §4.2:
+// one (Comfort §f.25). When on, and both controllers are held, the LEFT-hand stick walks inside the Warden's envelope (Comfort §a.4, architecture §4.2:
 // top speed 2.0 m/s, speeding up 0 → 2.0 m/s over 1.0 s; slowing at 4 m/s², the most §a.4 allows, so the visitor never
 // drifts on after letting go), in the direction the head faces, level (no roll or pitch, §a.5), stopped by walls as
 // walking is; the vignette is on for the whole glide (§b.7: "any artificial motion"; the interaction spec's 1.2 m/s
@@ -162,7 +162,11 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     return gp.axes.length >= 4 ? [gp.axes[2] || 0, gp.axes[3] || 0] : [gp.axes[0] || 0, gp.axes[1] || 0];
   }
   // the hand that walks: the left one, and only while stick walking is on (one controller alone keeps turning with it)
-  function walkHand() { return walkOn ? hands.find((h) => h.source && h.source.handedness === "left") || null : null; }
+  // the left stick walks only while another controller is also held: a lone controller, left or right, keeps its stick
+  // for snap turn (Comfort §d.16, one hand is enough)
+  function leftHand() { return hands.find((h) => h.source && h.source.handedness === "left") || null; }
+  function canWalk() { const l = leftHand(); return !!l && hands.some((h) => h !== l && h.source); }
+  function walkHand() { return walkOn && canWalk() ? leftHand() : null; }
 
   // one frame of stick walking: ease the velocity toward where the stick points, then move the rig unless a wall says no
   function glide(dt, h) {
@@ -241,5 +245,5 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
   // stick walking on or off (xr-walk.js decides, after the visitor's confirmations)
   function setWalk(on) { walkOn = !!on; dbg.walk = walkOn; if (!walkOn) { vx = vz = 0; dbg.speed = 0; } }
 
-  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return hands.some((h) => h.source && h.source.handedness === "left"); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
+  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
 }

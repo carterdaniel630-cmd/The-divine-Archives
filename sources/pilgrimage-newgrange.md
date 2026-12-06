@@ -98,8 +98,9 @@ Wikipedia ("Newgrange") is used as a labelled pointer only, for six facts the op
   shorter than when built and barely reaches the back of the chamber; the National Museum of Ireland's article describes it
   reaching the triple spiral today. The card "Where the light falls" reports both and follows Ray in the model.
   ch42 was corrected to follow Ray on main (#85, approved by Carter 2026-10-25), and the card now says so.
-- **Size of the mound:** 76 m (WorldHistory.org), about 80 m (World Heritage Ireland), 85 m (Wikipedia). The card
-  gives about 80 m and the range.
+- **Size of the mound:** 76 m (WorldHistory.org), about 80 m (World Heritage Ireland). The card gives about 80 m and
+  the range 76–80 m. Changed 2026-12-05 on Carter's ruling (`handoff/decisions-2026-12-05-carter-merge-four-newgrange-chichen.md` 2):
+  the card used to say "76 to 85 metres", and the 85 m figure came only from the barred source, so it was dropped.
 
 ## Figures used in the model (dims.js)
 - SURVEY: radius 40 m (about 80 m across); height 12 m; 97 kerbstones; Kerbstone 1's length and height; passage
