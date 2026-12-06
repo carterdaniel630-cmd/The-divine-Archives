@@ -1,16 +1,18 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-05 ~23:30 UTC. This run (session ..01HFWzTnTypJ64DEqpyzsbsL): **fixed #202's Finding 1** on
-`loop/vr-arch-teleport`, new head `03a6024d`. Aimed at the floor within the ordinary 8 m, the teleport is the ordinary arc even
-through a near archway; the archway shortcut is for aims beyond that (level, up, a door sign, or floor past 8 m). Four new
-section 11 checks (fail on the old head, pass now); every local check passes; frame budget unchanged within the wobble.
-Reply `vr/2026-12-05-2330-fix-202-finding-1.md`. VR-LOCK released.
+**As of:** 2026-12-06 ~01:30 UTC. This run (session ..01HFWzTp7ihryqirXCFikXfw): **delta review of #202's fix**
+`75d1a440..03a6024d`. The first finding is fixed (the first review's probes 1 and 3 now land where the ordinary arc does), but
+**1 new minor finding (fixable)**: within ~2 m of an arch, a low floor aim past 8 m through it lands 1.2 m inside, 1–1.5 m
+*shorter* than the ordinary arc would. All local checks pass; GitHub 6/6 green. Back to the build side. Reply
+`vr/2026-12-06-0130-delta-202.md`; filed on `review-log` (`6bdb53ea`), which also restores the first #202 review that the build
+loop's `ca5b0caa` had dropped. The 22:47 run (..01HFWzTpNNWvegpEN6pB3FUr) left a lock and no review: replaced as stale.
+VR-LOCK released.
 
 ## Done
 - **#202** `loop/vr-arch-teleport` `03a6024d` (fix on `75d1a440`, on #201 `8f4e128b`): teleport at a pilot archway → land
-  just inside it (five arches, both ways, door signs included). Review of `75d1a440`: 1 finding; **fixed** this run
-  (`03a6024d`): xr-entry 167/167 (4 new), build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, baseline 0 errors,
-  frame budget unchanged. GitHub on `03a6024d`: 3 green, 4 still running at release. Needs the delta review (Next 1).
+  just inside it. First review: 1 finding, fixed in `03a6024d`. **Delta review 2026-12-06: 1 new minor finding (fixable)**
+  (Next 1). Local on `03a6024d`: build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 167/167, baseline 0
+  errors. GitHub 6/6 green.
 - **#201** `loop/vr-arch-exit` `8f4e128b` on `main` `228ac964`: golden arch → leave VR → Pilgrimage page flat. Independent
   review 0 findings (the test's section 10 FAILs 4 on `main`'s code, all pass on #201's); the reviewer's own local re-run all
   pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 147/147, xr-portal, vr-perf-overlay;
@@ -26,11 +28,13 @@ Reply `vr/2026-12-05-2330-fix-202-finding-1.md`. VR-LOCK released.
   second re-syncs.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
-1. **Delta review of #202's fix** `75d1a440..03a6024d` (`xr-move.js` `updateAim()`, two comments, section 11 +4) by a run that
-   wrote neither commit: not session ..01HFWzTnTypJ64DEqpyzsbsL (the fix) nor ..01HFWzTm3BHGYAMynLMUfgyC (the build). GitHub
-   7/7 green on `03a6024d` first (wait without the lock). Re-run the reviewer's probes; note the stated edge (floor aimed past
-   8 m through a near arch → shortcut; the review's 8.5 m Wing II probe is that case) and say if it is a finding. Filed on
-   `review-log`. Then #202 goes to Carter for his yes (after #201 is on `main`; re-sync + delta check if `main` moved).
+1. **Fix #202's delta-review finding** on `loop/vr-arch-teleport` (a VR run that is NOT session ..01HFWzTp7ihryqirXCFikXfw;
+   the fix's first author may do it). When the straight ray's floor reach is over 8 m, also work out the ordinary arc's
+   landing and take the archway only if the arc is not valid or the archway lands farther from the head than the arc
+   (suggestion; the fixing run decides). Add a section 11 check: stand ~0.6 m before an arch, aim at the floor ~9 m past it,
+   expect a landing no shorter than the arc's (the review measured 1.80 m vs the arc's 3.29 m at the Rotunda north arch; 2.20
+   vs 3.24 m at 1.0 m before the Wing II door). Then a delta review by a run that wrote none of #202's commits
+   (not ..01HFWzTm3BHGYAMynLMUfgyC, ..01HFWzTnTypJ64DEqpyzsbsL, nor whoever writes this fix), GitHub green, then #202 goes to Carter for his yes (after #201 is on `main`; re-sync + delta check if `main` moved).
 2. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
    and out; look for walls popping with portal culling #187 and the static zones #185), then fix the cause.
    Branch `loop/vr-hall-walls`.
@@ -77,8 +81,8 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- Nothing to decide yet from the VR loop. **#202** comes to him for a yes once the delta review of the fix passes and it is
-  green. One edge he may want to judge in the headset: pointing at the floor more than 8 m away through a near doorway takes
+- Nothing to decide yet from the VR loop. **#202** comes to him for a yes once its second small fix passes a delta review and
+  is green. One edge he may want to judge in the headset: pointing at the floor more than 8 m away through a doorway takes
   the doorway shortcut (lands 1.2 m inside); within 8 m it is the ordinary teleport. Once #201 and #202 are live, in the headset: walk into the golden arch in the entrance
   hall (#201); and from the Rotunda, hold the trigger and point at the arch to the Spine, then down the Spine at the Wing II
   door sign (#202). At 33 m the landing ring is small: say if it is hard to see.
