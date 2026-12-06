@@ -7,7 +7,9 @@
 //  2. their plants and creatures are still there, and every creature stands on, swims in or flies over that ground
 //     (none left down where the old pit floor was, none buried);
 //  3. a room outside the pilot keeps its pit under glass (the change goes no further than the pilot);
-//  4. phones (360 and 390 px): 0 script errors with the pilot grounds built.
+//  4. phones (360 and 390 px): 0 script errors with the pilot grounds built;
+//  5. floors match Egypt (Carter 2026-11-28, "the way it's done in Egypt's room is perfect"): in Egypt you walk on the
+//     Nile's banks with the water in its channel (about 28 % of the ground); no pilot area is mostly water underfoot.
 // Comfort §a.6 (no pits, no drops): the land is at most TOP_MAX below the floor and the water's bed at most BED_MAX.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -18,7 +20,7 @@ const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split
 
 const PILOT = [["ch02", "ch02"], ["ch03", "ch03"], ["cor:02-bronze-age", "@02-bronze-age"]];
 const OUTSIDE = [["ch05", "ch05"]];
-const WATER = -0.06, TOP_MAX = 0, BED_MAX = -0.45;
+const WATER = -0.06, TOP_MAX = 0, BED_MAX = -0.45, WET_MAX = 0.4;
 const fails = [];
 const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails.push(what); };
 
@@ -47,6 +49,7 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
       check(g.lo >= BED_MAX, `${id}: the deepest point is a shallow bed, not a drop (lowest ${g.lo} m, limit ${BED_MAX})`);
       check(g.waterY == null || Math.abs(g.waterY - WATER) < 1e-6, `${id}: the water lies just below the floor (${g.waterY} m)`);
       check(g.plants > 0, `${id}: plants and stones still grow (${g.plants})`);
+      check(g.wet <= WET_MAX, `${id}: walked on its banks, as in Egypt: water under ${Math.round(g.wet * 100)} % of the ground (limit ${WET_MAX * 100} %)`);
       const lost = g.fauna.filter(([, y, , gy]) => y < Math.min(gy, g.waterY == null ? gy : g.waterY) - 0.35 || y < -0.7);
       check(g.fauna.length > 0 && lost.length === 0, `${id}: ${g.fauna.length} creatures, all on or over the raised ground${lost.length ? " (left below: " + JSON.stringify(lost.slice(0, 3)) + ")" : ""}`);
     }
