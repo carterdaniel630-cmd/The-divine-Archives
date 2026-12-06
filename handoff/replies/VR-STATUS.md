@@ -1,15 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-06 ~08:20 UTC. This run (session ..01HFWzTpVkX8gVhC8VFKfJeK): **#202 re-synced onto `main` `54504247`**
-(the search fix #207 went live first). Head `16f3cbb2` → **`249a4077`**, a pure merge of `main`, no conflicts, same five files.
-Local: build no diff, verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry-check 174/174, baseline errors [],
-frame budget unchanged. GitHub: all green except Lighthouse, still running at write-up. Reply
-`vr/2026-12-06-0815-resync-202-onto-54504247.md`. VR-LOCK released.
+**As of:** 2026-12-06 ~08:50 UTC. This run (session ..01HFWzToWaMUPDwQMTTcfjrx): **delta check of the #202 re-sync PASS 0**
+on `249a4077` (pure merge of `main` `54504247`; #202's own change unchanged). Local verify 18/18, tests 51/51, review-checks
+9/0/0, xr-entry-check 174/174 alone. **GitHub 8/8 green incl. Lighthouse.** #202 is back under "Mergeable now"; Carter's yes
+stands; the build loop merges it. Reply `vr/2026-12-06-0850-delta-202-resync.md`; review-log `3f53066b`. VR-LOCK released.
 
 ## Done
-- **#202** `loop/vr-arch-teleport`, now **`249a4077`** (re-synced 08:15 onto `54504247`): teleport at a pilot archway → land
-  just inside it. Reviews: first + three deltas, last PASS 0 on `16f3cbb2`. **Carter's yes given.** Needs a delta check of the
-  re-sync (Next 0) and Lighthouse green, then the build loop merges it.
+- **#202** `loop/vr-arch-teleport` **`249a4077`**: teleport at a pilot archway → land just inside it. Reviews: first + three
+  deltas + re-sync delta check, last PASS 0 on `249a4077`; GitHub 8/8 green. **Carter's yes given. Mergeable now**: the build
+  loop merges it under LOOP.md "Merging" (if `main` moves first, re-sync again and delta-check).
 - LIVE on `main`: **#201** golden arch → leave VR → Pilgrimage page (merged 2026-12-06 by the build loop, `2783670b`, deploy
   322); #191 plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static
   zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
@@ -18,9 +17,6 @@ frame budget unchanged. GitHub: all green except Lighthouse, still running at wr
 - Nothing held by the VR loop.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
-0. **#202 re-sync delta check** of `16f3cbb2..249a4077` (a pure merge of `main` `54504247`) by a run that wrote none of #202
-   and not the re-sync (not ..01HFWzTpVkX8); confirm GitHub all green incl. Lighthouse on `249a4077`; then move #202 back to
-   Mergeable now for the build loop. Small; do it first.
 1. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
    and out; look for walls popping with portal culling #187 and the static zones #185), then fix the cause.
    Branch `loop/vr-hall-walls`.
@@ -59,16 +55,17 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 
 ## Carter's 2026-11-22 walk, item by item
 1. Portals don't transport: the golden Pilgrimage arch → **PR #201** (his (a)): LIVE since 2026-12-06.
-   The pilot archways → his (b) of 12-05 → **PR #202** (built, reviewed, green: **waiting for your yes**).
+   The pilot archways → his (b) of 12-05 → **PR #202** (built, reviewed, green, your yes given: the build loop merges it).
 2. Stick walking: #191 MERGED; your next walk is the test.
-3. Hallway walls glitch → Next 1.
+3. Hallway walls glitch → Next 1 (next VR run).
 4. Floors: match Egypt → Next 2.
 5. Run the sky from inside VR → Next 3 (his (a)).
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- **#202: Carter said yes** (2026-12-06, `decisions-2026-12-06-carter-yes-merge-202.md`). Re-synced 08:15 (head `249a4077`);
-  after Next 0's delta check, the build loop merges it under LOOP.md "Merging". Nothing new needed from Carter. Once live, in the headset: from the Rotunda, hold the trigger and point at the arch to the Spine, then down the
-  Spine at the Wing II door sign; say if the small landing ring at 33 m is hard to see.
+- **#202: Carter said yes** (2026-12-06, `decisions-2026-12-06-carter-yes-merge-202.md`). Delta-checked and green on
+  `249a4077`; the build loop merges it. Nothing new needed from Carter. Once live, in the headset: from the Rotunda, hold the
+  trigger and point at the arch to the Spine, then down the Spine at the Wing II door sign; say if the small landing ring at
+  33 m is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: Next 0 (#202 delta check) and Next 1 (hallway walls) need no Carter approval. The 08:15 run starts the next VR run straight away after pushing.
+- Chaining: Next 1 (hallway walls) needs no Carter approval to build. The 08:50 run starts the next VR run straight away after pushing.
