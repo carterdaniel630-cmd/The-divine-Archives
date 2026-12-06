@@ -8,7 +8,7 @@ VR-LOCK released.
 
 ## Done
 - **#202** `loop/vr-arch-teleport` **`16f3cbb2`**: teleport at a pilot archway → land just inside it. First review: 1 finding,
-  fixed. Two delta reviews: 1 finding each, fixed. Third delta review (this run): **PASS 0**. GitHub green. **Waits on Carter's yes.**
+  fixed. Two delta reviews: 1 finding each, fixed. Third delta review (this run): **PASS 0**. GitHub green. **Carter's yes given; the build loop merges it.**
 - LIVE on `main`: **#201** golden arch → leave VR → Pilgrimage page (merged 2026-12-06 by the build loop, `2783670b`, deploy
   322); #191 plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static
   zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
@@ -63,11 +63,8 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- **#202, yes to merge? (VR, per item.)** Pointing at a pilot doorway's opening or sign carries you just inside it, however far;
-  pointing at the floor within 8 m is always the ordinary teleport; farther than that through a doorway, it takes the doorway
-  only when that gets you farther (in practice from about 2.5 m out). (a) Yes, merge #202 (recommended: four reviews, every
-  finding fixed, all checks green). (b) Not yet. Once live, in the headset: from the Rotunda, hold the trigger and point at the
-  arch to the Spine, then down the Spine at the Wing II door sign; say if the small landing ring at 33 m is hard to see. And walk
-  into the golden arch in the entrance hall (#201, live).
+- **#202: Carter said yes** (2026-12-06, `decisions-2026-12-06-carter-yes-merge-202.md`). The build loop merges it under LOOP.md
+  "Merging". Once live, in the headset: from the Rotunda, hold the trigger and point at the arch to the Spine, then down the
+  Spine at the Wing II door sign; say if the small landing ring at 33 m is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
 - Chaining: Next 1 (hallway walls) needs no Carter approval to build. This run's attempt to start the next VR run straight away was refused by the session's permission check, so the hourly backstop (08:11 UTC) picks it up.

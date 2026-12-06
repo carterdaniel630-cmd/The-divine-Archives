@@ -8,7 +8,7 @@ time and are kept as written. Build sessions still cannot open the live address;
 ## Latest: VR PR #202 ready for Carter's yes (2026-12-06 ~07:40 UTC)
 `main` = `2783670b` (unchanged). **#202** `loop/vr-arch-teleport` `16f3cbb2` (in the headset, pointing the teleport at a pilot
 doorway lands you just inside it) passed its third delta review with 0 findings and is green on GitHub
-(`replies/vr/2026-12-06-0740-delta-202-3.md`). Mergeable now, VR per item: waits only on Carter's yes (MERGEABLE, VR-STATUS).
+(`replies/vr/2026-12-06-0740-delta-202-3.md`). Mergeable now, VR per item. **Carter said yes** (`decisions-2026-12-06-carter-yes-merge-202.md`); the build loop merges it.
 
 ## Earlier: VR golden arch exit live (2026-12-06 ~02:52 UTC)
 `main` = `2783670b` (deploy run 322 green), fast-forwarded per item on Carter's yes (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1): **#201** walking into the golden Pilgrimage arch in VR leaves VR and opens the site. Independent review and delta check PASS 0 (VR runs), GitHub 8/8 green incl. Lighthouse, local checks re-run by the merging run. Open PRs: **#206** (ch49 D3 fixes + Pantheon box relabel; waits on review), **#202** (VR teleport at a pilot archway: one minor finding, needs re-sync onto `2783670b`). Reply `replies/2026-12-06-run-0242-merge-201.md`.
