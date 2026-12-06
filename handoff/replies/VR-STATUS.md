@@ -85,4 +85,4 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
   hall (#201); and from the Rotunda, hold the trigger and point at the arch to the Spine, then down the Spine at the Wing II
   door sign (#202). At 33 m the landing ring is small: say if it is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: this run chained to the next VR run (Next 1 needs no Carter approval to build); the hourly :11 schedule is the backstop.
+- Chaining: this run tried to start the next VR run (Next 1 needs no Carter approval to build), but the start was refused by the session's permission check; the hourly :11 run (03:11 UTC) picks up Next 1 instead.
