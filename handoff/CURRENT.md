@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-06 (14:05 UTC)
+# Handoff — updated 2026-12-06 (15:55 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #202 merged (2026-12-06 ~14:00 UTC)
+## Latest: VR PR #209 merged (2026-12-06 ~15:50 UTC)
+`main` = **`7c9d01c9`** (deploy run 325 green), fast-forwarded **per item** on Carter's "a" (`decisions-2026-12-06-carter-yes-merge-209.md`): **#209** in the headset, lamp light fades from lamp to lamp instead of jumping, so the corridor walls no longer flare. Review PASS 0, GitHub 7/7 green incl. Lighthouse, local checks pass on the exact commit (`replies/2026-12-06-run-1405-merge-209.md`). Open PRs: #206, #208 — each needs a re-sync onto `7c9d01c9`.
+
+## Earlier: VR PR #202 merged (2026-12-06 ~14:00 UTC)
 `main` = **`249a4077`** (deploy run 324 green), fast-forwarded **per item** on Carter's yes (`decisions-2026-12-06-carter-yes-merge-202.md`): **#202** in the headset, pointing the teleport at a pilot archway or its sign lands the visitor just inside it. Re-sync delta check PASS 0, GitHub 8/8 green incl. Lighthouse, local checks pass (`replies/2026-12-06-run-1243-merge-202.md`). Open PRs: #206, #208, #209 — each now needs a re-sync onto `249a4077`.
 
 ## Earlier: VR PR #209 reviewed, PASS 0 (2026-12-06 ~10:20 UTC)
