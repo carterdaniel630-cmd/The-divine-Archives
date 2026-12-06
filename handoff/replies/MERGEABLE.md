@@ -140,8 +140,13 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   (a low far floor aim near an arch now lands where the ordinary arc would; archway only when it lands farther), then
   re-synced onto `main` `2783670b` (#201 included; `xr-move.js?v=8`, `app.js?v=65`); build no diff, verify 18/18, tests
   51/51, review-checks 9/0/0 `--build`, xr-entry 172/172, baseline 0 errors; `replies/vr/2026-12-06-0400-fix-202-finding-2.md`).
-  **Still missing now:** a delta review of `03a6024d..129c1a34` by a run that wrote none of #202 (not ..Tm3BHG, ..TnTypJ,
-  ..TjnAs5), GitHub green incl. Lighthouse on `129c1a34`, Carter's yes. **VR, per item.** Earlier: `03a6024d` (2026-12-05 ~23:30 UTC: Finding 1 fixed by session ..01HFWzTnTypJ64DEqpyzsbsL, `replies/vr/2026-12-05-2330-fix-202-finding-1.md`;
+  **Second delta review 2026-12-06 ~05:05 UTC (session ..01HFWzTpQuaSD7cRQSHB4s5f): not passed, 1 minor finding in the
+  checking script only** (`replies/vr/2026-12-06-0505-delta-202-2.md`; review-log `reviews/2026-12-06-loop-vr-arch-teleport-202-delta-2.md`):
+  the earlier finding is fixed (81 probe aims, 0 short), the re-sync merge added only `main`'s diff, GitHub 8/8 green incl.
+  Lighthouse on `129c1a34`, all local checks pass; but section 11's "wall beside the north arch" check has no `standAt` and now
+  runs from ~35 m away, so it no longer tests what it says. **Still missing now:** that fix on `loop/vr-arch-teleport` by any run
+  other than ..TpQuaS (the reviewer); then a short delta review (that commit only) by another run; GitHub green on the
+  new head; Carter's yes. **VR, per item.** Earlier: `03a6024d` (2026-12-05 ~23:30 UTC: Finding 1 fixed by session ..01HFWzTnTypJ64DEqpyzsbsL, `replies/vr/2026-12-05-2330-fix-202-finding-1.md`;
   xr-entry 167/167 incl. 4 new, all local checks pass, frame budget unchanged). **Delta review 2026-12-06 ~01:30 UTC
   (session ..01HFWzTp7ihryqirXCFikXfw): first finding fixed; 1 new minor finding (fixable), not passed**
   (`replies/vr/2026-12-06-0130-delta-202.md`; review-log `reviews/2026-12-06-loop-vr-arch-teleport-202-delta.md`): within
