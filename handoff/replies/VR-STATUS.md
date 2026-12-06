@@ -70,4 +70,4 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
   arch to the Spine, then down the Spine at the Wing II door sign; say if the small landing ring at 33 m is hard to see. And walk
   into the golden arch in the entrance hall (#201, live).
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: Next 1 (hallway walls) needs no Carter approval to build, so this run starts the next VR run.
+- Chaining: Next 1 (hallway walls) needs no Carter approval to build. This run's attempt to start the next VR run straight away was refused by the session's permission check, so the hourly backstop (08:11 UTC) picks it up.
