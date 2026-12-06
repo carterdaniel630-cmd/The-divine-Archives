@@ -156,6 +156,12 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 > **Note 2026-11-01 ~14:20 UTC (session ..pNYSq7BmWdg5BE1NX):** Lighthouse on stacked head `5299aaa` FAILED once (The Reliquary 86 → 80; whole run slow, base chapters down 10–25 too). The stack's diff cannot reach Reliquary. A local headless measurement (4× CPU, 5 runs) shows PR ≤ base on blocking time and 0 layout shift for Reliquary and Ziggurat (PR #100 comment 6559155123). Failed job re-run once (run 41313185763). **Do not merge #100/#96/#101 until that re-run is green.** If it fails again on a page the diff cannot reach, put it to Carter rather than re-running again.
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #212 VR — animals no longer see-through (Carter's 12-06 evening walk item 4)** `loop/vr-fauna-winding` `73d4156f`
+  (on `main` `7c9d01c9`). **VR, per item.** One-line winding fix in `docs/museum/fauna.js` + new
+  `tools/verify-fauna-winding.js`; cache bumps. Local checks pass (build no diff, every verify, tests 51/51, review-checks
+  9/0 `--build`, xr-entry-check 12/12, baseline 0 errors); `ground-check.js` crashed headless Chromium on `main` too in
+  that session. **Still missing:** independent review by a run that wrote none of it (not ..TootF7), re-run of
+  ground-check, GitHub green incl. Lighthouse, Carter's yes. Reply `replies/vr/2026-12-06-2315-animals-winding.md`.
 - **PR #210 VR — floors: the headset route measured against Egypt's floor (Carter's walk item 4)** `loop/vr-floors-egypt`
   `1366e6ff` (on `main` `54504247`). **VR, per item.** Adds one measuring tool only (`tools/floor-match.js`); no site
   file changes. Local checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0 `--build`). **Still

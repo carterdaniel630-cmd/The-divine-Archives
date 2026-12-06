@@ -1,11 +1,16 @@
-# Handoff — updated 2026-12-06 (15:55 UTC)
+# Handoff — updated 2026-12-06 (23:15 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #209 merged (2026-12-06 ~15:50 UTC)
+## Latest: VR PR #212 opened (2026-12-06 ~23:15 UTC)
+`main` unchanged at **`7c9d01c9`**. VR loop opened **#212** (`loop/vr-fauna-winding` `73d4156f`): the museum's animals
+no longer render see-through (Carter's 12-06 evening walk). Waits on independent review, GitHub green, Carter's yes
+(VR, per item). Open PRs: #206, #208 (re-sync onto `7c9d01c9`), #210 (VR floors, unfinished), #211, #212.
+
+## Earlier: VR PR #209 merged (2026-12-06 ~15:50 UTC)
 `main` = **`7c9d01c9`** (deploy run 325 green), fast-forwarded **per item** on Carter's "a" (`decisions-2026-12-06-carter-yes-merge-209.md`): **#209** in the headset, lamp light fades from lamp to lamp instead of jumping, so the corridor walls no longer flare. Review PASS 0, GitHub 7/7 green incl. Lighthouse, local checks pass on the exact commit (`replies/2026-12-06-run-1405-merge-209.md`). Open PRs: #206, #208 — each needs a re-sync onto `7c9d01c9`.
 
 ## Earlier: VR PR #202 merged (2026-12-06 ~14:00 UTC)
