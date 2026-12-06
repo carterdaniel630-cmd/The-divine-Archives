@@ -163,11 +163,34 @@ function fishSchool(A, kind, q, ctx) {
   const mat = creatureMat({ key: "fish", spec: 0.35, shine: 70, side: THREE.DoubleSide, uniforms: { uSwim: { value: kind === "koi" ? 4 : 9 } }, head: "uniform float uSwim;",
     vert: "float bw = smoothstep(.35, -.55, position.z); float ph = io.x * 3.1 + io.z * 1.7; transformed.x += sin(position.z * 7. - uTime * uSwim + ph) * .07 * bw;" }, A.LU);
   const im = new THREE.InstancedMesh(fishGeo(kind), mat, n); im.frustumCulled = false; im.userData.kind = "fish";
-  const W = A.waterY, ok = (x, z) => { const [s, t] = A.toL(x, z); return s > 0.2 && s < A.L - 0.2 && Math.abs(t) < A.W / 2 - 0.2 && A.groundH(x, z) < W - 0.14; };
-  // find water to swim in
-  const spots = []; for (let i = 0; i < 400 && spots.length < 60; i++) { const [x, z] = A.toW(R() * A.L, (R() - 0.5) * A.W); if (ok(x, z)) spots.push([x, z]); }
+  // how far a fish reaches above and below its centre, per metre of its length: its fins and tail (the geometry's own
+  // bounds) and the swim's pitch (up to PITCH rad, at half a length); the tail's swing in the shader is sideways only
+  const PITCH = 0.08, CLR = 0.015; im.geometry.computeBoundingBox();
+  const bb = im.geometry.boundingBox, UP = bb.max.y + 0.5 * Math.sin(PITCH), DN = -bb.min.y + 0.5 * Math.sin(PITCH);
+  const W = A.waterY, inside = (x, z) => { const [s, t] = A.toL(x, z); return s > 0.2 && s < A.L - 0.2 && Math.abs(t) < A.W / 2 - 0.2; };
+  // find water to swim in, and how deep it is. The school is sized to its water: a fish taller than the water is deep
+  // breaks the surface or sinks into the bed (Carter's 2026-12-06 headset walk: "fish out of the water"). A fish turns
+  // on the spot, so water is deep enough for it only if it is that deep everywhere within half its length
+  const bedIn = (x, z, r) => { let g = A.groundH(x, z); for (let k = 0; k < 8 && r > 0; k++) g = Math.max(g, A.groundH(x + Math.cos(k * TAU / 8) * r, z + Math.sin(k * TAU / 8) * r)); return g; };
+  const pts = []; for (let i = 0; i < 400; i++) { const [x, z] = A.toW(R() * A.L, (R() - 0.5) * A.W); if (inside(x, z) && A.groundH(x, z) < W - 2 * CLR) pts.push([x, z]); }
+  let hi = 0, wet = [];
+  for (let it = 0; it < 3; it++) {                                     // the size sets the reach, the reach sets the depth: settle both
+    wet = pts.map(([x, z]) => [x, z, W - bedIn(x, z, hi * 0.5)]).filter((w) => w[2] > 2 * CLR);
+    const deep = wet.map((w) => w[2]).sort((a, b) => b - a);
+    hi = deep.length ? Math.min(F.len[1], (deep[Math.min(deep.length - 1, 23)] - 2 * CLR) / (UP + DN)) : 0;   // room to roam: the 24th-deepest point
+  }
+  const lo = Math.min(F.len[0], hi * 0.8);
+  if (hi < 0.06) { im.dispose(); return null; }
+  const need = (UP + DN) * hi + 2 * CLR, ok = (x, z) => inside(x, z) && bedIn(x, z, hi * 0.5) < W - need;
+  const spots = wet.filter((w) => ok(w[0], w[1])).map((w) => [w[0], w[1]]);
   if (!spots.length) { im.dispose(); return null; }
-  const fish = []; for (let i = 0; i < n; i++) { const s = spots[Math.floor(R() * spots.length)]; fish.push({ x: s[0], z: s[1], y: W - 0.12, h: R() * TAU, v: F.speed * (0.7 + R() * 0.6), len: lerp(F.len[0], F.len[1], R()), tgt: null, jump: -1, jt: 0, wait: R() * 6 }); }
+  // a swimming fish's centre: its highest point CLR under the surface at most, its lowest CLR over the bed at least
+  const yTop = (f) => W - CLR - UP * f.len, bed = (f) => { const dx = Math.sin(f.h) * f.len * 0.5, dz = Math.cos(f.h) * f.len * 0.5; return Math.max(A.groundH(f.x, f.z), A.groundH(f.x + dx, f.z + dz), A.groundH(f.x - dx, f.z - dz)); },
+    yBot = (f) => bed(f) + CLR + DN * f.len, yIn = (f, y) => Math.min(yTop(f), Math.max(yBot(f), y));
+  const fish = []; for (let i = 0; i < n; i++) { const s = spots[Math.floor(R() * spots.length)]; fish.push({ x: s[0], z: s[1], y: 0, h: R() * TAU, v: F.speed * (0.7 + R() * 0.6), len: lerp(lo, hi, R()), tgt: null, jump: -1, jt: 0, wait: R() * 6 }); }
+  fish.forEach((f) => { f.y = yIn(f, yTop(f) - 0.04); });
+  // checks only (app.js __MU.fish, tools/fish-check.js): each fish's highest and lowest point against the water and the bed
+  im.userData.check = () => fish.map((f) => ({ x: f.x, z: f.z, len: f.len, leap: f.jump >= 0, top: f.y + UP * f.len, bottom: f.y - DN * f.len, ground: bed(f), under: A.groundH(f.x, f.z), water: W }));
   let nextJump = 3 + R() * 6; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, "YXZ"), P = new THREE.Vector3(), S = new THREE.Vector3();
   function place(f, i, pitch, roll) { E.set(pitch || 0, f.h, roll || 0); Q.setFromEuler(E); M.compose(P.set(f.x, f.y, f.z), Q, S.setScalar(f.len)); im.setMatrixAt(i, M); }
   fish.forEach((f, i) => place(f, i));
@@ -180,10 +203,10 @@ function fishSchool(A, kind, q, ctx) {
           f.jump += dt / 1.0; const u = f.jump;
           // a leap already in the air when the visitor arrives (a teleport) bends away from them, never toward
           let fwd = 1; if (fromMe(A, f.x, f.z) < SHY.LEAP) { const a = Math.atan2(f.x - A.me.x, f.z - A.me.z); f.h += clamp(angWrap(a - f.h), -6 * dt, 6 * dt); fwd = Math.abs(angWrap(a - f.h)) < 1.05 ? 1 : 0; }
-          f.x += Math.sin(f.h) * f.v * 3 * dt * fwd; f.z += Math.cos(f.h) * f.v * 3 * dt * fwd;
+          { const nx = f.x + Math.sin(f.h) * f.v * 3 * dt * fwd, nz = f.z + Math.cos(f.h) * f.v * 3 * dt * fwd; if (ok(nx, nz)) { f.x = nx; f.z = nz; } }   // never carried over a bank: it comes down in water
           f.y = W + Math.sin(Math.min(1, u) * Math.PI) * f.jh;
           place(f, i, -Math.cos(Math.min(1, u) * Math.PI) * 0.9, Math.sin(u * 9) * 0.3);
-          if (u >= 1) { f.jump = -1; f.y = W - 0.1; ctx.splash(A, f.x, f.z, 1); }
+          if (u >= 1) { f.jump = -1; f.y = yIn(f, W - 0.1); ctx.splash(A, f.x, f.z, 1); }
           return;
         }
         if (fromMe(A, f.x, f.z) < SHY.FISH) {                          // React to you: turn away from the visitor's feet, then swim off
@@ -197,11 +220,13 @@ function fishSchool(A, kind, q, ctx) {
           if (fromMe(A, nx, nz) < SHY.FISH && fromMe(A, nx, nz) < fromMe(A, f.x, f.z)) { f.tgt = null; }   // never swim in toward the visitor
           else if (ok(nx, nz)) { f.x = nx; f.z = nz; } else { f.h += 2 * dt; f.tgt = null; }
         }
-        f.y = lerp(f.y, Math.max(A.groundH(f.x, f.z) + 0.06, W - 0.08 - 0.12 * (0.5 + 0.5 * Math.sin(t * 0.3 + i))), dt);
+        f.y = yIn(f, lerp(f.y, yTop(f) - 0.1 * (0.5 + 0.5 * Math.sin(t * 0.3 + i)), dt));   // rising and sinking a little, always whole under the water
         place(f, i, Math.sin(t * 0.7 + i) * 0.08, 0);
       });
       // no leap within SHY.LEAP of the visitor, at take-off or where it lands (a leap carries the fish ~3 v forward)
-      const clear = (f) => fromMe(A, f.x, f.z) >= SHY.LEAP && fromMe(A, f.x + Math.sin(f.h) * f.v * 3, f.z + Math.cos(f.h) * f.v * 3) >= SHY.LEAP;
+      // and a leap only where it comes down in water, over water all the way (never onto a bank)
+      const clear = (f) => fromMe(A, f.x, f.z) >= SHY.LEAP && fromMe(A, f.x + Math.sin(f.h) * f.v * 3, f.z + Math.cos(f.h) * f.v * 3) >= SHY.LEAP &&
+        [0.5, 1, 1.5, 2, 2.5, 3].every((k) => ok(f.x + Math.sin(f.h) * f.v * k, f.z + Math.cos(f.h) * f.v * k));
       if (F.jump && nextJump <= 0) { nextJump = 5 + Math.random() * 9; const f = fish[Math.floor(Math.random() * n)]; if (f.jump < 0 && clear(f)) { f.jump = 0; f.jh = 0.25 + Math.random() * 0.3; f.y = W; ctx.splash(A, f.x, f.z, 0.8); } }
       im.instanceMatrix.needsUpdate = true;
     }

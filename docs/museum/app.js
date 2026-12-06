@@ -25,7 +25,7 @@ import { createInspector } from "./inspect.js?v=11";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
 import { createWorld } from "./world.js?v=10";
-import { makeFauna } from "./fauna.js?v=8";
+import { makeFauna } from "./fauna.js?v=10";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -2042,6 +2042,17 @@ window.__MU = {
     if (A.waterY != null) { let lo = A.waterY - 0.02; for (let x = h.x0 + 0.3; x < h.x1 - 0.3; x += 0.1) for (let z = h.z0 + 0.3; z < h.z1 - 0.3; z += 0.1) { const s = A.toL(x, z)[0]; if (s < 1.6 || s > A.L - 1.6) continue; const y = A.groundH(x, z); if (y < lo) { lo = y; wet = [+x.toFixed(2), +z.toFixed(2)]; } } }
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push({ fish: o.userData.kind !== "air", air: o.userData.kind === "air", x: v.x, y: v.y, z: v.z }); } } else if (o.visible) fauna.push({ fish: false, air: false, x: o.position.x, y: o.position.y, z: o.position.z, shy: o.userData.shy || 0 }); });
     return { feet: !!A.feet, me: Object.assign({}, A.me), plantsMe: S.world.plantsMe(), rip: A.splash.slice(4).map((s) => s.slice()), waterY: A.waterY, wet, axis: A.axis, hole: [h.x0, h.x1, h.z0, h.z1], bounds: A.bounds, fauna }; },
+  // the fish in one area's water (fauna.js fishSchool), stepped like reactSim for `secs` of world time: per fish,
+  // the worst moments over the run (how far its highest point came above the water while swimming, how far its
+  // lowest point went into the bed, ever over dry ground), and how many leaps ended over dry ground (fish-check.js)
+  fish: (id, secs) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
+    const schools = A.fauna.group.children.filter((o) => o.userData.check); if (!schools.length) return { schools: 0 };
+    const dt = 1 / 60, n = Math.round((secs || 0) / dt), out = schools.map((o) => o.userData.check().map((f) => ({ len: f.len, above: -9, into: -9, dry: 0, landDry: 0, leaps: 0, wasLeap: f.leap })));
+    const look = () => schools.forEach((o, si) => o.userData.check().forEach((f, i) => { const r = out[si][i], wet = f.under < f.water;
+      if (!f.leap) { r.above = Math.max(r.above, f.top - f.water); r.into = Math.max(r.into, f.ground - f.bottom); if (!wet) r.dry++; if (r.wasLeap && !wet) r.landDry++; }
+      if (f.leap && !r.wasLeap) r.leaps++; r.wasLeap = f.leap; }));
+    look(); for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
+    S.world.events.length = 0; return { schools: schools.length, waterY: A.waterY, feet: !!A.feet, fish: out.flat().map((r) => ({ len: +r.len.toFixed(3), above: +r.above.toFixed(3), into: +r.into.toFixed(3), dry: r.dry, landDry: r.landDry, leaps: r.leaps })) }; },
   // run the world (creatures, plants, water) for `secs` of world time at 1/60 s steps without drawing, sampling
   // react(id) every `every` s: the headless browser draws a pilot room at well under 1 fps, too slow to watch live
   reactSim: (id, secs, every) => { const out = [], dt = 1 / 60, n = Math.round(secs / dt), k = Math.max(1, Math.round((every || 0.1) / dt));
