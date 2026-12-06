@@ -1,0 +1,49 @@
+{
+ "viewport": "412x915 @2x, 4x CPU throttle, SwiftShader",
+ "tLoadMs": 1341,
+ "tFirstZoneMs": 15267,
+ "bytesAtReady": 2312063,
+ "byType": {
+  "css": 53227,
+  "js": 1644506,
+  "html": 36748,
+  "json": 314970,
+  "webp": 262612
+ },
+ "spots": {
+  "hall": {
+   "fps": 8.1,
+   "calls": 40,
+   "tris": 26772,
+   "textures": 15,
+   "geometries": 52,
+   "where": "The Divine Archives|The entrance hall"
+  },
+  "bronze-age corridor": {
+   "fps": 4.5,
+   "calls": 84,
+   "tris": 215888,
+   "textures": 37,
+   "geometries": 118,
+   "where": "Corridor|Wing II · The Bronze Age"
+  },
+  "Egypt room (ch02)": {
+   "fps": 9.2,
+   "calls": 66,
+   "tris": 122011,
+   "textures": 55,
+   "geometries": 145,
+   "where": "Wing II · The Bronze Age|Egypt"
+  }
+ },
+ "bytesTotal": 2760012,
+ "byTypeTotal": {
+  "css": 53227,
+  "js": 1644506,
+  "html": 36748,
+  "json": 762919,
+  "webp": 262612
+ },
+ "errors": [],
+ "jsHeap": 81400000
+}
