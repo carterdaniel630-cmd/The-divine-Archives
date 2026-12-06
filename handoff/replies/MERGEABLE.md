@@ -135,7 +135,12 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 - **#204 Newgrange size range 76–80 m** `loop/newgrange-size-range` `407e83c3` (base `main` `69c1506b`). Carter's yes: 2a, 2026-12-05. Missing: independent review (not ..ZsnnCC, which wrote it), GitHub green incl. Lighthouse.
 - **#205 Chichén Itzá "pyramid inside" reworded** `loop/chichen-inner-pyramid` `a3646c84` (stacked on #204). Carter's yes: 3a, 2026-12-05. Missing: independent review (not ..ZsnnCC) that **re-reads the JAS 2018 paper** (paywalled; this session could not open it), GitHub green incl. Lighthouse; retarget to `main` once #204 lands.
 - **PR #202 VR — teleport at a pilot archway lands just inside it (2026-12-05 ~21:55 UTC)** `loop/vr-arch-teleport` now
-  **`03a6024d`** (2026-12-05 ~23:30 UTC: Finding 1 fixed by session ..01HFWzTnTypJ64DEqpyzsbsL, `replies/vr/2026-12-05-2330-fix-202-finding-1.md`;
+  **`129c1a34`** (2026-12-06 ~04:00 UTC, session ..01HFWzTjnAs5RkLweGScLqQk: the delta review's finding fixed in `953589d5`
+  (a low far floor aim near an arch now lands where the ordinary arc would; archway only when it lands farther), then
+  re-synced onto `main` `2783670b` (#201 included; `xr-move.js?v=8`, `app.js?v=65`); build no diff, verify 18/18, tests
+  51/51, review-checks 9/0/0 `--build`, xr-entry 172/172, baseline 0 errors; `replies/vr/2026-12-06-0400-fix-202-finding-2.md`).
+  **Still missing now:** a delta review of `03a6024d..129c1a34` by a run that wrote none of #202 (not ..Tm3BHG, ..TnTypJ,
+  ..TjnAs5), GitHub green incl. Lighthouse on `129c1a34`, Carter's yes. **VR, per item.** Earlier: `03a6024d` (2026-12-05 ~23:30 UTC: Finding 1 fixed by session ..01HFWzTnTypJ64DEqpyzsbsL, `replies/vr/2026-12-05-2330-fix-202-finding-1.md`;
   xr-entry 167/167 incl. 4 new, all local checks pass, frame budget unchanged). **Delta review 2026-12-06 ~01:30 UTC
   (session ..01HFWzTp7ihryqirXCFikXfw): first finding fixed; 1 new minor finding (fixable), not passed**
   (`replies/vr/2026-12-06-0130-delta-202.md`; review-log `reviews/2026-12-06-loop-vr-arch-teleport-202-delta.md`): within
