@@ -175,3 +175,5 @@
 2026-11-30 02:47 UTC reviewer loop #195 passed (independent review, 0 findings; merged by class (b), audit list 2a)
 2026-12-05 21:45 UTC reviewer loop #201 need Carter (independent review, would pass, 0 findings; auto-pass suspended; VR per item)
 2026-12-05 22:15 UTC reviewer loop #200 need Carter (independent review, would pass, 0 findings; auto-pass suspended; Carter yes live, merged in #203)
+2026-12-05 22:30 UTC reviewer loop #202 need Carter (independent review, 1 finding fixable: floor teleport through a near arch snaps to 1.2 m; back to build side)
+2026-12-06 01:30 UTC reviewer loop #202 need Carter (delta review of fix 03a6024d: first finding fixed; 1 new minor finding fixable: near arch + low far aim lands short of the arc; back to build side)
