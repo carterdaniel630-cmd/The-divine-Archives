@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-06 (02:10 UTC)
+# Handoff — updated 2026-12-06 (02:55 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: Newgrange and Chichén Itzá rewordings live (2026-12-06 ~02:05 UTC)
+## Latest: VR golden arch exit live (2026-12-06 ~02:52 UTC)
+`main` = `2783670b` (deploy run 322 green), fast-forwarded per item on Carter's yes (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1): **#201** walking into the golden Pilgrimage arch in VR leaves VR and opens the site. Independent review and delta check PASS 0 (VR runs), GitHub 8/8 green incl. Lighthouse, local checks re-run by the merging run. Open PRs: **#202** (VR teleport at a pilot archway: one minor finding, needs re-sync onto `2783670b`). Reply `replies/2026-12-06-run-0242-merge-201.md`.
+
+## Earlier: Newgrange and Chichén Itzá rewordings live (2026-12-06 ~02:05 UTC)
 `main` = `a3646c84` (deploy run 321 green), fast-forwarded per item on Carter's 2a/3a (`decisions-2026-12-05-carter-merge-four-newgrange-chichen.md`) after an independent review (PASS 0 each, `replies/2026-12-06-pr204-pr205-independent-review.md`): **#204** Newgrange mound "about 76 to 80 metres" (85 m, barred-source only, dropped); **#205** Chichén Itzá "The pyramid inside" reworded to Tejero-Andrade et al. 2018 with a visible "Changed December 2026" note. Open PRs: #201, #202 (VR; need re-sync and #202 one minor fix).
 
 ## Earlier: four fixes merged; Newgrange and Chichén Itzá rewordings opened (2026-12-05 ~22:55 UTC)
