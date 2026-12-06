@@ -22,7 +22,7 @@ const DOCS = path.join(ROOT, "docs");
 const STILLS = path.join(DOCS, "assets/vault/stills");
 const NO_STILL = require("./data/relic-stills.json").exclude;   // never shown, whatever is on disk
 const OUTDIR = path.join(DOCS, "chapters");
-const SITE = "https://getconexto.com";
+const SITE = "https://www.getconexto.com";
 
 // --- load the browser authoring files in a window-shim sandbox ------------
 const noopNode = { textContent: "", appendChild() {}, setAttribute() {} };
