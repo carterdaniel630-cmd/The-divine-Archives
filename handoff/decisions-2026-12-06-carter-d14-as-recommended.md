@@ -20,3 +20,8 @@ was marked withdrawn (`d51f2151`). Carter then saw the 13 recommendations and an
 11. Old ideas (game-engine test, endless-tree museum, fit-loop, Easter egg per chapter): dropped (B073).
 12. Branch `claude/session-start-ikztvo`: Carter deletes it by hand (sessions cannot; the loop never deletes).
 13. Museum share picture: the options go on atlas's D12 sheet.
+
+**Update, same day:** Carter cannot do items 2 and 12 by phone and does not want steps. Both are dropped from his list:
+- Item 2 (repo description): left for any future session that has repository-settings access; never put to Carter again.
+- Item 12 (branch `claude/session-start-ikztvo`): KEEP it. Checked 2026-12-06: its head `6474251c` is not an ancestor of
+  `main` (the "already merged" record may mean a squash merge), so deleting it is not clearly safe. No one deletes it.

@@ -914,7 +914,7 @@ Standard (`perfection-standard-2026-10-26.md`): every piece climbs all five rung
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
-- ~~Desk D1–D15~~ **answered 2026-12-06** (D14 answered yes to all 13 recommendations: `decisions-2026-12-06-carter-d14-as-recommended.md`; repo description and the old branch are Carter's by phone): `decisions-2026-12-06-carter-desk-d1-d15.md`.
+- ~~Desk D1–D15~~ **answered 2026-12-06** (D14 answered yes to all 13 recommendations: `decisions-2026-12-06-carter-d14-as-recommended.md`; repo description left for a session with settings access; old branch kept, not his to do): `decisions-2026-12-06-carter-desk-d1-d15.md`.
 - ~~Four ready merges; Newgrange range; Chichén Itzá card~~ **answered by Carter live 2026-12-05 ~22:40** (merge; 2a; 3a): merged, #204 and #205 built.
 - **(2026-11-30 ~00:40) VR one-controller fix (audit fix 5):** built and tested twice (the new test fails on the live code and passes with the fix), but scheduled runs are refused when they try to save it. **a** a live session saves it as its own PR, then the usual review and merge (recommended) · **b** leave it for later.
 - **(2026-11-29 ~23:40, the one desk list)** Every open verdict is now in `handoff/replies/BACKLOG.md` → "Carter's desk" (D1–D15). Top three: **D3** ch49's 1946 error (a fix all four, recommended); **D1** restart the scheduled auditor so the planted-error test runs (a, recommended); **D2** the unrecorded 10-27 chapter clearances. The three 11-28 audit questions, the 11-22 permissions question and the 11-22 games calls below are **answered** (B121); kept only as history.
