@@ -1,11 +1,19 @@
-# Handoff — updated 2026-12-06 (07:40 UTC)
+# Handoff — updated 2026-12-06 (08:00 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #202 ready for Carter's yes (2026-12-06 ~07:40 UTC)
+## Latest: search fix live (2026-12-06 ~08:00 UTC)
+`main` = **`54504247`** (deploy run 323 green), fast-forwarded **per item** on Carter's entrance-sign 1a
+(`decisions-2026-12-06-carter-entrance-sign-a-a-a-b.md` 1) by build loop ..01HFWzTpWoXJ, which wrote none of it: independent
+review PASS 0 (`replies/2026-12-06-pr207-independent-review.md`), GitHub 9/9 green incl. Lighthouse (re-run after one dip on
+a meta-only change), local checks on the exact commit. **#207**: sitemap, canonical, share and structured-data addresses now on
+www.getconexto.com; `/arcade` forwards to the home page's Arcade. **Open PRs #202, #206, #208 now need a re-sync onto
+`54504247`** (their rebuilt pages still carry the bare-domain host). #202 (VR) is otherwise mergeable on Carter's yes.
+
+## Earlier: VR PR #202 ready for Carter's yes (2026-12-06 ~07:40 UTC)
 `main` = `2783670b` (unchanged). **#202** `loop/vr-arch-teleport` `16f3cbb2` (in the headset, pointing the teleport at a pilot
 doorway lands you just inside it) passed its third delta review with 0 findings and is green on GitHub
 (`replies/vr/2026-12-06-0740-delta-202-3.md`). Mergeable now, VR per item. **Carter said yes** (`decisions-2026-12-06-carter-yes-merge-202.md`); the build loop merges it.
