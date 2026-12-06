@@ -1,14 +1,15 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-06 ~07:40 UTC. This run (session ..01HFWzTjvbcYer5p1Q3XW3A7): **#202 third delta review PASS 0** on `16f3cbb2`
-(test-script fix only; xr-entry 174/174 alone, review-checks 9/0/0 `--build`, verify 18/18, tests 51/51; GitHub 6/6 green incl.
-Lighthouse). **#202 is Mergeable now, VR per item: it waits only on Carter's yes.** Reply `vr/2026-12-06-0740-delta-202-3.md`;
-review-log `a5321a7f`. The 05:19 run that took VR-LOCK for this review left nothing behind; its lock was stale and taken over.
-VR-LOCK released.
+**As of:** 2026-12-06 ~08:20 UTC. This run (session ..01HFWzTpVkX8gVhC8VFKfJeK): **#202 re-synced onto `main` `54504247`**
+(the search fix #207 went live first). Head `16f3cbb2` → **`249a4077`**, a pure merge of `main`, no conflicts, same five files.
+Local: build no diff, verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry-check 174/174, baseline errors [],
+frame budget unchanged. GitHub: all green except Lighthouse, still running at write-up. Reply
+`vr/2026-12-06-0815-resync-202-onto-54504247.md`. VR-LOCK released.
 
 ## Done
-- **#202** `loop/vr-arch-teleport` **`16f3cbb2`**: teleport at a pilot archway → land just inside it. First review: 1 finding,
-  fixed. Two delta reviews: 1 finding each, fixed. Third delta review (this run): **PASS 0**. GitHub green. **Carter's yes given; the build loop merges it.**
+- **#202** `loop/vr-arch-teleport`, now **`249a4077`** (re-synced 08:15 onto `54504247`): teleport at a pilot archway → land
+  just inside it. Reviews: first + three deltas, last PASS 0 on `16f3cbb2`. **Carter's yes given.** Needs a delta check of the
+  re-sync (Next 0) and Lighthouse green, then the build loop merges it.
 - LIVE on `main`: **#201** golden arch → leave VR → Pilgrimage page (merged 2026-12-06 by the build loop, `2783670b`, deploy
   322); #191 plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static
   zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
@@ -17,6 +18,9 @@ VR-LOCK released.
 - Nothing held by the VR loop.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
+0. **#202 re-sync delta check** of `16f3cbb2..249a4077` (a pure merge of `main` `54504247`) by a run that wrote none of #202
+   and not the re-sync (not ..01HFWzTpVkX8); confirm GitHub all green incl. Lighthouse on `249a4077`; then move #202 back to
+   Mergeable now for the build loop. Small; do it first.
 1. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
    and out; look for walls popping with portal culling #187 and the static zones #185), then fix the cause.
    Branch `loop/vr-hall-walls`.
@@ -63,8 +67,8 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- **#202: Carter said yes** (2026-12-06, `decisions-2026-12-06-carter-yes-merge-202.md`). The build loop merges it under LOOP.md
-  "Merging". Once live, in the headset: from the Rotunda, hold the trigger and point at the arch to the Spine, then down the
+- **#202: Carter said yes** (2026-12-06, `decisions-2026-12-06-carter-yes-merge-202.md`). Re-synced 08:15 (head `249a4077`);
+  after Next 0's delta check, the build loop merges it under LOOP.md "Merging". Nothing new needed from Carter. Once live, in the headset: from the Rotunda, hold the trigger and point at the arch to the Spine, then down the
   Spine at the Wing II door sign; say if the small landing ring at 33 m is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: Next 1 (hallway walls) needs no Carter approval to build. This run's attempt to start the next VR run straight away was refused by the session's permission check, so the hourly backstop (08:11 UTC) picks it up.
+- Chaining: Next 0 (#202 delta check) and Next 1 (hallway walls) need no Carter approval. The 08:15 run starts the next VR run straight away after pushing.
