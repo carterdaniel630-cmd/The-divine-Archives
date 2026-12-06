@@ -159,8 +159,11 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   `reviews/loop/2026-12-05-pr201-independent-review.md`; its own local re-run on `8f4e128b` all pass (build no diff, verify
   18/18, tests 51/51, review-checks 9/0/0, xr-entry 147/147, xr-portal and vr-perf-overlay pass, baseline 0 errors).
   **GitHub 7/7 green incl. Lighthouse** on `8f4e128b`. **MERGEABLE, VR, per item**: the build loop merges it under LOOP.md
-  "Merging" (re-run local checks on the exact commit; `main` must still be `228ac964`). If #197 lands first: re-sync
-  (museum.html app.js key: keep v=64) + delta check by a run that did not re-sync.
+  "Merging". **2026-12-06 ~02:40 UTC: re-synced onto `main` `a3646c84` → `2783670b`** by ..01HFWzTogXQ63cKGkaoEWEry (which
+  wrote #201, so it cannot do the delta): museum.html keeps app.js v=64 (main 63), app.js and xr-entry-check.js merged cleanly;
+  local re-run on `2783670b` all pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry 150/150,
+  xr-portal pass, museum-baseline identical to `main` a3646c84: hall 37, corridor 84, Egypt 66, 0 errors). **Missing now:** a delta
+  check of `8f4e128b..2783670b` by a run that wrote and re-synced none of it, and GitHub green incl. Lighthouse on `2783670b`.
   Replies `vr/2026-12-05-2120-arch-exit.md`, `vr/2026-12-05-2150-review-201.md`.
 - **PR #197** VR one-controller fix (audit fix 5, B007), `loop/vr-one-controller` `601da458` on `main` `228ac964`. **Class (b)**: a fix from the audit list Carter approved as 2a (2026-11-28), and Carter's "a" 2026-11-30 (`decisions-2026-11-30-carter-a-vr-fix-pr197.md`). Missing: independent review by a session other than ..01HFWzTknfQZTNrvxGxTLZ2R; every GitHub check green incl. Lighthouse; local checks on the exact head.
 - **PR #198** The Unfinished Journal part 2 (B015), `loop/journal-part-2` `f3220e45` on `main` `228ac964`. **Per item** (game change, new look of set pieces; never by class). **GitHub 7/7 green incl. Lighthouse on `f3220e45` (03:24 UTC), no conflict.** Missing: independent review by a session other than ..01HFWzTonsdjRs4doP11atTi; Carter's per-item yes.

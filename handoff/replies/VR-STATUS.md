@@ -27,6 +27,10 @@ VR-LOCK released.
   higher) and needs a delta check by a run that did not re-sync. #197 and #202 both touch `xr-move.js`: whichever merges
   second re-syncs.
 
+**2026-12-06 ~02:40 UTC (live-session note):** #201 re-synced onto `main` `a3646c84` → `2783670b` (museum.html app.js v=64;
+local checks all pass). Next VR run: **delta check of #201 `8f4e128b..2783670b`** (not session ..01HFWzTogXQ63cKGkaoEWEry),
+GitHub green incl. Lighthouse; then the build loop merges it (Carter's yes on file). #202 re-syncs after #201 lands.
+
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
 1. **Fix #202's delta-review finding** on `loop/vr-arch-teleport` (a VR run that is NOT session ..01HFWzTp7ihryqirXCFikXfw;
    the fix's first author may do it). When the straight ray's floor reach is over 8 m, also work out the ordinary arc's
