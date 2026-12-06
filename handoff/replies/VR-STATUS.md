@@ -32,7 +32,8 @@ has no ground. That is a question for Carter (below). Reply `vr/2026-12-06-1405-
    beds at the floor; water share 82 % → 34 %; ground-check's new 40 % rule) onto #210's branch, re-synced onto current
    `main` (cache versions bumped past main's, generated files rebuilt), full checks, before/after shots flat and headset,
    update #210's description and its table with the water column. Then an independent review by a run that wrote none of
-   it (not ..TotNH, not ..TnDFn). The Spine / entrance hall question stays with Carter.
+   it (not ..TotNH, not ..TnDFn). Then, same branch: `feet` for `spine` and `hall` (Carter's (a), 14:05;
+   `decisions-2026-12-06-carter-floors-spine-hall-a.md`), checks extended, budget measured before and after.
 3. **RUN THE SKY plaque (walk item 5, Carter (a)):** a world-placed plaque under the Rotunda dome in the headset, in the
    pattern of the walking and posture plaques, that starts and stops the planetarium's sky run. Control only.
 4. **Ground culling bounds:** real bounding spheres for the living ground's plant scatters (`world.js` ~781) and creatures
@@ -80,7 +81,8 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 - **#209 (hallway walls): Carter said yes** (2026-12-06 ~14:00, `decisions-2026-12-06-carter-yes-merge-209.md`); #202 is on `main` and #209 fast-forwards from it with no re-sync; the build loop merges it. Was: ready for your yes. Reviewed, 0 findings, all checks green. It goes live right after #202. Then in the
   headset: walk the Wing II corridor end to end and in and out of ch02/ch03; say if walls or floor still flare, darken or
   shimmer, and whether the soft half-second dim as a light moves to the next lamp feels fine.
-- **Floors (new question):** Egypt's ground-at-your-feet covers the pilot rooms (Mesopotamia's water share being fixed in #210). Carry it to the Spine and the entrance
+- **Floors: ANSWERED (a), 2026-12-06 ~14:05** (`decisions-2026-12-06-carter-floors-spine-hall-a.md`): Spine and entrance
+  hall get Egypt's ground at your feet, in #210 after the marsh fix. Was: Egypt's ground-at-your-feet covers the pilot rooms (Mesopotamia's water share being fixed in #210). Carry it to the Spine and the entrance
   hall too? (a) yes, both (recommended: they are the walk to the pilot rooms); (b) Spine only; (c) leave them under glass.
   The Rotunda keeps its planetarium floor either way. Shots: `vr/2026-12-06-floor-match.png`.
 - Chaining: folding the marsh fix into #210 (Next 2) needs no Carter approval to build; this run starts the next VR run.
