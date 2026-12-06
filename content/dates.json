@@ -1,5 +1,5 @@
 {
- "ch01": {"published":"2026-08-08","modified":"2026-12-05","hash":"7a8fb2cc1be7"},
+ "ch01": {"published":"2026-08-08","modified":"2026-12-06","hash":"582394962fb4"},
  "ch02": {"published":"2026-08-08","modified":"2026-11-15","hash":"bb6528c420ab"},
  "ch03": {"published":"2026-08-08","modified":"2026-11-15","hash":"fc0b4c957d0a"},
  "ch04": {"published":"2026-08-08","modified":"2026-11-15","hash":"c55ed32c29c0"},
@@ -172,5 +172,5 @@
  "v87": {"published":"2026-09-27","modified":"2026-11-15","hash":"a06350adaac5"},
  "v88": {"published":"2026-09-28","modified":"2026-11-15","hash":"be8dabb79cde"},
  "v89": {"published":"2026-11-02","modified":"2026-11-15","hash":"26392d31af39"},
- "v90": {"published":"2026-11-02","modified":"2026-12-05","hash":"0bce5d170336"}
+ "v90": {"published":"2026-11-02","modified":"2026-12-06","hash":"3b51104393ab"}
 }

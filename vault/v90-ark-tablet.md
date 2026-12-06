@@ -20,7 +20,7 @@ A clay tablet about the size of a mobile phone, with **sixty lines** of Old Baby
 
 ## Building it
 
-In **2014** a television team had a round boat built to Finkel's reading of the tablet, by boatbuilders in **Kerala**, India, for a documentary (shown in the United States as the NOVA programme *Secrets of Noah's Ark*). It was **scaled down**: about **40 feet across**, a fifth of the tablet's size by the documentary's own count, though some accounts say a third. It **floated**, but water came in through its seams from the moment it was launched, and the crew had to plug the gaps and set pumps working. The documentary's own conclusion is that the team never managed to reproduce Babylonian bitumen, but that the structure was sound. The test shows that the boat type works at that size. It does not show whether the full-size boat the tablet describes would have worked. This entry tells the build the same way as this archive's Flood chapter (ch01), which follows the same sources.
+In **2014** a television team had a round boat built to Finkel's reading of the tablet, by boatbuilders in **Kerala**, India, for a documentary (shown in the United States as the NOVA programme *Secrets of Noah's Ark*). It was **scaled down**: about **40 feet across**, a fifth of the tablet's size by the documentary's own count. It **floated**, but water came in through its seams from the moment it was launched, and the crew had to plug the gaps and set pumps working. The documentary's own conclusion is that the team never managed to reproduce Babylonian bitumen, but that the structure was sound. The test shows that the boat type works at that size. It does not show whether the full-size boat the tablet describes would have worked. This entry tells the build the same way as this archive's Flood chapter (ch01), which follows the same sources.
 
 ## What the tablet is, and is not
 
@@ -56,7 +56,7 @@ The Flood (ch01) and Mesopotamia (ch03). Compare the Flood Tablet (V89), the sam
 - The tablet's **exact date** within c. 1900–1700 BCE. It is dated by its script and language. Where it was found is not recorded.
 - How this instruction-form telling relates to the ***Atrahasis*** epic itself: an extract from it, a scribe's expansion, or a separate retelling.
 - Whether a full-size boat, built exactly to the tablet with ancient materials and skills, would have kept the water out. The 2014 build does not decide it.
-- The **scale** of the 2014 build: the documentary says a fifth, other accounts a third.
+- The **scale** of the 2014 build rests on the documentary's own count (a fifth); this entry gives it as approximate.
 
 ## Sources
 
