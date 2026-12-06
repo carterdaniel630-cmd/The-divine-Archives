@@ -25,3 +25,10 @@ The Wikipedia entries above were removed from the page's Sources list by the 202
 - Church of Satan independent source — Britannica, "Church of Satan" (30 April 1966, Walpurgisnacht; *Satanic Bible* 1969; Satan as symbol; Barton after 1997). Peter Gilmore and the Sigil of Baphomet are not in it.
 - The Satanic Temple — own tenets page (adherent source); NPR/KPBS 17 Aug 2018 (Baphomet statue, Arkansas rally, Oklahoma withdrawal after the 2015 ruling); AP/MPR 4 Aug 2016 (After School Satan vs Good News Clubs); AP/Washington Times 25 Apr 2019 (IRS church recognition). **Date note:** Britannica gives 2012 for the founding; the chapter says 2013.
 - **Not re-opened:** The Conversation article (the fetch was not permitted this run). Its page entry is narrowed to what its title shows (the abortion-ritual / religious-liberty campaign).
+
+## Correction log
+- 2026-12-06 — Carter's D5 (a), `handoff/decisions-2026-12-06-carter-desk-d1-d15.md` (B023). Baphomet: "1856 drawing"
+  → "first printed in 1854" (Strube 2016, as recorded under Flag 109 above: first issued 1854, frontispiece of the
+  1855–56 *Dogme et rituel*). The Satanic Temple: founded 2013 → 2012 (Britannica, as recorded above), in the body
+  and the evidence section; the page's Sources entry still notes that other accounts give 2013. Neither source was
+  re-opened in this change (a scheduled run cannot fetch pages); the reviewer should re-open both.
