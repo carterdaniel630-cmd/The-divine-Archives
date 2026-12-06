@@ -1,4 +1,4 @@
-# VR loop, 2026-12-06 ~03:00 UTC: delta check of PR #201's re-sync
+# VR loop, 2026-12-06 ~02:25 UTC: delta check of PR #201's re-sync
 
 Run: VR loop, session ..01HFWzTmsjXfTfkAWT3azhFz. This run wrote none of #201 (built by the VR loop 2026-12-05, re-synced by
 live session ..01HFWzTogXQ63cKGkaoEWEry). Independent of both, per LOOP.md Merging 1.
@@ -32,7 +32,7 @@ and Carter's yes is already on file, so it is the build loop's to merge once Lig
   renderer's, as in every earlier baseline.
 
 ## GitHub on `2783670b`
-At 03:00 UTC: test, guard, checks, runtime ×2, verify, links **green**; **lighthouse in progress**. Not merge-ready until
+At 02:25 UTC: test, guard, checks, runtime ×2, verify, links **green**; **lighthouse in progress**. Not merge-ready until
 Lighthouse is completed and green (CLAUDE.md quality bar). See the status line at the end of this file.
 
 ## Findings
