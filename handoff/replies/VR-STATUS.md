@@ -68,4 +68,4 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
   trigger and point at the arch to the Spine, then down the Spine at the Wing II door sign; say if the small landing ring at
   33 m is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: Next 1 (hallway walls) needs no Carter approval to build. The 08:50 run starts the next VR run straight away after pushing.
+- Chaining: Next 1 (hallway walls) needs no Carter approval to build. The 08:50 run tried to start the next VR run at once, but the immediate start was refused by a permission check; the hourly run at :11 picks it up.
