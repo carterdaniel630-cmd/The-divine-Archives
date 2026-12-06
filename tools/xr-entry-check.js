@@ -23,6 +23,8 @@
 //     visitor just inside with the dip; the floor arc (also aimed at the floor a few metres past a near arch), the wall
 //     beside an arch, a door outside the pilot and an arch
 //     behind a wall are unchanged.
+// 12. the lamp lights in the headset (2 on Quest 2) hand from lamp to lamp by fading, so walking the Wing II corridor the
+//     light on its walls never jumps (Carter's walk item 3); the flat museum's pool is unchanged.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
 // device), which a build session cannot wear.
@@ -938,6 +940,44 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     await endAim();
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await page.evaluate(() => window.__MU.xrExit());
+    await ctx.close();
+  }
+
+  console.log("12. the lamp lights hand over smoothly in the headset (Carter's walk item 3, the hallway walls glitch)");
+  {
+    // walk the Wing II corridor at 1.4 m/s in 2 cm steps, and at each step work out the lamp light falling on its two walls
+    // (points every 0.5 m at eye height, three.js's punctual fall-off and the wall's facing); a jump is the largest change
+    // in one step at any wall point within 6 m, over the walk's average. Before the fix a Quest 2 walk had a dozen jumps
+    // of 3-11 times the average; the fade keeps every step under 1.
+    const walk = (page, xr) => page.evaluate((xr) => {
+      const cor = window.__MU.portals().cells.find((c) => c.id === "cor:02-bronze-age"), zk = (cor.z0 + cor.z1) / 2;
+      const pts = []; for (let x = cor.x0 + 0.5; x < cor.x1 - 0.3; x += 0.5) for (const z of [cor.z0, cor.z1]) pts.push([x, 1.6, z, z < zk ? 1 : -1]);
+      const att = (d, cut, dec) => { const k = Math.min(1, Math.max(0, 1 - Math.pow(d / cut, 4))); return k * k / Math.max(Math.pow(d, dec), 0.01); };
+      const on = (pool, p) => pool.reduce((a, L) => { const dx = L[0] - p[0], dy = L[1] - p[1], dz = L[2] - p[2], d = Math.hypot(dx, dy, dz); return a + L[3] * att(d, L[4], L[5]) * Math.max(0, p[3] * dz / d); }, 0);
+      const steps = [];
+      for (let x = cor.x0 + 0.6; x < cor.x1 - 0.4; x += 0.02) {
+        if (xr) window.__MU.xrPlace(x, zk, -Math.PI / 2); else window.__MU.place(x, zk, -Math.PI / 2, 0);
+        const pool = window.__MU.lightPool(0.02 / 1.4);
+        steps.push({ x, lit: pool.filter((L) => L[3] > 0).length, wall: pts.map((p) => on(pool, p)) });
+      }
+      const run = steps.slice(75);                                // after the first 1.5 m (the lights fading in at the start)
+      let sum = 0, n = 0; run.forEach((st) => pts.forEach((p, k) => { if (Math.abs(p[0] - st.x) <= 6) { sum += st.wall[k]; n++; } }));
+      const mean = sum / n; let worst = 0, at = 0, big = 0;
+      for (let i = 1; i < run.length; i++) { let m = 0; pts.forEach((p, k) => { if (Math.abs(p[0] - run[i].x) <= 6) m = Math.max(m, Math.abs(run[i].wall[k] - run[i - 1].wall[k]) / mean); }); if (m > worst) { worst = m; at = run[i].x; } if (m > 1) big++; }
+      return { steps: run.length, mean, worst, at, big, litMin: Math.min(...run.map((s) => s.lit)), litMax: Math.max(...run.map((s) => s.lit)) };
+    }, xr);
+    const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: true });
+    const flat = await walk(page, false);
+    check(flat.litMin === 3 && flat.litMax === 3, `flat museum: the pool is as before, the 3 nearest flames lit at every step of the corridor (${flat.litMin}-${flat.litMax}; it still hands over at once: largest step ${flat.worst.toFixed(2)} of the average)`);
+    await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+    await page.waitForFunction(() => window.__MU.xr().presenting, null, { timeout: 10000 });
+    const vr = await walk(page, true);
+    check(vr.litMax <= 2 && vr.litMin >= 1, `Quest 2: at most 2 pooled lamp lights and never none along the corridor (${vr.litMin}-${vr.litMax})`);
+    check(vr.worst < 1 && vr.big === 0, `Quest 2, Wing II corridor, ${vr.steps} steps of 2 cm: the light on the walls never jumps; largest change in one step ${vr.worst.toFixed(2)} of the average at x ${vr.at.toFixed(2)} (under 1)`);
+    check(vr.mean > 0.8 * flat.mean * 2 / 3, `Quest 2: the walls' average lamp light ${vr.mean.toFixed(2)} keeps its share against the flat museum's 3 lights (${flat.mean.toFixed(2)})`);
+    await page.evaluate(() => window.__MU.xrExit());
+    await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 10000 });
+    check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await ctx.close();
   }
 

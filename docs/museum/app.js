@@ -398,7 +398,7 @@ function finishZones() {
   }
 }
 function region(id, label, x0, x1, z0, z1, extra) { S.regions.push(Object.assign({ id, label, x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }, extra || {})); }
-function lamp(x, y, z, strength, flame) { S.lampAnchors.push({ p: new THREE.Vector3(x, y, z), s: strength || 1, flame: !!flame }); }
+function lamp(x, y, z, strength, flame) { S.lampAnchors.push({ p: new THREE.Vector3(x, y, z), s: strength || 1, flame: !!flame, k: S.lampAnchors.length }); }
 // the visual pass (style.js): kerb, fittings, painted light and symbol wall for an area that has one
 function decorate(z, areaId, info) {
   const d = S.style.decorate(areaId, info); if (!d) return;
@@ -1061,20 +1061,55 @@ let flick = 0;
 // objects shown with plain pages instead of illustrative script (Carter's decision, 2026-10-06)
 const PLAIN_PAGES = new Set(["v28", "v29"]);
 const BULB = new THREE.Color("#ffb46a"), FLAME = new THREE.Color("#ffa860");
-function updateLights() {
+// In a headset the pool is only 2 lights (3 on Quest 3). Handing a light from one lamp to the next at once made the walls
+// and floor jump (Carter's "hallway walls glitch", walk item 3): walking the Wing II corridor, the light on a stretch of its
+// walls jumped a dozen times, up to ten times its average in a single frame (tools/xr-entry-check.js section 12). There a
+// light moves to a new lamp only by fading out and back in (POOL_FADE each way), one light at a time, and only when the new
+// lamp is clearly nearer (POOL_HYST). A light whose lamp is beyond its reach lights nothing, so it moves at once (and fades
+// in). Each light's flicker follows its lamp, not its slot. The flat museum keeps its pool exactly as before.
+const POOL_FADE = 0.3, POOL_HYST = 0.5;   // seconds to fade out (and again to fade in); metres nearer a new lamp must be
+let poolFade = false;
+function lightLevel(L, l, k) {
+  L.position.copy(l.p); L.color.copy(l.flame ? FLAME : BULB);
+  const f = l.flame
+    ? 0.84 + 0.1 * Math.sin(flick * 9.3 + k * 2.1) * Math.sin(flick * 4.1 + k) + 0.06 * Math.sin(flick * 23 + k * 5)
+    : 0.93 + 0.07 * Math.sin(flick * 7 + k * 2.1) * Math.sin(flick * 3.3 + k);
+  return 26 * l.s * f;
+}
+function poolXR(dt, near) {
+  const P = S.pos, dist = (l) => l.p.distanceTo(P), slots = lit.map((L) => L.userData.pool || (L.userData.pool = { lamp: null, w: 0, next: null }));
+  for (const u of slots) {                                    // fades under way
+    if (u.next) { u.w -= dt / POOL_FADE; if (u.w <= 0) { u.w = 0; u.lamp = u.next; u.next = null; } }
+    else if (u.lamp && u.w < 1) u.w = Math.min(1, u.w + dt / POOL_FADE);
+  }
+  // hand on: the slot with the farthest lamp gives it up to the nearest lamp no slot holds, if that one is clearly nearer.
+  // A slot that is empty or whose lamp is out of reach changes at once (and fades in); otherwise one fade at a time.
+  for (let guard = 0; guard < slots.length; guard++) {
+    const held = new Set(); slots.forEach((u) => { if (u.lamp) held.add(u.lamp); if (u.next) held.add(u.next); });
+    const cand = near.find((e) => !held.has(e[0])); if (!cand) break;
+    let worst = null, wd = -1;
+    slots.forEach((u, i) => { if (u.next) return; const d = u.lamp ? dist(u.lamp) : Infinity; if (d > wd) { wd = d; worst = i; } });
+    if (worst === null || wd <= Math.sqrt(cand[1]) + POOL_HYST) break;
+    const u = slots[worst];
+    if (!u.lamp || wd >= lit[worst].distance) { u.lamp = cand[0]; u.w = 0; continue; }
+    if (slots.some((v) => v.next)) break;
+    u.next = cand[0]; break;
+  }
+  lit.forEach((L, i) => { const u = slots[i]; L.intensity = u.lamp ? lightLevel(L, u.lamp, u.lamp.k) * u.w : 0; });
+}
+function updateLights(dt) {
   const p = S.pos;
-  const near = S.lampAnchors.map((l) => [l, l.p.distanceToSquared(p)]).sort((a, b) => a[1] - b[1]).slice(0, lit.length);
-  // among flames, only the nearest three are real lights (plans/museum-visual-pass.md §4); the rest are glow and painted light
-  const flames = near.length && near[0][0].flame, n = flames ? Math.min(3, lit.length) : lit.length;
-  lit.forEach((L, i) => {
-    const e = near[i];
-    if (!e || i >= n) { L.intensity = 0; return; }
-    const l = e[0]; L.position.copy(l.p); L.color.copy(l.flame ? FLAME : BULB);
-    const f = l.flame
-      ? 0.84 + 0.1 * Math.sin(flick * 9.3 + i * 2.1) * Math.sin(flick * 4.1 + i) + 0.06 * Math.sin(flick * 23 + i * 5)
-      : 0.93 + 0.07 * Math.sin(flick * 7 + i * 2.1) * Math.sin(flick * 3.3 + i);
-    L.intensity = 26 * l.s * f;
-  });
+  const near = S.lampAnchors.map((l) => [l, l.p.distanceToSquared(p)]).sort((a, b) => a[1] - b[1]).slice(0, lit.length + 1);
+  if (poolFade) poolXR(dt || 0, near);
+  else {
+    // among flames, only the nearest three are real lights (plans/museum-visual-pass.md §4); the rest are glow and painted light
+    const flames = near.length && near[0][0].flame, n = flames ? Math.min(3, lit.length) : lit.length;
+    lit.forEach((L, i) => {
+      const e = near[i];
+      if (!e || i >= n) { L.intensity = 0; return; }
+      L.intensity = lightLevel(L, e[0], i);
+    });
+  }
   lantern.intensity = 2.8 * (0.9 + 0.07 * Math.sin(flick * 8.7) * Math.sin(flick * 3.1) + 0.03 * Math.sin(flick * 21));
 }
 
@@ -1092,7 +1127,7 @@ function lightRig(tier) {   // tier: null for the flat museum, else xr.js's tier
   const k = tier ? Math.min(pool.length, XR_POOL[tier] || XR_POOL.floor) : pool.length;
   lit = pool.slice(0, k);
   pool.forEach((L, i) => { L.visible = i < k; if (i >= k) L.intensity = 0; });
-  hemiMerged = !!tier; flashLight.visible = !tier; flashLight.intensity = 0;
+  hemiMerged = !!tier; poolFade = !!tier; pool.forEach((L) => { L.userData.pool = null; }); flashLight.visible = !tier; flashLight.intensity = 0;
   setFlash(0);
 }
 // the lightning in the skylights (world.flash, 0..1). Flat: its own hemisphere light, as before. In a headset: added
@@ -1691,7 +1726,7 @@ function tick(now) {
     camera.position.copy(S.pos);
     camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   }
-  updateLights();
+  updateLights(dt);
   if (xr) { renderer.render(scene, camera); if (S.perf) S.perf.frame(now); return; }   // no hover tag or reticle in the headset (they are page elements); S.perf: the ?vrfps=1 overlay
   // hover (centre of view when looking with the mouse)
   const ex = (S.locked || !touch) && $("mu-card-wrap").hidden ? pick(0, 0) : null;
@@ -1991,6 +2026,8 @@ window.__MU = {
   xrCanStand: (x, z, fx, fz) => xrCanStand(x, z, fx, fz),
   xrArches: () => S.arches ? S.arches.list() : [],
   // checks only: put the visitor in the headset at (x, z) facing yaw, as a teleport and a turn would (no dip)
+  // the pooled lamp lights (updateLights): one step of `dt` seconds first when given; each light's place, strength, reach, decay
+  lightPool: (dt) => { if (dt != null) updateLights(dt); return lit.map((L) => [L.position.x, L.position.y, L.position.z, L.intensity, L.distance, L.decay]); },
   xrPlace: (x, z, yaw) => { const r = S.xr.rig; r.rotation.y = yaw; r.updateMatrixWorld(true); camera.getWorldPosition(xrTmp); r.position.x += x - xrTmp.x; r.position.z += z - xrTmp.z; r.updateMatrixWorld(true); xrFollow(); manageZones(); locate(); S.dirty = true; },
   // one area's ground (world.js): raised to the floor or under glass, its height range sampled on a 0.2 m grid,
   // the water level, and where its creatures stand (ground-check.js)
