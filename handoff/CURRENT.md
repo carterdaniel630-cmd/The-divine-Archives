@@ -1,11 +1,16 @@
-# Handoff — updated 2026-12-06 (02:55 UTC)
+# Handoff — updated 2026-12-06 (07:40 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR golden arch exit live (2026-12-06 ~02:52 UTC)
+## Latest: VR PR #202 ready for Carter's yes (2026-12-06 ~07:40 UTC)
+`main` = `2783670b` (unchanged). **#202** `loop/vr-arch-teleport` `16f3cbb2` (in the headset, pointing the teleport at a pilot
+doorway lands you just inside it) passed its third delta review with 0 findings and is green on GitHub
+(`replies/vr/2026-12-06-0740-delta-202-3.md`). Mergeable now, VR per item: waits only on Carter's yes (MERGEABLE, VR-STATUS).
+
+## Earlier: VR golden arch exit live (2026-12-06 ~02:52 UTC)
 `main` = `2783670b` (deploy run 322 green), fast-forwarded per item on Carter's yes (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1): **#201** walking into the golden Pilgrimage arch in VR leaves VR and opens the site. Independent review and delta check PASS 0 (VR runs), GitHub 8/8 green incl. Lighthouse, local checks re-run by the merging run. Open PRs: **#206** (ch49 D3 fixes + Pantheon box relabel; waits on review), **#202** (VR teleport at a pilot archway: one minor finding, needs re-sync onto `2783670b`). Reply `replies/2026-12-06-run-0242-merge-201.md`.
 
 ## Earlier: Newgrange and Chichén Itzá rewordings live (2026-12-06 ~02:05 UTC)
