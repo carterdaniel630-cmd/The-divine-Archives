@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-05 (22:55 UTC)
+# Handoff — updated 2026-12-06 (02:10 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: four fixes merged; Newgrange and Chichén Itzá rewordings opened (2026-12-05 ~22:55 UTC)
+## Latest: Newgrange and Chichén Itzá rewordings live (2026-12-06 ~02:05 UTC)
+`main` = `a3646c84` (deploy run 321 green), fast-forwarded per item on Carter's 2a/3a (`decisions-2026-12-05-carter-merge-four-newgrange-chichen.md`) after an independent review (PASS 0 each, `replies/2026-12-06-pr204-pr205-independent-review.md`): **#204** Newgrange mound "about 76 to 80 metres" (85 m, barred-source only, dropped); **#205** Chichén Itzá "The pyramid inside" reworded to Tejero-Andrade et al. 2018 with a visible "Changed December 2026" note. Open PRs: #201, #202 (VR; need re-sync and #202 one minor fix).
+
+## Earlier: four fixes merged; Newgrange and Chichén Itzá rewordings opened (2026-12-05 ~22:55 UTC)
 `main` = `69c1506b` (deploy run 320 green), fast-forwarded per item on Carter's live yes (`decisions-2026-12-05-carter-merge-four-newgrange-chichen.md` 1), as one stack **#203** carrying **#199** (barred source out of the Ark Tablet and Flood body text), **#200** (Newgrange comment, Chichén Itzá source note), **#197** (VR one-controller snap turn) and **#198** (The Unfinished Journal part 2). All 10 GitHub checks green incl. Lighthouse on `69c1506b`; live Ark Tablet page read after deploy: no Wikipedia/Wikisource, 1985/2009 left open. New PRs on Carter's 2a/3a: **#204** Newgrange size range 76–80 m (base `main`) and **#205** Chichén Itzá "pyramid inside" reworded to the 2018 survey with a visible change note (stacked on #204). Both need an independent review by a session that wrote neither, and green checks; Carter's yes covers the merge. **#201/#202** (VR) now need a re-sync onto `69c1506b`. Reply `replies/2026-12-05-live-2240-merge-batch.md`.
 
 ## Earlier: VR PR #202's review finding fixed (2026-12-05 ~23:30 UTC)
