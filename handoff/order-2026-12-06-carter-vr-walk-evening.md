@@ -1,7 +1,7 @@
 # Carter's headset walk, 2026-12-06 (evening): findings and diagnosis
 
 Recorded by a live session that could not commit (the session's permission check refused every write).
-File this at `handoff/vr-walk-2026-12-06-carter.md` and fold it into `handoff/replies/VR-STATUS.md` → Next.
+VR loop: fold this into `handoff/replies/VR-STATUS.md` → Next.
 
 ## What Carter saw, and where each stands
 
