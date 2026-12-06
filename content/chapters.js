@@ -5889,7 +5889,7 @@ window.CHAPTERS = {
     <ul>
       <li>In <strong>Egypt</strong> the pharaoh was a god on earth: the living <strong>Horus</strong>, the falcon-son of the gods; the <strong>son of Ra</strong> the sun; and, in death, <strong>Osiris</strong>, lord of the dead. His reign was not merely blessed by the gods — it <em>was</em> the presence of the divine order, <strong>Maat</strong>, in the world, and the whole colossal machinery of pyramid and temple served this identity (ch02).</li>
       <li>The <strong>Inca</strong> ruler, the <strong>Sapa Inca</strong>, was the son of <strong>Inti</strong> the sun-god, the "son of the Sun." He was so charged with divinity that objects he touched were ritually burned each year, and his dead body, mummified, continued to hold court, own estates, and be consulted (ch29).</li>
-      <li>The <strong>Japanese emperor</strong> was held, until 1946, to descend in unbroken line from the sun-goddess <strong>Amaterasu</strong> herself — a living god at the head of the state (ch25).</li>
+      <li>The <strong>Japanese emperor</strong> was held to descend in unbroken line from the sun-goddess <strong>Amaterasu</strong> herself — and, until 1946, to be a living god at the head of the state (ch25).</li>
       <li><strong>Rome</strong> made gods of its dead emperors by decree: the Senate would vote an emperor's <strong>apotheosis</strong>, his elevation to <em>divus</em> ("the deified"), his soul seen ascending as an eagle from the funeral pyre — and the living emperor's <em>genius</em> received cult across the empire (ch13, ch18).</li>
     </ul>
 

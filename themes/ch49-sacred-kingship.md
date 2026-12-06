@@ -12,7 +12,7 @@ At its strongest, sacred kingship simply *identified* the ruler with the divine.
 
 - In **Egypt** the pharaoh was a god on earth: the living **Horus**, the falcon-son of the gods; the **son of Ra** the sun; and, in death, **Osiris**, lord of the dead. His reign was not merely blessed by the gods — it *was* the presence of the divine order, **Maat**, in the world, and the whole colossal machinery of pyramid and temple served this identity (ch02).
 - The **Inca** ruler, the **Sapa Inca**, was the son of **Inti** the sun-god, the "son of the Sun." He was so charged with divinity that objects he touched were ritually burned each year, and his dead body, mummified, continued to hold court, own estates, and be consulted (ch29).
-- The **Japanese emperor** was held, until 1946, to descend in unbroken line from the sun-goddess **Amaterasu** herself — a living god at the head of the state (ch25).
+- The **Japanese emperor** was held to descend in unbroken line from the sun-goddess **Amaterasu** herself — and, until 1946, to be a living god at the head of the state (ch25).
 - **Rome** made gods of its dead emperors by decree: the Senate would vote an emperor's **apotheosis**, his elevation to *divus* ("the deified"), his soul seen ascending as an eagle from the funeral pyre — and the living emperor's *genius* received cult across the empire (ch13, ch18).
 
 ## The king answerable to Heaven
