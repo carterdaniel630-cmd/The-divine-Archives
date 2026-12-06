@@ -77,3 +77,4 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
   Spine at the Wing II door sign. At 33 m the landing ring is small: say if it is hard to see. And walk into the golden arch
   in the entrance hall (#201, now live).
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
+- Chaining: this run tried to start the next VR run (Next 1 needs no Carter approval), but the start was refused by the session's permission check again; the hourly :11 run (04:11 UTC) picks up Next 1. GitHub on `129c1a34` at push: 7/8 green, Lighthouse still running.
