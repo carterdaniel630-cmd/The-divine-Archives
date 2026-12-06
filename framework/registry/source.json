@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2041,
+ "count": 2042,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -421,6 +421,15 @@
     "chapter:ch74"
    ],
    "from": "sources/ch74-secularism-nonreligion.md"
+  },
+  {
+   "id": "source:americanindian-si-edu/99415db41b",
+   "type": "source",
+   "label": "https://americanindian.si.edu/inkaroad/ancestors/creationstories/children-sun.html",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:americanscientist-org/b670a05f09",
@@ -6734,15 +6743,6 @@
    "from": "sources/ch34-sikhism.md"
   },
   {
-   "id": "source:en-wikipedia-org/6f748a9050",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Sacred_king",
-   "links": [
-    "chapter:ch49"
-   ],
-   "from": "sources/ch49-sacred-kingship.md"
-  },
-  {
    "id": "source:en-wikipedia-org/7022530bcc",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Sources_for_the_historicity_of_Jesus",
@@ -7393,15 +7393,6 @@
    "from": "sources/v74-satanic-bible.md"
   },
   {
-   "id": "source:en-wikipedia-org/9c43790cdc",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Sapa_Inca",
-   "links": [
-    "chapter:ch49"
-   ],
-   "from": "sources/ch49-sacred-kingship.md"
-  },
-  {
    "id": "source:en-wikipedia-org/9c50861c2d",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Cernunnos",
@@ -7671,15 +7662,6 @@
     "chapter:ch07"
    ],
    "from": "sources/ch07-pre-exilic-israel.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/b372f3a087",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Humanity_Declaration",
-   "links": [
-    "chapter:ch49"
-   ],
-   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:en-wikipedia-org/b3ef7a8c17",
@@ -13411,6 +13393,15 @@
    "from": "sources/pilgrimage-persepolis.md"
   },
   {
+   "id": "source:nissan-ox-ac-uk/7b2c2c1270",
+   "type": "source",
+   "label": "https://www.nissan.ox.ac.uk/sites/default/files/nissan/documents/media/nops30_0.pdf",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:njop-org/c798ecaa2a",
    "type": "source",
    "label": "https://njop.org/the-aleppo-codex/",
@@ -14993,6 +14984,15 @@
    "from": "sources/ch72-cathars-medieval-heresy.md"
   },
   {
+   "id": "source:revista-drclas-harvard-edu/6a52b87d71",
+   "type": "source",
+   "label": "https://revista.drclas.harvard.edu/the-inca-emperors-new-clothes/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:revistas-colmex-mx/0d37625db7",
    "type": "source",
    "label": "https://revistas.colmex.mx/Record/oai:oai.historiamexicana.colmex.mx:article-3475/Description",
@@ -16047,6 +16047,15 @@
     "chapter:ch83"
    ],
    "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
+   "id": "source:smithsonianmag-com/e771e3278d",
+   "type": "source",
+   "label": "https://www.smithsonianmag.com/travel/fascinating-afterlife-perus-mummies-180956319/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:smithsonianmag-com/feba4927f2",
