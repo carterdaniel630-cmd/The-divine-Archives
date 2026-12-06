@@ -231,7 +231,7 @@ All are new builds: the merge always needs Carter's per-item yes.
 
 ## Carter's desk — every verdict the backlog waits on, in one place
 
-**Answered 2026-12-06 (D1–D13, D15; D14 still open — `decisions-2026-12-06-carter-d14-as-recommended.md` is WITHDRAWN, not a ruling): `handoff/decisions-2026-12-06-carter-desk-d1-d15.md`.** Rows marked needs-Carter → D1–D13/D15 are now loop work under those rulings.
+**Answered 2026-12-06 (D1–D13, D15; D14 answered "yes" to all 13 recommendations: `decisions-2026-12-06-carter-d14-as-recommended.md`): `handoff/decisions-2026-12-06-carter-desk-d1-d15.md`.** Rows marked needs-Carter → D1–D13/D15 are now loop work under those rulings.
 
 Recommended answer first. Short answers are fine ("D3 a, D4 a …"). Nothing here blocks the loop's own P1–P3 work.
 

@@ -1,7 +1,8 @@
-# WITHDRAWN — NOT A RULING. D14 is still open.
+# Carter's D14 answers (2026-12-06, live, session ..01HFWzToZsnnCCyExJRn8XmU)
 
-This file was written in error (2026-12-06, session ..01HFWzToZsnnCCyExJRn8XmU): Carter's "what's recommended" was a
-question ("im asking"), not an answer. Nothing below is approved; it is only the list of recommendations put to him.
+History: a first version of this file was written in error ("what's recommended" was Carter asking, not answering) and
+was marked withdrawn (`d51f2151`). Carter then saw the 13 recommendations and answered **"yes"** (all as recommended),
+2026-12-06. The rulings below are now in force.
 
 1. Analytics token: skip for now (the footer counter already counts visits).
 2. Repository description: set it. Tried from this session: GitHub refused ("Repository settings writes are not permitted
