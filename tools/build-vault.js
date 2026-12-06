@@ -25,7 +25,7 @@ const SEO = require("./seo");
 const ROOT = path.join(__dirname, "..");
 const DOCS = path.join(ROOT, "docs");
 const OUTDIR = path.join(DOCS, "vault");
-const SITE = "https://getconexto.com";
+const SITE = "https://www.getconexto.com";
 
 const sandbox = { window: {} };
 vm.createContext(sandbox);
