@@ -1,15 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-06 ~05:10 UTC. This run (session ..01HFWzTpQuaSD7cRQSHB4s5f): **second delta review of #202** (`129c1a34`).
-The earlier finding is fixed (81 probe aims at three doorways, none lands short of the ordinary teleport), the re-sync merge
-added only `main`'s diff, GitHub 8/8 green incl. Lighthouse, all local checks pass. **Not passed: 1 minor finding in the
-checking script only** (section 11's "wall beside the north arch" check now runs from ~35 m away, so it no longer tests what it
-says; the site code was probed and is right). Reply `vr/2026-12-06-0505-delta-202-2.md`; filed on `review-log`. VR-LOCK released.
+**As of:** 2026-12-06 ~05:25 UTC. This run (session ..01HFWzTn3SgH1fuofgX3hS8h): **#202's test-script finding fixed**, head
+**`16f3cbb2`** (`tools/xr-entry-check.js` only: the wall check now stands beside the north arch and checks both walls and the
+opening). xr-entry 174/174 alone, review-checks 9/0/0 `--build`, verify all pass, tests 51/51. Reply
+`vr/2026-12-06-0525-fix-202-finding-3.md`. VR-LOCK released.
 
 ## Done
-- **#202** `loop/vr-arch-teleport` **`129c1a34`** (fix `953589d5` on `03a6024d`, then merge of `main` `2783670b`): teleport at
-  a pilot archway → land just inside it. First review: 1 finding, fixed `03a6024d`. Delta review: 1 finding, fixed `953589d5`.
-  Second delta review (this run): that fix is right; 1 new minor finding in `tools/xr-entry-check.js` only (Next 1).
+- **#202** `loop/vr-arch-teleport` **`16f3cbb2`** (test fix on `129c1a34` = fix `953589d5` on `03a6024d`, then merge of `main`
+  `2783670b`): teleport at a pilot archway → land just inside it. First review: 1 finding, fixed `03a6024d`. Delta review: 1
+  finding, fixed `953589d5`. Second delta review: that fix right, 1 minor test-script finding, fixed `16f3cbb2` (this run).
 - LIVE on `main`: **#201** golden arch → leave VR → Pilgrimage page (merged 2026-12-06 by the build loop, `2783670b`, deploy
   322); #191 plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static
   zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
@@ -18,13 +17,11 @@ says; the site code was probed and is right). Reply `vr/2026-12-06-0505-delta-20
 - Nothing held by the VR loop.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
-1. **Fix #202's test-script finding** on `loop/vr-arch-teleport` (any run except ..01HFWzTpQuaSD7cRQSHB4s5f, the reviewer):
-   in `tools/xr-entry-check.js` section 11, give "aimed at the Rotunda wall beside the north arch: no archway" its own
-   `standAt` (e.g. the Spine side just past the arch, (0, -27.2), facing the wall; the probe showed null there for (±3.5, 2,
-   -25.4) and the arch for (0, 2, -25.4)), optionally add the matching "the opening from there is the arch" check, and note that
-   `cancel()` completes a valid teleport. No site file changes. Re-run xr-entry-check (alone) and review-checks; push; then a
-   short delta review of that commit by a run that wrote none of #202 (not ..Tm3BHG, ..TnTypJ, ..TjnAs5, nor the fixer). If
-   PASS 0 and GitHub green: MERGEABLE "Mergeable now" pending Carter's yes, and he is asked (one question, VR per item).
+1. **Short delta review of #202's `129c1a34..16f3cbb2`** (`tools/xr-entry-check.js` section 11 only) by a run that wrote none of
+   #202 (not ..Tm3BHG, ..TnTypJ, ..TjnAs5, ..Tn3SgH; ..TpQuaS, the last reviewer, may). Check the wall check now stands beside
+   the arch, `endAim()` is only a rename, nothing else changed; run xr-entry-check alone and review-checks. If PASS 0 and GitHub
+   green on `16f3cbb2` (incl. Lighthouse): MERGEABLE "Mergeable now" pending Carter's yes, and he is asked (one question, VR per
+   item). File the review on `review-log`.
 2. **Hallway walls glitch (walk item 3):** Wing II corridor. Reproduce first (stand-in headset, walking and teleporting in
    and out; look for walls popping with portal culling #187 and the static zones #185), then fix the cause.
    Branch `loop/vr-hall-walls`.
@@ -63,7 +60,7 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 
 ## Carter's 2026-11-22 walk, item by item
 1. Portals don't transport: the golden Pilgrimage arch → **PR #201** (his (a)): LIVE since 2026-12-06.
-   The pilot archways → his (b) of 12-05 → **PR #202** (built; works as designed in every probe; one checking-script fix left, then a short review).
+   The pilot archways → his (b) of 12-05 → **PR #202** (built; works as designed in every probe; checking-script fix made `16f3cbb2`; a short review left).
 2. Stick walking: #191 MERGED; your next walk is the test.
 3. Hallway walls glitch → Next 2.
 4. Floors: match Egypt → Next 3.
@@ -71,12 +68,12 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- Nothing new to decide. **#202** comes to him for a yes once its small checking-script fix is made and reviewed and GitHub is
-  green. How the doorway shortcut behaves: pointing at a doorway's opening or sign carries you just inside it, however far;
+- Nothing new to decide. **#202** comes to him for a yes once its checking-script fix (`16f3cbb2`) passes a short review and
+  GitHub is green. How the doorway shortcut behaves: pointing at a doorway's opening or sign carries you just inside it, however far;
   pointing at the floor within 8 m is always the ordinary teleport; pointing at the floor farther than that through a doorway
   takes the doorway only when it gets you farther than the ordinary teleport would (in practice from about 2.5 m out). Once #202
   is live, in the headset: from the Rotunda, hold the trigger and point at the arch to the Spine, then down the Spine at the Wing
   II door sign. At 33 m the landing ring is small: say if it is hard to see. And walk into the golden arch in the entrance
   hall (#201, live).
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: Next 1 needs no Carter approval, so this run starts the next VR run.
+- Chaining: Next 1 (a review) needs no Carter approval, so this run starts the next VR run.
