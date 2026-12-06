@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2034,
+ "count": 2037,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -1743,6 +1743,15 @@
     "chapter:ch05"
    ],
    "from": "sources/ch05-early-vedic.md"
+  },
+  {
+   "id": "source:britannica-com/0adbb3f567",
+   "type": "source",
+   "label": "https://www.britannica.com/story/whats-inside-the-pyramid-at-chichen-itza",
+   "links": [
+    "site:chichen-itza"
+   ],
+   "from": "sources/pilgrimage-chichen-itza.md"
   },
   {
    "id": "source:britannica-com/0b5b6a588d",
@@ -4851,6 +4860,15 @@
     "chapter:ch08"
    ],
    "from": "sources/ch08-early-greece.md"
+  },
+  {
+   "id": "source:doi-org/8a503c161f",
+   "type": "source",
+   "label": "https://doi.org/10.1016/j.jas.2017.12.006",
+   "links": [
+    "site:chichen-itza"
+   ],
+   "from": "sources/pilgrimage-chichen-itza.md"
   },
   {
    "id": "source:doi-org/9f065b8553",
@@ -13021,6 +13039,15 @@
     "chapter:ch67"
    ],
    "from": "sources/ch67-minoan-crete.md"
+  },
+  {
+   "id": "source:nature-com/9241133dde",
+   "type": "source",
+   "label": "https://www.nature.com/articles/s41598-018-33888-9",
+   "links": [
+    "site:chichen-itza"
+   ],
+   "from": "sources/pilgrimage-chichen-itza.md"
   },
   {
    "id": "source:nature-com/a2029df469",
