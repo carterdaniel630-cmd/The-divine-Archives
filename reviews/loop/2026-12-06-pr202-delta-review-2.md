@@ -74,5 +74,5 @@ Optionally rename or document `cancel()` so later checks don't lean on where it 
 
 ## Verdict
 **Not passed: 1 finding (fixable, minor, checking script only).** Filed on `review-log`. Back to the build side: a VR run
-that is not this session nor any earlier #202 session fixes it on `loop/vr-arch-teleport`; then a run that wrote none of it
+that is not this session fixes it on `loop/vr-arch-teleport`; then a run that wrote none of it
 does a short delta review (that commit only). Nothing merged.
