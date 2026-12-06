@@ -30,7 +30,8 @@ import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
 import { createXR, probeXR, XRProbe } from "./xr.js?v=1";
-import { createXRMove } from "./xr-move.js?v=6";
+import { createXRMove } from "./xr-move.js?v=8";
+import { createArches, ARCH } from "./xr-arches.js?v=1";
 import { createXRHeight } from "./xr-height.js?v=2";
 import { createXRWalk } from "./xr-walk.js?v=3";
 import { createStyle, styleOf } from "./style.js?v=16";
@@ -397,7 +398,7 @@ function finishZones() {
   }
 }
 function region(id, label, x0, x1, z0, z1, extra) { S.regions.push(Object.assign({ id, label, x0: Math.min(x0, x1), x1: Math.max(x0, x1), z0: Math.min(z0, z1), z1: Math.max(z0, z1) }, extra || {})); }
-function lamp(x, y, z, strength, flame) { S.lampAnchors.push({ p: new THREE.Vector3(x, y, z), s: strength || 1, flame: !!flame }); }
+function lamp(x, y, z, strength, flame) { S.lampAnchors.push({ p: new THREE.Vector3(x, y, z), s: strength || 1, flame: !!flame, k: S.lampAnchors.length }); }
 // the visual pass (style.js): kerb, fittings, painted light and symbol wall for an area that has one
 function decorate(z, areaId, info) {
   const d = S.style.decorate(areaId, info); if (!d) return;
@@ -437,6 +438,12 @@ function build() {
   PG.rect("passage", "hall", -2, 2, ROT.cz + ROT.r, HALL.z0);
   PG.door("hall", "passage", -2, HALL.z0, 2, HALL.z0);
   PG.door("passage", "rotunda", -2, ROT.cz + ROT.r, 2, ROT.cz + ROT.r);
+  // the pilot's archways for teleporting at in the headset (xr-arches.js; Carter's (b), 2026-12-05). The Rotunda's two
+  // arches are the wall's gaps (segments within asin(2.1 / r) of due north and south: |x| < 1.566), checked at their
+  // passage and Spine lines; the wing door and room doors take the door sign over them as well
+  const AR = S.arches = createArches(), ROT_GAP = 1.5;
+  AR.add("rotunda-south", "the Rotunda's entrance arch", -ROT_GAP, ROT.cz + ROT.r, ROT_GAP, ROT.cz + ROT.r, 4.2);
+  AR.add("rotunda-north", "the Rotunda's arch to the Spine", -ROT_GAP, SPINE_Z0, ROT_GAP, SPINE_Z0, WING_DOOR_H);
   lamp(0, 5.6, 7, 1.3); lamp(-6, 4.5, 3); lamp(6, 4.5, 3);
   for (const x of [-5, 5]) for (const zc of [4, 10]) zh.trim.push(new THREE.CylinderGeometry(0.42, 0.5, HALL.h, 12).translate(x, HALL.h / 2, zc));
   for (const x of [-5, 5]) for (const zc of [4, 10]) addBox(x, zc, 0.5);
@@ -511,6 +518,9 @@ function build() {
     region("wing-" + e.slug, "Wing " + e.num + " · " + e.name, xa, xb, zk - COR_W / 2, zk + COR_W / 2, { era: e.slug });
     PG.rect("cor:" + e.slug, e.slug, cx0, cx1, zk - COR_W / 2, zk + COR_W / 2);
     PG.door("spine", "cor:" + e.slug, xa, zk - WING_DOOR / 2, xa, zk + WING_DOOR / 2);
+    // the VR pilot's wing (the one holding ch02 and ch03): its door off the Spine, sign over it included (top 5.33 m)
+    const pilotWing = ids.some((id) => XR_PILOT_ROOMS.has(id));
+    if (pilotWing) S.arches.add("wing-" + e.slug, "the Wing " + e.num + " door", xa, zk - WING_DOOR / 2, xa, zk + WING_DOOR / 2, WING_DOOR_H + 0.75 + 0.38);
     const gapsN = [], gapsS = [];
     ids.forEach((id, i) => {
       const j = Math.floor(i / 2), north = i % 2 === 0;
@@ -533,6 +543,7 @@ function build() {
       region("room-" + id, r.title, x0, x1, ez, bz, { room: id, era: e.slug });
       PG.rect(id, e.slug, x0, x1, rz0, rz1);
       PG.door(id, "cor:" + e.slug, cx - 1.75, ez, cx + 1.75, ez);   // as wide as the door sign over it (3.4 m), not only the 2.6 m door
+      if (pilotWing && XR_PILOT_ROOMS.has(id)) S.arches.add("room-" + id, "the " + id + " door", cx - 1.7, ez, cx + 1.7, ez, DOOR_H + 0.6 + 0.31);
       if (roomStyle && roomStyle.fittings) decorate(zw, id, { W, f, hole: roomHole, twoRows: Math.ceil((r.homeFigs || []).length / 2) > 6, box: new THREE.Box3(new THREE.Vector3(x0, 0, rz0), new THREE.Vector3(x1, ROOM_H, rz1)) });
       else lamp(cx, 4.4, (ez + bz) / 2, 1);
     });
@@ -1050,20 +1061,55 @@ let flick = 0;
 // objects shown with plain pages instead of illustrative script (Carter's decision, 2026-10-06)
 const PLAIN_PAGES = new Set(["v28", "v29"]);
 const BULB = new THREE.Color("#ffb46a"), FLAME = new THREE.Color("#ffa860");
-function updateLights() {
+// In a headset the pool is only 2 lights (3 on Quest 3). Handing a light from one lamp to the next at once made the walls
+// and floor jump (Carter's "hallway walls glitch", walk item 3): walking the Wing II corridor, the light on a stretch of its
+// walls jumped a dozen times, up to ten times its average in a single frame (tools/xr-entry-check.js section 12). There a
+// light moves to a new lamp only by fading out and back in (POOL_FADE each way), one light at a time, and only when the new
+// lamp is clearly nearer (POOL_HYST). A light whose lamp is beyond its reach lights nothing, so it moves at once (and fades
+// in). Each light's flicker follows its lamp, not its slot. The flat museum keeps its pool exactly as before.
+const POOL_FADE = 0.3, POOL_HYST = 0.5;   // seconds to fade out (and again to fade in); metres nearer a new lamp must be
+let poolFade = false;
+function lightLevel(L, l, k) {
+  L.position.copy(l.p); L.color.copy(l.flame ? FLAME : BULB);
+  const f = l.flame
+    ? 0.84 + 0.1 * Math.sin(flick * 9.3 + k * 2.1) * Math.sin(flick * 4.1 + k) + 0.06 * Math.sin(flick * 23 + k * 5)
+    : 0.93 + 0.07 * Math.sin(flick * 7 + k * 2.1) * Math.sin(flick * 3.3 + k);
+  return 26 * l.s * f;
+}
+function poolXR(dt, near) {
+  const P = S.pos, dist = (l) => l.p.distanceTo(P), slots = lit.map((L) => L.userData.pool || (L.userData.pool = { lamp: null, w: 0, next: null }));
+  for (const u of slots) {                                    // fades under way
+    if (u.next) { u.w -= dt / POOL_FADE; if (u.w <= 0) { u.w = 0; u.lamp = u.next; u.next = null; } }
+    else if (u.lamp && u.w < 1) u.w = Math.min(1, u.w + dt / POOL_FADE);
+  }
+  // hand on: the slot with the farthest lamp gives it up to the nearest lamp no slot holds, if that one is clearly nearer.
+  // A slot that is empty or whose lamp is out of reach changes at once (and fades in); otherwise one fade at a time.
+  for (let guard = 0; guard < slots.length; guard++) {
+    const held = new Set(); slots.forEach((u) => { if (u.lamp) held.add(u.lamp); if (u.next) held.add(u.next); });
+    const cand = near.find((e) => !held.has(e[0])); if (!cand) break;
+    let worst = null, wd = -1;
+    slots.forEach((u, i) => { if (u.next) return; const d = u.lamp ? dist(u.lamp) : Infinity; if (d > wd) { wd = d; worst = i; } });
+    if (worst === null || wd <= Math.sqrt(cand[1]) + POOL_HYST) break;
+    const u = slots[worst];
+    if (!u.lamp || wd >= lit[worst].distance) { u.lamp = cand[0]; u.w = 0; continue; }
+    if (slots.some((v) => v.next)) break;
+    u.next = cand[0]; break;
+  }
+  lit.forEach((L, i) => { const u = slots[i]; L.intensity = u.lamp ? lightLevel(L, u.lamp, u.lamp.k) * u.w : 0; });
+}
+function updateLights(dt) {
   const p = S.pos;
-  const near = S.lampAnchors.map((l) => [l, l.p.distanceToSquared(p)]).sort((a, b) => a[1] - b[1]).slice(0, lit.length);
-  // among flames, only the nearest three are real lights (plans/museum-visual-pass.md §4); the rest are glow and painted light
-  const flames = near.length && near[0][0].flame, n = flames ? Math.min(3, lit.length) : lit.length;
-  lit.forEach((L, i) => {
-    const e = near[i];
-    if (!e || i >= n) { L.intensity = 0; return; }
-    const l = e[0]; L.position.copy(l.p); L.color.copy(l.flame ? FLAME : BULB);
-    const f = l.flame
-      ? 0.84 + 0.1 * Math.sin(flick * 9.3 + i * 2.1) * Math.sin(flick * 4.1 + i) + 0.06 * Math.sin(flick * 23 + i * 5)
-      : 0.93 + 0.07 * Math.sin(flick * 7 + i * 2.1) * Math.sin(flick * 3.3 + i);
-    L.intensity = 26 * l.s * f;
-  });
+  const near = S.lampAnchors.map((l) => [l, l.p.distanceToSquared(p)]).sort((a, b) => a[1] - b[1]).slice(0, lit.length + 1);
+  if (poolFade) poolXR(dt || 0, near);
+  else {
+    // among flames, only the nearest three are real lights (plans/museum-visual-pass.md §4); the rest are glow and painted light
+    const flames = near.length && near[0][0].flame, n = flames ? Math.min(3, lit.length) : lit.length;
+    lit.forEach((L, i) => {
+      const e = near[i];
+      if (!e || i >= n) { L.intensity = 0; return; }
+      L.intensity = lightLevel(L, e[0], i);
+    });
+  }
   lantern.intensity = 2.8 * (0.9 + 0.07 * Math.sin(flick * 8.7) * Math.sin(flick * 3.1) + 0.03 * Math.sin(flick * 21));
 }
 
@@ -1081,7 +1127,7 @@ function lightRig(tier) {   // tier: null for the flat museum, else xr.js's tier
   const k = tier ? Math.min(pool.length, XR_POOL[tier] || XR_POOL.floor) : pool.length;
   lit = pool.slice(0, k);
   pool.forEach((L, i) => { L.visible = i < k; if (i >= k) L.intensity = 0; });
-  hemiMerged = !!tier; flashLight.visible = !tier; flashLight.intensity = 0;
+  hemiMerged = !!tier; poolFade = !!tier; pool.forEach((L) => { L.userData.pool = null; }); flashLight.visible = !tier; flashLight.intensity = 0;
   setFlash(0);
 }
 // the lightning in the skylights (world.flash, 0..1). Flat: its own hemisphere light, as before. In a headset: added
@@ -1680,7 +1726,7 @@ function tick(now) {
     camera.position.copy(S.pos);
     camera.rotation.set(S.pitch, S.yaw, 0, "YXZ");
   }
-  updateLights();
+  updateLights(dt);
   if (xr) { renderer.render(scene, camera); if (S.perf) S.perf.frame(now); return; }   // no hover tag or reticle in the headset (they are page elements); S.perf: the ?vrfps=1 overlay
   // hover (centre of view when looking with the mouse)
   const ex = (S.locked || !touch) && $("mu-card-wrap").hidden ? pick(0, 0) : null;
@@ -1714,6 +1760,27 @@ function xrCanStand(x, z, fx, fz) {
   const p = new THREE.Vector3(x, EYE, z); collide(p);
   if (Math.hypot(p.x - x, p.z - z) > 0.01) return false;
   return !wallBetween(fx, fz, x, z);
+}
+// pointing the teleport at a pilot archway (xr-arches.js): where to land, just inside it, or null for the ordinary arc.
+// The archway must be in plain view (none of the building's walls between the hand and where the ray meets it: a low
+// case or the star projector does not hide a door 4 m tall) and the landing must be a spot the visitor could walk to from
+// the near side of the opening (no wall, no exhibit in the way)
+function xrPickArch(o, d) {
+  const h = S.arches && S.arches.hit(o, d, ARCH.REACH); if (!h) return null;
+  const P = S.arches.places(h);
+  if (buildingWallBetween(o.x, o.z, P.seen.x, P.seen.z)) return null;
+  if (!xrCanStand(P.to.x, P.to.z, P.from.x, P.from.z)) return null;
+  return { x: P.to.x, z: P.to.z, id: h.arch.id };
+}
+function buildingWallBetween(ax, az, bx, bz) {
+  const rx = bx - ax, rz = bz - az;
+  for (const g of WALLS) {
+    const sx = g[2] - g[0], sz = g[3] - g[1], den = rx * sz - rz * sx;
+    if (Math.abs(den) < 1e-9) continue;
+    const qx = g[0] - ax, qz = g[1] - az, t = (qx * sz - qz * sx) / den, u = (qx * rz - qz * rx) / den;
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return true;
+  }
+  return false;
 }
 function wallBetween(ax, az, bx, bz) {
   const x0 = Math.floor(Math.min(ax, bx) / CELL) - 1, x1 = Math.floor(Math.max(ax, bx) / CELL) + 1;
@@ -1822,7 +1889,7 @@ function initXR() {
     },
     onMessage: xrNote
   });
-  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, onMoved: () => { xrFollow(); manageZones(); locate(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
+  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
     onPanel: (ctrl) => S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false) });
   S.xrHeight = createXRHeight({
     camera, rig: S.xr.rig, scene, floorY: 0, standEye: EYE, seatedEye: 1.2,
@@ -1957,6 +2024,11 @@ window.__MU = {
   xrExhibits: () => S.exhibits.filter((e) => xrPilot(e)).map((e) => ({ id: e.data.id || null, type: e.data.type, zone: e.zone, room: xrRoomOf(e), held: xrHeld(e.data), c: e.center.toArray() })),
   xrReading: (i) => { const e = S.exhibits.filter((x) => xrPilot(x))[i]; const r = e && xrReading(e); return r ? { id: e.data.id || null, type: e.data.type, held: r.held, blocks: r.blocks, note: r.note || null, flat: e.data.type === "directory" ? null : cardHTML(e.data) } : null; },
   xrCanStand: (x, z, fx, fz) => xrCanStand(x, z, fx, fz),
+  xrArches: () => S.arches ? S.arches.list() : [],
+  // checks only: put the visitor in the headset at (x, z) facing yaw, as a teleport and a turn would (no dip)
+  // the pooled lamp lights (updateLights): one step of `dt` seconds first when given; each light's place, strength, reach, decay
+  lightPool: (dt) => { if (dt != null) updateLights(dt); return lit.map((L) => [L.position.x, L.position.y, L.position.z, L.intensity, L.distance, L.decay]); },
+  xrPlace: (x, z, yaw) => { const r = S.xr.rig; r.rotation.y = yaw; r.updateMatrixWorld(true); camera.getWorldPosition(xrTmp); r.position.x += x - xrTmp.x; r.position.z += z - xrTmp.z; r.updateMatrixWorld(true); xrFollow(); manageZones(); locate(); S.dirty = true; },
   // one area's ground (world.js): raised to the floor or under glass, its height range sampled on a 0.2 m grid,
   // the water level, and where its creatures stand (ground-check.js)
   ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0;

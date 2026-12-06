@@ -16,7 +16,7 @@ const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
-const SITE = "https://getconexto.com";
+const SITE = "https://www.getconexto.com";
 const OG_DIR = path.join(ROOT, "docs", "assets", "og");
 const DATES_FILE = path.join(ROOT, "content", "dates.json");
 
