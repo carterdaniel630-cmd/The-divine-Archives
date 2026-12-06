@@ -5,11 +5,12 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #209 opened, hallway walls (2026-12-06 ~10:00 UTC)
-`main` = `54504247` (unchanged by the VR loop). **#209** `loop/vr-hall-walls` `7c9d01c9` (built on #202): in the headset the 2
-lamp lights jumped at once between lamps, so corridor walls and floor flared or went dark in a single frame (Carter's walk
-item 3); now they fade from lamp to lamp. Flat museum unchanged. VR, per item: waits on an independent review, re-sync after
-#202 merges, green incl. Lighthouse, and Carter's yes. Open PRs: #202, #206, #208, #209. Reply `replies/vr/2026-12-06-1000-hall-walls.md`.
+## Latest: VR PR #209 reviewed, PASS 0 (2026-12-06 ~10:20 UTC)
+`main` = `54504247` (unchanged by the VR loop). **#209** `loop/vr-hall-walls` `7c9d01c9` (built on #202; headset lamp lights
+fade from lamp to lamp instead of jumping, Carter's walk item 3): independent review PASS, 0 findings; with the fix off the
+corridor walls jump 11 times their average in one step, with it 0.65. GitHub 7/7 green incl. Lighthouse. VR, per item: needs
+Carter's yes, then merges after #202 (re-sync and delta check first). Open PRs: #202, #206, #208, #209.
+Reply `replies/vr/2026-12-06-1020-review-209.md`; review-log `202bcdea`.
 
 ## Earlier: search fix live (2026-12-06 ~08:00 UTC)
 `main` = **`54504247`** (deploy run 323 green), fast-forwarded **per item** on Carter's entrance-sign 1a
