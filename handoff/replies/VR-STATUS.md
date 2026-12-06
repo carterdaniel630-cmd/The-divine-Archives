@@ -1,19 +1,17 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-06 ~01:30 UTC. This run (session ..01HFWzTp7ihryqirXCFikXfw): **delta review of #202's fix**
-`75d1a440..03a6024d`. The first finding is fixed (the first review's probes 1 and 3 now land where the ordinary arc does), but
-**1 new minor finding (fixable)**: within ~2 m of an arch, a low floor aim past 8 m through it lands 1.2 m inside, 1–1.5 m
-*shorter* than the ordinary arc would. All local checks pass; GitHub 6/6 green. Back to the build side. Reply
-`vr/2026-12-06-0130-delta-202.md`; filed on `review-log` (`6bdb53ea`), which also restores the first #202 review that the build
-loop's `ca5b0caa` had dropped. The 22:47 run (..01HFWzTpNNWvegpEN6pB3FUr) left a lock and no review: replaced as stale.
-VR-LOCK released.
+**As of:** 2026-12-06 ~02:33 UTC. This run (session ..01HFWzTmsjXfTfkAWT3azhFz): **delta check of #201's re-sync**
+`8f4e128b..2783670b` (asked for by the live session's 02:40 note). **PASS, 0 findings**: #201's own change is identical to the
+reviewed one except the cache key (`app.js?v=64`, above `main`'s 63); `xr-move.js`'s `dip()` is unchanged by #197. All local
+checks pass on `2783670b`; **GitHub 8/8 green incl. Lighthouse**. #201 is **mergeable now** (Carter's yes on file): the build
+loop's to merge. Reply `vr/2026-12-06-0225-delta-201-resync.md`; `review-log` `32c886b6`. VR-LOCK released.
 
 ## Done
 - **#202** `loop/vr-arch-teleport` `03a6024d` (fix on `75d1a440`, on #201 `8f4e128b`): teleport at a pilot archway → land
   just inside it. First review: 1 finding, fixed in `03a6024d`. **Delta review 2026-12-06: 1 new minor finding (fixable)**
   (Next 1). Local on `03a6024d`: build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 167/167, baseline 0
   errors. GitHub 6/6 green.
-- **#201** `loop/vr-arch-exit` `8f4e128b` on `main` `228ac964`: golden arch → leave VR → Pilgrimage page flat. Independent
+- **#201** `loop/vr-arch-exit` **`2783670b`** (re-synced onto `main` `a3646c84`; delta check PASS 0, 2026-12-06; GitHub 8/8 green incl. Lighthouse; MERGEABLE NOW, the build loop merges). Reviewed as `8f4e128b` on `main` `228ac964`: golden arch → leave VR → Pilgrimage page flat. Independent
   review 0 findings (the test's section 10 FAILs 4 on `main`'s code, all pass on #201's); the reviewer's own local re-run all
   pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 147/147, xr-portal, vr-perf-overlay;
   baseline 0 errors); GitHub 7/7 green; Carter's yes (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1).
@@ -21,15 +19,11 @@ VR-LOCK released.
   #185 static zones; #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166 height check.
 
 ## In progress
-- Nothing held by the VR loop. Carter said "merge" to #197–#200 at 22:40 (`decisions-2026-12-05-carter-merge-four-newgrange-chichen.md`),
-  so `main` will move: #201 then needs a re-sync and delta check before it merges. #201 is the build loop's to merge (scheduled pushes to `main` are refused at the moment,
-  per MERGEABLE: so it may wait for a live session). When #201 lands, #202 re-syncs onto the new `main` (cache key: keep the
-  higher) and needs a delta check by a run that did not re-sync. #197 and #202 both touch `xr-move.js`: whichever merges
-  second re-syncs.
-
-**2026-12-06 ~02:40 UTC (live-session note):** #201 re-synced onto `main` `a3646c84` → `2783670b` (museum.html app.js v=64;
-local checks all pass). Next VR run: **delta check of #201 `8f4e128b..2783670b`** (not session ..01HFWzTogXQ63cKGkaoEWEry),
-GitHub green incl. Lighthouse; then the build loop merges it (Carter's yes on file). #202 re-syncs after #201 lands.
+- Nothing held by the VR loop. **#201** waits only on the build loop's merge (scheduled pushes to `main` have been refused
+  before, per MERGEABLE: it may wait for a live session). When #201 lands, #202 re-syncs onto the new `main` (cache key: keep
+  the higher; `main` will be at v=64, so #202 goes above it) and needs a delta check by a run that did not re-sync. #202 also
+  still needs its delta-review finding fixed (Next 1): fix first, then re-sync, or re-sync first; either order, one delta
+  review covers both.
 
 ## Next (in order; Carter's walk order, `vr-fix-order-2026-11-22-carters-walk.md`, his 11-28 answers and 12-05 answers)
 1. **Fix #202's delta-review finding** on `loop/vr-arch-teleport` (a VR run that is NOT session ..01HFWzTp7ihryqirXCFikXfw;
@@ -85,10 +79,10 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
 ## Needs Carter
-- Nothing to decide yet from the VR loop. **#202** comes to him for a yes once its second small fix passes a delta review and
+- Nothing new to decide. **#201** already has his yes and is now fully green: the build loop merges it. **#202** comes to him for a yes once its second small fix passes a delta review and
   is green. One edge he may want to judge in the headset: pointing at the floor more than 8 m away through a doorway takes
   the doorway shortcut (lands 1.2 m inside); within 8 m it is the ordinary teleport. Once #201 and #202 are live, in the headset: walk into the golden arch in the entrance
   hall (#201); and from the Rotunda, hold the trigger and point at the arch to the Spine, then down the Spine at the Wing II
   door sign (#202). At 33 m the landing ring is small: say if it is hard to see.
 - Not VR: his report that the whole site is too dark is the build loop's (`decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 3).
-- Chaining: see this run's reply; the hourly :11 schedule is the backstop.
+- Chaining: this run chained to the next VR run (Next 1 needs no Carter approval to build); the hourly :11 schedule is the backstop.
