@@ -1,12 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-06 ~10:25 UTC. This run (session ..01HFWzTkHx1LkZXYdqHXNXMj): **Next 0, independent review of #209: PASS, 0
-findings** on `7c9d01c9`. Proved both ways: with the fade forced off, section 12 fails (corridor walls jump 11.12 times the
-average in one step); with it, 0.65. Build no diff, verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry-check
-179/179 alone, museum-baseline 0 errors, GitHub 7/7 green incl. Lighthouse. Reply `vr/2026-12-06-1020-review-209.md`;
-review-log `202bcdea`; PR comment posted. **#209 is ready for Carter's yes.** VR-LOCK released.
+**As of:** 2026-12-06 ~14:05 UTC. This run (session ..01HFWzTotNHes3D5yyH6u5Kb): **Next 2 measured: PR #210** (`loop/vr-floors-egypt`
+`1366e6ff`, one measuring tool, no site change). Finding: ch03 and the Wing II corridor already match Egypt's floor exactly;
+the ground still under glass on the headset route is the Spine and the entrance hall (outside the pilot rooms); the Rotunda
+has no ground. That is a question for Carter (below). Reply `vr/2026-12-06-1405-floor-match.md`, shots
+`vr/2026-12-06-floor-match.png`. VR-LOCK released. #202 is being merged by the build loop (its LOCK, 13:59Z).
 
 ## Done
+- **#210** `loop/vr-floors-egypt` **`1366e6ff`**: `tools/floor-match.js` measures the headset route against Egypt's floor.
+  Local checks pass. Waits on: independent review by a run that wrote none of it, GitHub green incl. Lighthouse, Carter's yes.
 - **#209** `loop/vr-hall-walls` **`7c9d01c9`** (on #202 `249a4077`): headset lamp lights fade from lamp to lamp (walk item 3).
   **Independent review PASS 0** (this run); GitHub 7/7 green incl. Lighthouse. **Waiting on Carter's yes** (VR, per item). Then,
   after #202 merges: re-sync onto `main` (generated files rebuilt), delta check by a run that wrote none of the re-sync, green again.
@@ -25,11 +27,9 @@ review-log `202bcdea`; PR comment posted. **#209 is ready for Carter's yes.** VR
    check by a different run. Not before #202 is live. Not startable while #202 is unmerged: skip to Next 2.
 1. Open from #209 (not built): the dado band is drawn on the wall's own plane with no polygon offset; no shimmer seen in the
    stand-in (software rendering), not ruled out on a headset GPU. Only if Carter still sees walls *shimmer* after #209.
-2. **Floors match Egypt (walk item 4, Carter: "the way it's done in Egypt's room is perfect"):** measure, per pilot room
-   (Rotunda, ch03, the Wing II corridor), how floor and ground differ from Egypt's; bring them to Egypt's treatment;
-   nothing in Egypt changes; before/after shots flat and headset. If Egypt's treatment cannot carry over as is, surface it.
-   Check against the build loop's brightness pass (Carter's "too dark everywhere", 12-05) so the two don't fight. Note from
-   the #209 review: the headset fades cost about 17% of the corridor walls' average lamp light (1.44 vs 1.74); measure with it.
+2. Floors match Egypt: **measured (#210)**; ch03 and the corridor already match. Building more waits on Carter's floor
+   answer below (Spine / entrance hall). Next VR run with nothing else: **independent review of #210** (by a run that wrote
+   none of it), then item 3.
 3. **RUN THE SKY plaque (walk item 5, Carter (a)):** a world-placed plaque under the Rotunda dome in the headset, in the
    pattern of the walking and posture plaques, that starts and stops the planetarium's sky run. Control only.
 4. **Ground culling bounds:** real bounding spheres for the living ground's plant scatters (`world.js` ~781) and creatures
@@ -64,7 +64,7 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
    The pilot archways → his (b) of 12-05 → **PR #202** (built, reviewed, green, your yes given: the build loop merges it).
 2. Stick walking: #191 MERGED; your next walk is the test.
 3. Hallway walls glitch → **PR #209** (built 2026-12-06: the headset's 2 lamp lights jumped between lamps; now they fade). Reviewed PASS 0 (12-06 10:20); ready for your yes.
-4. Floors: match Egypt → Next 2.
+4. Floors: match Egypt → measured, PR #210: ch02, ch03 and the corridor already match; Spine and entrance hall are your call.
 5. Run the sky from inside VR → Next 3 (his (a)).
 6. Pilgrimages in VR, 7. picking up relics, 8. characters: outside the three pilot rooms or new features. Not built.
 
@@ -77,4 +77,7 @@ skill was not loadable in this run's session: follow `reviews/REVIEWER.md` direc
 - **#209 (hallway walls): ready for your yes.** Reviewed, 0 findings, all checks green. It goes live right after #202. Then in the
   headset: walk the Wing II corridor end to end and in and out of ch02/ch03; say if walls or floor still flare, darken or
   shimmer, and whether the soft half-second dim as a light moves to the next lamp feels fine.
-- Chaining: Next 2 (floors match Egypt) needs no Carter approval to build; this run starts the next VR run at once.
+- **Floors (new question):** Egypt's ground-at-your-feet already covers the pilot rooms. Carry it to the Spine and the entrance
+  hall too? (a) yes, both (recommended: they are the walk to the pilot rooms); (b) Spine only; (c) leave them under glass.
+  The Rotunda keeps its planetarium floor either way. Shots: `vr/2026-12-06-floor-match.png`.
+- Chaining: Next 3 (RUN THE SKY plaque) and the review of #210 need no Carter approval; this run starts the next VR run.

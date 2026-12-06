@@ -9,7 +9,7 @@ time and are kept as written. Build sessions still cannot open the live address;
 `main` = `54504247` (unchanged by the VR loop). **#209** `loop/vr-hall-walls` `7c9d01c9` (built on #202; headset lamp lights
 fade from lamp to lamp instead of jumping, Carter's walk item 3): independent review PASS, 0 findings; with the fix off the
 corridor walls jump 11 times their average in one step, with it 0.65. GitHub 7/7 green incl. Lighthouse. VR, per item: needs
-Carter's yes, then merges after #202 (re-sync and delta check first). Open PRs: #202, #206, #208, #209.
+Carter's yes, then merges after #202 (re-sync and delta check first). Open PRs: #202, #206, #208, #209, #210 (VR floors measured against Egypt, 2026-12-06 ~14:05 UTC: tool only; waits on review, GitHub, Carter; its floor question is in VR-STATUS).
 Reply `replies/vr/2026-12-06-1020-review-209.md`; review-log `202bcdea`.
 
 ## Earlier: search fix live (2026-12-06 ~08:00 UTC)
