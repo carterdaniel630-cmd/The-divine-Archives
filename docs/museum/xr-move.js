@@ -11,7 +11,8 @@
 // line is inside that). The right stick still snap-turns; teleport works as before.
 // Pointing the teleport at an archway of the pilot rooms (the opening or the door sign over it) lands the visitor just
 // inside it, however far it is (Carter's (b), 2026-12-05; xr-arches.js); the dip to dark is the same. Aimed at the floor
-// within the ordinary 8 m, the ordinary arc applies even through a near archway.
+// within the ordinary 8 m, the ordinary arc applies even through a near archway; aimed at the floor farther than that, the
+// archway is taken only when it lands farther than the ordinary arc would (or the arc has nowhere to land).
 //
 // Everything moves the RIG (xr.js), never the camera: the headset owns the camera's pose inside the rig.
 // One hand is enough (Comfort §d.16): either controller's trigger aims and either stick turns.
@@ -50,7 +51,7 @@ function canvasTexture(w, h, draw) {
 // to land, just inside it ({ x, z, id }), or null for the ordinary arc. The archway's own reach replaces RANGE. It is not
 // asked while the straight ray meets the floor within RANGE of the hand (that is an aim at the floor).
 export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap, onPanel, pickArch }) {
-  const dbg = { arch: null, floorReach: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
+  const dbg = { arch: null, floorReach: null, arcLand: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
 
   // ---- controllers: target-ray and grip spaces live in the rig, so they move with it
   const hands = [0, 1].map((i) => {
@@ -141,17 +142,22 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     // down (the review of PR #202, Finding 1: aiming a few metres past a near arch had always landed 1.2 m inside)
     const floorReach = dir.y < -1e-6 ? (p0.y - floorY) / -dir.y * Math.hypot(dir.x, dir.z) : Infinity;
     dbg.floorReach = Number.isFinite(floorReach) ? +floorReach.toFixed(2) : null;
-    const ar = pickArch && !(floorReach <= MOVE.RANGE) ? pickArch(p0, dir) : null;
+    // the ordinary arc's landing, always worked out first
+    const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
+    target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
+    const hp = headPos(), dx = target.x - hp.x, dz = target.z - hp.z;
+    let d = Math.hypot(dx, dz);
+    if (d > MOVE.RANGE) { target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE); d = MOVE.RANGE; }
+    valid = !!canStand(target.x, target.z, hp.x, hp.z);
+    dbg.arcLand = valid ? +d.toFixed(2) : null;
+    // A floor aim beyond RANGE through an archway is still an aim at the floor: the archway is taken only when it carries
+    // the visitor farther than the ordinary arc would, or the arc has nowhere to land (the delta review of PR #202, Finding 1:
+    // standing within ~2 m of an arch, a low far aim through it had landed 1–1.5 m short of the arc). Aimed level or upward
+    // (at the opening or the door sign), the archway always applies.
+    let ar = pickArch && !(floorReach <= MOVE.RANGE) ? pickArch(p0, dir) : null;
+    if (ar && Number.isFinite(floorReach) && valid && Math.hypot(ar.x - hp.x, ar.z - hp.z) <= d) ar = null;
     dbg.arch = ar ? ar.id : null;
-    let hp, d;
-    if (ar) { target.set(ar.x, floorY, ar.z); hp = headPos(); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = true; }
-    else {
-      const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
-      target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
-      hp = headPos(); const dx = target.x - hp.x, dz = target.z - hp.z; d = Math.hypot(dx, dz);
-      if (d > MOVE.RANGE) target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE);
-      valid = !!canStand(target.x, target.z, hp.x, hp.z);
-    }
+    if (ar) { target.set(ar.x, floorY, ar.z); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = true; }
     ctl.copy(p0).addScaledVector(dir, Math.max(0.3, p0.distanceTo(target) * 0.5));
     bez.v0.copy(p0); bez.v1.copy(ctl); bez.v2.copy(target);
     const a = arcGeo.attributes.position;

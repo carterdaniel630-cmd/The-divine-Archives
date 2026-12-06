@@ -865,15 +865,31 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
         `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m from the hand): the ordinary arc lands at (${m.marker}), as the arc says (${want.map((v) => v.toFixed(3))}), no jump (${m.arch})`);
       await cancel();
     }
-    // the boundary is the ordinary teleport's 8 m: aimed at the floor 12 m away through the same near arch, the straight ray
-    // is beyond the ordinary reach, so the archway shortcut applies
+    // the boundary is the ordinary teleport's 8 m: aimed at the floor 12 m away through the same arch from 4 m back, the
+    // straight ray is beyond the ordinary reach and the archway lands farther than the arc would, so the shortcut applies
     {
       const a = A["rotunda-north"], [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
-      const s = Math.sign((0 - mx) * nx + (-6 - mz) * nz), [fx, fz] = nearSide(a, 1.9)(s), [tx, tz] = nearSide(a, 10.1)(-s);
+      const s = Math.sign((0 - mx) * nx + (-6 - mz) * nz), [fx, fz] = nearSide(a, 4.0)(s), [tx, tz] = nearSide(a, 8.0)(-s);
       await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
       await pointAt(tx, 0, tz);
       m = await aim();
-      check(m.arch === "rotunda-north" && m.valid && m.floorReach > 8, `aimed at the floor 12 m away through the north arch (floor ${m.floorReach} m, beyond the ordinary 8 m): the archway shortcut (${m.arch})`);
+      const hd = await page.evaluate(() => window.__MU.state()), land = Math.hypot(m.marker[0] - hd.x, m.marker[1] - hd.z);
+      check(m.arch === "rotunda-north" && m.valid && m.floorReach > 8 && m.arcLand != null && land > m.arcLand,
+        `4 m before the north arch, aimed at the floor 12 m away through it (floor ${m.floorReach} m, beyond the ordinary 8 m): the archway shortcut (${m.arch}), landing ${land.toFixed(2)} m, farther than the arc's ${m.arcLand} m`);
+      await cancel();
+    }
+    // close to an arch, a low far aim through it never lands shorter than the ordinary teleport would (the delta review of
+    // PR #202, Finding 1: 0.6 m before the north arch it had landed 1.80 m against the arc's 3.29 m; 1.0 m before the Wing II
+    // door, 2.20 m against 3.24 m)
+    for (const [id, back, past, approach] of [["rotunda-north", 0.6, 9, [0, -6]], ["wing-02-bronze-age", 1.0, 8, [0, -27.5]]]) {
+      const a = A[id], [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
+      const s = Math.sign((approach[0] - mx) * nx + (approach[1] - mz) * nz), [fx, fz] = nearSide(a, back)(s), [tx, tz] = nearSide(a, past)(-s);
+      await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
+      await pointAt(tx, 0, tz);
+      m = await aim();
+      const hd = await page.evaluate(() => window.__MU.state()), land = Math.hypot(m.marker[0] - hd.x, m.marker[1] - hd.z);
+      check(m.valid && m.floorReach > 8 && m.arcLand != null && land >= m.arcLand - 0.01,
+        `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m): lands ${land.toFixed(2)} m away, no shorter than the ordinary arc's ${m.arcLand} m (${m.arch || "ordinary arc"})`);
       await cancel();
     }
     // the wall beside an archway is not the archway
