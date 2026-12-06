@@ -7,7 +7,7 @@ live session ..01HFWzTogXQ63cKGkaoEWEry). Independent of both, per LOOP.md Mergi
 The golden-arch fix (#201: walk into the Pilgrimage arch in the headset → leave VR → the Pilgrimage page opens) was brought
 up to date with the live site after this week's merges. I checked the update: the fix itself is exactly what was reviewed,
 nothing else of it changed, and every check passes. **Verdict: would pass, 0 findings.** It stays per item (a new VR build),
-and Carter's yes is already on file, so it is the build loop's to merge once Lighthouse is green.
+and Carter's yes is already on file, so it is the build loop's to merge now: every check is green.
 
 ## What was compared
 - Reviewed head `8f4e128b` (on `main` `228ac964`, first review `2026-12-05-2150-review-201.md`, 0 findings).
@@ -32,8 +32,8 @@ and Carter's yes is already on file, so it is the build loop's to merge once Lig
   renderer's, as in every earlier baseline.
 
 ## GitHub on `2783670b`
-At 02:25 UTC: test, guard, checks, runtime ×2, verify, links **green**; **lighthouse in progress**. Not merge-ready until
-Lighthouse is completed and green (CLAUDE.md quality bar). See the status line at the end of this file.
+**8/8 green, Lighthouse included** (Lighthouse completed 02:31 UTC, success; test, guard, checks, runtime ×2, verify, links
+green). PR #201 head is `2783670b`.
 
 ## Findings
 None.
@@ -43,6 +43,6 @@ None.
   Harmless.
 
 ## Next
-- Build loop: merge #201 per item once Lighthouse is green (Carter's yes, `decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1).
+- Build loop: merge #201 per item now (Carter's yes, `decisions-2026-12-05-carter-vr-201-archways-and-darkness.md` 1).
   Scheduled pushes to `main` have been refused before (MERGEABLE); if so it waits for a live session.
 - Then #202 re-syncs onto the new `main` (and still needs its delta-review finding fixed: VR-STATUS Next 1).
