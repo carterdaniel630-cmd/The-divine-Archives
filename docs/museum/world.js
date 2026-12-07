@@ -12,10 +12,12 @@
      a forest floor, snow, red earth, a cave, lava, a starry abyss...),
      which you walk over as if it were under glass in a museum floor.
      Areas marked `feet` (the VR pilot's: ch02, ch03 and their corridor, and
-     the walk to them, the Spine) have
-     no glass: their ground is raised to the floor, so the visitor walks on
-     the earth with the water just below (Carter, 2026-11-16, "ground at your
-     feet"; handoff/decisions-2026-11-16-carter-ground-at-your-feet.md).
+     the walk to them: the Spine and the entrance hall) have no glass: their
+     ground is raised to the floor, so the visitor walks on the earth with
+     the water just below (Carter, 2026-11-16, "ground at your feet";
+     handoff/decisions-2026-11-16-carter-ground-at-your-feet.md; Spine and
+     hall: decisions-2026-12-06-carter-floors-spine-hall-a.md and
+     decisions-2026-12-07-carter-hall-floor-a.md).
      There the ground also reacts to the visitor ("React to you", same
      ruling): plants within PART.R lean away from them, walking through the
      water leaves rings at their feet, and the creatures keep their distance
@@ -36,11 +38,11 @@ import * as THREE from "three";
 // ---------------------------------------------------------------- the choices
 // sky: a preset below; ground: a biome below; fauna: see fauna.js; sound comes from sky + ground (sound.js)
 export const ENV = {
-  // the Spine is the walk to the VR pilot's rooms: ground at your feet there too, floors only, no `day` (Carter
-  // 2026-12-06 "a", handoff/decisions-2026-12-06-carter-floors-spine-hall-a.md). The entrance hall, in the same ruling,
-  // stays under glass for now: its ground is a pool, and raised to the floor it is water under 89 % of the floor
-  // (Egypt 28 %), which the same ruling's water-share check rules out. How to carry it over is Carter's call.
-  hall: { sky: "dawn", ground: "pool", fauna: ["koi"] },
+  // the entrance hall and the Spine are the walk to the VR pilot's rooms: ground at your feet there too, floors only,
+  // no `day` (Carter 2026-12-06 "a", handoff/decisions-2026-12-06-carter-floors-spine-hall-a.md). The hall's pool keeps
+  // its water in the middle with a stone rim at the floor (`bank`, below), about a third water as in Egypt, not 89 %
+  // (Carter 2026-12-07 "a", handoff/decisions-2026-12-07-carter-hall-floor-a.md).
+  hall: { sky: "dawn", ground: "pool", fauna: ["koi"], feet: true, bank: 1.75 },
   spine: { sky: "time", ground: "river", fauna: ["trout", "swallows"], feet: true },
   // corridors, one per Age
   "cor:01-prehistory": { sky: "night", ground: "brook", fauna: ["trout"] },
@@ -627,7 +629,10 @@ const BIOME = {
     tint: (h, w) => h < w ? [0.72, 0.7, 0.62] : [0.86, 0.8, 0.64], scatter: [["reed", 1.2, "shore"], ["pebble", 1.4, "any"], ["tuft", 0.6, "bank"]] },
   pond: { tex: "mud", h: (s, t, A) => -1.08 + 0.4 * edge(s, t, A, 0.7), wet: -0.88, water: { y: -0.88, flow: [0.05, 0.03], calm: 0.85, deep: "#16302a", shallow: "#4a7a64", murk: 0.1 },
     tint: (h, w) => h < w ? [0.6, 0.56, 0.46] : [0.46, 0.58, 0.3], scatter: [["lotusPad", 3.2, "water"], ["lotus", 0.5, "water"], ["reed", 0.5, "shore"], ["tuft", 1, "bank"]] },
-  pool: { tex: "lime", h: (s, t, A) => -1.12 + 0.45 * edge(s, t, A, 0.35), wet: -0.9, water: { y: -0.86, flow: [0.04, 0.02], calm: 0.9, deep: "#0c3444", shallow: "#2e7c92", alpha: 0.55 },
+  // `bank` (ENV, metres; the entrance hall only): a stone rim that wide at the floor, stepping down over 0.3 m to the
+  // pool in the middle, a plain rectangle. Without it (ch34's sarovar) the pool is exactly as it always was.
+  pool: { tex: "lime", h: (s, t, A) => { const b = A.env.bank; if (!b) return -1.12 + 0.45 * edge(s, t, A, 0.35);
+    return -1.12 + 0.45 * smooth(b, b - 0.3, Math.min(s, A.L - s, t + A.W / 2, A.W / 2 - t)); }, wet: -0.9, water: { y: -0.86, flow: [0.04, 0.02], calm: 0.9, deep: "#0c3444", shallow: "#2e7c92", alpha: 0.55 },
     tint: (h) => h < -0.9 ? [0.62, 0.78, 0.82] : [0.86, 0.82, 0.74], scatter: [["lotusPad", 0.3, "water"]] },
   shore: { tex: "sand", h: (s, t, A) => -1.2 + 0.62 * smooth(0, A.L, s) + 0.04 * fbm2(s * 0.6, t * 0.6, 10), wet: -0.82, water: { y: -0.86, flow: [0.2, 0], deep: "#0b4a6a", shallow: "#48b0c0", shore: true },
     tint: (h, w) => h < w + 0.03 ? [0.7, 0.62, 0.48] : [1, 0.95, 0.85], scatter: [["shell", 1.4, "dry"], ["rock", 0.1, "any"], ["pebble", 0.8, "wet"]] },

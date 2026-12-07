@@ -3,7 +3,7 @@
 // "Ground at your feet" (Carter 2026-11-16, handoff/decisions-2026-11-16-carter-ground-at-your-feet.md), checked in
 // the flat museum, which is the same build the headset draws:
 //  1. the VR pilot's grounds (ch02 Egypt, ch03 Mesopotamia, the Bronze Age corridor) and the walk to them (the
-//     Spine) have no glass; their ground is
+//     Spine and the entrance hall) have no glass; their ground is
 //     at the floor (never above it, never more than a shallow bed below it); their water sits just below the floor;
 //  2. their plants and creatures are still there, and every creature stands on, swims in or flies over that ground
 //     (none left down where the old pit floor was, none buried);
@@ -19,11 +19,11 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
   fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); s.end(d); }); });
 
-// the pilot's grounds, and the walk to them, the Spine (Carter 2026-12-06 "a",
-// handoff/decisions-2026-12-06-carter-floors-spine-hall-a.md; the entrance hall waits on his answer, see world.js ENV).
+// the pilot's grounds, and the walk to them, the Spine and the entrance hall (Carter 2026-12-06 "a",
+// handoff/decisions-2026-12-06-carter-floors-spine-hall-a.md; the hall's stone rim: decisions-2026-12-07-carter-hall-floor-a.md).
 // "+m" walks m metres in from the arrival spot.
-const PILOT = [["ch02", "ch02"], ["ch03", "ch03"], ["cor:02-bronze-age", "@02-bronze-age"], ["spine", "@rotunda+30"]];
-const OUTSIDE = [["ch05", "ch05"], ["hall", "@hall"]];   // under glass: a room outside the route, and the hall until Carter answers
+const PILOT = [["ch02", "ch02"], ["ch03", "ch03"], ["cor:02-bronze-age", "@02-bronze-age"], ["spine", "@rotunda+30"], ["hall", "@hall"]];
+const OUTSIDE = [["ch05", "ch05"]];   // under glass: a room outside the route
 const WATER = -0.06, TOP_MAX = 0, BED_MAX = -0.45, WET_MAX = 0.4;
 const fails = [];
 const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails.push(what); };
