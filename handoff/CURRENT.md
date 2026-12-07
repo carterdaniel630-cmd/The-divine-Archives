@@ -1,11 +1,16 @@
-# Handoff — updated 2026-12-06 (23:15 UTC)
+# Handoff — updated 2026-12-07 (00:15 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #212 opened (2026-12-06 ~23:15 UTC)
+## Latest: VR PR #213 opened (2026-12-07 ~00:15 UTC)
+`main` unchanged at **`7c9d01c9`**. VR loop opened **#213** (`loop/vr-fish-under-water` `6ca3b349`): fish stay in the
+water (Carter's 12-06 walk item 3: leaps no longer land on banks or floor tiles; fins stay under the surface). Waits on
+independent review, GitHub green, Carter's yes (VR, per item). Open PRs: #206, #208, #210, #211, #212, #213.
+
+## Earlier: VR PR #212 opened (2026-12-06 ~23:15 UTC)
 `main` unchanged at **`7c9d01c9`**. VR loop opened **#212** (`loop/vr-fauna-winding` `73d4156f`): the museum's animals
 no longer render see-through (Carter's 12-06 evening walk). Waits on independent review, GitHub green, Carter's yes
 (VR, per item). Open PRs: #206, #208 (re-sync onto `7c9d01c9`), #210 (VR floors, unfinished), #211, #212.

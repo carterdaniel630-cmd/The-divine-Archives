@@ -157,6 +157,13 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 > **Note 2026-11-01 ~14:20 UTC (session ..pNYSq7BmWdg5BE1NX):** Lighthouse on stacked head `5299aaa` FAILED once (The Reliquary 86 → 80; whole run slow, base chapters down 10–25 too). The stack's diff cannot reach Reliquary. A local headless measurement (4× CPU, 5 runs) shows PR ≤ base on blocking time and 0 layout shift for Reliquary and Ziggurat (PR #100 comment 6559155123). Failed job re-run once (run 41313185763). **Do not merge #100/#96/#101 until that re-run is green.** If it fails again on a page the diff cannot reach, put it to Carter rather than re-running again.
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` `6ca3b349`
+  (on `main` `7c9d01c9`). **VR, per item.** Bug fix in `docs/museum/fauna.js` `fishSchool` (schools sized to their water,
+  fins kept under the surface, leaps land only in water) + checks-only hook `__MU.fish` in `app.js` + new
+  `tools/fish-check.js`; cache `app.js?v=68`, `fauna.js?v=10`. Local checks pass (build no diff, verify 18/18, tests 51/51,
+  review-checks 9/0 `--build`, fish-check 11 areas, xr-entry, react, ground (ran cleanly), baseline 0 errors, draw calls
+  unchanged). **Still missing:** independent review by a run that wrote none of it (not session ..cfd6aa3a), GitHub green
+  incl. Lighthouse, Carter's yes. Overlaps #212 only in cache version lines. Reply `replies/vr/2026-12-07-0015-fish-in-water.md`.
 - **PR #212 VR — animals no longer see-through (Carter's 12-06 evening walk item 4)** `loop/vr-fauna-winding` `73d4156f`
   (on `main` `7c9d01c9`). **VR, per item.** One-line winding fix in `docs/museum/fauna.js` + new
   `tools/verify-fauna-winding.js`; cache bumps. Local checks pass (build no diff, every verify, tests 51/51, review-checks
