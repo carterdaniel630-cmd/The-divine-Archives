@@ -24,8 +24,8 @@ import { createSky } from "./sky.js?v=1";
 import { createInspector } from "./inspect.js?v=11";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
-import { createWorld } from "./world.js?v=10";
-import { makeFauna } from "./fauna.js?v=8";
+import { createWorld } from "./world.js?v=11";
+import { makeFauna } from "./fauna.js?v=9";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -1958,12 +1958,12 @@ window.__MU = {
   xrReading: (i) => { const e = S.exhibits.filter((x) => xrPilot(x))[i]; const r = e && xrReading(e); return r ? { id: e.data.id || null, type: e.data.type, held: r.held, blocks: r.blocks, note: r.note || null, flat: e.data.type === "directory" ? null : cardHTML(e.data) } : null; },
   xrCanStand: (x, z, fx, fz) => xrCanStand(x, z, fx, fz),
   // one area's ground (world.js): raised to the floor or under glass, its height range sampled on a 0.2 m grid,
-  // the water level, and where its creatures stand (ground-check.js)
-  ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0;
-    for (let x = h.x0 + 0.05; x < h.x1; x += 0.2) for (let z = h.z0 + 0.05; z < h.z1; z += 0.2) { const y = A.groundH(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); n++; }
+  // the water level, the share of that grid under water (wet), and where its creatures stand (ground-check.js)
+  ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0, wn = 0;
+    for (let x = h.x0 + 0.05; x < h.x1; x += 0.2) for (let z = h.z0 + 0.05; z < h.z1; z += 0.2) { const y = A.groundH(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); n++; if (A.waterY != null && y < A.waterY) wn++; }
     let glass = false, plants = 0; A.pit.traverse((o) => { if (o.name === "pit-glass") glass = true; if (o.isInstancedMesh && o.parent === A.pit) plants += o.count; });
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push([+v.x.toFixed(2), +v.y.toFixed(3), +v.z.toFixed(2), +A.groundH(v.x, v.z).toFixed(3)]); } } else fauna.push([+o.position.x.toFixed(2), +o.position.y.toFixed(3), +o.position.z.toFixed(2), +A.groundH(o.position.x, o.position.z).toFixed(3)]); });
-    return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
+    return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, wet: +(wn / n).toFixed(3), plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
   // React to you (world.js feel, fauna.js SHY): where the area thinks the visitor is, the plants' lean (x, z,
   // strength), the visitor's two ripple slots, a point over its water, and its creatures (fish or not, y)
   react: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let wet = null;
