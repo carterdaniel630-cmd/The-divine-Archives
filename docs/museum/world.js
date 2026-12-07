@@ -11,7 +11,8 @@
      (a brook, a lotus pond, the Nile's reeds, a shore with waves, dunes,
      a forest floor, snow, red earth, a cave, lava, a starry abyss...),
      which you walk over as if it were under glass in a museum floor.
-     Areas marked `feet` (the VR pilot's: ch02, ch03 and their corridor) have
+     Areas marked `feet` (the VR pilot's: ch02, ch03 and their corridor, and
+     the walk to them, the Spine) have
      no glass: their ground is raised to the floor, so the visitor walks on
      the earth with the water just below (Carter, 2026-11-16, "ground at your
      feet"; handoff/decisions-2026-11-16-carter-ground-at-your-feet.md).
@@ -35,8 +36,12 @@ import * as THREE from "three";
 // ---------------------------------------------------------------- the choices
 // sky: a preset below; ground: a biome below; fauna: see fauna.js; sound comes from sky + ground (sound.js)
 export const ENV = {
+  // the Spine is the walk to the VR pilot's rooms: ground at your feet there too, floors only, no `day` (Carter
+  // 2026-12-06 "a", handoff/decisions-2026-12-06-carter-floors-spine-hall-a.md). The entrance hall, in the same ruling,
+  // stays under glass for now: its ground is a pool, and raised to the floor it is water under 89 % of the floor
+  // (Egypt 28 %), which the same ruling's water-share check rules out. How to carry it over is Carter's call.
   hall: { sky: "dawn", ground: "pool", fauna: ["koi"] },
-  spine: { sky: "time", ground: "river", fauna: ["trout", "swallows"] },
+  spine: { sky: "time", ground: "river", fauna: ["trout", "swallows"], feet: true },
   // corridors, one per Age
   "cor:01-prehistory": { sky: "night", ground: "brook", fauna: ["trout"] },
   "cor:02-bronze-age": { sky: "golden", ground: "brook", fauna: ["trout"], feet: true, day: { to: "clear", el: 68 } },
