@@ -1,11 +1,14 @@
-# Handoff — updated 2026-12-07 (~00:30 UTC)
+# Handoff — updated 2026-12-07 (~05:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #215 merged — No Wikisource part 1 (2026-12-07 ~04:11 UTC)
+## Latest: #216 merged — No Wikisource part 2, museum Japji (2026-12-07 ~05:22 UTC)
+`main` **`b5e2b62e` → `bc31f114`** (fast-forward, class (c) label/source fix, with Carter's live "a", `decisions-2026-12-07-carter-a-file-and-merge-216.md`). Live now: the museum's Kartarpur Bir "Read it in English" panel cites the Internet Archive scan of Macauliffe 1909, vol. 1, p. 195 (quote word for word) instead of Wikisource. Review PASS 0 by ..01HFWzTpa9wX (wrote none of it; `replies/2026-12-07-run-0443-pr216-independent-review-merged.md`, review-log `9e0ce8ad`), GitHub 5/5 green incl. Lighthouse, review-checks 9/0/0 `--build`, verify 18/18, tests 51/51; deploy run 328 green. Wikisource left in `english.js`: v54 Behistun and v82 Evans-Wentz (quotes differ from the books, with Carter), v80 Yetzirah (no other copy found). Open PRs that rebuild generated files (#208, #211, #212, #213, #214) need a re-sync onto `bc31f114`.
+
+## Earlier: #215 merged — No Wikisource part 1 (2026-12-07 ~04:11 UTC)
 `main` **`fccf4f77` → `b5e2b62e`** (fast-forward, **per item** on Carter's live "yes", `decisions-2026-12-07-carter-yes-merge-215.md`). Live now: ch78's Herodotus link goes to MIT's Rawlinson text, V88's Catholic Encyclopedia link to New Advent, the museum's Malleus panel to sacred-texts. Review PASS 0 by ..TpJf2w (wrote none of it), GitHub 10/10 green, local checks re-run on the exact commit by ..ToqE27 (build no diff, verify 18/18, tests 51/51, review-checks 9/0/1, headless 0 errors). Four Wikisource links left (part 2, in `docs/museum/english.js`). Open PRs that rebuild generated files (#208, #211, #213, #212, #214) now need a re-sync onto `b5e2b62e`.
 
 ## Earlier: VR PR #214 opened (2026-12-07 ~01:20 UTC)
