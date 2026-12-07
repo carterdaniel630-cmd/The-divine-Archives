@@ -162,8 +162,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   fins kept under the surface, leaps land only in water) + checks-only hook `__MU.fish` in `app.js` + new
   `tools/fish-check.js`; cache `app.js?v=68`, `fauna.js?v=10`. Local checks pass (build no diff, verify 18/18, tests 51/51,
   review-checks 9/0 `--build`, fish-check 11 areas, xr-entry, react, ground (ran cleanly), baseline 0 errors, draw calls
-  unchanged). **Still missing:** independent review by a run that wrote none of it (not session ..cfd6aa3a), GitHub green
-  incl. Lighthouse, Carter's yes. Overlaps #212 only in cache version lines. Reply `replies/vr/2026-12-07-0015-fish-in-water.md`.
+  unchanged). **GitHub 7/7 green incl. Lighthouse on `6ca3b349`** (2026-12-07 00:31 UTC); no merge conflict. **Still
+  missing:** independent review by a run that wrote none of it (not session ..cfd6aa3a), Carter's yes. Overlaps #212 only in cache version lines. Reply `replies/vr/2026-12-07-0015-fish-in-water.md`.
 - **PR #212 VR — animals no longer see-through (Carter's 12-06 evening walk item 4)** `loop/vr-fauna-winding` `73d4156f`
   (on `main` `7c9d01c9`). **VR, per item.** One-line winding fix in `docs/museum/fauna.js` + new
   `tools/verify-fauna-winding.js`; cache bumps. Local checks pass (build no diff, every verify, tests 51/51, review-checks

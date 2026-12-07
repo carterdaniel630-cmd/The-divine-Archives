@@ -9,7 +9,7 @@
   on banks and floor tiles and the fish stayed there; fins broke the surface of the 15 cm brook. Schools now sized to
   their water, fins kept 1.5 cm under, leaps land only in water. Trout in the brooks now 15–19 cm. New
   `tools/fish-check.js`. All local checks pass incl. ground-check. Waits on: independent review by a run that wrote none
-  of it (not ..cfd6aa3a), GitHub green incl. Lighthouse, Carter's yes.
+  of it (not ..cfd6aa3a), Carter's yes. GitHub 7/7 green incl. Lighthouse on `6ca3b349` (12-07 00:31).
 - **#212** `loop/vr-fauna-winding` **`73d4156f`**: animals' lathed bodies wound outward (cat missing its back, detached
   legs). New `tools/verify-fauna-winding.js`. Local checks pass except `ground-check.js`, which crashes headless Chromium
   in this session on `main` too (re-run it in the review). Waits on: independent review by a run that wrote none of it
