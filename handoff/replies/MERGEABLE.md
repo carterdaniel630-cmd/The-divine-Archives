@@ -168,8 +168,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   (on `main` `7c9d01c9`). **VR, per item.** One-line winding fix in `docs/museum/fauna.js` + new
   `tools/verify-fauna-winding.js`; cache bumps. Local checks pass (build no diff, every verify, tests 51/51, review-checks
   9/0 `--build`, xr-entry-check 12/12, baseline 0 errors); `ground-check.js` crashed headless Chromium on `main` too in
-  that session. **Still missing:** independent review by a run that wrote none of it (not ..TootF7), re-run of
-  ground-check, Carter's yes. **GitHub 9/9 green incl. Lighthouse on `73d4156f`** (2026-12-06 23:03 UTC); no merge conflict. Reply `replies/vr/2026-12-06-2315-animals-winding.md`.
+  that session. **Independent review done 2026-12-07 00:55 UTC (build loop, `replies/2026-12-07-run-0015-pr212-independent-review.md`): fix sound, ground-check re-run all pass, 1 open finding — stray `baseline.json` at repo root to drop.** **Still missing:** drop `baseline.json`, re-sync onto `fccf4f77` + delta check by a non-re-syncer, Carter's yes. **GitHub 9/9 green incl. Lighthouse on `73d4156f`** (2026-12-06 23:03 UTC); no merge conflict. Reply `replies/vr/2026-12-06-2315-animals-winding.md`.
 - **PR #210 VR — floors: the headset route measured against Egypt's floor (Carter's walk item 4)** `loop/vr-floors-egypt`
   `1366e6ff` (on `main` `54504247`). **VR, per item.** Adds one measuring tool only (`tools/floor-match.js`); no site
   file changes. Local checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0 `--build`). **Still
