@@ -5,7 +5,8 @@
 // space on the headset's route through the VR pilot (the entrance hall, the Rotunda, the Spine, the Wing II corridor,
 // ch02 Egypt, ch03 Mesopotamia), how its floor and ground differ from Egypt's, which is the reference:
 //  - what is underfoot: the museum's own floor only, a ground under glass (a pit), or ground at your feet (no glass);
-//  - the ground's height range against the floor (0 m), the water's level, and how much of the space's floor is ground;
+//  - the ground's height range against the floor (0 m), the water's level, how much of the ground is under water, and
+//    how much of the space's floor is ground;
 //  - plants, and creatures: how many, and how many sit below the floor (fliers under it, walkers or waders below their
 //    ground) — the "birds below the glass" of Carter's 2026-11-16 walk;
 //  - a phone-size shot (390 x 800) at standing eye height, looking down at the floor ahead, with the mean brightness
@@ -64,7 +65,7 @@ const PITCH = -0.42;   // about 24 degrees down: the floor a few metres ahead fi
       const air = r.fauna.filter((f) => f.air), below = air.filter((f) => f.y < 0);
       const lost = g.fauna.filter(([, y, , gy]) => y < Math.min(gy, g.waterY == null ? gy : g.waterY) - 0.35);
       Object.assign(row, { underfoot: g.feet ? "ground at your feet (no glass)" : g.glass ? "ground under glass (a pit)" : "pit, no glass",
-        feet: g.feet, glass: g.glass, groundLo: g.lo, groundHi: g.hi, waterY: g.waterY, groundShare: +(ha / ba).toFixed(2), plants: g.plants,
+        feet: g.feet, glass: g.glass, groundLo: g.lo, groundHi: g.hi, waterY: g.waterY, wet: g.wet, groundShare: +(ha / ba).toFixed(2), plants: g.plants,
         creatures: g.fauna.length, fliers: air.length, fliersBelowFloor: below.length, belowTheirGround: lost.length });
     }
     rows.push(row);
@@ -72,8 +73,8 @@ const PITCH = -0.42;   // about 24 degrees down: the floor a few metres ahead fi
   await b.close(); srv.close();
   fs.writeFileSync(path.join(OUT, "floor-match.json"), JSON.stringify({ rows, errors }, null, 1));
   const f = (v) => (v == null ? "-" : String(v));
-  console.log("space | underfoot | ground lo..hi (m) | water (m) | ground share | plants | creatures | fliers below floor | below their ground | floor brightness");
-  for (const r of rows) console.log([r.label, r.underfoot, r.groundLo == null ? "-" : `${r.groundLo}..${r.groundHi}`, f(r.waterY), f(r.groundShare), f(r.plants), f(r.creatures), r.fliers == null ? "-" : `${r.fliersBelowFloor}/${r.fliers}`, f(r.belowTheirGround), f(r.floorLum)].join(" | "));
+  console.log("space | underfoot | ground lo..hi (m) | water (m) | water underfoot | ground share | plants | creatures | fliers below floor | below their ground | floor brightness");
+  for (const r of rows) console.log([r.label, r.underfoot, r.groundLo == null ? "-" : `${r.groundLo}..${r.groundHi}`, f(r.waterY), r.wet == null ? "-" : `${Math.round(r.wet * 100)} %`, f(r.groundShare), f(r.plants), f(r.creatures), r.fliers == null ? "-" : `${r.fliersBelowFloor}/${r.fliers}`, f(r.belowTheirGround), f(r.floorLum)].join(" | "));
   console.log(`script errors: ${errors.length}${errors.length ? " " + errors.slice(0, 2).join(" | ") : ""}`);
   process.exit(errors.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });
