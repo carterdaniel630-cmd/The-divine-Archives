@@ -25,6 +25,12 @@
 //     behind a wall are unchanged.
 // 12. the lamp lights in the headset (2 on Quest 2) hand from lamp to lamp by fading, so walking the Wing II corridor the
 //     light on its walls never jumps (Carter's walk item 3); the flat museum's pool is unchanged.
+// 13. RUN THE SKY in the headset (xr-sky.js; Carter's (a), 2026-11-28): no sky plaque outside the Rotunda; inside, one on
+//     the ring round the star projector on the visitor's side, facing them, at the posture plaque's height, at least 2 m
+//     away, text at the readable size; a press (short or slow, never a teleport) runs or stops the sky and the flat
+//     button follows (and the other way); no landing on it; set again on the other side when the visitor comes in from
+//     there, not moved by a step; not drawn farther out on the Spine or from Egypt; clear of the posture and walking
+//     plaques when VR is entered under the dome; gone on leaving VR.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
 // device), which a build session cannot wear.
@@ -71,6 +77,8 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     check(noOverflow, `${label}: the top bar fits the screen`);
     const readJs = await page.evaluate(() => performance.getEntriesByType("resource").some((r) => /xr-read\.js/.test(r.name)));
     check(!readJs, `${label}: the VR reading module is not downloaded`);
+    const skyJs = await page.evaluate(() => performance.getEntriesByType("resource").some((r) => /xr-sky\.js/.test(r.name)));
+    check(!skyJs, `${label}: the VR sky plaque module is not downloaded`);
     check(errors.length === 0, `${label}: 0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await ctx.close();
   }
@@ -977,6 +985,112 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     check(vr.mean > 0.8 * flat.mean * 2 / 3, `Quest 2: the walls' average lamp light ${vr.mean.toFixed(2)} keeps its share against the flat museum's 3 lights (${flat.mean.toFixed(2)})`);
     await page.evaluate(() => window.__MU.xrExit());
     await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 10000 });
+    check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  console.log("13. RUN THE SKY from the headset: the sky plaque under the dome (Carter's (a), 2026-11-28; walk item 5)");
+  {
+    const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+    const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+    const K = () => page.evaluate(() => window.__MU.xrSky());
+    const M = () => page.evaluate(() => window.__MU.xrMove());
+    const at = async (x, z, yaw) => { await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [x, z, yaw]); await frames(4); };
+    // point the right controller's straight ray at the sky plaque's centre (as section 11's pointAt)
+    const pointAtSky = () => page.evaluate(() => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, [x, y, z] = window.__MU.xrSky().pos, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+      const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c, dx = x - wx, dz = z - wz;
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c; k.yaw = Math.atan2(-lx, -lz); k.pitch = Math.atan2(y - wy, Math.hypot(dx, dz));
+    });
+    const tap = async () => { await pointAtSky(); await frames(2); await page.evaluate(() => { window.__fx.press("selectstart"); window.__fx.press("selectend"); }); await frames(3); };
+    const flat0 = await page.evaluate(() => ({ btn: document.getElementById("mu-sky-run").textContent, run: window.__MU.sky().loaded && window.__MU.xrSky() && window.__MU.xrSky().skyRun }));
+    // entered on the Spine past the Rotunda's north arch, facing away from it (yaw 0 faces north)
+    await page.evaluate(() => { window.__MU.place(0, -32, 0, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.source.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; });
+    await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+    await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 1 && window.__MU.xrHeight().plaqueShown, null, { timeout: 30000 });
+    await frames(4);
+    let k = await K();
+    check(k && !k.shown && k.placed === null && flat0.btn === "Run the sky" && !flat0.run, `outside the Rotunda: no sky plaque (placed ${k && k.placed}); the sky is still (flat button "${flat0.btn}")`);
+    // into the Rotunda from the south entrance, facing the dome's centre
+    await at(0, -4, 0);
+    k = await K();
+    const h = await page.evaluate(() => window.__MU.xrHeight());
+    const ring = Math.hypot(k.pos[0] - 0, k.pos[2] + 14), head = await page.evaluate(() => window.__MU.state());
+    const toHead = Math.hypot(k.pos[0] - head.x, k.pos[2] - head.z), facing = Math.abs(Math.atan2(Math.sin(k.rotY - Math.atan2(head.x - k.pos[0], head.z - k.pos[2])), Math.cos(k.rotY - Math.atan2(head.x - k.pos[0], head.z - k.pos[2]))));
+    // its panel, both edges, out of the straight way between the Rotunda's two arches (|x| under 2.1 m), so it never stands
+    // in front of the far arch for a hand aiming a teleport at it
+    const ex = Math.cos(k.rotY) * 0.75, laneGap = Math.min(Math.abs(k.pos[0] + ex), Math.abs(k.pos[0] - ex));
+    check(k.shown && k.inside && Math.abs(ring - 3.2) < 0.01 && k.pos[2] > -14 && facing < 0.1, `in the Rotunda: the sky plaque stands beside the projector, ${ring.toFixed(2)} m from the dome's centre, on the visitor's (south) side, facing them (${(facing * 180 / Math.PI).toFixed(1)}° off)`);
+    check(laneGap >= 2.3 && Math.sign(k.pos[0] + ex) === Math.sign(k.pos[0] - ex), `its nearer edge is ${laneGap.toFixed(2)} m from the line between the arches (out of the 2.1 m way through, 0.2 m to spare)`);
+    check(Math.abs(k.pos[1] - h.plaquePos[1]) < 1e-6 && toHead >= 2, `at the posture plaque's height (${k.pos[1].toFixed(2)} m), ${toHead.toFixed(2)} m from the head (at least 2 m)`);
+    check(k.bodyDeg >= 1.3 && k.titleDeg >= 1.8 && !k.overflow, `sky plaque text at 2 m: body ${k.bodyDeg}°, title ${k.titleDeg}°, every line fits`);
+    const site = await page.evaluate(() => window.__MU.sky().site);
+    check(k.title === "RUN THE SKY" && /^Sky over \S/.test(k.lines[0]) && /\d\d:\d\d solar time$/.test(k.lines[1]) && k.lines[2] === "Point here and tap: run it", `it reads: ${k.title} / ${k.lines.join(" / ")} (site ${site})`);
+    if (process.env.SHOTS) { await page.screenshot({ path: path.join(process.env.SHOTS, "xr-sky-off.png"), timeout: 120000 }); fs.writeFileSync(path.join(process.env.SHOTS, "xr-sky-plaque-off.png"), Buffer.from((await page.evaluate(() => window.__MU.xrSkyImage())).split(",")[1], "base64")); }
+    // a short press from about 3 m (a hand's ray reaches 6 m, as on the other plaques) runs the sky; the flat panel's
+    // button follows; no teleport
+    await at(0, -9.5, 0);
+    k = await K();
+    check(k.places === 1, `walking up to it leaves it where it stands (placed ${k.places} time)`);
+    const tp0 = (await M()).teleports;
+    await tap();
+    k = await K();
+    let flat = await page.evaluate(() => document.getElementById("mu-sky-run").textContent);
+    check(k.presses === 1 && k.skyRun && k.run && k.title === "THE SKY IS RUNNING" && k.lines[2] === "Point here and tap: stop it" && flat === "Stop the sky", `one press: the sky runs (${k.title} / ${k.lines[2]}); the flat button reads "${flat}"`);
+    const t0 = k.lines[1];
+    await page.waitForTimeout(1200); await frames(6);
+    k = await K();
+    check(k.lines[1] !== t0 && (await M()).teleports === tp0 && !(await M()).aiming, `while it runs the time on the plaque moves (${t0} → ${k.lines[1]}); no teleport, no arc`);
+    if (process.env.SHOTS) fs.writeFileSync(path.join(process.env.SHOTS, "xr-sky-plaque-on.png"), Buffer.from((await page.evaluate(() => window.__MU.xrSkyImage())).split(",")[1], "base64"));
+    // an unhurried press, held well past the 0.2 s that turns a hold into a teleport arc, is still a press (PR #191)
+    await pointAtSky(); await frames(2);
+    await page.evaluate(() => window.__fx.press("selectstart"));
+    await page.waitForTimeout(700); await frames(8);
+    const mid = await M();
+    await page.evaluate(() => window.__fx.press("selectend")); await frames(3);
+    k = await K(); flat = await page.evaluate(() => document.getElementById("mu-sky-run").textContent);
+    check(!mid.aiming && k.presses === 2 && !k.skyRun && k.title === "RUN THE SKY" && flat === "Run the sky" && (await M()).teleports === tp0, `a slow press (700 ms) stops it: no arc (aiming ${mid.aiming}), plaque ${k.title}, flat button "${flat}"`);
+    // the flat panel's button, pressed while in the headset, shows on the plaque too
+    await page.evaluate(() => document.getElementById("mu-sky-run").click()); await frames(4);
+    k = await K();
+    check(k.skyRun && k.title === "THE SKY IS RUNNING", `a run started on the flat button shows on the plaque (${k.title})`);
+    await page.evaluate(() => document.getElementById("mu-sky-run").click()); await frames(4);
+    // a teleport cannot land in the plaque, and a step beside it can
+    const block = await page.evaluate(([x, z, r]) => { const C = window.__MU.xrCanStand, ux = Math.cos(r), uz = -Math.sin(r), fx = Math.sin(r), fz = Math.cos(r);
+      return { on: C(x, z, 0, -9.5), edge: C(x + ux * 0.6 + fx * 0.1, z + uz * 0.6 + fz * 0.1, 0, -9.5), front: C(x + fx * 1.2, z + fz * 1.2, 0, -9.5), side: C(x + ux * 1.3, z + uz * 1.3, 0, -9.5), out: C(x + fx * 1.2, z + fz * 1.2, x + fx * 0.1, z + fz * 0.1) }; }, [k.pos[0], k.pos[2], k.rotY]);
+    check(!block.on && !block.edge && block.front && block.side && block.out, `no landing on the plaque or its edge (${block.on}, ${block.edge}); 1.2 m in front of it and 1.3 m beside it are open floor (${block.front}, ${block.side}); a visitor already at it can step away (${block.out})`);
+    // out onto the Spine and back in from the north side: it is set again on that side, facing the visitor
+    await at(0, -29, Math.PI); await at(0, -23.5, Math.PI);
+    k = await K();
+    const hd = await page.evaluate(() => window.__MU.state());
+    const f2 = Math.abs(Math.atan2(Math.sin(k.rotY - Math.atan2(hd.x - k.pos[0], hd.z - k.pos[2])), Math.cos(k.rotY - Math.atan2(hd.x - k.pos[0], hd.z - k.pos[2]))));
+    check(k.shown && k.pos[2] < -14 && f2 < 0.1 && k.places === 2, `back in from the north arch: set again on the north side, facing the visitor (${(f2 * 180 / Math.PI).toFixed(1)}° off; placed ${k.places} times)`);
+    // moving about under the dome on the same side does not move it
+    await at(1.5, -20, Math.PI);
+    k = await K();
+    check(k.places === 2, `a step on the same side leaves it where it stands (placed ${k.places} times)`);
+    // farther out on the Spine, where it could not be read, it is not drawn (no draws spent on it beyond the arches)
+    await at(0, -33, Math.PI); k = await K();
+    check(!k.shown && k.places === 2, `on the Spine 7 m past the north arch: not drawn (${k.shown})`);
+    // in Egypt (ch02) the Rotunda is not drawn, and neither is the plaque
+    const c2 = await page.evaluate(() => { const c = window.__MU.portals().cells.find((c) => c.id === "ch02"); return c ? [(c.x0 + c.x1) / 2, (c.z0 + c.z1) / 2] : null; });
+    if (c2) { await at(c2[0], c2[1], 0); k = await K(); check(!k.shown, `in Egypt's room (ch02): the sky plaque is not drawn (${k.shown})`); }
+    else check(false, "test setup: ch02's cell");
+    // leaving VR: no plaque in the flat museum, the flat panel as it was
+    await page.evaluate(() => window.__MU.xrExit()); await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 15000 }); await page.waitForTimeout(300);
+    k = await K(); flat = await page.evaluate(() => document.getElementById("mu-sky-run").textContent);
+    check(!k.shown && flat === "Run the sky", `after leaving VR: no sky plaque in the flat museum; the flat button reads "${flat}"`);
+    // entering VR under the dome facing the projector from 3.8 m: the posture plaque goes 2 m ahead, close to the ring, so
+    // the sky plaque keeps clear of it (and of the walking plaque beside it)
+    await page.evaluate(() => { window.__MU.place(0, -10.2, 0, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; });
+    await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+    await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrSky().shown, null, { timeout: 30000 });
+    await frames(3);
+    k = await K();
+    const pp = (await page.evaluate(() => window.__MU.xrHeight())).plaquePos, wp = (await page.evaluate(() => window.__MU.xrWalk())).pos;
+    const dP = Math.hypot(k.pos[0] - pp[0], k.pos[2] - pp[2]), dW = Math.hypot(k.pos[0] - wp[0], k.pos[2] - wp[2]), rg = Math.hypot(k.pos[0], k.pos[2] + 14);
+    check(dP >= 1.6 && dW >= 1.6 && Math.abs(rg - 3.2) < 0.01, `entering VR facing the projector from 3.8 m: the sky plaque stands on the ring ${dP.toFixed(2)} m from the posture plaque and ${dW.toFixed(2)} m from the walking plaque (1.6 m apart at least)`);
+    await page.evaluate(() => window.__MU.xrExit()); await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 15000 });
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await ctx.close();
   }

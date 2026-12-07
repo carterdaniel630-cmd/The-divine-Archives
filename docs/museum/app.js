@@ -20,7 +20,7 @@
    Units are metres; -z is north. Test hook: window.__MU.
    ========================================================================== */
 import * as THREE from "three";
-import { createSky } from "./sky.js?v=1";
+import { createSky } from "./sky.js?v=2";
 import { createInspector } from "./inspect.js?v=11";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
@@ -1704,7 +1704,7 @@ function tick(now) {
   if (S.snd) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
   if (S.relicQ.length && !(S.insp && S.insp.active)) buildQueuedRelic();
   if (S.insp && S.insp.active && !xr) { S.insp.render(dt); return; }
-  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
+  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
   else if ($("mu-card-wrap").hidden) step(dt);
   zoneT += dt; if (zoneT > 0.25) { zoneT = 0; manageZones(); }
   locT += dt; if (locT > 0.2) { locT = 0; locate(); }
@@ -1757,6 +1757,7 @@ function xrFollow() {
 // may a visitor in the headset stand at (x, z), reached from (fx, fz)? The same rules as walking: not inside a wall's
 // reach, and no wall between (a teleport never passes through a wall into a closed room)
 function xrCanStand(x, z, fx, fz) {
+  if (S.xrSky && S.xrSky.blocks(x, z, fx, fz)) return false;   // not into the sky plaque under the dome
   const p = new THREE.Vector3(x, EYE, z); collide(p);
   if (Math.hypot(p.x - x, p.z - z) > 0.01) return false;
   return !wallBetween(fx, fz, x, z);
@@ -1870,6 +1871,7 @@ function initXR() {
       lightRig(XRProbe.tier || "floor");
       S.xrMove.attach();
       S.xrHeight.attach({ floor: !seated });
+      if (S.xrSky) S.xrSky.attach();   // the sky plaque under the dome: placed when the visitor is in the Rotunda; if still loading, it attaches on arrival
       S.xrWalk.attach();   // stick walking: off unless this device kept the visitor's confirmed choice
       if (S.xrRead) S.xrRead.attach(S.xrMove.all);   // pointing at a relic and reading its label (pilot rooms); if still loading, it attaches on arrival
       S.snd.wake(); S.dirty = true;
@@ -1880,6 +1882,7 @@ function initXR() {
       S.xrMove.detach();
       const said = S.xrHeight.detach();
       S.xrWalk.detach();
+      if (S.xrSky) S.xrSky.detach();
       if (S.xrRead) S.xrRead.detach();
       if (at) { S.pos.set(at.x, EYE, at.z); S.yaw = at.yaw; }
       S.pitch = 0; S.keys.clear(); S.auto = null;
@@ -1889,8 +1892,8 @@ function initXR() {
     },
     onMessage: xrNote
   });
-  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
-    onPanel: (ctrl) => S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false) });
+  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
+    onPanel: (ctrl) => S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false) });
   S.xrHeight = createXRHeight({
     camera, rig: S.xr.rig, scene, floorY: 0, standEye: EYE, seatedEye: 1.2,
     clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz),
@@ -1903,6 +1906,19 @@ function initXR() {
     load: () => store.get("mu-vr-walk"), save: (v) => store.set("mu-vr-walk", v),
     onChange: (on) => S.xrMove.setWalk(on), hasLeft: () => S.xrMove.hasLeft
   });
+  // RUN THE SKY in the headset (Carter's (a), 2026-11-28): the flat panel's own toggle, from a plaque under the dome.
+  // Fetched, like the reading module below, only on a device that offers VR
+  let skyLoad = null;
+  const loadSky = () => skyLoad || (skyLoad = import("./xr-sky.js?v=1").then((m) => {
+    S.xrSky = m.createXRSky({
+      camera, scene, anchor: S.xrHeight.plaque, centre: { x: ROT.cx, z: ROT.cz }, radius: ROT.r, lane: 2.1,   // the arches' openings: ±2.1 m
+      clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz), avoid: () => [S.xrHeight.plaque, S.xrWalk.plaque],
+      shown: () => !!(S.sky && S.sky.state.data && S.sky.root.visible),
+      sky: { run: () => !!(S.sky && S.sky.state.run), toggle: () => { if (S.sky) S.sky.toggleRun(); }, parts: () => (S.sky && S.sky.state.data ? S.sky.timeParts() : null) },
+      onToggle: () => { skyPanel(); S.dirty = true; }
+    });
+    if (renderer.xr.isPresenting) S.xrSky.attach();
+  }).catch(() => { skyLoad = null; }));
   // the reading module is fetched only on a device that offers VR (Carter 2026-11-22: performance is a critical gate),
   // so a phone or a computer without a headset never downloads it
   let readLoad = null;
@@ -1919,7 +1935,7 @@ function initXR() {
   const paint = async () => {
     await probeXR();
     btn.hidden = !XRProbe.vrSupported;
-    if (XRProbe.vrSupported) loadRead();
+    if (XRProbe.vrSupported) { loadRead(); loadSky(); }
     if (was && !XRProbe.vrSupported) xrNote("This device does not offer a VR session; the museum remains open in 3D.");
     was = XRProbe.vrSupported;
   };
@@ -2017,6 +2033,8 @@ window.__MU = {
   xrPlaqueImage: () => S.xrHeight && S.xrHeight.image(),
   xrWalk: () => S.xrWalk ? Object.assign({}, S.xrWalk.debug, { state: S.xrWalk.state, shown: S.xrWalk.plaque.visible, pos: S.xrWalk.plaque.position.toArray() }) : null,
   xrWalkImage: () => S.xrWalk && S.xrWalk.image(),
+  xrSky: () => S.xrSky ? Object.assign({}, S.xrSky.debug, { shown: S.xrSky.plaque.visible, pos: S.xrSky.plaque.position.toArray(), rotY: S.xrSky.plaque.rotation.y, skyRun: !!(S.sky && S.sky.state.run), flatButton: $("mu-sky-run").textContent }) : null,
+  xrSkyImage: () => S.xrSky && S.xrSky.image(),
   vrfps: () => S.perf ? { ready: true, plateShown: !!(S.perf.plate && S.perf.plate.visible), plateParent: S.perf.plate && S.perf.plate.parent ? S.perf.plate.parent.name || S.perf.plate.parent.type : null, text: S.perf.text(), stats: window.__vrfps || null } : null,
   vrfpsImage: () => S.perf && S.perf.image(),
   xrRead: () => S.xrRead ? Object.assign({}, S.xrRead.debug, { shown: S.xrRead.panel.visible, pos: S.xrRead.panel.position.toArray(), rot: [S.xrRead.panel.rotation.x, S.xrRead.panel.rotation.y] }) : null,
