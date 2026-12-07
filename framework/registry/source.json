@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2037,
+ "count": 2042,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -421,6 +421,15 @@
     "chapter:ch74"
    ],
    "from": "sources/ch74-secularism-nonreligion.md"
+  },
+  {
+   "id": "source:americanindian-si-edu/99415db41b",
+   "type": "source",
+   "label": "https://americanindian.si.edu/inkaroad/ancestors/creationstories/children-sun.html",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:americanscientist-org/b670a05f09",
@@ -3861,6 +3870,15 @@
    "from": "sources/pilgrimage-delphi.md"
   },
   {
+   "id": "source:classics-mit-edu/fea4775d06",
+   "type": "source",
+   "label": "https://classics.mit.edu/Herodotus/history.4.iv.html",
+   "links": [
+    "chapter:ch78"
+   ],
+   "from": "sources/ch78-scythians-steppe.md"
+  },
+  {
    "id": "source:clc-org-au/865ce30d27",
    "type": "source",
    "label": "https://www.clc.org.au/wp-content/uploads/2021/03/The-Strehlow-collection-of-sacred-objects.pdf",
@@ -6734,15 +6752,6 @@
    "from": "sources/ch34-sikhism.md"
   },
   {
-   "id": "source:en-wikipedia-org/6f748a9050",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Sacred_king",
-   "links": [
-    "chapter:ch49"
-   ],
-   "from": "sources/ch49-sacred-kingship.md"
-  },
-  {
    "id": "source:en-wikipedia-org/7022530bcc",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Sources_for_the_historicity_of_Jesus",
@@ -7391,15 +7400,6 @@
     "relic:v74"
    ],
    "from": "sources/v74-satanic-bible.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/9c43790cdc",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Sapa_Inca",
-   "links": [
-    "chapter:ch49"
-   ],
-   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:en-wikipedia-org/9c50861c2d",
@@ -8796,24 +8796,6 @@
    "from": "sources/v57-holy-mandylion.md"
   },
   {
-   "id": "source:en-wikisource-org/13be0cb1cc",
-   "type": "source",
-   "label": "https://en.wikisource.org/wiki/Catholic_Encyclopedia_(1913",
-   "links": [
-    "relic:v88"
-   ],
-   "from": "sources/v88-skull-reliquary-saint-maximin.md"
-  },
-  {
-   "id": "source:en-wikisource-org/bb139142d2",
-   "type": "source",
-   "label": "https://en.wikisource.org/wiki/The_History_of_Herodotus_(Rawlinson",
-   "links": [
-    "chapter:ch78"
-   ],
-   "from": "sources/ch78-scythians-steppe.md"
-  },
-  {
    "id": "source:encyclopedai-stavros-io/afe9a250f7",
    "type": "source",
    "label": "https://encyclopedai.stavros.io/entries/manichaeism/",
@@ -9796,6 +9778,15 @@
     "chapter:ch61"
    ],
    "from": "sources/ch61-aboriginal-australian-dreaming.md"
+  },
+  {
+   "id": "source:hekint-org/3737b40c92",
+   "type": "source",
+   "label": "https://hekint.org/2024/06/24/touching-for-the-kings-evil/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:hellenicfaith-com/7f1e63c812",
@@ -11062,6 +11053,15 @@
     "chapter:ch51"
    ],
    "from": "sources/ch51-sacrifice.md"
+  },
+  {
+   "id": "source:janes-scholasticahq-com/e100226bfc",
+   "type": "source",
+   "label": "https://janes.scholasticahq.com/article/2432-the-babylonian-akitu-festival-rectifying-the-king-or-renewing-the-cosmos",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:japan-travel/3c6540c86f",
@@ -13149,6 +13149,15 @@
    "from": "sources/ch01-the-flood.md"
   },
   {
+   "id": "source:ndl-go-jp/6c34984cf0",
+   "type": "source",
+   "label": "https://www.ndl.go.jp/constitution/e/shiryo/03/056shoshi.html",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:nelc-yale-edu/d3cceeb79f",
    "type": "source",
    "label": "https://nelc.yale.edu/publications/reliefs-and-inscriptions-luxor-temple-vol-1",
@@ -13201,6 +13210,15 @@
     "relic:v05"
    ],
    "from": "sources/v05-holy-lance.md"
+  },
+  {
+   "id": "source:newadvent-org/5d71829f2d",
+   "type": "source",
+   "label": "https://www.newadvent.org/cathen/01237e.htm",
+   "links": [
+    "relic:v88"
+   ],
+   "from": "sources/v88-skull-reliquary-saint-maximin.md"
   },
   {
    "id": "source:newberry-org/751a834bac",
@@ -13373,6 +13391,15 @@
     "site:persepolis"
    ],
    "from": "sources/pilgrimage-persepolis.md"
+  },
+  {
+   "id": "source:nissan-ox-ac-uk/7b2c2c1270",
+   "type": "source",
+   "label": "https://www.nissan.ox.ac.uk/sites/default/files/nissan/documents/media/nops30_0.pdf",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:njop-org/c798ecaa2a",
@@ -14957,6 +14984,15 @@
    "from": "sources/ch72-cathars-medieval-heresy.md"
   },
   {
+   "id": "source:revista-drclas-harvard-edu/6a52b87d71",
+   "type": "source",
+   "label": "https://revista.drclas.harvard.edu/the-inca-emperors-new-clothes/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:revistas-colmex-mx/0d37625db7",
    "type": "source",
    "label": "https://revistas.colmex.mx/Record/oai:oai.historiamexicana.colmex.mx:article-3475/Description",
@@ -16011,6 +16047,15 @@
     "chapter:ch83"
    ],
    "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
+   "id": "source:smithsonianmag-com/e771e3278d",
+   "type": "source",
+   "label": "https://www.smithsonianmag.com/travel/fascinating-afterlife-perus-mummies-180956319/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:smithsonianmag-com/feba4927f2",
