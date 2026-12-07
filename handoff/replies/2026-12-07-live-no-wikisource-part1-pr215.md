@@ -16,3 +16,19 @@ Merge class (c) after an independent review (not ..TpAfa3) + GitHub green.
   — the editor's bracket is missing from our quote; edition line in the OCR needs checking.
 Note for V88: the page's "no trace before the mid-eleventh century" rests on the 1910 "St. Mary Magdalen" article
 (New Advent 09761a, not re-opened); the Aix article's words are narrower. Recorded in `sources/v88`.
+
+## Part 2 (2026-12-07 ~04:30 UTC, live, Carter "a" = keep looking for exact copies)
+#215 was reviewed and merged by a loop run meanwhile (`main` `b5e2b62e`, deploy 327). Checked the four left against
+original-book scans:
+- **v33 Japji → PR #216** (`bc31f114`): Internet Archive scan of Macauliffe vol. 1 (Oxford 1909), p. 195, matches the
+  quote exactly (semicolon included).
+- **v54 Behistun — our quote differs from the book it names.** King & Thompson 1907 (archive.org
+  `sculpturesinscri00brituoft`, §I, p. 1): "I am Darius, the great king, the king of kings, the king of Persia, the king
+  of the provinces, the son of Hystaspes, the grandson of Arsames, the Achaemenian." Ours: "king of kings" (no "the"),
+  "the king of countries". Needs Carter: correct the quote to the book (recommended) or keep it and change the credit.
+- **v82 Tibetan Book of the Dead — the book has the editor's bracket.** Both copies of the 1927 text read "…to seek the
+  Path [in reality]." Ours drops "[in reality]" without marking it. Needs Carter: restore the bracket (recommended) or
+  mark the cut. Copies found are e-books from the first edition, not scans.
+- **v80 Sepher Yetzirah:** no non-Wikisource copy of this wording found. jasoncolavito.com carries the 1917 reprint of
+  Westcott's translation with different wording ("In two and thirty most occult and wonderful paths…"); sacred-texts
+  would not open. Keep looking.
