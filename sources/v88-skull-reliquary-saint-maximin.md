@@ -32,7 +32,7 @@ Per the project sourcing standard, this citation log records the real, checkable
 - "St. Mary Magdalen", *Catholic Encyclopedia* (1910), https://www.newadvent.org/cathen/09761a.htm. The source for:
   - Gregory of Tours on Ephesus;
   - the Provençal tradition.
-- "Archdiocese of Aix", *Catholic Encyclopedia* (1913), https://en.wikisource.org/wiki/Catholic_Encyclopedia_(1913)/Archdiocese_of_Aix. The source for Duchesne: no trace of the Provence tradition before the mid-eleventh century, and its origin in documents connected with Vézelay.
+- "Archdiocese of Aix", *Catholic Encyclopedia* (1913), New Advent edition, https://www.newadvent.org/cathen/01237e.htm. The source for Duchesne: no trace of the Provence tradition before the mid-eleventh century, and its origin in documents connected with Vézelay.
 - "Vézelay Abbey", https://en.wikipedia.org/wiki/V%C3%A9zelay_Abbey. The source for:
   - the 1265 exhumation and the 1267 elevation attended by Louis IX;
   - Vézelay's decline after 1279.
@@ -44,3 +44,11 @@ Per the project sourcing standard, this citation log records the real, checkable
   - Gregory the Great's homily of 591;
   - the 1969 calendar reform.
 - "Mary Magdalene", OrthodoxWiki, https://orthodoxwiki.org/Mary_Magdalene. The source for the Eastern churches keeping the figures distinct.
+
+- 2026-12-07 — Wikisource removed (Carter's house ban). The *Catholic Encyclopedia* "Archdiocese of Aix" (Goyau) now
+  links the New Advent edition, https://www.newadvent.org/cathen/01237e.htm, opened 2026-12-07: "The Abbé Duchesne seems
+  to have proved" the saint was not connected with Magdalen "except in very recent legends, devised towards the middle of
+  the eleventh century by the monks of Vézelay." Note for the reviewer: the entry's "no trace … before the middle of the
+  eleventh century" wording is attributed on the page to the 1910 "St. Mary Magdalen" article (New Advent 09761a, not
+  re-opened here); the Aix article's own words are narrower (the legends were devised then by the monks of Vézelay). The
+  page's wording was not changed here.

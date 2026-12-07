@@ -3870,6 +3870,15 @@
    "from": "sources/pilgrimage-delphi.md"
   },
   {
+   "id": "source:classics-mit-edu/fea4775d06",
+   "type": "source",
+   "label": "https://classics.mit.edu/Herodotus/history.4.iv.html",
+   "links": [
+    "chapter:ch78"
+   ],
+   "from": "sources/ch78-scythians-steppe.md"
+  },
+  {
    "id": "source:clc-org-au/865ce30d27",
    "type": "source",
    "label": "https://www.clc.org.au/wp-content/uploads/2021/03/The-Strehlow-collection-of-sacred-objects.pdf",
@@ -8787,24 +8796,6 @@
    "from": "sources/v57-holy-mandylion.md"
   },
   {
-   "id": "source:en-wikisource-org/13be0cb1cc",
-   "type": "source",
-   "label": "https://en.wikisource.org/wiki/Catholic_Encyclopedia_(1913",
-   "links": [
-    "relic:v88"
-   ],
-   "from": "sources/v88-skull-reliquary-saint-maximin.md"
-  },
-  {
-   "id": "source:en-wikisource-org/bb139142d2",
-   "type": "source",
-   "label": "https://en.wikisource.org/wiki/The_History_of_Herodotus_(Rawlinson",
-   "links": [
-    "chapter:ch78"
-   ],
-   "from": "sources/ch78-scythians-steppe.md"
-  },
-  {
    "id": "source:encyclopedai-stavros-io/afe9a250f7",
    "type": "source",
    "label": "https://encyclopedai.stavros.io/entries/manichaeism/",
@@ -13219,6 +13210,15 @@
     "relic:v05"
    ],
    "from": "sources/v05-holy-lance.md"
+  },
+  {
+   "id": "source:newadvent-org/5d71829f2d",
+   "type": "source",
+   "label": "https://www.newadvent.org/cathen/01237e.htm",
+   "links": [
+    "relic:v88"
+   ],
+   "from": "sources/v88-skull-reliquary-saint-maximin.md"
   },
   {
    "id": "source:newberry-org/751a834bac",
