@@ -5,7 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #214 opened (2026-12-07 ~01:20 UTC)
+## Latest: #215 merged — No Wikisource part 1 (2026-12-07 ~04:11 UTC)
+`main` **`fccf4f77` → `b5e2b62e`** (fast-forward, **per item** on Carter's live "yes", `decisions-2026-12-07-carter-yes-merge-215.md`). Live now: ch78's Herodotus link goes to MIT's Rawlinson text, V88's Catholic Encyclopedia link to New Advent, the museum's Malleus panel to sacred-texts. Review PASS 0 by ..TpJf2w (wrote none of it), GitHub 10/10 green, local checks re-run on the exact commit by ..ToqE27 (build no diff, verify 18/18, tests 51/51, review-checks 9/0/1, headless 0 errors). Four Wikisource links left (part 2, in `docs/museum/english.js`). Open PRs that rebuild generated files (#208, #211, #213, #212, #214) now need a re-sync onto `b5e2b62e`.
+
+## Earlier: VR PR #214 opened (2026-12-07 ~01:20 UTC)
 `main` unchanged at **`fccf4f77`**. VR loop opened **#214** (`loop/vr-sky-plaque` `bb4c115f`): in the headset, a plaque
 beside the Rotunda's star projector runs and stops the sky (Carter's (a), walk item 5). Waits on an independent review,
 GitHub green, Carter's yes (VR, per item). Open PRs: #208, #210, #211, #212, #213, #214. Reply
