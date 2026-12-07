@@ -76,4 +76,5 @@ apart → D-B.
   (b) the same, take-apart for every relic as a labelled reconstruction; (c) hold only.
 - **D-C Pilgrimage in VR:** (a) yes, start with one site walkable in the headset, staying in VR (recommended); (b) not yet.
 - Not VR: the whole site too dark is the build loop's.
-- Chaining: Next 1 (re-sync #213) needs no Carter approval; this run starts the next VR run.
+- Chaining: Next 1 (re-sync #213) needs no Carter approval, but this run's call to start the next VR run was refused by
+  the session's permission check (2026-12-07 ~01:25 UTC); the hourly run at :11 picks it up instead.
