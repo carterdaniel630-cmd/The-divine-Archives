@@ -1,11 +1,23 @@
-# Handoff — updated 2026-12-07 (00:15 UTC)
+# Handoff — updated 2026-12-07 (~00:30 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #213 opened (2026-12-07 ~00:15 UTC)
+## Latest: #206 ch49 fixes MERGED (2026-12-06 ~19:30 UTC, recorded 2026-12-07)
+`main` **`7c9d01c9` → `fccf4f77`** (fast-forward, per item on Carter's D3 a + ch49 re-clear ruling; live go
+`decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`). The Sacred Kingship chapter's four fixes are live:
+the 1946 rescript (descent kept; living-god status rejected; how much was given up disputed), the royal touch to Queen
+Anne and Charles X in the 1820s, Christ as the Greek translation, the Akitu reading flagged as debated; the Pantheon box
+on every chapter now reads "connected figures". Independent source-opening review PASS 0
+(`replies/2026-12-06-live-1820-pr206-independent-review.md`, review-log `307731f7`); GitHub 10/10 green incl.
+Lighthouse; deploy green; live page read (pages.dev) and shows all four fixes.
+#208 re-synced `c9bea154`, #211 re-synced `a90ccb5b` (clean merges, no rebuild diff); both need a review by a session
+other than ..TpAfa3. Open PRs: #208, #210, #211, #212, #213. Any other open PR that rebuilds chapter pages needs a
+re-sync onto `fccf4f77` (the box label changed on every chapter page).
+
+## Earlier: VR PR #213 opened (2026-12-07 ~00:15 UTC)
 `main` unchanged at **`7c9d01c9`**. VR loop opened **#213** (`loop/vr-fish-under-water` `6ca3b349`): fish stay in the
 water (Carter's 12-06 walk item 3: leaps no longer land on banks or floor tiles; fins stay under the surface). Waits on
 independent review, GitHub green, Carter's yes (VR, per item). Open PRs: #206, #208, #210, #211, #212, #213.
