@@ -157,6 +157,14 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 > **Note 2026-11-01 ~14:20 UTC (session ..pNYSq7BmWdg5BE1NX):** Lighthouse on stacked head `5299aaa` FAILED once (The Reliquary 86 → 80; whole run slow, base chapters down 10–25 too). The stack's diff cannot reach Reliquary. A local headless measurement (4× CPU, 5 runs) shows PR ≤ base on blocking time and 0 layout shift for Reliquary and Ziggurat (PR #100 comment 6559155123). Failed job re-run once (run 41313185763). **Do not merge #100/#96/#101 until that re-run is green.** If it fails again on a page the diff cannot reach, put it to Carter rather than re-running again.
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #214 VR — RUN THE SKY plaque in the headset (Carter's walk item 5 / evening item 1, his (a) of 2026-11-28)**
+  `loop/vr-sky-plaque` `bb4c115f` (on `main` `fccf4f77`). **VR, per item** (a new build). New `docs/museum/xr-sky.js`
+  (fetched only where VR is offered), `sky.js` `timeParts()` (flat label text unchanged), wiring in `app.js`; cache
+  `app.js?v=69`, `sky.js?v=2`; `xr-entry-check.js` section 13. Local checks pass (build no diff, verify 18/18, tests
+  51/51, review-checks 9/0 `--build`, xr-entry 201/201, baseline draws unchanged, frame budget: Rotunda worst 156
+  unchanged, +4 draws in views facing it). **Still missing:** independent review by a run that wrote none of it (not
+  ..01HFWzTk1ZGw), GitHub green incl. Lighthouse, Carter's yes. Overlaps #212 and #213 only in the `museum.html` cache
+  line. Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
 - **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` `6ca3b349`
   (on `main` `7c9d01c9`). **VR, per item.** Bug fix in `docs/museum/fauna.js` `fishSchool` (schools sized to their water,
   fins kept under the surface, leaps land only in water) + checks-only hook `__MU.fish` in `app.js` + new

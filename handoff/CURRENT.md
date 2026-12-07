@@ -5,7 +5,13 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #206 ch49 fixes MERGED (2026-12-06 ~19:30 UTC, recorded 2026-12-07)
+## Latest: VR PR #214 opened (2026-12-07 ~01:20 UTC)
+`main` unchanged at **`fccf4f77`**. VR loop opened **#214** (`loop/vr-sky-plaque` `bb4c115f`): in the headset, a plaque
+beside the Rotunda's star projector runs and stops the sky (Carter's (a), walk item 5). Waits on an independent review,
+GitHub green, Carter's yes (VR, per item). Open PRs: #208, #210, #211, #212, #213, #214. Reply
+`replies/vr/2026-12-07-0120-sky-plaque.md`.
+
+## Earlier: #206 ch49 fixes MERGED (2026-12-06 ~19:30 UTC, recorded 2026-12-07)
 `main` **`7c9d01c9` → `fccf4f77`** (fast-forward, per item on Carter's D3 a + ch49 re-clear ruling; live go
 `decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`). The Sacred Kingship chapter's four fixes are live:
 the 1946 rescript (descent kept; living-god status rejected; how much was given up disputed), the royal touch to Queen
