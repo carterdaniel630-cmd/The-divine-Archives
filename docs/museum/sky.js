@@ -383,11 +383,16 @@ export function createSky(opt) {
       loreHtml(loreFor("about"), chapterTitle) +
       `<p class="mu-meta" style="margin-top:.7rem">Data: XHIP (Anderson &amp; Francis 2012) for the stars; the IAU's constellation boundaries (Davenhall &amp; Leggett 1989); Vieira's Milky Way outlines; JPL's approximate planetary elements (Standish), all via d3-celestial (BSD licence). The stick figures are a convention; the IAU defines only the boundaries.</p>` + siteNote;
   }
-  function timeLabel() {
+  // the shown sky's place, date and local solar time, in parts (the headset's sky plaque, xr-sky.js, sets them on lines)
+  function timeParts() {
     const d = st.shown || new Date(), local = new Date(d.getTime() + st.site.lon / 15 * 3600e3);
     const hh = String(local.getUTCHours()).padStart(2, "0"), mm = String(local.getUTCMinutes()).padStart(2, "0");
-    const day = local.toLocaleDateString("en-GB", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short", year: "numeric" });
-    return `Sky over ${st.site.name}, ${day}, ${hh}:${mm} local solar time${st.day ? " (daylight: the dome shows the stars anyway)" : ""}.`;
+    const o = { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" };
+    return { site: st.site.name, day: local.toLocaleDateString("en-GB", Object.assign({ weekday: "short" }, o)), date: local.toLocaleDateString("en-GB", o), hm: `${hh}:${mm}`, daylight: !!st.day };
+  }
+  function timeLabel() {
+    const p = timeParts();
+    return `Sky over ${p.site}, ${p.day}, ${p.hm} local solar time${p.daylight ? " (daylight: the dome shows the stars anyway)" : ""}.`;
   }
 
   // ---- load
@@ -423,7 +428,7 @@ export function createSky(opt) {
       if (st.mode === "now") { const t = Date.now(); if (!st.lastNow || t - st.lastNow > 20000) { st.lastNow = t; st.date = new Date(t); apply(); return true; } }
       return false;
     },
-    pickRay, highlight, card, timeLabel,
+    pickRay, highlight, card, timeLabel, timeParts,
     loreTargets() { return st.data ? st.data.lore : []; }
   };
 }
