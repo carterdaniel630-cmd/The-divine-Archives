@@ -160,6 +160,12 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 > **Note 2026-11-01 ~14:20 UTC (session ..pNYSq7BmWdg5BE1NX):** Lighthouse on stacked head `5299aaa` FAILED once (The Reliquary 86 → 80; whole run slow, base chapters down 10–25 too). The stack's diff cannot reach Reliquary. A local headless measurement (4× CPU, 5 runs) shows PR ≤ base on blocking time and 0 layout shift for Reliquary and Ziggurat (PR #100 comment 6559155123). Failed job re-run once (run 41313185763). **Do not merge #100/#96/#101 until that re-run is green.** If it fails again on a page the diff cannot reach, put it to Carter rather than re-running again.
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #217 VR — free each jointed creature's bone texture when its ground is dropped** `loop/vr-free-creature-bones`
+  `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
+  calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
+  verify 18/18, tests 51/51, review-checks 9/0 `--build`, xr-entry all passed, baseline draws 40/84/65 = `main`).
+  **Still missing:** independent review by a run that wrote none of it (not ..Tnqb5R), GitHub green incl. Lighthouse,
+  Carter's yes. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
 - **PR #214 VR — RUN THE SKY plaque in the headset (Carter's walk item 5 / evening item 1, his (a) of 2026-11-28)**
   `loop/vr-sky-plaque` `bb4c115f` (on `main` `fccf4f77`). **VR, per item** (a new build). New `docs/museum/xr-sky.js`
   (fetched only where VR is offered), `sky.js` `timeParts()` (flat label text unchanged), wiring in `app.js`; cache

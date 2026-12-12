@@ -1,10 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-07 ~06:15 UTC. This run (session ..01HFWzTkbyDh): **Next 2, floors: entrance hall at your feet
-(Carter's "a"), #210 re-synced onto `main` `bc31f114`**, head `f1866483`. Reply `vr/2026-12-07-0605-floors-hall.md`,
-picture `vr/2026-12-07-hall-before-after.png`. VR-LOCK released. **Chaining stopped** (see Needs Carter).
+**As of:** 2026-12-12 ~22:30 UTC. This run (session ..01HFWzTnqb5R, hourly backstop): **Next 1, #210's crash finding:
+answered; one real leak found on `main` and fixed in new PR #217.** Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
+VR-LOCK released. Chaining resumes (Next 2–3 need no Carter approval to do).
 
 ## Done
+- **#217** `loop/vr-free-creature-bones` **`a99ce9d4`** (on `main` `bc31f114`): a ground that is dropped now frees each
+  jointed animal's bone texture (a leak on `main`: live textures 67 → 82 → 97 over three laps of the pilot route, now
+  57 → 55 → 57). Nothing visible changes. All local checks pass. Waits on: independent review by a run that wrote none of
+  it (not ..Tnqb5R), GitHub green incl. Lighthouse, Carter's yes (VR, per item).
 - **#214** `loop/vr-sky-plaque` **`bb4c115f`**: RUN THE SKY in the headset (walk item 5, evening item 1, Carter's (a)).
   A plaque beside the star projector, facing the visitor; a press runs or stops the sky; the flat button follows. Kept
   out of the straight way between the Rotunda's arches (in it, a teleport aimed at the far arch pressed the plaque).
@@ -22,8 +26,9 @@ picture `vr/2026-12-07-hall-before-after.png`. VR-LOCK released. **Chaining stop
   (34 % water, was 82 %), the Spine at your feet (30 %), and the **entrance hall at your feet with a stone rim at the floor
   and the pool in the middle (30 %, was 89 %)**, Carter's "a" of 12-07. ch34's pool untouched. All checks that finished
   pass (ground-check every route ground ok, build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry, draws
-  at the hall 144 → 140). **Open finding: headless Chromium crashes far more often with the Spine and hall at your feet
-  (7 of 13 runs vs 0 of 6 without); cause not found.** Not ready to propose for merge. Reply `vr/2026-12-07-0605-floors-hall.md`.
+  at the hall 144 → 140). **Crash finding answered 12-12:** with the browser checks run one at a time, 0 crashes in 3 runs
+  each on `main` and #210 (3 laps per run); #210 used no more memory than `main` at any stop; the leak found is `main`'s
+  (fixed in #217). Waits on: independent review, GitHub green, Carter's yes.
 - LIVE on `main` (`fccf4f77`): #209 lamp lights fade; #202 archway teleport; #201 golden arch → Pilgrimage page; #191
   plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static zones;
   #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166.
@@ -32,20 +37,23 @@ picture `vr/2026-12-07-hall-before-after.png`. VR-LOCK released. **Chaining stop
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (01:33Z) is over 3 hours old, so stale; #213 is not merged.
 
 ## Next (in order)
-1. **#210 crash finding**: find what holds the renderer's memory with the Spine and hall at your feet (profile hall →
-   Spine → corridor → ch02 against `main`), fix the real cause, or show over more runs that `main` crashes as often.
-   Then #210's independent review (a run that wrote none of it: not ..TotNHe, ..TnDFn, ..Tm2veL, ..TkbyDh).
-2. **Re-sync #213 onto `main` `bc31f114`** (its claim is stale), full checks, delta check by a non-re-syncer; then
-   Carter's yes is already on file (his "b").
-3. **#214 independent review** (a run that wrote none of it), filed on `review-log`.
-4. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish, so they come back to
+1. **#210 independent review** (a run that wrote none of it and did not clear its finding: not ..TotNHe, ..TnDFn,
+   ..Tm2veL, ..TkbyDh, ..Tnqb5R), filed on `review-log`.
+2. **#214 independent review** (a run that wrote none of it), filed on `review-log`.
+3. **#217 independent review** (not ..Tnqb5R), filed on `review-log`.
+4. **Re-sync #213 onto `main` `bc31f114`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
+   non-re-syncer; Carter's yes is already on file (his "b").
+5. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish, so they come back to
    natural sizes, fully under water; `fish-check.js` and `ground-check.js` must pass. Build on #213 once it is merged.
    Note: #210's marsh fix makes ch03's water shallower (deepest 0.27 m, was 0.35 m), so check the bunni's size there too.
-5. Ground culling bounds for plant scatters (`world.js` ~781) and creatures (`fauna.js`); re-measure (the Spine is over
+6. The JS heap after forced GC creeps about 10 MB a lap on the pilot route (52 → 64 → 72 MB): find what is retained.
+   Also the wing title (640×116) and plate (512×512) canvas textures seen alive twice after a rebuild (check whether a
+   wing is built twice in a race in `loadDetail`).
+7. Ground culling bounds for plant scatters (`world.js` ~781) and creatures (`fauna.js`); re-measure (the Spine is over
    the Quest 2 lines before and after #210).
-6. Cut the Spine's ground into ~10 m pieces; re-measure.
-7. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
-8. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
+8. Cut the Spine's ground into ~10 m pieces; re-measure.
+9. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
+10. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - #212's re-sync waits on Carter's E-1 (its stray file).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
@@ -71,9 +79,9 @@ reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave
 apart → D-B.
 
 ## Needs Carter
-- **#210 (floors):** nothing to answer yet. Your hall "a" is built (picture `vr/2026-12-07-hall-before-after.png`). It
-  is held back by one open finding (test browser crashing more often with it); the next run works on that. Your yes
-  comes after that, the review and green checks.
+- **#210 (floors):** nothing to answer yet. The crash worry is cleared (it was not the floors; a small leak on the live
+  site, fixed in #217). Your yes comes after its review and green checks.
+- **#217 (memory fix, nothing visible):** your yes once it is reviewed and green (not yet).
 - **#214 (RUN THE SKY in the headset):** your yes once it is reviewed and green (not yet).
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
 - **E-1 #212's stray file.** (a) yes, take the stray `baseline.json` out of #212 (recommended: it was never meant to
@@ -86,6 +94,4 @@ apart → D-B.
 - **D-C Pilgrimage in VR:** (a) yes, start with one site walkable in the headset, staying in VR (recommended); (b) not yet.
 - **Branch `loop/vr-floors-spine-hall`:** a superseded draft from this run, no PR. (a) delete it (recommended); (b) keep.
 - Not VR: the whole site too dark is the build loop's.
-- **Chaining stopped:** the floors piece has now had headless-browser crashes in two runs in a row (..Tm2veL put them
-  down to the test machine; this run counted them and they come mostly with the change). Per the loop's rule the next run
-  waits for the hourly schedule instead of starting at once.
+- Chaining resumed 12-12: #210's finding is answered, so the two-runs-in-a-row stop no longer applies.

@@ -1,11 +1,17 @@
-# Handoff — updated 2026-12-07 (~05:35 UTC)
+# Handoff — updated 2026-12-12 (~22:30 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #216 merged — No Wikisource part 2, museum Japji (2026-12-07 ~05:22 UTC)
+## Latest: VR PR #217 opened (2026-12-12 ~22:30 UTC)
+`main` unchanged at **`bc31f114`**. The VR loop answered #210's crash finding: in headless runs #210 used no more memory than
+`main` and crashed no more often. It found a small leak on `main` (jointed animals' bone textures never freed) and opened
+**#217** (`loop/vr-free-creature-bones` `a99ce9d4`) to fix it. Waits on: independent review, GitHub green, Carter's yes (VR,
+per item). Open PRs: #208, #210, #211, #212, #213, #214, #217. Reply `replies/vr/2026-12-12-2045-crash-finding-bones.md`.
+
+## Earlier: #216 merged — No Wikisource part 2, museum Japji (2026-12-07 ~05:22 UTC)
 `main` **`b5e2b62e` → `bc31f114`** (fast-forward, class (c) label/source fix, with Carter's live "a", `decisions-2026-12-07-carter-a-file-and-merge-216.md`). Live now: the museum's Kartarpur Bir "Read it in English" panel cites the Internet Archive scan of Macauliffe 1909, vol. 1, p. 195 (quote word for word) instead of Wikisource. Review PASS 0 by ..01HFWzTpa9wX (wrote none of it; `replies/2026-12-07-run-0443-pr216-independent-review-merged.md`, review-log `9e0ce8ad`), GitHub 5/5 green incl. Lighthouse, review-checks 9/0/0 `--build`, verify 18/18, tests 51/51; deploy run 328 green. Wikisource left in `english.js`: v54 Behistun and v82 Evans-Wentz (quotes differ from the books, with Carter), v80 Yetzirah (no other copy found). Open PRs that rebuild generated files (#208, #211, #212, #213, #214) need a re-sync onto `bc31f114`.
 
 ## Earlier: #215 merged — No Wikisource part 1 (2026-12-07 ~04:11 UTC)
