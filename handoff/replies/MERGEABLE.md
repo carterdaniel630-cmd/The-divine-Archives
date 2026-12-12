@@ -175,7 +175,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   none of it): would pass, 0 findings** (auto-pass suspended, so NEEDS CARTER; `replies/vr/2026-12-12-2320-review-214.md`,
   review-log `f4d74af8`); local checks re-run on `bb4c115f` (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
   `--build`, xr-entry 201 ok alone, baseline 0 errors 39/84/66). **GitHub 7/7 green on `bb4c115f` incl. Lighthouse.**
-  Merges onto `main` `ce2e3d20` with no conflict. **Still missing:** Carter's yes; then re-sync onto the `main` of the day,
+  Merges onto `main` `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"** (per item,
+  `decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Still missing:** re-sync onto the `main` of the day,
   green on that head, delta check by a non-re-syncer. Overlaps #210, #212, #213, #217 in `app.js` and the `museum.html`
   cache line (take the highest `?v=` + 1 when stacking). Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
 - **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` `6ca3b349`

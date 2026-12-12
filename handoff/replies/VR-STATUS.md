@@ -15,8 +15,9 @@ Carter approval to do).
   out of the straight way between the Rotunda's arches (in it, a teleport aimed at the far arch pressed the plaque).
   Module fetched only where VR is offered. Rotunda worst view 156 draws unchanged; +4 in views facing it. **Independent
   review 12-12 (..Tmd4EoJ5nR): would pass, 0 findings**; local checks re-run (xr-entry 201 ok alone, baseline 0 errors);
-  GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. Waits on: **Carter's yes**, then a re-sync
-  onto the `main` of the day with a delta check by a non-re-syncer.
+  GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"**
+  (`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). Waits on: a re-sync onto the `main` of the day, green
+  on that head, delta check by a non-re-syncer; merge by the build loop.
 - **#213** `loop/vr-fish-under-water` **`6ca3b349`**: fish stay in the water. Independent review done (build loop, fix
   sound, 0 open findings after the MERGEABLE size correction: fish get smaller in more places than the PR said, see
   MERGEABLE). GitHub 7/7 green on `6ca3b349`. Waits on: re-sync onto `main` `fccf4f77` with fresh checks, Carter's yes.
@@ -54,7 +55,11 @@ Carter approval to do).
 7. Cut the Spine's ground into ~10 m pieces; re-measure.
 8. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
 9. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
-- #212's re-sync waits on Carter's E-1 (its stray file).
+- **Carter's 12-12 yeses (`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md`), fold into the order above:**
+  re-sync #214 onto `main` (his "a"); take `baseline.json` out of #212, then re-sync it (E-1 a); build D-A (ground at your
+  feet in all nine Age corridors), D-B (relics hold/turn/zoom; take-apart only where construction is documented, never for
+  sacred objects; doubt → Carter) and D-C (one Pilgrimage site walkable in VR, not an (S)/(R) site; name it in the reply).
+  Each is one PR; each merges on his per-item yes.
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
@@ -81,17 +86,10 @@ apart → D-B.
 ## Needs Carter
 - **#210:** answered 12-12, "a" (merge after #217). Next for you on this: your yes for #217 once it is reviewed.
 - **#217 (memory fix, nothing visible):** your yes once it is reviewed and green (not yet).
-- **#214 (RUN THE SKY in the headset):** reviewed 12-12, 0 problems, every check green. (a) yes, merge it after a re-sync
-  onto the newest `main` (recommended); (b) not yet. Then in the headset: run and stop the sky from the plaque.
+- **#214:** answered 12-12, "a" (merge after a re-sync). Then in the headset: run and stop the sky from the plaque.
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
-- **E-1 #212's stray file.** (a) yes, take the stray `baseline.json` out of #212 (recommended: it was never meant to
-  ship); (b) leave it. Then your yes for #212 once re-synced and checked.
-- **D-A Floors, other corridors:** (a) all nine Age corridors get ground at your feet too (recommended: you walk them
-  all); (b) the pilot route only.
-- **D-B Relics:** (a) hold / turn / zoom a copy in the pilot rooms + a picture on the card; take-apart only for objects
-  whose construction is documented, labelled, never for objects a living tradition treats as sacred (recommended);
-  (b) the same, take-apart for every relic as a labelled reconstruction; (c) hold only.
-- **D-C Pilgrimage in VR:** (a) yes, start with one site walkable in the headset, staying in VR (recommended); (b) not yet.
-- **Branch `loop/vr-floors-spine-hall`:** a superseded draft from this run, no PR. (a) delete it (recommended); (b) keep.
+- **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
+- **Branch `loop/vr-floors-spine-hall`:** your "delete" is on file, but build sessions are refused branch deletes. From a
+  phone browser: github.com → the repository → Branches → the bin icon beside `loop/vr-floors-spine-hall`.
 - Not VR: the whole site too dark is the build loop's.
 - Chaining resumed 12-12: #210's finding is answered, so the two-runs-in-a-row stop no longer applies.
