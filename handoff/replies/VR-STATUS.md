@@ -26,7 +26,8 @@ VR-LOCK released. Chaining (Next 1–2 need no Carter approval to do).
   (34 % water, was 82 %), the Spine at your feet (30 %), the entrance hall at your feet with a stone rim and the pool in the middle
   (30 %, was 89 %); ch34's pool untouched. **Independent review 12-12 (..TnPBL8): would pass, 0 findings**; GitHub 8/8 green incl.
   Lighthouse. Note: 1 headless out-of-memory crash in 3 ground-check runs on #210, 0 in 1 on `main`; suggested order #217 first,
-  then re-sync #210 onto it with a delta check. Waits on: Carter's yes (VR, per item).
+  then re-sync #210 onto it with a delta check. **Carter's yes given 12-12 ~22:29 UTC: "a", merge after #217**
+  (`decisions-2026-12-12-carter-a-210-after-217.md`).
 - LIVE on `main` (`fccf4f77`): #209 lamp lights fade; #202 archway teleport; #201 golden arch → Pilgrimage page; #191
   plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static zones;
   #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166.
@@ -37,7 +38,7 @@ VR-LOCK released. Chaining (Next 1–2 need no Carter approval to do).
 ## Next (in order)
 1. **#214 independent review** (a run that wrote none of it: not ..01HFWzTk1ZGw), filed on `review-log`.
 2. **#217 independent review** (not ..Tnqb5R), filed on `review-log`. #217's GitHub is 7/7 green on `a99ce9d4`.
-3. After #217 is live (Carter's yes): **re-sync #210 onto it**, full checks incl. ground-check and baseline, delta check by a
+3. After #217 is live (#217 still needs its own yes): **re-sync #210 onto it**, full checks incl. ground-check and baseline, delta check by a
    run that did not re-sync.
 4. **Re-sync #213 onto `main` `bc31f114`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
    non-re-syncer; Carter's yes is already on file (his "b").
@@ -77,8 +78,7 @@ reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave
 apart → D-B.
 
 ## Needs Carter
-- **#210 (floors match Egypt on the headset route):** reviewed, 0 findings, checks green. (a) yes, merge it after #217
-  (recommended: the memory fix goes first, then #210 is re-synced and re-checked); (b) yes, merge it now; (c) not yet.
+- **#210:** answered 12-12, "a" (merge after #217). Next for you on this: your yes for #217 once it is reviewed.
 - **#217 (memory fix, nothing visible):** your yes once it is reviewed and green (not yet).
 - **#214 (RUN THE SKY in the headset):** your yes once it is reviewed and green (not yet).
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
