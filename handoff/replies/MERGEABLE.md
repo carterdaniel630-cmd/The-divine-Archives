@@ -176,7 +176,11 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   review-log `f4d74af8`); local checks re-run on `bb4c115f` (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
   `--build`, xr-entry 201 ok alone, baseline 0 errors 39/84/66). **GitHub 7/7 green on `bb4c115f` incl. Lighthouse.**
   Merges onto `main` `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"** (per item,
-  `decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Still missing:** re-sync onto the `main` of the day,
+  `decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Re-synced 12-12 ~23:50 UTC onto `ce2e3d20` → `8c1e5ca9`**
+  by live session ..Tmd4EoJ5nR (clean; diff vs `main` identical to the reviewed one; build no diff, verify 18/18, tests 51/51,
+  review-checks 9/0/0, xr-entry 201 ok, baseline 0 errors; `replies/vr/2026-12-12-2350-resync-214.md`). **Still missing:**
+  GitHub green on `8c1e5ca9` incl. Lighthouse, delta check by a run that did not re-sync (not ..Tmd4EoJ5nR), then the
+  build loop's fast-forward. (Was: re-sync onto the `main` of the day,
   green on that head, delta check by a non-re-syncer. Overlaps #210, #212, #213, #217 in `app.js` and the `museum.html`
   cache line (take the highest `?v=` + 1 when stacking). Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
 - **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` `6ca3b349`

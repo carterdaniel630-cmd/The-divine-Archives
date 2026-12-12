@@ -16,8 +16,9 @@ Carter approval to do).
   Module fetched only where VR is offered. Rotunda worst view 156 draws unchanged; +4 in views facing it. **Independent
   review 12-12 (..Tmd4EoJ5nR): would pass, 0 findings**; local checks re-run (xr-entry 201 ok alone, baseline 0 errors);
   GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"**
-  (`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). Waits on: a re-sync onto the `main` of the day, green
-  on that head, delta check by a non-re-syncer; merge by the build loop.
+  (`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Re-synced 12-12 ~23:50 UTC → `8c1e5ca9`** (live
+  session ..Tmd4EoJ5nR; all local checks pass). Waits on: GitHub green on `8c1e5ca9`, delta check by a run that did not
+  re-sync (not ..Tmd4EoJ5nR); merge by the build loop.
 - **#213** `loop/vr-fish-under-water` **`6ca3b349`**: fish stay in the water. Independent review done (build loop, fix
   sound, 0 open findings after the MERGEABLE size correction: fish get smaller in more places than the PR said, see
   MERGEABLE). GitHub 7/7 green on `6ca3b349`. Waits on: re-sync onto `main` `fccf4f77` with fresh checks, Carter's yes.
