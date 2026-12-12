@@ -190,3 +190,4 @@
 2026-12-07 03:55 UTC reviewer loop #215 passed
 2026-12-07 04:55 UTC reviewer loop #216 passed
 2026-12-12 22:15 UTC reviewer loop #210 need Carter (independent review f1866483, would pass, 0 findings; auto-pass suspended; GitHub 8/8 green incl. Lighthouse)
+2026-12-12 22:30 UTC reviewer loop #208 passed (delta + PBS NOVA re-open, 0 findings; merged class (c))
