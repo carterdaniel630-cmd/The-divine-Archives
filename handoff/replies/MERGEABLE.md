@@ -171,9 +171,13 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   (fetched only where VR is offered), `sky.js` `timeParts()` (flat label text unchanged), wiring in `app.js`; cache
   `app.js?v=69`, `sky.js?v=2`; `xr-entry-check.js` section 13. Local checks pass (build no diff, verify 18/18, tests
   51/51, review-checks 9/0 `--build`, xr-entry 201/201, baseline draws unchanged, frame budget: Rotunda worst 156
-  unchanged, +4 draws in views facing it). **Still missing:** independent review by a run that wrote none of it (not
-  ..01HFWzTk1ZGw), GitHub green incl. Lighthouse, Carter's yes. Overlaps #212 and #213 only in the `museum.html` cache
-  line. Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
+  unchanged, +4 draws in views facing it). **Independent review done 2026-12-12 ~23:20 UTC by VR loop ..Tmd4EoJ5nR (wrote
+  none of it): would pass, 0 findings** (auto-pass suspended, so NEEDS CARTER; `replies/vr/2026-12-12-2320-review-214.md`,
+  review-log `f4d74af8`); local checks re-run on `bb4c115f` (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
+  `--build`, xr-entry 201 ok alone, baseline 0 errors 39/84/66). **GitHub 7/7 green on `bb4c115f` incl. Lighthouse.**
+  Merges onto `main` `ce2e3d20` with no conflict. **Still missing:** Carter's yes; then re-sync onto the `main` of the day,
+  green on that head, delta check by a non-re-syncer. Overlaps #210, #212, #213, #217 in `app.js` and the `museum.html`
+  cache line (take the highest `?v=` + 1 when stacking). Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
 - **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` `6ca3b349`
   (on `main` `7c9d01c9`). **VR, per item.** Bug fix in `docs/museum/fauna.js` `fishSchool` (schools sized to their water,
   fins kept under the surface, leaps land only in water) + checks-only hook `__MU.fish` in `app.js` + new

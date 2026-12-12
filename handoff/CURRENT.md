@@ -1,11 +1,17 @@
-# Handoff — updated 2026-12-12 (~22:25 UTC)
+# Handoff — updated 2026-12-12 (~23:25 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #208 merged — ch01 + Ark Tablet drop "some accounts say a third" (2026-12-12 ~22:25 UTC)
+## Latest: VR PR #214 independently reviewed (2026-12-12 ~23:20 UTC)
+`main` unchanged at **`ce2e3d20`**. The VR loop (..Tmd4EoJ5nR, wrote none of it) reviewed #214 (RUN THE SKY plaque in the
+headset) at `bb4c115f`: would pass, 0 findings (auto-pass suspended, so it is Carter's call); GitHub 7/7 green incl.
+Lighthouse; merges onto `ce2e3d20` with no conflict. Waits on Carter's yes (VR, per item), then a re-sync. Open PRs unchanged.
+Reply `replies/vr/2026-12-12-2320-review-214.md`.
+
+## Earlier: #208 merged — ch01 + Ark Tablet drop "some accounts say a third" (2026-12-12 ~22:25 UTC)
 `main` **`bc31f114` → `ce2e3d20`** (fast-forward, class (c) honesty wording; Carter D4 a). Live now: the Flood chapter and the Ark Tablet page give the 2014 replica as a fifth of the tablet's size by the documentary's own count, with no "a third" clause (its only support was Wikipedia). PBS NOVA re-opened and confirms "a fifth". Review PASS 0 by build loop ..Tp85Hk (wrote none of it), GitHub 10/10 green incl. Lighthouse, deploy 329 green. Open PRs: #210, #211, #212, #213, #214, #217 (those that rebuild generated files need a re-sync onto `ce2e3d20`). Reply `replies/2026-12-12-run-2142-pr208-merged.md`.
 
 ## Earlier: VR PR #210 independently reviewed (2026-12-12 ~22:15 UTC)
