@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-12 ~21:30 UTC. This run (session ..01HFWzTnqb5R, hourly backstop): **Next 1, #210's crash finding:
-answered; one real leak found on `main` and fixed in new PR #217.** Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
-VR-LOCK released. Chaining resumes (Next 2–3 need no Carter approval to do).
+**As of:** 2026-12-12 ~22:25 UTC. This run (session ..01HFWzTnPBL8, scheduled): **Next 1 done: #210 independent review, would pass,
+0 findings** (auto-pass suspended, so filed NEEDS CARTER). Reply `vr/2026-12-12-2215-review-210.md`; review-log `e812a762`.
+VR-LOCK released. Chaining (Next 1–2 need no Carter approval to do).
 
 ## Done
 - **#217** `loop/vr-free-creature-bones` **`a99ce9d4`** (on `main` `bc31f114`): a ground that is dropped now frees each
@@ -23,12 +23,10 @@ VR-LOCK released. Chaining resumes (Next 2–3 need no Carter approval to do).
   tool's output committed by mistake). Waits on: that file out of the PR (see Needs Carter E-1), re-sync onto
   `fccf4f77` + delta check by a non-re-syncer, Carter's yes.
 - **#210** `loop/vr-floors-egypt` **`f1866483`** (on `main` `bc31f114`): floors match Egypt. ch03 marsh on its reed beds
-  (34 % water, was 82 %), the Spine at your feet (30 %), and the **entrance hall at your feet with a stone rim at the floor
-  and the pool in the middle (30 %, was 89 %)**, Carter's "a" of 12-07. ch34's pool untouched. All checks that finished
-  pass (ground-check every route ground ok, build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry, draws
-  at the hall 144 → 140). **Crash finding answered 12-12:** with the browser checks run one at a time, 0 crashes in 3 runs
-  each on `main` and #210 (3 laps per run); #210 used no more memory than `main` at any stop; the leak found is `main`'s
-  (fixed in #217). Waits on: independent review, GitHub green, Carter's yes.
+  (34 % water, was 82 %), the Spine at your feet (30 %), the entrance hall at your feet with a stone rim and the pool in the middle
+  (30 %, was 89 %); ch34's pool untouched. **Independent review 12-12 (..TnPBL8): would pass, 0 findings**; GitHub 8/8 green incl.
+  Lighthouse. Note: 1 headless out-of-memory crash in 3 ground-check runs on #210, 0 in 1 on `main`; suggested order #217 first,
+  then re-sync #210 onto it with a delta check. Waits on: Carter's yes (VR, per item).
 - LIVE on `main` (`fccf4f77`): #209 lamp lights fade; #202 archway teleport; #201 golden arch → Pilgrimage page; #191
   plaque press; #190 draw ledger; #189 frame-budget overlay; #188 tap-to-read; #187 portal culling; #185 static zones;
   #183 stick walking; #182 light rig; #181 harness; the living-ground stack; #166.
@@ -37,10 +35,10 @@ VR-LOCK released. Chaining resumes (Next 2–3 need no Carter approval to do).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (01:33Z) is over 3 hours old, so stale; #213 is not merged.
 
 ## Next (in order)
-1. **#210 independent review** (a run that wrote none of it and did not clear its finding: not ..TotNHe, ..TnDFn,
-   ..Tm2veL, ..TkbyDh, ..Tnqb5R), filed on `review-log`.
-2. **#214 independent review** (a run that wrote none of it), filed on `review-log`.
-3. **#217 independent review** (not ..Tnqb5R), filed on `review-log`.
+1. **#214 independent review** (a run that wrote none of it: not ..01HFWzTk1ZGw), filed on `review-log`.
+2. **#217 independent review** (not ..Tnqb5R), filed on `review-log`. #217's GitHub is 7/7 green on `a99ce9d4`.
+3. After #217 is live (Carter's yes): **re-sync #210 onto it**, full checks incl. ground-check and baseline, delta check by a
+   run that did not re-sync.
 4. **Re-sync #213 onto `main` `bc31f114`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
    non-re-syncer; Carter's yes is already on file (his "b").
 5. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish, so they come back to
@@ -79,8 +77,8 @@ reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave
 apart → D-B.
 
 ## Needs Carter
-- **#210 (floors):** nothing to answer yet. The crash worry is cleared (it was not the floors; a small leak on the live
-  site, fixed in #217). Your yes comes after its review and green checks.
+- **#210 (floors match Egypt on the headset route):** reviewed, 0 findings, checks green. (a) yes, merge it after #217
+  (recommended: the memory fix goes first, then #210 is re-synced and re-checked); (b) yes, merge it now; (c) not yet.
 - **#217 (memory fix, nothing visible):** your yes once it is reviewed and green (not yet).
 - **#214 (RUN THE SKY in the headset):** your yes once it is reviewed and green (not yet).
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
