@@ -164,8 +164,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
   calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
   verify 18/18, tests 51/51, review-checks 9/0 `--build`, xr-entry all passed, baseline draws 40/84/65 = `main`).
-  **Still missing:** independent review by a run that wrote none of it (not ..Tnqb5R), GitHub green incl. Lighthouse,
-  Carter's yes. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
+  **GitHub 7/7 green on `a99ce9d4` incl. Lighthouse (2026-12-12 ~21:51 UTC).** **Still missing:** independent review by a
+  run that wrote none of it (not ..Tnqb5R), Carter's yes. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
 - **PR #214 VR — RUN THE SKY plaque in the headset (Carter's walk item 5 / evening item 1, his (a) of 2026-11-28)**
   `loop/vr-sky-plaque` `bb4c115f` (on `main` `fccf4f77`). **VR, per item** (a new build). New `docs/museum/xr-sky.js`
   (fetched only where VR is offered), `sky.js` `timeParts()` (flat label text unchanged), wiring in `app.js`; cache
