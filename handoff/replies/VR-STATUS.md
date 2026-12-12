@@ -1,6 +1,6 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-12 ~22:30 UTC. This run (session ..01HFWzTnqb5R, hourly backstop): **Next 1, #210's crash finding:
+**As of:** 2026-12-12 ~21:30 UTC. This run (session ..01HFWzTnqb5R, hourly backstop): **Next 1, #210's crash finding:
 answered; one real leak found on `main` and fixed in new PR #217.** Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
 VR-LOCK released. Chaining resumes (Next 2–3 need no Carter approval to do).
 

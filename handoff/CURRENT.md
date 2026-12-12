@@ -1,11 +1,11 @@
-# Handoff — updated 2026-12-12 (~22:30 UTC)
+# Handoff — updated 2026-12-12 (~21:30 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #217 opened (2026-12-12 ~22:30 UTC)
+## Latest: VR PR #217 opened (2026-12-12 ~21:30 UTC)
 `main` unchanged at **`bc31f114`**. The VR loop answered #210's crash finding: in headless runs #210 used no more memory than
 `main` and crashed no more often. It found a small leak on `main` (jointed animals' bone textures never freed) and opened
 **#217** (`loop/vr-free-creature-bones` `a99ce9d4`) to fix it. Waits on: independent review, GitHub green, Carter's yes (VR,

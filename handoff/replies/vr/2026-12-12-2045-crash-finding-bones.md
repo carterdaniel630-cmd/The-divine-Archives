@@ -1,4 +1,4 @@
-# VR loop, 2026-12-12 ~20:15–22:30 UTC: Next 1, #210's crash finding → PR #217 (bone textures freed)
+# VR loop, 2026-12-12 ~20:15–21:30 UTC: Next 1, #210's crash finding → PR #217 (bone textures freed)
 
 Run ..01HFWzTnqb5R (hourly backstop). Took the 12-07 06:13Z VR-LOCK, which was 5 days old and so stale. No new Carter ruling
 on VR since 12-07, and no HALT or VR-HALT file.
