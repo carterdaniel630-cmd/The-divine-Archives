@@ -164,8 +164,14 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
   calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
   verify 18/18, tests 51/51, review-checks 9/0 `--build`, xr-entry all passed, baseline draws 40/84/65 = `main`).
-  **GitHub 7/7 green on `a99ce9d4` incl. Lighthouse (2026-12-12 ~21:51 UTC).** **Still missing:** independent review by a
-  run that wrote none of it (not ..Tnqb5R), Carter's yes. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
+  **GitHub 7/7 green on `a99ce9d4` incl. Lighthouse (2026-12-12 ~21:51 UTC).** **Independent review done 2026-12-13 ~00:05
+  UTC by VR loop ..7V96Ge (wrote none of it): would pass, 0 findings** (auto-pass suspended, so NEEDS CARTER;
+  `replies/vr/2026-12-13-0005-review-217.md`, review-log `558eac90`); local checks re-run on `a99ce9d4` (build no diff,
+  verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry all passed alone, baseline 0 errors 40/84/65,
+  ground-check all passed; own lap check, live textures `main` 55/64/75/82 vs #217 48/48/46/48). Merges onto `main`
+  `ce2e3d20` with no conflict. **Still missing:** Carter's per-item yes; then, if `main` has moved (e.g. #214 lands first:
+  both touch `app.js` and the `museum.html` cache line), a re-sync, GitHub green on that head and a delta check by a
+  non-re-syncer. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
 - **PR #214 VR — RUN THE SKY plaque in the headset (Carter's walk item 5 / evening item 1, his (a) of 2026-11-28)**
   `loop/vr-sky-plaque` `bb4c115f` (on `main` `fccf4f77`). **VR, per item** (a new build). New `docs/museum/xr-sky.js`
   (fetched only where VR is offered), `sky.js` `timeParts()` (flat label text unchanged), wiring in `app.js`; cache

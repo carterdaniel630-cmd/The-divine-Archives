@@ -5,7 +5,15 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #214 independently reviewed (2026-12-12 ~23:20 UTC)
+## Latest: VR PR #217 independently reviewed (2026-12-13 ~00:05 UTC)
+`main` unchanged at **`ce2e3d20`**. The VR loop (..7V96Ge, wrote none of it) reviewed #217 (frees the animals' bone textures
+when a ground is dropped; nothing visible) at `a99ce9d4`: would pass, 0 findings (auto-pass suspended, so it is Carter's call);
+GitHub 7/7 green incl. Lighthouse; own lap check confirms the leak gone (live textures `main` 55→82 over 4 laps, #217 flat at
+46–48). Waits on Carter's yes (VR, per item). Since the last entry: Carter's "a" for #214 and yes to E-1, D-A, D-B, D-C
+(`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md`); #214 re-synced to `8c1e5ca9`. Open PRs unchanged.
+Reply `replies/vr/2026-12-13-0005-review-217.md`.
+
+## Earlier: VR PR #214 independently reviewed (2026-12-12 ~23:20 UTC)
 `main` unchanged at **`ce2e3d20`**. The VR loop (..Tmd4EoJ5nR, wrote none of it) reviewed #214 (RUN THE SKY plaque in the
 headset) at `bb4c115f`: would pass, 0 findings (auto-pass suspended, so it is Carter's call); GitHub 7/7 green incl.
 Lighthouse; merges onto `ce2e3d20` with no conflict. Waits on Carter's yes (VR, per item), then a re-sync. Open PRs unchanged.
