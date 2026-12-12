@@ -89,7 +89,6 @@ apart → D-B.
 - **#214:** answered 12-12, "a" (merge after a re-sync). Then in the headset: run and stop the sky from the plaque.
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
-- **Branch `loop/vr-floors-spine-hall`:** your "delete" is on file, but build sessions are refused branch deletes. From a
-  phone browser: github.com → the repository → Branches → the bin icon beside `loop/vr-floors-spine-hall`.
+- **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
 - Not VR: the whole site too dark is the build loop's.
 - Chaining resumed 12-12: #210's finding is answered, so the two-runs-in-a-row stop no longer applies.

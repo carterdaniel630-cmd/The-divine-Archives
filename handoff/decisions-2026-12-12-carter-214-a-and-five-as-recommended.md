@@ -37,3 +37,7 @@ cache numbers conflict between the VR PRs; take the highest + 1.
 ## Unchanged
 - No other VR PR gets a merge yes from this: #217, #213 (has its "b"), #212 and #210 (has its "a", after #217) stand as they were.
 - The VR loop never merges. Nothing religiously sensitive is decided by a run.
+
+## Follow-up, ~23:35 UTC
+Carter: "no it'll be dealt with in the clean up". He will not delete `loop/vr-floors-spine-hall` by hand; it is left for
+the branch clean-up. Runs: do not ask him about it again and do not try to delete it.
