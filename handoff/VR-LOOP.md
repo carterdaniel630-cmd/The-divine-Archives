@@ -16,7 +16,7 @@ repo is the memory. It runs beside the build loop (`LOOP.md`), never instead of 
    other). Under 90 minutes old → stop. Older → stale, overwrite. Write it, commit, push. Never hold it while waiting.
 4. **Read:** `handoff/replies/VR-STATUS.md` (Next), every `decisions-*` and `order-*` file mentioning VR, and
    `handoff/vr/` (atlas's spec set, once staged). Newest Carter ruling wins. Skip any `handoff/loop/CLAIM-*` item.
-5. **Do ONE bounded piece** (about one PR) from the list below, in order, on a `loop/vr-<name>` branch from
+5. **Do ONE bounded piece, or a batch under LOOP.md "Bulk mode"** (Carter 2026-12-13; each piece its own PR), from the list below / VR-STATUS Next, in value order, on a `loop/vr-<name>` branch from
    `origin/main`, and open its PR (Carter's "a", `decisions-2026-11-15-carter-a-prs-yes-wikipedia.md` 1).
    Run `graphify update .` first; work from the code map, not memory.
 6. **Verify** to `CLAUDE.md` "Quality bar" (full build order, every `tools/verify-*.js`, the framework tests,

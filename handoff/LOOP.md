@@ -26,7 +26,7 @@ with no memory of the last one: the repo is the memory.
    - `STATUS.md` → Next;
    - `handoff/claude-ready-line.md` order.
    Newest Carter ruling wins. Pickup order every time: finish anything in progress → audit → fold → rebuild better.
-5. **Do ONE bounded item**: the highest-value item in Next that needs no Carter approval to do, ranked by
+5. **Do ONE bounded item, or a batch under "Bulk mode" below** (Carter 2026-12-13): the highest-value item in Next that needs no Carter approval to do, ranked by
    `handoff/decisions-2026-10-17-priority-by-value.md` (Carter: "priority … most high value outcomes"), not by
    list order. Keep STATUS → Next sorted by that value. Bounded means about one
    PR's worth of work, correct and verified. A smaller correct piece beats a larger unverified one. Gated items
@@ -63,6 +63,24 @@ with no memory of the last one: the repo is the memory.
    names until the file is gone. A claim over 3 hours old is stale.
 8. **Chain.** If `STATUS.md` → Next still has an item that needs no Carter approval, start the next run right
    away (fire this same scheduled task). Do not wait for the hourly backstop.
+
+## Bulk mode (Carter 2026-12-13, `decisions-2026-12-13-carter-a-bulk-builds.md`)
+"Start taking things in bulk where applicable, relevant and available … maintain multiple builds with auditing in place. I'll
+verify before going live … polish passes as well."
+- **Batch:** a run takes up to **4** independent items, highest value first, that need no Carter answer to build: fixes,
+  polish passes, and builds Carter already commissioned or said build-yes to (BACKLOG P1/P4, VR-STATUS D-items). Items in a
+  batch must not touch the same files. A new idea nobody commissioned is not "available": it goes to Carter.
+- **One item = one branch, one worktree, one PR.** Builders may run in parallel (one subagent per item, each in its own
+  worktree). Each head gets the full step-6 verification on its own. Headless browser checks run **one at a time** (the
+  renderer holds 1–3 GB; parallel runs have crashed Chromium).
+- **Auditing in place:** no item is listed in MERGEABLE until a run that wrote none of it has reviewed it (Merging 1) and filed
+  the review on `review-log`. Runs alternate: when built-but-unreviewed PRs are waiting, a run's batch is a **review batch**
+  (up to 4 PRs it wrote none of) before it builds more. Keep at most **8** loop PRs open and unreviewed; past that, review only.
+- **Quality brake:** an item that fails review or verification twice leaves the batch and goes to STATUS → Needs Carter. If a
+  review batch finds open findings in 2 or more of its items, the next build batch drops to 1 item until a batch passes clean.
+- **Carter verifies before live:** merges stay per item; ask them as one batch list in one notification, with a screenshot or
+  preview link for anything visual.
+- Holding the lock while building a batch is fine; still never while waiting.
 
 ## Graph refresh — every run, every commit (Carter 2026-10-17)
 
