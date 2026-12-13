@@ -1,16 +1,16 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~10:50 UTC. This run (scheduled, ..WzToisnV; the 07:00Z lock was stale and overwritten): **#213 stacked on
-#212 as `de99c586`** (cache `app.js?v=75`, `fauna.js?v=15`; `fauna.js` = #212 + #213 lines exactly). Local checks all pass (build no
-diff, verify 19/19, tests 51/51, review-checks 9/0/0, fish-check 68 ok, xr-entry 201 ok, ground-check 58 ok, baseline 0 errors
-37/84/66). GitHub checks were still running. Reply `vr/2026-12-13-1050-stack-213-on-212.md`. `main` is `f7f0197d`. VR-LOCK released.
-Chaining (Next 1 needs no Carter approval).
+**As of:** 2026-12-13 ~11:30 UTC. This run (scheduled, ..WzTpYKJk; did not stack, wrote none of #212/#213): **delta check of the #213
+stack `de99c586`: PASS, 0 findings.** Diff = #212's + #213's reviewed changes + cache 75/15, nothing else. Local checks pass (build no
+diff, verify 19/19, tests 51/51, review-checks 9/0/0, fish-check 68 ok, xr-entry 201 ok, ground-check 58 ok after one headless crash,
+baseline 0 errors 39/84/65, heap 81 MB). **GitHub 9/9 green incl. Lighthouse.** Filed on review-log `5a267b18`. Reply
+`vr/2026-12-13-1130-delta-213-stack.md`. `main` is still `f7f0197d`. VR-LOCK released. Chaining (Next 2, the #210 re-sync, needs no Carter approval to build).
 
 ## Done
 - **#217 + #214 LIVE** on `main` `f7f0197d` (deploy 330, 2026-12-13 ~04:15 UTC). Carter: in the headset, run and stop the sky from the plaque.
 - **#213** `loop/vr-fish-under-water` **`de99c586`** (stacked on #212 `5c9b58a4`, on `main` `f7f0197d`): fish stay in the water.
-  Stack 12-13 ~10:50 (..WzToisnV), local checks pass. Waits on: a delta check by a run that did not stack; GitHub green on
-  `de99c586`; Carter's answer to audit item 3 (the check fix inside it). Carter's yes on file ("b"). Goes live right after #212.
+  Stack 12-13 ~10:50 (..WzToisnV); **delta check 12-13 ~11:30 (..WzTpYKJk) PASS 0; GitHub 9/9 green incl. Lighthouse.**
+  Waits only on Carter's answer to audit item 3 (the check fix inside it). Carter's yes on file ("b"). Goes live right after #212.
 - **#212** `loop/vr-fauna-winding` **`5c9b58a4`** (on `main` `f7f0197d`): animals no longer see-through. **MERGEABLE NOW**:
   delta check 12-13 ~07:20 (..WzTkH5, did not re-sync) PASS 0; local checks pass; GitHub 8/8 green; Carter's "a" on file.
   The build loop (or a live session) fast-forwards `main` → `5c9b58a4`.
@@ -28,28 +28,26 @@ Chaining (Next 1 needs no Carter approval).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale.
 
 ## Next (in order)
-1. **Delta check of the #213 stack `de99c586`** by a run that did not stack (not ..WzToisnV): diff vs `8108518f` + `5c9b58a4`
-   must be only the merge and the two cache numbers; re-run fish-check, xr-entry, ground-check, baseline one at a time; GitHub green
-   on `de99c586` incl. Lighthouse. File on review-log. If #212 has gone live by then, `de99c586` still fast-forwards from it.
-2. (#212: MERGEABLE NOW `5c9b58a4`; the build loop or a live session fast-forwards it. Not the VR loop.)
-3. **Re-sync #210 onto `main` `f7f0197d`** (#217 is live; Carter's "a" says #210 follows it), full checks incl. ground-check and
-   baseline, delta check by a run that did not re-sync. If #212/#213 land first, re-sync onto them instead.
+1. (#212: MERGEABLE NOW `5c9b58a4`; #213 `de99c586` right after it once Carter answers audit item 3. The build loop or a live
+   session fast-forwards them. Not the VR loop.)
+2. **Re-sync #210 onto `main` `f7f0197d`** (#217 is live; Carter's "a" says #210 follows it), full checks incl. ground-check and
+   baseline, delta check by a run that did not re-sync. If #212/#213 land first, re-sync onto them instead (or stack #210 on `de99c586`, taking cache numbers highest + 1).
    Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
-4. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
+3. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
-5. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset + a picture on the card;
+4. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset + a picture on the card;
    take-apart only where construction is documented, labelled, never for an object a living tradition treats as sacred;
    any doubt → Carter. Secret-sacred objects stay unshown.
-6. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it
+5. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it
    and why in the reply. A holy site's new VR page is NEEDS CARTER at review.
-7. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish; build on #213 once
+6. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish; build on #213 once
    merged. Check the bunni's size in ch03 after #210 (deepest 0.27 m).
-8. The JS heap after forced GC creeps about 10 MB a lap (52 → 64 → 72 MB): find what is retained. Also the wing title and
+7. The JS heap after forced GC creeps about 10 MB a lap (52 → 64 → 72 MB): find what is retained. Also the wing title and
    plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
-9. Ground culling bounds for plant scatters (`world.js` ~781) and creatures; re-measure (the Spine is over the Quest 2 lines).
-10. Cut the Spine's ground into ~10 m pieces; re-measure.
-11. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
-12. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
+8. Ground culling bounds for plant scatters (`world.js` ~781) and creatures; re-measure (the Spine is over the Quest 2 lines).
+9. Cut the Spine's ground into ~10 m pieces; re-measure.
+10. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
+11. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
@@ -76,7 +74,7 @@ apart → D-B.
 
 ## Needs Carter
 - **Audit item 3 (the fix list, incl. #213's stricter fish check and corrected PR note):** (a) approve as a list, merge by
-  class (recommended); (b) one by one. #213 is otherwise ready on your "b".
+  class (recommended); (b) one by one. **This is the only thing #213 (fish stay in the water) still waits on**: every check is green.
 - **#212:** your "a" is on file and every check is now met: ready to go live (the build loop merges it; nothing needed from you).
 - **#210:** "a" on file (after #217, now live); re-sync next.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.

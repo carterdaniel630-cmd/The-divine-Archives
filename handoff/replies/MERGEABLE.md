@@ -219,8 +219,10 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   (**2026-12-13 ~10:50 UTC, VR loop ..WzToisnV: stacked on #212** (merged `5c9b58a4` in; only the two cache lines conflicted, now
   `app.js?v=75`, `fauna.js?v=15`; `fauna.js` lines = #212's + #213's exactly). Local checks all pass on `de99c586` (build no diff,
   verify 19/19, tests 51/51, review-checks 9/0/0, fish-check 68 ok, xr-entry 201 ok, ground-check 58 ok, baseline 0 errors 37/84/66).
-  **Not yet mergeable:** needs a delta check by a run that did not stack, GitHub green on `de99c586`, and Carter's answer to audit item 3.
-  Reply `replies/vr/2026-12-13-1050-stack-213-on-212.md`.) Earlier `8108518f`
+  Reply `replies/vr/2026-12-13-1050-stack-213-on-212.md`.) **2026-12-13 ~11:30 UTC, VR loop ..WzTpYKJk (did not stack, wrote none
+  of it): stack delta check PASS, 0 findings**; local checks re-run pass (ground-check crashed once headless, clean on re-run);
+  **GitHub 9/9 green incl. Lighthouse on `de99c586`**; review-log `5a267b18`; reply `replies/vr/2026-12-13-1130-delta-213-stack.md`.
+  **Only missing: Carter's answer to audit item 3.** Then fast-forward `5c9b58a4` → `de99c586` right after #212. Earlier `8108518f`
   (**2026-12-13 ~07:00 UTC, VR loop (scheduled; wrote none of #213, did not re-sync): re-sync onto `main` `f7f0197d` delta check
   PASS, 0 findings** — diff is the reviewed `6ca3b349` diff plus cache numbers (`app.js?v=74`, `fauna.js?v=14`) and the audit's
   `CLR 0.015` fix in `tools/fish-check.js`; local checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
