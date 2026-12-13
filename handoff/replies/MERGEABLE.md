@@ -12,7 +12,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   re-synced head whose delta is only cache lines). Re-sync delta check vs reviewed `eacbeafc`: PASS, 0 findings (only
   `app.js?v=73`, `fauna.js?v=13` differ); local checks all pass (build no diff, verify 19/19, tests 51/51, review-checks 9/0/0
   `--build`, xr-entry, ground-check, baseline 0 errors 39/84/66); GitHub 8/8 green incl. Lighthouse. **Fast-forward `main`
-  `f7f0197d` → `5c9b58a4`** (build loop or live session, never the VR loop). Then #213 stacks onto it. Reply
+  `f7f0197d` → `5c9b58a4`** (build loop or live session, never the VR loop). Then #213 stacks onto it. (Stacked 2026-12-13 ~10:50 UTC: #213 `de99c586` now contains `5c9b58a4`; #212 still fast-forwards first, unchanged.) Reply
   `replies/vr/2026-12-13-0720-delta-212.md`.
 - ~~**#217 VR free creature bone textures, stacked on #214, `f7f0197d`**~~ **MERGED 2026-12-13 ~04:45 UTC, per item** (Carter's "a", `decisions-2026-12-13-carter-a-217.md`; his live "merge what's recommended", `decisions-2026-12-13-carter-b-211-merge-recommended.md`), by live session ..WzTnGCt3 (wrote none of it): fast-forward `ce2e3d20` → `f7f0197d`, deploy 330 green. Carries #214. Was: **#217 VR free creature bone textures, stacked on #214, `f7f0197d`: MERGEABLE NOW, VR per item** (2026-12-13 ~02:40
   UTC). Carter's "a" on file for both (`decisions-2026-12-13-carter-a-217.md`; #214 below). Stack delta check by a
@@ -215,7 +215,12 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   the build loop fast-forwards `main` `ce2e3d20` → `8c1e5ca9`.** (Was: re-sync onto the `main` of the day,
   green on that head, delta check by a non-re-syncer. Overlaps #210, #212, #213, #217 in `app.js` and the `museum.html`
   cache line (take the highest `?v=` + 1 when stacking). Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
-- **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` **`8108518f`**
+- **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` **`de99c586`**
+  (**2026-12-13 ~10:50 UTC, VR loop ..WzToisnV: stacked on #212** (merged `5c9b58a4` in; only the two cache lines conflicted, now
+  `app.js?v=75`, `fauna.js?v=15`; `fauna.js` lines = #212's + #213's exactly). Local checks all pass on `de99c586` (build no diff,
+  verify 19/19, tests 51/51, review-checks 9/0/0, fish-check 68 ok, xr-entry 201 ok, ground-check 58 ok, baseline 0 errors 37/84/66).
+  **Not yet mergeable:** needs a delta check by a run that did not stack, GitHub green on `de99c586`, and Carter's answer to audit item 3.
+  Reply `replies/vr/2026-12-13-1050-stack-213-on-212.md`.) Earlier `8108518f`
   (**2026-12-13 ~07:00 UTC, VR loop (scheduled; wrote none of #213, did not re-sync): re-sync onto `main` `f7f0197d` delta check
   PASS, 0 findings** — diff is the reviewed `6ca3b349` diff plus cache numbers (`app.js?v=74`, `fauna.js?v=14`) and the audit's
   `CLR 0.015` fix in `tools/fish-check.js`; local checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
