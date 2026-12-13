@@ -15,3 +15,9 @@ checks re-run, merge per item.
 "What is Satanism?" summary (Church of Satan 1966, Temple of Set 1975), which does not mention The Satanic Temple and
 is itself labelled as AI-generated, so it cannot confirm the year. Still owed: the article's own text on The Satanic
 Temple's founding year.
+
+**~04:00 UTC:** after run `replies/2026-12-13-run-0344-pr211-britannica-still-blocked.md` asked a) Carter sends the
+article's sentence on the Temple's founding year (recommended) or b) a live session where he approves the fetch,
+**Carter: a.** The same session tried the page once more while he was present: britannica.com returned a fetch error
+(site refuses automated reads, not a permission timeout). So the article sentence from Carter is the only route.
+Still owed: that sentence (below the AI summary box). Then a run completes the #211 review and merges per item.
