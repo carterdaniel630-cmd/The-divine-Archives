@@ -5,7 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #221 LIVE (2026-12-13 ~23:10 UTC), build loop run 22:41
+## Latest: PR #225 and #226 opened (2026-12-13 ~23:55 UTC), Carter's "a"
+`main` unchanged at `d9eb92a7`. **Open PRs:** #225 museum quotes, #226 ch33 log (build loop; review owed); VR #212, #213, #210, #224 (VR loop).
+
+## Earlier: #221 LIVE (2026-12-13 ~23:10 UTC), build loop run 22:41
 `main` **`057fba52` → `d9eb92a7`** (fast-forward per item on Carter's yes; delta check PASS 0 by a run that wrote none of it; deploy green).
 CLAUDE.md now allows bulk work, one piece per branch and PR. Museum quotes fix prepared, not yet pushed. **Open PRs:** VR #212, #213, #210, #224 (VR loop).
 

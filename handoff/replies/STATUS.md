@@ -1,12 +1,13 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-13 ~23:40 UTC (build loop, scheduled run 23:17: museum quotes fix and ch33 Temple-date fix **built and verified, commits refused by the session's safety check** (diffs saved); #221 review filing refused too; B005 researched. `replies/2026-12-13-run-2317-quotes-ch33-prepared-commits-refused.md`.)
+**As of:** 2026-12-13 ~23:55 UTC (same session as run 23:17, live on Carter's "a": **PR #225** museum quotes and **PR #226** ch33 Temple date pushed and opened; #221 review filed on `review-log`. `decisions-2026-12-13-carter-a-push-quotes-ch33.md`.)
 
 ## In progress
-- Built and verified, not committed (the session's safety check refused the commits): **museum quotes to the books** (`handoff/previews/museum-quotes-books/v54-v82-full.diff`) and **B006 ch33 Temple date** (`handoff/previews/ch33-temple-date/ch33-log.diff`). Details: `replies/2026-12-13-run-2317-quotes-ch33-prepared-commits-refused.md`.
+- **PR #225** `loop/museum-quotes-books` `688e7cca` (museum v54/v82 quotes, class (c)) and **PR #226** `loop/ch33-temple-date` `d63cdc64` (ch33 log, class (b)): built and verified by run 23:17; need an independent review by a session other than ..01HFWzToNFnvHdSmLtkrv7Q1 (re-open both archive.org scans / the Skeptical Inquirer PDF), GitHub green.
 - VR loop PRs open: #212 → #213 → #210 stack and #224 (VR-STATUS, MERGEABLE).
 
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
+0js. **Now (2026-12-13 ~23:55 UTC):** `main` = `d9eb92a7`. In value order: (1) **review batch: PR #225 and PR #226** by a session that built neither (not ..01HFWzToNFnvHdSmLtkrv7Q1), GitHub green, merge by class (c) / (b); (2) B005 ch39 Strube (read pp. 51–58 for Barruel first); (3) VR stack #212 → #213 → #210 and #224 (VR loop; #224 needs Carter's per-item yes); (4) build batch from BACKLOG P1/P4.
 0jr. **Now (2026-12-13 ~23:40 UTC, build loop run 23:17):** `main` = `d9eb92a7`. Scheduled runs could not commit code at 22:41 or 23:17, so the loop is **not chained**. In value order, for any session that can commit: (1) **museum quotes fix**: apply `handoff/previews/museum-quotes-books/v54-v82-full.diff` on `loop/museum-quotes-books` off `d9eb92a7` (build already in the diff), verify, PR, independent review by a session other than the 22:41 and 23:17 runs (re-open both archive.org scans), merge by class (c); (2) **B006 ch33 Temple date**: apply `handoff/previews/ch33-temple-date/ch33-log.diff` on `loop/ch33-temple-date`, PR, review (re-open the Skeptical Inquirer PDF p. 39), class (b); (3) file the #221 delta review on `review-log` (text: `replies/2026-12-13-run-2241-pr221-merge-quotes-prepared.md` (1)); (4) B005 ch39 Strube: read Strube pp. 51–58 for Barruel before editing; (5) VR stack #212 → #213 → #210 and #224 (VR loop).
 
 Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–P4). Older Next entries: the archive below.
@@ -22,9 +23,10 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 Tidied 2026-12-13 ~18:00 UTC by the build loop on Carter's "a" (`decisions-2026-12-13-carter-a-bulk-builds.md` 1). Open questions only;
 the answered ones are listed below with their decision files. Full earlier text, incl. the dated progress lines that sat here: this file's git history before this run's commit.
 
-**Open (2026-12-13 ~23:40 UTC):** scheduled runs' commits refused again (22:41, 23:17). Two fixes (museum quotes, ch33 Temple date) and one review filing are built and saved as diffs. (a) a live session pushes them and opens the PRs (recommended); (b) leave them for the next run.
+**Open:** none (2026-12-13 ~23:55 UTC).
 
 **Answered (struck, newest first; last 10, older in the archive)**
+- ~~Two fixes saved as diffs (quotes, ch33)~~ "a": `decisions-2026-12-13-carter-a-push-quotes-ch33.md` (PR #225, #226).
 - ~~Two museum quotes differ from the books~~ "a" (correct both to the books, build yes): `decisions-2026-12-13-carter-a-a-quotes-221.md` 1.
 - ~~PR #221 CLAUDE.md pacing~~ "a" (per-item merge yes): same file 2.
 - ~~#220 LICENSE~~ merged as is: `decisions-2026-12-13-carter-b-220-as-is.md`.
@@ -36,7 +38,6 @@ the answered ones are listed below with their decision files. Full earlier text,
 - ~~#215 No Wikisource part 1~~ yes: `decisions-2026-12-07-carter-yes-merge-215.md` (merged).
 - ~~Fish sizes, #213~~ "b": `decisions-2026-12-07-carter-b-fish-213.md`.
 - ~~ch39 re-clear~~ "a": `decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md` (#211 merged).
-- ~~Blocked by permissions: #206 and #208~~ "a": `decisions-2026-12-07-carter-a-finish-208-211.md` (both merged).
 
 ---
 Older text: `handoff/archive/STATUS-to-2026-12-13.md` (moved word for word 2026-12-13 ~23:45 UTC, LOOP.md "Lean handoff files").
