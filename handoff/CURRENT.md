@@ -5,7 +5,11 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #222 and #223 LIVE (2026-12-13 ~22:25 UTC), build loop bulk batch 2
+## Latest: #221 LIVE (2026-12-13 ~23:10 UTC), build loop run 22:41
+`main` **`057fba52` → `d9eb92a7`** (fast-forward per item on Carter's yes; delta check PASS 0 by a run that wrote none of it; deploy green).
+CLAUDE.md now allows bulk work, one piece per branch and PR. Museum quotes fix prepared, not yet pushed. **Open PRs:** VR #212, #213, #210, #224 (VR loop).
+
+## Earlier: #222 and #223 LIVE (2026-12-13 ~22:25 UTC), build loop bulk batch 2
 `main` **`d6a1e289` → `25e1697a` → `057fba52`** (fast-forwards by the 21:41 build loop run, which wrote neither; by class (b), the
 audit fix list Carter approved, `decisions-2026-12-13-carter-a-audit-item-3.md`; deploys green). The Unfinished Journal now keeps the
 tomb ceiling (and the spear traps' glint) on screen on phones; the ch01 and ch02 source logs match their published Sources lists,
