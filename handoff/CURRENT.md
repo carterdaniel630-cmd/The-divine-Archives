@@ -1,11 +1,20 @@
-# Handoff — updated 2026-12-13 (~17:05 UTC)
+# Handoff — updated 2026-12-13 (~17:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #219 Newgrange size LIVE (2026-12-13 ~17:00 UTC)
+## Latest: #220 LICENSE third-party sentence MERGED (2026-12-13 ~17:30 UTC)
+`main` **`7ecfc01a` → `d6a1e289`** (fast-forward, live session ..WzTmJcDe, which wrote none of it; per item on Carter's "a",
+`decisions-2026-12-13-carter-a-a-newgrange-license.md` 2, and his "B: merge as it is", `decisions-2026-12-13-carter-b-220-as-is.md`;
+deploy green). LICENSE now ends "Third-party files keep their own licences (see the licence files beside them)." The
+review's one point (the four statue meshes in `docs/assets/rotunda/` are credited on their pages, not in a licence file
+beside them) was put to Carter and he chose to merge as is. GitHub 3/3 green (Lighthouse not triggered: no `docs/` change);
+local: review-checks --build 9/0/0, 18/18 verify, 51/51 tests. Review: `replies/2026-12-13-live-1730-pr220-review-merge.md`.
+**Open PRs:** VR #212, #213, #210 (VR loop; now need a re-sync onto `d6a1e289`).
+
+## Earlier: #219 Newgrange size LIVE (2026-12-13 ~17:00 UTC)
 `main` **`fd2b66a4` → `7ecfc01a`** (fast-forward, live build-loop session ..WzTkj9Ke, per item on Carter's "a",
 `decisions-2026-12-13-carter-a-a-newgrange-license.md` 1 and `decisions-2026-12-13-carter-a-finish-219-license.md`; deploy green).
 The Pilgrimage Newgrange mound card now reads "about 79 to 85 metres across (it is oval; a lower published figure is 76
