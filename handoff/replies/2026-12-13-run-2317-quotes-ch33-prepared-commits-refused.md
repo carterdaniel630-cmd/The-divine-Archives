@@ -35,3 +35,11 @@ Batch (bulk mode): no loop PRs were waiting for review (the four open PRs #210, 
 
 ## Not done
 - VR stack and #224 are the VR loop's. No merge this run.
+
+## One-time trim (LOOP.md "Lean handoff files", added by the live session at 23:20 while this run worked)
+- STATUS 472 KB → 5 KB, MERGEABLE 222 KB → 18 KB, CURRENT 89 KB → 3 KB. Each old file moved whole, word for word, to
+  `handoff/archive/{STATUS,MERGEABLE,CURRENT}-to-2026-12-13.md`, with a pointer at each file's foot. Script check: every line
+  removed (973, 530, 559) is in its archive file; 0 missing.
+- Kept: STATUS As of (this run), In progress (open only), Next (0jr), Parked, Needs Carter (open + last 10 answered);
+  MERGEABLE: entries for the open PRs (#210, #212, #213, #224), the prepared fixes, open Not-ready notes, last 10 merged (#221 added);
+  CURRENT: latest 3 entries. Stale claims were already moved aside by the live session.
