@@ -964,8 +964,20 @@
       for (var w = 0; w < 70; w++) st.weather.push({ x: Math.random() * VIEWW, y: Math.random() * VIEWH, s: Math.random() });
     }
 
-    // the vertical camera: keep the Archivist a little below the middle, never showing past the top or bottom of the world
-    function camTopFor(p) { return clamp(p.y - VIEWH * 0.56, 0, LH - VIEWH); }
+    // the vertical camera: keep the Archivist a little below the middle, never showing past the top or bottom of the world.
+    // Under a ceiling (the tombs) it also keeps half a tile of the ceiling's underside in view, where the spear traps glint
+    // before they drop; at a phone's zoom the plain rule alone would cut the ceiling off. His feet and a little floor always
+    // stay on screen, and where the plain rule already shows the ceiling (a wider screen) nothing changes.
+    function ceilingBottomNear(x) {
+      var c0 = Math.floor(x / TILE), bottom = 0;
+      for (var c = c0 - 3; c <= c0 + 3; c++) { var r = 0; while (r < ROWS && tileV(c, r) === 1) r++; if (r < ROWS) bottom = Math.max(bottom, r * TILE); }
+      return bottom;
+    }
+    function camTopFor(p) {
+      var top = p.y - VIEWH * 0.56, ceil = ceilingBottomNear(p.x);
+      if (ceil > 0) top = Math.min(top, Math.max(ceil - TILE / 2, p.y + p.hh + TILE / 2 - VIEWH));
+      return clamp(top, 0, LH - VIEWH);
+    }
     function draw() {
       var shk = reducedMotion() ? 0 : st.shake;
       st.cam = clamp(st.cam, 0, Math.max(0, st.LW - VIEWW)); st.camT = clamp(st.camT || 0, 0, LH - VIEWH);   // the zoom can change with the screen
