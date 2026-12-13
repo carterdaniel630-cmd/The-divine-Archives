@@ -1,0 +1,127 @@
+diff --git a/docs/museum/english.js b/docs/museum/english.js
+index 23be1e80..3f5bb2cf 100644
+--- a/docs/museum/english.js
++++ b/docs/museum/english.js
+@@ -71,7 +71,7 @@ export const ENGLISH = {
+   v51: { k: "sum", by: "Summary", t: ["Three parts: a history of Tenochtitlan's rulers and conquests; the tribute paid by each province, drawn as quantities of cloth, feathers, maize and warriors' costumes; and the life of a Mexica person from birth to old age.", "The pictures are Nahua; the Spanish notes beside them translate them."], src: [V("codex-mendoza")] },
+   v52: { k: "sum", by: "Summary of Nebuchadnezzar II's dedicatory inscription", t: ["Nebuchadnezzar, king of Babylon, says that he rebuilt the gate from its foundations, faced it with blue glazed brick bearing wild bulls and dragons, roofed it with cedar and hung doors of cedar sheathed in bronze, so that people might gaze on it in wonder."], src: [V("ishtar-gate")] },
+   v53: { k: "sum", by: "Summary of the decree (the same text in all three scripts)", t: ["In the ninth year of the young Ptolemy V, the priests of Egypt, gathered at Memphis, praise him for gifts to the temples, tax remissions and the suppression of rebels.", "They decree that his statue stand in every temple, that his birthday and accession be feast days, and that the decree be set up in hieroglyphs, Demotic and Greek."], src: [["British Museum, The Rosetta Stone", "https://www.britishmuseum.org/collection/object/Y_EA24"], V("rosetta-stone")] },
+-  v54: { k: "pd", by: "L. W. King and R. C. Thompson, The Sculptures and Inscription of Darius the Great on the Rock of Behistûn (1907): the first paragraph", t: ["I am Darius, the great king, king of kings, the king of Persia, the king of countries, the son of Hystaspes, the grandson of Arsames, the Achaemenian."], src: [["King and Thompson (1907), Wikisource", "https://en.wikisource.org/wiki/The_Sculptures_and_Inscription_of_Darius_the_Great_on_the_Rock_of_Behist%C3%BBn_in_Persia/Annotated/The_Persian_Text"], V("behistun-inscription")] },
++  v54: { k: "pd", by: "L. W. King and R. C. Thompson, The Sculptures and Inscription of Darius the Great on the Rock of Behistûn (1907): the first paragraph", t: ["I am Darius, the great king, the king of kings, the king of Persia, the king of the provinces, the son of Hystaspes, the grandson of Arsames, the Achaemenian."], src: [["King and Thompson (1907), p. 1, scan at the Internet Archive", "https://archive.org/details/sculpturesinscri00brituoft"], V("behistun-inscription")] },
+   v55: { k: "sum", by: "The usual form of an inscription", t: ["A preface names the day and the diviner; the charge states the question, often in paired forms: 'we will receive harvest' / 'we may not receive harvest'.", "Some add the king's prognostication and, rarely, what actually happened."], src: [V("oracle-bones-of-anyang")] },
+   v56: { k: "none", why: "The Phaistos Disc's 45 stamped signs have never been deciphered. There are too few signs and no other texts in the same script to test any proposal.", src: [V("phaistos-disc")] },
+   v57: { k: "none", why: "The Mandylion is an image of a face; the legend of King Abgar's letter to Jesus is told in other texts, not on the cloth.", src: [V("holy-mandylion")] },
+@@ -99,7 +99,7 @@ export const ENGLISH = {
+   v79: { k: "sum", by: "Summary", t: ["A mystical commentary on the Torah in Aramaic, set as the teachings of Rabbi Shimon bar Yoḥai and his circle: the ten sefirot, the hidden life of God, the exile of the Shekhinah, the soul and its roots.", "Scholars date its composition to thirteenth-century Castile, largely to Moses de León; tradition ascribes it to the second century."], src: [V("zohar-mantua")] },
+   v80: { k: "pd", by: "W. Wynn Westcott's translation (1887), chapter 1", t: ["In thirty-two wonderful Paths of Wisdom did Jah, Jehovah Tzabaoth, the God of Israel, the Elohim of the living, the King of ages, the merciful and gracious God, the exalted One, the Dweller in eternity, most high and holy—engrave his name by the three Sepharim—Numbers, Letters, and Sounds."], src: [["Westcott, Sepher Yetzirah (Wikisource)", "https://en.wikisource.org/wiki/Sepher_Yetzirah/Sepher_Yetzirah"], V("sefer-yetzirah")] },
+   v81: { k: "pd", by: "Laozi, chapter 1, James Legge's translation (1891). The Mawangdui copies differ in small ways and put this section second", t: ["The Tao that can be trodden is not the enduring and unchanging Tao. The name that can be named is not the enduring and unchanging name.", "(Conceived of as) having no name, it is the Originator of heaven and earth; (conceived of as) having a name, it is the Mother of all things."], src: [["Legge, Tao Te Ching (Project Gutenberg)", "https://www.gutenberg.org/files/216/216-h/216-h.htm"], V("mawangdui-silk-texts")] },
+-  v82: { k: "pd", by: "W. Y. Evans-Wentz, The Tibetan Book of the Dead (1927), Book I", t: ["O nobly-born (so and so by name), the time hath now come for thee to seek the Path."], src: [["The Tibetan Book of the Dead, Book 1 (Wikisource)", "https://en.wikisource.org/wiki/The_Tibetan_Book_of_the_Dead/Book_1"], V("bardo-thodol")] },
++  v82: { k: "pd", by: "W. Y. Evans-Wentz, The Tibetan Book of the Dead (1927), Book I; the editor's brackets kept", t: ["O nobly-born (so and so by name), the time hath now come for thee to seek the Path [in reality]."], src: [["Evans-Wentz, The Tibetan Book of the Dead, scan of the Oxford edition at the Internet Archive", "https://archive.org/details/in.gov.ignca.16167"], V("bardo-thodol")] },
+   v83: { k: "none", why: "The Codex Boturini is told in pictures and glyphs: footprints for the journey, year signs for time, place glyphs for the stops. It is read as a sequence of images, not translated line by line.", src: [V("codex-boturini")] },
+   v84: { k: "lit", by: "The monogram behind the head", t: ["Chi-Rho (☧): the Greek letters X and P, the first two of Christos, 'Christ'. The mosaic has no other writing."], src: [V("hinton-st-mary-mosaic")] },
+   v85: { k: "sum", by: "Summary", t: ["A handbook of astral magic: how the stars and planets act on the world, how to make talismans at the right astrological moment, and prayers to the planetary spirits, with lore on stones, plants and animals.", "It claims to draw on Greek, Indian and Nabataean sources."], src: [V("picatrix")] },
+diff --git a/framework/registry/index.json b/framework/registry/index.json
+index 20f9c16f..9df41938 100644
+--- a/framework/registry/index.json
++++ b/framework/registry/index.json
+@@ -1,8 +1,8 @@
+ {
+  "note": "Generated by tools/build-entity-registry.js from files in the repo; do not edit by hand. Schema: framework/schema/entity.schema.json.",
+  "target": 10000,
+- "total": 4697,
+- "shortfall": 5303,
++ "total": 4699,
++ "shortfall": 5301,
+  "counts": {
+   "chapter": 84,
+   "constellation": 88,
+@@ -15,7 +15,7 @@
+   "section": 974,
+   "site": 74,
+   "skylore": 18,
+-  "source": 2049,
++  "source": 2051,
+   "star": 177,
+   "symbol": 504,
+   "symbolset": 17,
+diff --git a/framework/registry/source.json b/framework/registry/source.json
+index 4cabd6bc..e76707ae 100644
+--- a/framework/registry/source.json
++++ b/framework/registry/source.json
+@@ -1,6 +1,6 @@
+ {
+  "type": "source",
+- "count": 2049,
++ "count": 2051,
+  "entities": [
+   {
+    "id": "source:3dgo-app/94d72cec62",
+@@ -750,6 +750,15 @@
+    ],
+    "from": "sources/pilgrimage-library-of-alexandria.md"
+   },
++  {
++   "id": "source:archive-org/05e761c872",
++   "type": "source",
++   "label": "https://archive.org/details/in.gov.ignca.16167",
++   "links": [
++    "relic:v82"
++   ],
++   "from": "sources/v82-bardo-thodol.md"
++  },
+   {
+    "id": "source:archive-org/0a186647de",
+    "type": "source",
+@@ -795,6 +804,15 @@
+    ],
+    "from": "sources/v67-incantation-bowls.md"
+   },
++  {
++   "id": "source:archive-org/adbc8aa04e",
++   "type": "source",
++   "label": "https://archive.org/details/sculpturesinscri00brituoft",
++   "links": [
++    "relic:v54"
++   ],
++   "from": "sources/v54-behistun-inscription.md"
++  },
+   {
+    "id": "source:archive-org/b465d6060c",
+    "type": "source",
+diff --git a/sources/v54-behistun-inscription.md b/sources/v54-behistun-inscription.md
+index 6fffeae7..1c9e50ae 100644
+--- a/sources/v54-behistun-inscription.md
++++ b/sources/v54-behistun-inscription.md
+@@ -17,3 +17,14 @@ Per the project sourcing standard, this citation log records the real, checkable
+ 
+ - "Decipherment of cuneiform", https://en.wikipedia.org/wiki/Decipherment_of_cuneiform
+ - H. C. Rawlinson, *The Persian Cuneiform Inscription at Behistun, Decyphered and Translated* (London, 1846–47)
++
++## Museum "Read it in English" quote — checked against the book, 2026-12-13
++The museum inspector (`docs/museum/english.js`, v54) quotes King and Thompson's translation of Column I §1. On Carter's
++"a" (`handoff/decisions-2026-12-13-carter-a-a-quotes-221.md` 1) the quote was corrected to the book's own words and the
++link moved from Wikisource to a scan of the book.
++- L. W. King and R. C. Thompson, *The Sculptures and Inscription of Darius the Great on the Rock of Behistûn in Persia*
++  (British Museum, 1907), p. 1, Column I §1: "I am Darius, the great king, the king of kings, the king of Persia, the king
++  of the provinces, the son of Hystaspes, the grandson of Arsames, the Achaemenian."
++  https://archive.org/details/sculpturesinscri00brituoft — read in the Internet Archive full-text (OCR) view on 2026-12-13
++  (two sessions; the second confirmed the opening words to "the king of Persia," and the page). The old quote read
++  "king of kings" and "king of countries".
+diff --git a/sources/v82-bardo-thodol.md b/sources/v82-bardo-thodol.md
+index 992dac53..bdcdb4ed 100644
+--- a/sources/v82-bardo-thodol.md
++++ b/sources/v82-bardo-thodol.md
+@@ -19,3 +19,13 @@ Per the project sourcing standard, this citation log records the real, checkable
+ - W. Y. Evans-Wentz (ed.), Lama Kazi Dawa Samdup (trans.), *The Tibetan Book of the Dead* (Oxford University Press, 1927)
+ - D. S. Lopez, *The Tibetan Book of the Dead: A Biography* (Princeton University Press, 2011)
+ - "Walter Evans-Wentz", https://en.wikipedia.org/wiki/Walter_Evans-Wentz
++
++## Museum "Read it in English" quote — checked against the book, 2026-12-13
++The museum inspector (`docs/museum/english.js`, v82) quotes Evans-Wentz, Book I. On Carter's "a"
++(`handoff/decisions-2026-12-13-carter-a-a-quotes-221.md` 1) the quote was corrected to the book's own words, keeping the
++editor's bracket, and the link moved from Wikisource to a scan of the book.
++- W. Y. Evans-Wentz (ed.), *The Tibetan Book of the Dead*, third edition (Oxford University Press, 1957; first edition
++  1927), p. 90, Book I: "O nobly-born (so and so by name), the time hath now come for thee to seek the Path [in reality]."
++  https://archive.org/details/in.gov.ignca.16167 — read in the Internet Archive full-text (OCR) view on 2026-12-13 (two
++  sessions). The copy read is the 1957 third edition; the first-edition wording was not seen, so the panel names the book
++  as first published in 1927 and the link as the Oxford edition. The old quote dropped "[in reality]".

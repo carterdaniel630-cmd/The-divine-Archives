@@ -1,0 +1,15 @@
+diff --git a/sources/ch33-african-traditional-religion.md b/sources/ch33-african-traditional-religion.md
+index f632ed06..ef0895c5 100644
+--- a/sources/ch33-african-traditional-religion.md
++++ b/sources/ch33-african-traditional-religion.md
+@@ -27,6 +27,10 @@ The 2026-11-15 strip (part 7) removed the Wikipedia pointers for the Dogon and N
+ 
+ ### Gaps (not papered over)
+ - **Temple's publication year** (the chapter says 1976): no page read this day gives it; the date is not in the new entry. Chapter unchanged.
++  **Closed 2026-12-13** (audit fix 4, weekly audit 2026-11-28; approved list `handoff/decisions-2026-11-28-carter-census-first-1a-2a-3a.md` 2a):
++  the same Ortiz de Montellano article gives it on p. 39, "In 1976 Robert Temple published The Sirius Mystery", and its
++  reference list (p. 42) lists Temple 1976, London, Sidgwick and Jackson (the PDF's OCR garbles title and publisher). Re-opened
++  2026-12-13 (cdn.centerforinquiry.org PDF, pp. 39–42). The chapter's 1976 stands; no page text changed.
+ - **"Leading questions in the 1940s"**: the chapter's wording. Ortiz de Montellano gives the fieldwork as 1931–1952 and speaks of reinterpretation rather than "leading questions"; same substance, not reworded here. A reviewer may flag it for Carter as a wording note.
+ - **Amma** as creator: neither source read covers it; still unsourced.
+ - Not used: skepdic.com, Jason Colavito's blog, drmsh.com, forum posts, Wikipedia mirrors.
