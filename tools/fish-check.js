@@ -33,7 +33,7 @@ const AREAS = [
   ["ch54", "ch54", "zen (no fish expected: see NONE)"],
   ["ch11", "ch11", "forestbrook"],
 ];
-const CLR = 0.01, BED = 0.02;
+const CLR = 0.015, BED = 0.02;   // CLR matches fauna.js fishSchool (1.5 cm under the surface)
 // zen ground (ch54, ch71) lists koi but its pool is about 4 cm deep (world.js BIOME.zen: bed -0.98, water -0.94), too
 // shallow for any fish; before this check its school was never built either (it asked for 14 cm of water). Reported,
 // not hidden: making koi swim there means a deeper pool, a change to how the room looks.
