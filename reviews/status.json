@@ -1,5 +1,5 @@
 {
   "autoPass": false,
-  "reason": "audit 2026-11-28 (also completing the 2026-11-22 audit): 2026-11-22 sample 29 of 47 agreed (18 disagreements, still open on main: Wikipedia lines left in source logs after the strip, #143 licence unconfirmed, #144 Zeus scan wording, #167, #176, #180, #183, #186); 2026-11-28 sample 3 of 3. Rolling accuracy over the last 3 counted runs 48/67 (72%), below 90%. Comes back only when a fresh test batch, scored after the cause is fixed, reaches 90% with no missed fake source or sensitivity error.",
-  "updated": "2026-11-28"
+  "reason": "audit 2026-12-13: 19 of 26 agreed (73%); rolling accuracy over the last 3 counted runs (2026-11-22, 2026-11-28, 2026-12-13) 51/76 = 67%, below 90%. Comes back only when a fresh test batch, scored after the cause is fixed, reaches 90% with no missed fake source or sensitivity error.",
+  "updated": "2026-12-13"
 }
