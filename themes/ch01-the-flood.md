@@ -103,8 +103,8 @@ documented literary lineage, tablet to tablet.
 A member of the public brought Irving Finkel, a curator at the British
 Museum, a cell-phone-sized cuneiform tablet his father had carried home from the
 Middle East after the Second World War. Accounts differ on when: the *Jewish
-Chronicle* and Wikipedia say Finkel first saw it in 1985, and the *Jewish Chronicle*
-says the owner left it with him only in 2009; one later summary gives 2009 alone,
+Chronicle* says Finkel first saw it in 1985, and that the owner left it with him
+only in 2009; one later summary gives 2009 alone,
 while the 2014 news reports checked give no year (the widely reprinted Associated Press
 story says only "a few years ago"). The sources do not fully line up, and this chapter does not resolve
 them (the Vault entry on the Ark Tablet, V90, sets them side by side). It turned out to be one of the most
@@ -120,7 +120,7 @@ aboard "two by two," the earliest known appearance of a detail everyone
 associates with Noah. Finkel published the text in *The Ark Before Noah* (2014);
 the same year a television team built a scaled-down version of the round ark
 in Kerala, India, about 40 feet across: a fifth of the tablet's size by the
-documentary's own count, though some accounts say a third. It floated, but water
+documentary's own count. It floated, but water
 came in through its seams from the moment it was launched, and the crew had to
 plug the gaps and set pumps working: a test
 of the boat type, not proof that the full-size design would have worked. The Ark Tablet is a reminder that the Mesopotamian flood tradition was

@@ -109,3 +109,17 @@ presented as such and can be cut if you'd prefer a drier opening.
   and [Times of Israel (AP)](https://www.timesofisrael.com/british-museum-prototype-for-noahs-ark-was-round/), both
   "Finkel got hold of it a few years ago", byline Jill Lawless, AP. PBS NewsHour was not re-opened this check (the
   fetch was not permitted); V90 relies on the F2 entry above for it giving no year.
+- 2026-12-05 — barred-source removal (Carter's house ban: no Wikipedia or Wikisource anywhere; order of
+  2026-12-01). The page's body text named Wikipedia beside the *Jewish Chronicle* for the 1985 first sighting;
+  Vault V90 did the same. Both now rest on the sources already cited for it, with the claim unchanged. Re-opened
+  this check (fetch tool, verbatim): [Jewish Chronicle](https://thejc.com/life/the-tablet-that-altered-the-story-of-noahs-ark-k3x6gkoe)
+  ("Finkel first came across the tablet in 1985, when a man called Douglas Simmonds walked into the British
+  Museum"; "only managed to convince Simmonds to leave it with him in 2009"). The Wikipedia links in the older
+  entries above are history of earlier checks and are no longer cited for any claim on the page.
+- 2026-12-06 — Carter's D4 (a), `handoff/decisions-2026-12-06-carter-desk-d1-d15.md` (B021). The clause "though some
+  accounts say a third" is removed from this chapter and from the Vault entry on the Ark Tablet (V90): its only
+  support was the Wikipedia article stripped from the page. The two sources still cited both give a fifth (PBS NOVA,
+  "just a fifth the size"; The Telegraph (India), "bigger than one-fifth"), and the page keeps "by the documentary's
+  own count". Sources not re-opened in this change (a scheduled run cannot fetch pages); the quotes are the ones
+  recorded in the 2026-11-02 entries above. B024 ("and Wikipedia" on the 1985 line) was already done on `main` by
+  40c5b918.

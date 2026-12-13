@@ -6,16 +6,20 @@ Per the project sourcing standard, this citation log records the real, checkable
 
 *The mysteries and Mithraism*
 - [The Past: The mystery of Mithras](https://the-past.com/feature/the-mystery-of-mithras/);
-  on the seven grades and the tauroctony, standard reference overviews; on the evidence problem and the
-  origin debate, [Wikipedia: Parallelomania](https://en.wikipedia.org/wiki/Parallelomania).
+  on the seven grades and the tauroctony, standard reference overviews.
 
 *Isis and Cybele*
-- [Wikipedia: Mysteries of Isis](https://en.wikipedia.org/wiki/Mysteries_of_Isis) (and Apuleius, *The
-  Golden Ass* Book XI); on Cybele, Attis, and the taurobolium, [Encyclopedia.com: Cybele](https://www.encyclopedia.com/philosophy-and-religion/ancient-religions/ancient-religion/cybele).
+- Apuleius, *The
+  Golden Ass* Book XI; on Cybele, Attis, and the taurobolium, [Encyclopedia.com: Cybele](https://www.encyclopedia.com/philosophy-and-religion/ancient-religions/ancient-religion/cybele).
 
-*The "dying and rising god" and the parallels debate*
-- [Wikipedia: Dying-and-rising god](https://en.wikipedia.org/wiki/Dying-and-rising_god) (on the contested
-  Frazerian category).
+*Sol Invictus and the twilight of paganism*
+- Aurelian's Sol Invictus (274 CE) and the 25 December festival — [Britannica: Sol Invictus](https://www.britannica.com/topic/Sol-Invictus).
+- Julian's revival and the anti-pagan laws —
+  on the end of Eleusis (c. 396 CE), [World History Encyclopedia: Eleusis](https://www.worldhistory.org/Eleusis/).
+- **Gap (flagged by the weekly audit, 2026-11-28):** the World History Encyclopedia Eleusis article is cited for the
+  end of Eleusis (c. 396 CE). The entry's wording makes it look like the source for Julian's revival (361–363 CE) and
+  the anti-pagan laws too; no separate source for those two claims is logged. The published entry's wording is left
+  for a separate fix.
 
 *Note on sourcing:* Researched from standard reference and scholarly sources (reference encyclopedias,
 sourced overviews, and the mainstream scholarship of Cumont's critics, Ulansey, Smith, and others they

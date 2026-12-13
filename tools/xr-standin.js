@@ -1,9 +1,10 @@
 // The stand-in headset shared by the VR checks (tools/xr-entry-check.js, tools/vr-frame-budget.js): just enough of
 // the WebXR Device API for three.js's WebXRManager (XRWebGLLayer path), injected with page.addInitScript(fakeXR, opts)
-// before the museum loads. opts: { unsupported, refuse, noFloor, controller, left }. It draws two eyes from a scripted
+// before the museum loads. opts: { unsupported, refuse, noFloor, controller, left, leftOnly }. It draws two eyes from a scripted
 // head pose (window.__fx.head) — it proves the museum's side of the contract and lets draw calls be counted through the
 // real XR render path; it says nothing about a real headset's frame time. `left` adds a left-hand controller
-// (window.__fx.lctrl, window.__fx.lsource) beside the right one.
+// (window.__fx.lctrl, window.__fx.lsource) beside the right one; `leftOnly` (with `controller`) connects that left
+// controller alone, no right one.
 function fakeXR(opts) {
   const o = opts || {};
   try { delete window.XRWebGLBinding; } catch (e) { /* not there */ }
@@ -39,7 +40,7 @@ function fakeXR(opts) {
         const l = window.__fx.lctrl, lpose = { transform: { matrix: mat(l.x, this.floor ? l.y : l.y - 1.6, l.z, l.yaw, l.pitch) }, emulatedPosition: false };
         const getPose = (space) => {
           if (space && (space.id === "ray" || space.id === "grip") && o.controller) return cpose;
-          if (space && (space.id === "lray" || space.id === "lgrip") && o.left) return lpose;
+          if (space && (space.id === "lray" || space.id === "lgrip") && (o.left || o.leftOnly)) return lpose;
           return null;
         };
         const frame = { session: this, getViewerPose: () => pose, getPose };
@@ -60,7 +61,7 @@ function fakeXR(opts) {
     window.__fx.sessions++;
     const features = o.noFloor ? ["viewer", "local"] : ["viewer", "local", "local-floor"];
     const ses = (window.__fx.session = new FakeSession(features, !o.noFloor));
-    if (o.controller) setTimeout(() => { const src = o.left ? [window.__fx.source, window.__fx.lsource] : [window.__fx.source]; ses.inputSources = src; const e = new Event("inputsourceschange"); e.added = src.slice(); e.removed = []; e.session = ses; ses.dispatchEvent(e); }, 300);
+    if (o.controller) setTimeout(() => { const src = o.leftOnly ? [window.__fx.lsource] : o.left ? [window.__fx.source, window.__fx.lsource] : [window.__fx.source]; ses.inputSources = src; const e = new Event("inputsourceschange"); e.added = src.slice(); e.removed = []; e.session = ses; ses.dispatchEvent(e); }, 300);
     return ses;
   };
   Object.defineProperty(navigator, "xr", { value: xr, configurable: true });

@@ -3,8 +3,9 @@
 
    A round hall 16 m across, built of the archive's own parts:
    - floor: nine wedges, one per era, each in a period floor drawn by the
-     museum's floor atlas (docs/museum/style.js, imported read-only); the
-     cabinets stand on small platforms in their chapters' floors;
+     museum's floor atlas (docs/museum/style.js, imported read-only); every
+     cabinet stands on the same plain stone plinth (Carter, games call 4,
+     2026-11-22: no plinth says which room a game came from);
    - walls: short curved panels of the museum's three symbol-wall atlases
      (docs/museum/symbols/{bronze,iron,axial}), falling as in the hallways,
      with no gold signs; the shader is a copy of style.js's symbolWall;
@@ -27,12 +28,8 @@ import { sign } from "../../parts.js?v=1";
 const TAU = Math.PI * 2, RAD = Math.PI / 180;
 const WALL_H = 4.6, POOL_IN = 1.6, KERB_H = 0.32, WATER_Y = 0.2;
 const ERA_FLOORS = ["rammedearth", "brick", "ashlar", "marble", "tessellated", "oak", "limestone", "cedar", "greytile"];
-// each setting: the floor atlas's cell and a tint, or (palette) a plain colour
-const SETTINGS = {
-  limestone: { kind: "limestone" }, mudbrick: { kind: "brick", tint: [0.86, 0.74, 0.6] }, brick: { kind: "brick" }, ashlar: { kind: "ashlar" },
-  tessellated: { kind: "tessellated" }, marble: { kind: "marble" }, oak: { kind: "oak" }, night: { kind: "greytile", tint: [0.34, 0.4, 0.68] },
-  plain: { pal: "plain" }, basalt: { pal: "basalt", h: 0.1 }
-};
+// every cabinet's plinth: one plain stone, the kerb's (games call 4: no game belongs to a room)
+const PLINTH_H = 0.05;
 // how each cabinet's attract screen moves: 0 board, 1 stack, 2 grid, 3 volley, 4 trail, 5 maze, 6 stars, 7 quiz
 const SCREEN = { chess: 0, ziggurat: 1, excavation: 2, antithesis: 3, fighter: 3, dominion: 2, reliquary: 7, labyrinth: 5, ouroboros: 4, seeker: 4, treasure: 5 };
 
@@ -100,18 +97,13 @@ export async function build(ctx) {
     // a thin gold line between eras
     const dv = new THREE.BoxGeometry(0.035, 0.01, R_HALL - R_POOL); P.add(dv, "trim", M4(...polar(a0, (R_HALL + R_POOL) / 2, 0.004), -a0 * RAD));
   });
-  // the cabinets' platforms: a piece of each chapter's floor (or plain stone) under the cabinet
+  // the cabinets' plinths: one plain stone under every cabinet
   const cabY = {};
   for (const g of GAMES) {
-    const st = SETTINGS[g.setting], h = st.h || 0.05, a = g.deg * RAD, ry = -a;
-    const r0 = 5.35, r1 = 6.85, w = 1.6, rc = (r0 + r1) / 2, c = cabPos(g, rc);
+    const h = PLINTH_H, ry = -g.deg * RAD;
+    const r0 = 5.35, r1 = 6.85, w = 1.6, c = cabPos(g, (r0 + r1) / 2);
     cabY[g.id] = h;
-    const m = M4(c.x, 0, c.z, ry), corner = (u, v) => new THREE.Vector3(u, h, v).applyMatrix4(m).toArray();
-    const hl = (r1 - r0) / 2;
-    if (st.kind) { const A = corner(-w / 2, -hl), B = corner(w / 2, -hl), C = corner(w / 2, hl), D = corner(-w / 2, hl); fTri(A, B, C, st.kind, st.tint); fTri(A, C, D, st.kind, st.tint); }
-    else P.add(box(w, 0.002, r1 - r0), st.pal, M4(c.x, h, c.z, ry));
-    // its sides, and a bevel of the kerb stone round the top
-    P.add(box(w + 0.04, h - 0.006, r1 - r0 + 0.04), st.pal === "basalt" ? "basalt" : "kerb", M4(c.x, (h - 0.006) / 2, c.z, ry));
+    P.add(box(w + 0.04, h, r1 - r0 + 0.04), "kerb", M4(c.x, h / 2, c.z, ry));
   }
   const fg = new THREE.BufferGeometry();
   fg.setAttribute("position", new THREE.Float32BufferAttribute(F.pos, 3)); fg.setAttribute("normal", new THREE.Float32BufferAttribute(F.nrm, 3));

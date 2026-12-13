@@ -18,6 +18,13 @@
 //     between; paging and closing (tap the plaque, tap at nothing, B, walking away); a held press aims a teleport and
 //     never opens a reading; seated re-anchors its height; pending elements outside Egypt are veiled; outside the pilot
 //     rooms nothing opens; the flat card still opens the same way.
+// 10. the golden Pilgrimage arch: walking or teleporting into it leaves VR and opens the site flat;
+// 11. teleporting at an archway (xr-arches.js): the pilot's five arches, both ways, the door signs included, land the
+//     visitor just inside with the dip; the floor arc (also aimed at the floor a few metres past a near arch), the wall
+//     beside an arch, a door outside the pilot and an arch
+//     behind a wall are unchanged.
+// 12. the lamp lights in the headset (2 on Quest 2) hand from lamp to lamp by fading, so walking the Wing II corridor the
+//     light on its walls never jumps (Carter's walk item 3); the flat museum's pool is unchanged.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
 // device), which a build session cannot wear.
@@ -392,10 +399,10 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
         k.pitch = Math.asin(dy); k.yaw = Math.atan2(-lx, -lz);
       });
       const tap = async () => { await pointAtWalk(); await frames(2); await page.evaluate(() => { window.__fx.press("selectstart"); window.__fx.press("selectend"); }); await frames(2); };
-      return { ctx, page, errors, frames, W, M, enterAt, exit, tap };
+      return { ctx, page, errors, frames, W, M, enterAt, exit, tap, pointAtWalk };
     };
     const t = await openWalk({ controller: true, left: true });
-    const { page, errors, frames, W, M, enterAt, exit, tap } = t;
+    const { page, errors, frames, W, M, enterAt, exit, tap, pointAtWalk } = t;
     const st = await page.evaluate(() => window.__MU.state());
     // an open heading with about 4 m of floor ahead, and a walled one with a wall within about 3 m
     const probe = await page.evaluate(([x, z]) => {
@@ -424,9 +431,17 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     check(m.walked === 0 && Math.hypot(p1.x - p0.x, p1.z - p0.z) < 0.01 && m.snaps === 0, "with it off, pushing the left stick forward moves nothing (teleport is the way to move)");
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, "xr-walk-off.png"), timeout: 120000 });
 
-    // b. turning it on: the request, then two deliberate confirmations
-    await tap(); w = await W();
-    check(w.state === "ask1" && w.title === "MORE INTENSE" && !(await M()).walk, `press 1: the plaque warns: ${w.title} / ${w.lines.join(" / ")}`);
+    // b. turning it on: the request, then two deliberate confirmations. Press 1 is an unhurried one, held well past the
+    // 0.2 s that turns a trigger hold into a teleport arc: on a plaque it must still be a press (Carter's walk 2026-11-22, item 2)
+    const tp0 = (await M()).teleports;
+    await pointAtWalk(); await frames(2);
+    await page.evaluate(() => window.__fx.press("selectstart"));
+    await page.waitForTimeout(700); await frames(8);
+    m = await M();
+    check(!m.aiming && m.panelPresses >= 1, `a slow press held ${700} ms on the walking plaque shows no teleport arc (aiming ${m.aiming})`);
+    await page.evaluate(() => window.__fx.press("selectend")); await frames(4);
+    w = await W(); m = await M();
+    check(w.state === "ask1" && w.title === "MORE INTENSE" && !m.walk && m.teleports === tp0, `press 1 (the slow one) counts: the plaque warns: ${w.title} / ${w.lines.join(" / ")}; no teleport`);
     // a quick double press: the first is confirmation 1, the second (milliseconds later) is not taken as confirmation 2
     await page.waitForTimeout(650);
     await page.evaluate(() => { for (let i = 0; i < 2; i++) { window.__fx.press("selectstart"); window.__fx.press("selectend"); } });
@@ -470,10 +485,13 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     await page.waitForFunction((n0) => window.__MU.xrMove().snaps === n0 + 1, n0, { timeout: 20000 });
     await page.evaluate(() => { window.__fx.source.gamepad.axes = [0, 0, 0, 0]; }); await frames(4);
     check(true, "right stick: still a 30° snap turn");
-    await page.evaluate(() => { window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.press("selectstart"); });
+    // aimed at the floor in front, clear of both plaques (a press that starts on a plaque is a press, never an arc)
+    await page.evaluate(() => { window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -1.0 }; }); await frames(3);
+    const onPlaque = (await W()).hover || (await page.evaluate(() => window.__MU.xrHeight())).hover;
+    await page.evaluate(() => window.__fx.press("selectstart"));
     await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 });
     await page.evaluate(() => window.__fx.press("selectend")); await frames(6);
-    check(!(await M()).aiming, "trigger: teleport aiming still works beside stick walking");
+    check(!onPlaque && !(await M()).aiming, "trigger: teleport aiming still works beside stick walking");
     await exit();
 
     // e. a remembered choice comes back; walking into a wall stops at it (or slides along it), never through
@@ -512,13 +530,13 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await t.ctx.close();
 
-    // g. only a right-hand controller, stick walking kept on: the plaque says it needs the left one; the stick turns
+    // g. only a right-hand controller, stick walking kept on: the plaque says walking needs both; the stick turns
     const u = await openWalk({ controller: true });
     await u.page.evaluate(() => localStorage.setItem("mu-vr-walk", "on"));
     const s2 = await u.page.evaluate(() => window.__MU.state());
     await u.enterAt(s2.x, s2.z, s2.yaw, 1);
     const w2 = await u.W();
-    check(w2.state === "on" && w2.lines[0] === "On: needs the left controller", `one right controller only: plaque reads "${w2.lines[0]}"`);
+    check(w2.state === "on" && w2.lines[0] === "On: needs both controllers", `one right controller only: plaque reads "${w2.lines[0]}"`);
     const n1 = (await u.M()).snaps;
     await u.page.evaluate(() => { window.__fx.source.gamepad.axes = [0, 0, 1, 0]; });
     await u.page.waitForFunction((n) => window.__MU.xrMove().snaps === n + 1, n1, { timeout: 20000 });
@@ -527,6 +545,25 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     await u.exit();
     check(u.errors.length === 0, `0 script errors${u.errors.length ? " — " + u.errors.join(" | ") : ""}`);
     await u.ctx.close();
+
+    // h. only a left-hand controller, stick walking kept on: one hand is enough (Comfort §d.16), so its stick snap-turns
+    // and walks nowhere, and the plaque says walking needs both controllers
+    const v = await openWalk({ controller: true, leftOnly: true });
+    await v.page.evaluate(() => localStorage.setItem("mu-vr-walk", "on"));
+    const s3 = await v.page.evaluate(() => window.__MU.state());
+    await v.enterAt(s3.x, s3.z, s3.yaw, 1);
+    const w3 = await v.W();
+    check(w3.state === "on" && w3.lines[0] === "On: needs both controllers", `one left controller only: plaque reads "${w3.lines[0]}"`);
+    const n3 = (await v.M()).snaps;
+    await v.page.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 1, 0]; });
+    await v.page.waitForFunction((n) => window.__MU.xrMove().snaps === n + 1, n3, { timeout: 20000 });
+    await v.page.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 0, -1]; });
+    await v.frames(30);
+    await v.page.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 0, 0]; });
+    check((await v.M()).walked === 0, "the left stick snap-turns, and pushed forward walks nowhere");
+    await v.exit();
+    check(v.errors.length === 0, `0 script errors${v.errors.length ? " — " + v.errors.join(" | ") : ""}`);
+    await v.ctx.close();
   }
 
   console.log("9. pointing and reading: tap a relic in a pilot room, read its plaque (simulated Quest 2, one controller)");
@@ -580,6 +617,7 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       k.pitch = Math.asin(dy); k.yaw = Math.atan2(-lx, -lz);
     }, p);
     const tap = async () => { await frames(2); await page.evaluate(() => { window.__fx.press("selectstart"); window.__fx.press("selectend"); }); await frames(2); };
+    const M9 = () => page.evaluate(() => window.__MU.xrMove());
     // a. the ray: hidden with the hand lowered, shown raised; it finds the relic
     await page.evaluate(() => { window.__fx.ctrl.y = 0.6; }); await aimAt(target.c); await frames(3);
     check((await R()).rays === 0, "hand lowered below the waist: no ray");
@@ -613,8 +651,14 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     const page1 = r.lines.join(" ");
     check(inFlat.every((t) => page1.replace(/^◆ /, "").includes(t.split(" ").slice(0, 3).join(" "))), `page 1 shows the card's flags and dated/held lines: ${inFlat.join(" / ") || "(none)"}`);
     if (process.env.SHOTS) { fs.writeFileSync(path.join(process.env.SHOTS, "xr-read-plaque.png"), Buffer.from((await page.evaluate(() => window.__MU.xrReadImage())).split(",")[1], "base64")); await page.screenshot({ path: path.join(process.env.SHOTS, "xr-read-view.png"), timeout: 120000 }); }
-    // d. seated: the open plaque re-anchors to the seated band (the posture plaque's switch, its own dip)
-    await aimAt(h.plaquePos); await tap();
+    // d. seated: the open plaque re-anchors to the seated band (the posture plaque's switch, its own dip). The press on the
+    // posture plaque is a slow one, held past the 0.2 s teleport threshold: on a plaque it is still a press, not an arc
+    const tp9 = (await M9()).teleports;
+    await aimAt(h.plaquePos); await frames(2);
+    await page.evaluate(() => window.__fx.press("selectstart")); await page.waitForTimeout(700); await frames(8);
+    const held9 = await M9();
+    await page.evaluate(() => window.__fx.press("selectend")); await frames(2);
+    check(!held9.aiming && (await M9()).teleports === tp9, `a slow press held 700 ms on the posture plaque shows no teleport arc and moves nothing (aiming ${held9.aiming})`);
     await page.waitForFunction(() => window.__MU.xrHeight().posture === "seated", null, { timeout: 30000 }); await frames(4);
     r = await R();
     check(r.open && r.posture === "seated" && r.y >= 0.9 && r.y <= 1.1 && r.reanchors >= 1, `seated: the open reading re-anchors to ${r.y} m (band 0.9–1.1)`);
@@ -654,6 +698,285 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     const flat = await page.evaluate(() => { const L = window.__MU.exhibits(); const iv = L.findIndex((e) => e.type === "room" && e.id === "ch03"); window.__MU.open(iv); const ok1 = !document.getElementById("mu-card-wrap").hidden && /Mesopotamia|Sumer|Babylon/i.test(document.getElementById("mu-card-h").textContent); return { ok1, h: document.getElementById("mu-card-h").textContent }; });
     check(flat.ok1, `flat screen: the ch03 lectern card opens as before ("${flat.h}")`);
     check(await drawsFlat(page), "flat render loop draws after the reading checks");
+    check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  console.log("10. the golden Pilgrimage arch in the headset: step in, leave VR, open the site flat (Carter's (a), 2026-11-28)");
+  {
+    // the arch: against the entrance hall's north wall at (5.6, 0.45), facing +z; its opening is |x| < 0.62 and within
+    // 0.22 m of its plane (app.js portalTick, the same zone the flat museum uses)
+    const AX = 5.6, AZ = 0.45;
+    const enter = async (page, frames, z, yaw) => {
+      await page.evaluate(([x, z, yaw]) => { window.__MU.place(x, z, yaw || 0, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.source.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; }, [AX, z, yaw]);
+      await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+      await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 1, null, { timeout: 30000 });
+      await frames(3);
+    };
+    // the arch is built with the entrance hall's exhibits, a moment after the page opens: wait for it
+    const live = async (page) => (await page.waitForFunction(() => window.__MU.exhibits().some((e) => e.type === "pilgrimage"), null, { timeout: 60000 }), page.evaluate(() => ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).filter((x) => x.status === "live").map((x) => x.id)));
+    // a. walking in (room-scale steps of the head toward the wall)
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+      const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+      const ids = await live(page), want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      await enter(page, frames, AZ + 2.4);
+      // standing in front of it, reading its plaque, does nothing
+      await page.evaluate(() => { window.__fx.head.z = -1.4; }); await frames(10);
+      const front = await page.evaluate(() => ({ x: window.__MU.xr(), u: location.pathname, m: window.__MU.xrMove() }));
+      check(front.x.presenting && /museum\.html$/.test(front.u) && front.m.fadePeak === 0, "standing a metre in front of the arch: still in VR, nothing happens");
+      // step into it: one 10 cm step per frame, as a walking head moves
+      let fadeSeen = 0;
+      for (let k = 0; k < 30; k++) {
+        // (no frames() wait here: once the session ends no more headset frames come)
+        const on = await page.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; return window.__MU.xr().presenting; }, k).catch(() => false);
+        if (!on) break;
+        await page.waitForTimeout(50);
+        const s = await page.evaluate(() => ({ on: window.__MU.xr().presenting, peak: window.__MU.xrMove().fadePeak })).catch(() => ({ on: false, peak: 0 }));
+        fadeSeen = Math.max(fadeSeen, s.peak); if (!s.on) break;
+      }
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(page.url().endsWith(want), `walking into the arch leaves VR and opens ${want} (now ${page.url().replace(/^.*\/\/[^/]+/, "")})`);
+      check(fadeSeen >= 0.45, `the view dips to dark in the headset first (peak ${fadeSeen})`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+    // b. a teleport that lands in the arch
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+      const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+      const ids = await live(page), want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      // entered facing away from the wall, so the posture plaque (placed in front of the visitor) is not in the aim's way
+      await enter(page, frames, AZ + 3.6, Math.PI);
+      const ends = [];
+      await page.exposeFunction("__noteEnd", (u) => ends.push(u));
+      await page.evaluate(() => window.__fx.session.addEventListener("end", () => window.__noteEnd(location.pathname)));
+      // aim the right controller at the arch's floor point (the controller's pose is in the rig's space)
+      await page.evaluate(([x, z]) => {
+        const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+        const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c, dx = x - wx, dz = z - wz, d = Math.hypot(dx, dz);
+        // the arc's launch at 7 m/s: pick the pitch whose throw lands d away (search, the arc is monotone in pitch here)
+        let best = 0, err = 1e9; for (let p = -1.2; p <= 0.6; p += 0.002) { const vy = Math.sin(p) * 7, vh = Math.cos(p) * 7, t = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * wy))) / 9.8, e = Math.abs(vh * t - d); if (e < err) { err = e; best = p; } }
+        const lx = dx * c - dz * sn, lz = dx * sn + dz * c; k.yaw = Math.atan2(-lx, -lz); k.pitch = best;
+      }, [AX, AZ]);
+      await frames(2);
+      await page.evaluate(() => window.__fx.press("selectstart"));
+      await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 }).catch(() => {});
+      await frames(2);
+      const aim = await page.evaluate(() => window.__MU.xrMove());
+      check(aim.valid && Math.abs(aim.marker[0] - AX) < 0.3 && Math.abs(aim.marker[1] - AZ) < 0.2, `test setup: the arc lands in the arch's opening (${aim.marker}), a valid spot`);
+      await page.evaluate(() => window.__fx.press("selectend"));
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(page.url().endsWith(want), `a teleport into the arch leaves VR and opens ${want}`);
+      check(ends.length === 1 && /museum\.html$/.test(ends[0]), `the VR session ends once, before the page changes (${JSON.stringify(ends)})`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+    // c. the flat screen: unchanged (walking in steps through, with no VR)
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: DESK });
+      const ids = await live(page), want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      // walk up to it and in, 10 cm at a time (the page change may start mid-walk: that is the outcome, not an error)
+      for (let k = 0; k <= 23; k++) {
+        const on = await page.evaluate(([x, z]) => { window.__MU.place(x, z, 0, 0); return /museum\.html$/.test(location.pathname); }, [AX, AZ + 2.4 - k * 0.1]).catch(() => false);
+        if (!on) break; await page.waitForTimeout(60);
+      }
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(page.url().endsWith(want), `flat screen: stepping into the arch still opens ${want}`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+  }
+
+  console.log("11. teleporting at an archway in the headset: the pilot's arches carry the visitor just inside (Carter's (b), 2026-12-05)");
+  {
+    const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+    const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+    const M = () => page.evaluate(() => window.__MU.xrMove());
+    const arches = await page.evaluate(() => window.__MU.xrArches());
+    const A = Object.fromEntries(arches.map((a) => [a.id, a]));
+    check(arches.length === 5 && ["rotunda-south", "rotunda-north", "wing-02-bronze-age", "room-ch02", "room-ch03"].every((k) => A[k]), `five pilot archways, no others: ${arches.map((a) => a.id).join(", ")}`);
+    let inVR = false;
+    // stand at (x, z) facing yaw, in the headset (entering once; later moves place the rig directly)
+    const standAt = async (x, z, yaw) => {
+      if (!inVR) {
+        // entered facing away, so the posture plaque (placed in front of the visitor on entering) is not in the aim's way
+        await page.evaluate(([x, z, yaw]) => { window.__MU.place(x, z, yaw + Math.PI, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.source.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; }, [x, z, yaw]);
+        await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+        await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 1, null, { timeout: 30000 });
+        inVR = true; await frames(3);
+      }
+      {
+        await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [x, z, yaw]); await frames(3); }
+    };
+    // point the right controller's straight ray at a world point (x, y, z)
+    const pointAt = (x, y, z) => page.evaluate(([x, y, z]) => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+      const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c, dx = x - wx, dz = z - wz;
+      const lx = dx * c - dz * sn, lz = dx * sn + dz * c; k.yaw = Math.atan2(-lx, -lz); k.pitch = Math.atan2(y - wy, Math.hypot(dx, dz));
+    }, [x, y, z]);
+    const aim = async () => { await page.evaluate(() => window.__fx.press("selectstart")); await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 }); await frames(2); return M(); };
+    const release = async (n) => { await page.evaluate(() => window.__fx.press("selectend")); await page.waitForFunction((n) => window.__MU.xrMove().teleports === n && window.__MU.xrMove().fade === 0, n, { timeout: 20000 }); await frames(2); return page.evaluate(() => ({ s: window.__MU.state(), m: window.__MU.xrMove() })); };
+    // ends the aim by letting go of the trigger. Not a cancel: a valid aim completes its teleport, so a check after it must
+    // place the visitor itself (standAt) rather than lean on where this leaves them (the second delta review of PR #202)
+    const endAim = async () => { await page.evaluate(() => window.__fx.press("selectend")); await frames(3); };
+    const mid = (a) => [(a.ax + a.bx) / 2, (a.az + a.bz) / 2];
+    // landing just inside: 1.2 m past the opening's middle, on the far side
+    const inside = (a, fx, fz) => { const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L, s = Math.sign((fx - mx) * nx + (fz - mz) * nz); return [mx - s * nx * 1.2, mz - s * nz * 1.2]; };
+    let n = 0, jumps = 0;
+    const calls = [];
+    // the walk Carter takes (hall passage → Rotunda → Spine → Wing II → ch02, back out, → ch03, and home), each leg a
+    // teleport at the archway from well back (beyond the ordinary 8 m where the room allows)
+    const legs = [
+      ["from the entrance hall to the Rotunda", 0, 10, "rotunda-south", 2.0, "rotunda"],
+      ["across the Rotunda to the Spine", 0, -6, "rotunda-north", 2.0, "spine"],
+      ["down the Spine to the Wing II door (about 33 m)", 0, -27.5, "wing-02-bronze-age", 4.6, "02-bronze-age"],
+      ["along the corridor into ch02 Egypt", 5.2, -60, "room-ch02", 3.9, "02-bronze-age"],
+      ["back out of ch02 into the corridor", null, null, "room-ch02", 3.9, "02-bronze-age"],
+      ["into ch03 Mesopotamia", null, null, "room-ch03", 3.9, "02-bronze-age"],
+      ["back out of ch03", null, null, "room-ch03", 3.9, "02-bronze-age"],
+      ["from the corridor back to the Spine", 12, -60, "wing-02-bronze-age", 2.0, "spine"],
+      ["up the Spine back to the Rotunda (about 33 m)", null, null, "rotunda-north", 2.0, "rotunda"],
+      ["from the Rotunda back to the entrance passage", 3, -12, "rotunda-south", 2.0, "hall"]
+    ];
+    for (const [what, x, z, id, y, zoneWant] of legs) {
+      const a = A[id], [mx, mz] = mid(a);
+      if (x != null) { const yaw = Math.atan2(-(mx - x), -(mz - z)); await standAt(x, z, yaw); }
+      else { const s = await page.evaluate(() => window.__MU.state()); await standAt(s.x, s.z, Math.atan2(-(mx - s.x), -(mz - s.z))); }
+      const from = await page.evaluate(() => window.__MU.state());
+      // the door sign over a door counts too: the legs into the wing and the rooms aim at the sign (above the 4.2 m and
+      // 3.3 m openings), the rest at the opening
+      await pointAt(mx, y, mz);
+      const m = await aim();
+      const want = inside(a, from.x, from.z);
+      const far = Math.hypot(want[0] - from.x, want[1] - from.z);
+      const ok = m.valid && m.arch === id && Math.hypot(m.marker[0] - want[0], m.marker[1] - want[1]) < 0.02;
+      const r = await release(++n);
+      jumps++;
+      check(ok && Math.hypot(r.s.x - want[0], r.s.z - want[1]) < 0.05 && r.m.archJumps === jumps && r.m.fadePeak >= 0.45 && r.m.vignettePeak === 0,
+        `${what}: aiming at ${id} (${far.toFixed(1)} m) lands just inside at (${r.s.x.toFixed(2)}, ${r.s.z.toFixed(2)}), with the dip, no vignette${ok ? "" : ` [aim ${JSON.stringify({ v: m.valid, a: m.arch, mk: m.marker })}]`}`);
+    }
+    // the ordinary teleport is unchanged next to an archway: aimed at the floor in front of it, the arc lands on the floor
+    await standAt(0, -6, 0);
+    await page.evaluate(() => { window.__fx.ctrl.yaw = 0; window.__fx.ctrl.pitch = -0.5; });
+    let m = await aim();
+    check(m.arch === null && m.valid && Math.hypot(m.marker[0] - 0, m.marker[1] + 6) <= 8.01, `aimed at the floor toward the north arch: the ordinary arc (${m.marker}), no archway jump`);
+    await endAim();
+    // aimed at the floor a few metres PAST a near archway (within the ordinary 8 m), the ordinary arc applies: the marker is
+    // where the ordinary teleport's arc lands, not 1.2 m inside (the review of PR #202, Finding 1, and its probes)
+    const arcLanding = () => page.evaluate(() => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = window.__fx.ctrl, c = Math.cos(th), sn = Math.sin(th);
+      const wx = rx + k.x * c + k.z * sn, wy = ry + k.y, wz = rz - k.x * sn + k.z * c;
+      // the controller's -Z in the rig, then in the world (yaw about y, pitch up)
+      const lx = -Math.sin(k.yaw) * Math.cos(k.pitch), ly = Math.sin(k.pitch), lz = -Math.cos(k.yaw) * Math.cos(k.pitch);
+      const dx = lx * c + lz * sn, dz = -lx * sn + lz * c, V = 7, vy = ly * V, tt = (vy + Math.sqrt(vy * vy + 2 * 9.8 * wy)) / 9.8;
+      return [wx + dx * V * tt, wz + dz * V * tt];
+    });
+    const nearSide = (a, back) => { const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz); return (s) => [mx + s * (-sz / L) * back, mz + s * (sx / L) * back]; };
+    for (const [id, back, past, s0] of [["rotunda-north", 1.9, 5.6, null], ["wing-02-bronze-age", 2.5, 4.5, null], ["room-ch02", 2.0, 4.0, null]]) {
+      const a = A[id];
+      // the near side: the side the earlier walk approached from (the Rotunda, the Spine, the corridor)
+      const approach = { "rotunda-north": [0, -6], "wing-02-bronze-age": [0, -27.5], "room-ch02": [5.2, -60] }[id];
+      const [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
+      const s = Math.sign((approach[0] - mx) * nx + (approach[1] - mz) * nz);
+      const [fx, fz] = nearSide(a, back)(s), [tx, tz] = nearSide(a, past)(-s);
+      await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
+      await pointAt(tx, 0, tz);
+      m = await aim();
+      const want = await arcLanding();
+      check(m.arch === null && m.valid && Math.hypot(m.marker[0] - want[0], m.marker[1] - want[1]) < 0.05,
+        `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m from the hand): the ordinary arc lands at (${m.marker}), as the arc says (${want.map((v) => v.toFixed(3))}), no jump (${m.arch})`);
+      await endAim();
+    }
+    // the boundary is the ordinary teleport's 8 m: aimed at the floor 12 m away through the same arch from 4 m back, the
+    // straight ray is beyond the ordinary reach and the archway lands farther than the arc would, so the shortcut applies
+    {
+      const a = A["rotunda-north"], [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
+      const s = Math.sign((0 - mx) * nx + (-6 - mz) * nz), [fx, fz] = nearSide(a, 4.0)(s), [tx, tz] = nearSide(a, 8.0)(-s);
+      await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
+      await pointAt(tx, 0, tz);
+      m = await aim();
+      const hd = await page.evaluate(() => window.__MU.state()), land = Math.hypot(m.marker[0] - hd.x, m.marker[1] - hd.z);
+      check(m.arch === "rotunda-north" && m.valid && m.floorReach > 8 && m.arcLand != null && land > m.arcLand,
+        `4 m before the north arch, aimed at the floor 12 m away through it (floor ${m.floorReach} m, beyond the ordinary 8 m): the archway shortcut (${m.arch}), landing ${land.toFixed(2)} m, farther than the arc's ${m.arcLand} m`);
+      await endAim();
+    }
+    // close to an arch, a low far aim through it never lands shorter than the ordinary teleport would (the delta review of
+    // PR #202, Finding 1: 0.6 m before the north arch it had landed 1.80 m against the arc's 3.29 m; 1.0 m before the Wing II
+    // door, 2.20 m against 3.24 m)
+    for (const [id, back, past, approach] of [["rotunda-north", 0.6, 9, [0, -6]], ["wing-02-bronze-age", 1.0, 8, [0, -27.5]]]) {
+      const a = A[id], [mx, mz] = mid(a), sx = a.bx - a.ax, sz = a.bz - a.az, L = Math.hypot(sx, sz), nx = -sz / L, nz = sx / L;
+      const s = Math.sign((approach[0] - mx) * nx + (approach[1] - mz) * nz), [fx, fz] = nearSide(a, back)(s), [tx, tz] = nearSide(a, past)(-s);
+      await standAt(fx, fz, Math.atan2(-(tx - fx), -(tz - fz)));
+      await pointAt(tx, 0, tz);
+      m = await aim();
+      const hd = await page.evaluate(() => window.__MU.state()), land = Math.hypot(m.marker[0] - hd.x, m.marker[1] - hd.z);
+      check(m.valid && m.floorReach > 8 && m.arcLand != null && land >= m.arcLand - 0.01,
+        `${back} m before ${id}, aimed at the floor ${past} m past it (floor ${m.floorReach} m): lands ${land.toFixed(2)} m away, no shorter than the ordinary arc's ${m.arcLand} m (${m.arch || "ordinary arc"})`);
+      await endAim();
+    }
+    // the wall beside an archway is not the archway: standing on the Spine just past the Rotunda's north arch, pointing at the
+    // wall 3.5 m either side of the opening finds no archway, and pointing at the opening from the same spot finds the arch
+    for (const [wx, what] of [[3.5, "east of"], [-3.5, "west of"], [0, null]]) {
+      await standAt(0, -27.2, Math.atan2(-(wx - 0), -(-25.4 + 27.2)));
+      await pointAt(wx, 2.0, -25.4);
+      m = await aim();
+      if (what) check(m.arch === null, `on the Spine beside the north arch, aimed at the Rotunda wall 3.5 m ${what} the opening: no archway (${m.arch})`);
+      else check(m.arch === "rotunda-north", `on the Spine beside the north arch, aimed at the opening from the same spot: the arch (${m.arch})`);
+      await endAim();
+    }
+    // a door outside the pilot (Wing I's, across the Spine) does nothing special
+    await standAt(0, -40, Math.PI / 2);
+    await pointAt(-4, 2.0, -44);
+    m = await aim();
+    check(m.arch === null, `aimed at the Wing I door (outside the pilot): no archway jump (${m.arch})`);
+    await endAim();
+    // an archway behind a wall is not picked: from inside ch02, aiming at ch03's door through the side wall
+    const c2 = mid(A["room-ch02"]), c3 = mid(A["room-ch03"]);
+    await standAt(c2[0] + 3, c2[1] - 4, 0);
+    await pointAt(c3[0], 2.0, c3[1]);
+    m = await aim();
+    check(m.arch !== "room-ch03", `from inside ch02, ch03's door behind the wall is not picked (${m.arch})`);
+    await endAim();
+    check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+    await page.evaluate(() => window.__MU.xrExit());
+    await ctx.close();
+  }
+
+  console.log("12. the lamp lights hand over smoothly in the headset (Carter's walk item 3, the hallway walls glitch)");
+  {
+    // walk the Wing II corridor at 1.4 m/s in 2 cm steps, and at each step work out the lamp light falling on its two walls
+    // (points every 0.5 m at eye height, three.js's punctual fall-off and the wall's facing); a jump is the largest change
+    // in one step at any wall point within 6 m, over the walk's average. Before the fix a Quest 2 walk had a dozen jumps
+    // of 3-11 times the average; the fade keeps every step under 1.
+    const walk = (page, xr) => page.evaluate((xr) => {
+      const cor = window.__MU.portals().cells.find((c) => c.id === "cor:02-bronze-age"), zk = (cor.z0 + cor.z1) / 2;
+      const pts = []; for (let x = cor.x0 + 0.5; x < cor.x1 - 0.3; x += 0.5) for (const z of [cor.z0, cor.z1]) pts.push([x, 1.6, z, z < zk ? 1 : -1]);
+      const att = (d, cut, dec) => { const k = Math.min(1, Math.max(0, 1 - Math.pow(d / cut, 4))); return k * k / Math.max(Math.pow(d, dec), 0.01); };
+      const on = (pool, p) => pool.reduce((a, L) => { const dx = L[0] - p[0], dy = L[1] - p[1], dz = L[2] - p[2], d = Math.hypot(dx, dy, dz); return a + L[3] * att(d, L[4], L[5]) * Math.max(0, p[3] * dz / d); }, 0);
+      const steps = [];
+      for (let x = cor.x0 + 0.6; x < cor.x1 - 0.4; x += 0.02) {
+        if (xr) window.__MU.xrPlace(x, zk, -Math.PI / 2); else window.__MU.place(x, zk, -Math.PI / 2, 0);
+        const pool = window.__MU.lightPool(0.02 / 1.4);
+        steps.push({ x, lit: pool.filter((L) => L[3] > 0).length, wall: pts.map((p) => on(pool, p)) });
+      }
+      const run = steps.slice(75);                                // after the first 1.5 m (the lights fading in at the start)
+      let sum = 0, n = 0; run.forEach((st) => pts.forEach((p, k) => { if (Math.abs(p[0] - st.x) <= 6) { sum += st.wall[k]; n++; } }));
+      const mean = sum / n; let worst = 0, at = 0, big = 0;
+      for (let i = 1; i < run.length; i++) { let m = 0; pts.forEach((p, k) => { if (Math.abs(p[0] - run[i].x) <= 6) m = Math.max(m, Math.abs(run[i].wall[k] - run[i - 1].wall[k]) / mean); }); if (m > worst) { worst = m; at = run[i].x; } if (m > 1) big++; }
+      return { steps: run.length, mean, worst, at, big, litMin: Math.min(...run.map((s) => s.lit)), litMax: Math.max(...run.map((s) => s.lit)) };
+    }, xr);
+    const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: true });
+    const flat = await walk(page, false);
+    check(flat.litMin === 3 && flat.litMax === 3, `flat museum: the pool is as before, the 3 nearest flames lit at every step of the corridor (${flat.litMin}-${flat.litMax}; it still hands over at once: largest step ${flat.worst.toFixed(2)} of the average)`);
+    await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+    await page.waitForFunction(() => window.__MU.xr().presenting, null, { timeout: 10000 });
+    const vr = await walk(page, true);
+    check(vr.litMax <= 2 && vr.litMin >= 1, `Quest 2: at most 2 pooled lamp lights and never none along the corridor (${vr.litMin}-${vr.litMax})`);
+    check(vr.worst < 1 && vr.big === 0, `Quest 2, Wing II corridor, ${vr.steps} steps of 2 cm: the light on the walls never jumps; largest change in one step ${vr.worst.toFixed(2)} of the average at x ${vr.at.toFixed(2)} (under 1)`);
+    check(vr.mean > 0.8 * flat.mean * 2 / 3, `Quest 2: the walls' average lamp light ${vr.mean.toFixed(2)} keeps its share against the flat museum's 3 lights (${flat.mean.toFixed(2)})`);
+    await page.evaluate(() => window.__MU.xrExit());
+    await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 10000 });
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await ctx.close();
   }

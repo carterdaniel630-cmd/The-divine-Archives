@@ -4,11 +4,15 @@
 // vignette on teleport; snap turn 30°, cooldown 250 ms, with the vignette (40–60 %, onset ≤ 100 ms, clearing over
 // 300–400 ms). Smooth turn is not offered. Stick walking (Carter's "a", 2026-11-21) is opt-in only: off until the
 // visitor turns it on at the walking plaque (xr-walk.js, two confirmations), so a first session is the most comfortable
-// one (Comfort §f.25). When on, the LEFT-hand stick walks inside the Warden's envelope (Comfort §a.4, architecture §4.2:
+// one (Comfort §f.25). When on, and both controllers are held, the LEFT-hand stick walks inside the Warden's envelope (Comfort §a.4, architecture §4.2:
 // top speed 2.0 m/s, speeding up 0 → 2.0 m/s over 1.0 s; slowing at 4 m/s², the most §a.4 allows, so the visitor never
 // drifts on after letting go), in the direction the head faces, level (no roll or pitch, §a.5), stopped by walls as
 // walking is; the vignette is on for the whole glide (§b.7: "any artificial motion"; the interaction spec's 1.2 m/s
 // line is inside that). The right stick still snap-turns; teleport works as before.
+// Pointing the teleport at an archway of the pilot rooms (the opening or the door sign over it) lands the visitor just
+// inside it, however far it is (Carter's (b), 2026-12-05; xr-arches.js); the dip to dark is the same. Aimed at the floor
+// within the ordinary 8 m, the ordinary arc applies even through a near archway; aimed at the floor farther than that, the
+// archway is taken only when it lands farther than the ordinary arc would (or the arc has nowhere to land).
 //
 // Everything moves the RIG (xr.js), never the camera: the headset owns the camera's pose inside the rig.
 // One hand is enough (Comfort §d.16): either controller's trigger aims and either stick turns.
@@ -40,21 +44,27 @@ function canvasTexture(w, h, draw) {
 // canStand(x, z, fromX, fromZ): may the visitor stand at (x, z), reached from (fromX, fromZ) without passing a wall?
 // onMoved(): called after a teleport or a turn. onTap(ctrl): a short trigger press (under HOLD), with that hand's
 // target-ray space, for whatever the hand points at (the posture plaque, xr-height.js).
-export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap }) {
-  const dbg = { fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
+// onPanel(ctrl): does that hand point at a panel it can press (the posture or walking plaque, an open reading)? A press
+// that starts on one is always a press, however long the trigger is held: it never turns into a teleport arc (Carter's
+// headset walk, 2026-11-22, item 2: a natural, unhurried press on the walking plaque passed HOLD and aimed instead).
+// pickArch(origin, dir): while aiming, does the controller's straight ray point at an archway (xr-arches.js)? Returns where
+// to land, just inside it ({ x, z, id }), or null for the ordinary arc. The archway's own reach replaces RANGE. It is not
+// asked while the straight ray meets the floor within RANGE of the hand (that is an aim at the floor).
+export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap, onPanel, pickArch }) {
+  const dbg = { arch: null, floorReach: null, arcLand: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
 
   // ---- controllers: target-ray and grip spaces live in the rig, so they move with it
   const hands = [0, 1].map((i) => {
     const ctrl = renderer.xr.getController(i), grip = renderer.xr.getControllerGrip(i);
     rig.add(ctrl); rig.add(grip);
-    const h = { i, ctrl, grip, source: null, held: null, armed: true };
+    const h = { i, ctrl, grip, source: null, held: null, armed: true, onPanel: false };
     ctrl.addEventListener("connected", (e) => { h.source = e.data; dbg.controllers = hands.filter((x) => x.source).length; });
     ctrl.addEventListener("disconnected", () => { h.source = null; if (aim === h) stopAim(false); dbg.controllers = hands.filter((x) => x.source).length; });
-    ctrl.addEventListener("selectstart", () => { if (!aim && !fade) h.held = 0; });
+    ctrl.addEventListener("selectstart", () => { if (!aim && !fade) { h.held = 0; h.onPanel = !!(onPanel && onPanel(h.ctrl)); if (h.onPanel) dbg.panelPresses++; } });
     ctrl.addEventListener("selectend", () => {
       if (aim === h) stopAim(true);
       else if (h.held != null) { dbg.taps++; if (onTap) onTap(h.ctrl); }
-      h.held = null;
+      h.held = null; h.onPanel = false;
     });
     return h;
   });
@@ -113,8 +123,9 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
   function stopAim(release) {
     const h = aim; aim = null; arc.visible = false; marker.visible = false; dbg.aiming = false;
     if (!h) return;
-    if (release && valid) { fade = { t: 0, moved: false, to: target.clone() }; vx = vz = 0; }
+    if (release && valid) { fade = { t: 0, moved: false, to: target.clone(), arch: dbg.arch }; vx = vz = 0; }
     else if (release) dbg.cancelled++;   // an invalid release cancels silently
+    dbg.arch = null;
   }
 
   function headPos() { camera.getWorldPosition(head); return head; }
@@ -125,11 +136,28 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     h.ctrl.getWorldPosition(p0);
     h.ctrl.getWorldDirection(dir).negate();      // the target ray points down the controller's -Z
     // where a stone thrown along the ray would land on the floor, then held to RANGE
+    // pointing at an archway (Carter's (b), 2026-12-05): land just inside it, however far; otherwise the ordinary arc.
+    // The archway is only for aiming beyond the ordinary teleport: a straight ray that meets the floor within RANGE of the
+    // hand is aimed at the floor, so it keeps the ordinary arc even when it crosses a near archway's opening on the way
+    // down (the review of PR #202, Finding 1: aiming a few metres past a near arch had always landed 1.2 m inside)
+    const floorReach = dir.y < -1e-6 ? (p0.y - floorY) / -dir.y * Math.hypot(dir.x, dir.z) : Infinity;
+    dbg.floorReach = Number.isFinite(floorReach) ? +floorReach.toFixed(2) : null;
+    // the ordinary arc's landing, always worked out first
     const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
     target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
-    const hp = headPos(), dx = target.x - hp.x, dz = target.z - hp.z, d = Math.hypot(dx, dz);
-    if (d > MOVE.RANGE) target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE);
+    const hp = headPos(), dx = target.x - hp.x, dz = target.z - hp.z;
+    let d = Math.hypot(dx, dz);
+    if (d > MOVE.RANGE) { target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE); d = MOVE.RANGE; }
     valid = !!canStand(target.x, target.z, hp.x, hp.z);
+    dbg.arcLand = valid ? +d.toFixed(2) : null;
+    // A floor aim beyond RANGE through an archway is still an aim at the floor: the archway is taken only when it carries
+    // the visitor farther than the ordinary arc would, or the arc has nowhere to land (the delta review of PR #202, Finding 1:
+    // standing within ~2 m of an arch, a low far aim through it had landed 1–1.5 m short of the arc). Aimed level or upward
+    // (at the opening or the door sign), the archway always applies.
+    let ar = pickArch && !(floorReach <= MOVE.RANGE) ? pickArch(p0, dir) : null;
+    if (ar && Number.isFinite(floorReach) && valid && Math.hypot(ar.x - hp.x, ar.z - hp.z) <= d) ar = null;
+    dbg.arch = ar ? ar.id : null;
+    if (ar) { target.set(ar.x, floorY, ar.z); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = true; }
     ctl.copy(p0).addScaledVector(dir, Math.max(0.3, p0.distanceTo(target) * 0.5));
     bez.v0.copy(p0); bez.v1.copy(ctl); bez.v2.copy(target);
     const a = arcGeo.attributes.position;
@@ -159,7 +187,11 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     return gp.axes.length >= 4 ? [gp.axes[2] || 0, gp.axes[3] || 0] : [gp.axes[0] || 0, gp.axes[1] || 0];
   }
   // the hand that walks: the left one, and only while stick walking is on (one controller alone keeps turning with it)
-  function walkHand() { return walkOn ? hands.find((h) => h.source && h.source.handedness === "left") || null : null; }
+  // the left stick walks only while another controller is also held: a lone controller, left or right, keeps its stick
+  // for snap turn (Comfort §d.16, one hand is enough)
+  function leftHand() { return hands.find((h) => h.source && h.source.handedness === "left") || null; }
+  function canWalk() { const l = leftHand(); return !!l && hands.some((h) => h !== l && h.source); }
+  function walkHand() { return walkOn && canWalk() ? leftHand() : null; }
 
   // one frame of stick walking: ease the velocity toward where the stick points, then move the rig unless a wall says no
   function glide(dt, h) {
@@ -206,7 +238,7 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
       else if (!fade.moved && fade.t >= MOVE.FADE_OUT) {
         const hp = headPos();
         rig.position.x += fade.to.x - hp.x; rig.position.z += fade.to.z - hp.z; rig.updateMatrixWorld(true);
-        fade.moved = true; dbg.teleports++;
+        fade.moved = true; dbg.teleports++; if (fade.arch) dbg.archJumps++;
         if (onMoved) onMoved();
       }
       const o = fade.t < MOVE.FADE_OUT ? fade.t / MOVE.FADE_OUT : Math.max(0, 1 - (fade.t - MOVE.FADE_OUT) / MOVE.FADE_IN);
@@ -216,8 +248,8 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     const wh = walkHand();
     for (const h of hands) {
       if (!h.source) continue;
-      if (h === wh) { if (h.held != null && !aim && !fade) { h.held += dt; if (h.held >= MOVE.HOLD) aim = h; } continue; }   // its stick walks
-      if (h.held != null && !aim && !fade) { h.held += dt; if (h.held >= MOVE.HOLD) aim = h; }
+      if (h === wh) { if (h.held != null && !h.onPanel && !aim && !fade) { h.held += dt; if (h.held >= MOVE.HOLD) aim = h; } continue; }   // its stick walks
+      if (h.held != null && !h.onPanel && !aim && !fade) { h.held += dt; if (h.held >= MOVE.HOLD) aim = h; }
       const x = stickX(h.source);
       if (!h.armed && Math.abs(x) < MOVE.STICK_OFF) h.armed = true;
       if (h.armed && Math.abs(x) > MOVE.STICK_ON && cool === 0 && !fade) { h.armed = false; snap(Math.sign(x)); }
@@ -238,5 +270,5 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
   // stick walking on or off (xr-walk.js decides, after the visitor's confirmations)
   function setWalk(on) { walkOn = !!on; dbg.walk = walkOn; if (!walkOn) { vx = vz = 0; dbg.speed = 0; } }
 
-  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return hands.some((h) => h.source && h.source.handedness === "left"); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
+  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
 }

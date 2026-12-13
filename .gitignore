@@ -6,3 +6,13 @@ link-report.md
 # graphify knowledge graph: built by .github/workflows/graphify.yml onto branch `graph`, pulled at session start
 graphify-out/
 graphify-out.tmp/
+
+# secrets and local agent config (IP fix, Carter's order 2026-11-25)
+.env
+.env.*
+*.pem
+*.key
+*credentials*
+*secret*
+settings.local.json
+.claude/settings.local.json
