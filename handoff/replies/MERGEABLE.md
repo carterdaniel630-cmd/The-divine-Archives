@@ -222,7 +222,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   Reply `replies/vr/2026-12-13-1050-stack-213-on-212.md`.) **2026-12-13 ~11:30 UTC, VR loop ..WzTpYKJk (did not stack, wrote none
   of it): stack delta check PASS, 0 findings**; local checks re-run pass (ground-check crashed once headless, clean on re-run);
   **GitHub 9/9 green incl. Lighthouse on `de99c586`**; review-log `5a267b18`; reply `replies/vr/2026-12-13-1130-delta-213-stack.md`.
-  **Only missing: Carter's answer to audit item 3.** Then fast-forward `5c9b58a4` → `de99c586` right after #212. Earlier `8108518f`
+  ~~Only missing: Carter's answer to audit item 3.~~ **Carter answered "a" 2026-12-13 ~13:30 UTC** (`decisions-2026-12-13-carter-a-audit-item-3.md`); PR note already corrected, `CLR 0.015` in the head. **MERGEABLE NOW, VR per item (Carter's "b" for #213 + audit list "a"): fast-forward `5c9b58a4` → `de99c586` right after #212** (build loop or live session, never the VR loop). Earlier `8108518f`
   (**2026-12-13 ~07:00 UTC, VR loop (scheduled; wrote none of #213, did not re-sync): re-sync onto `main` `f7f0197d` delta check
   PASS, 0 findings** — diff is the reviewed `6ca3b349` diff plus cache numbers (`app.js?v=74`, `fauna.js?v=14`) and the audit's
   `CLR 0.015` fix in `tools/fish-check.js`; local checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
