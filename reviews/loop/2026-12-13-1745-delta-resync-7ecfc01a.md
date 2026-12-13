@@ -1,4 +1,6 @@
-# VR loop — 2026-12-13 ~17:45 UTC: delta check of the 7ecfc01a re-sync (#212 ff73219b, #213 41fef70d, #210 d2992f75): PASS, 0 findings
+# VR loop — 2026-12-13 ~17:25 UTC: delta check of the 7ecfc01a re-sync (#212 ff73219b, #213 41fef70d, #210 d2992f75): PASS, 0 findings
+
+(File name stamp 1745 was an estimate; the run wrote back at ~17:25 UTC.)
 
 Scheduled run (..WzTobjf8, fired at 17:08 by the previous run's chaining; Carter's standing yes
 `decisions-2026-12-13-carter-a-vr-chain-standing.md`). Took VR-LOCK at 17:09. This run did not re-sync and wrote none of
@@ -37,7 +39,7 @@ read 60 MB, so the re-sync cannot cause it; it is the known heap creep / measure
 
 ## GitHub
 On all three heads: guard, checks, links, verify, test, runtime (both events), Framework, Link guard **green**. **Lighthouse
-(mobile performance)** started 17:04:33 UTC on each and was **still in progress** at write-back (~17:45). Not waited for (lock
+(mobile performance)** started 17:04:33 UTC on each and was **still in progress** at write-back (~17:25, about 20 minutes in). Not waited for (lock
 not held while waiting). The next run, or the build loop before merging, confirms it green.
 
 ## Verdict
