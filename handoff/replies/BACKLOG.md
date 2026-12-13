@@ -48,7 +48,7 @@ search only" lines in 146 source logs) and kind C (113 of 193 logs over 20% Wiki
 | ID | What | Sources | State | Gate / owner | Notes |
 |---|---|---|---|---|---|
 | B003 | Audit fix 1: Wikipedia lines still in `sources/` logs (e.g. ch02 log l.15, l.22; ch18 Julian entry) | weekly audit 11-28 "Still open" 1; decisions-11-28 2a | orphaned | loop; independent review 0 findings, green incl. Lighthouse, merge by class (b) | Ties to kind C (B046). Scope: the named lines, not a full log rewrite. |
-| B004 | Audit fix 2: "Zeus, from a scan of the Artemision bronze" → scan of a cast | same, 2 | orphaned | loop; by class (b) | Still on main: `tools/build-museum.js` l.211 |
+| B004 | Audit fix 2: "Zeus, from a scan of the Artemision bronze" → scan of a cast | same, 2 | **done on main** (found 2026-12-13 by the 21:41 run: `tools/build-museum.js` l.211 reads "from a scan of a plaster cast of the Artemision bronze") | loop; by class (b) | Still on main: `tools/build-museum.js` l.211 |
 | B005 | Audit fix 3: ch39 Strube entry credits him with more than he says | same, 3 | orphaned | loop; by class (b), per item if the review sends it to Carter | From the #167 audit disagreement |
 | B006 | Audit fix 4: ch33 source log l.29, Temple's date (1976; Skeptical Inquirer 1996 p.39) | same, 4 | orphaned | loop; by class (b) | From #180 |
 | B007 | Audit fix 5: `walkHand()` reads the left hand only, so a right-hand-only visitor loses snap turn | same, 5 | orphaned | loop or VR loop; by class (b) | `docs/museum/xr-move.js` ~l.162 |
