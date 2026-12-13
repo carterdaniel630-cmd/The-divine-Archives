@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2042,
+ "count": 2044,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -11632,6 +11632,15 @@
    "from": "sources/museum-fauna-pilot.md"
   },
   {
+   "id": "source:larc-cardozo-yu-edu/382cebb139",
+   "type": "source",
+   "label": "https://larc.cardozo.yu.edu/cgi/viewcontent.cgi?params=%2Fcontext%2Fclr%2Farticle%2F2191%2F&path_info=45CardozoLRev649.pdf",
+   "links": [
+    "chapter:ch39"
+   ],
+   "from": "sources/ch39-satanism.md"
+  },
+  {
    "id": "source:larryhurtado-wordpress-com/c1ab9874b9",
    "type": "source",
    "label": "https://larryhurtado.wordpress.com/2019/10/06/1-enoch-an-update-on-manuscripts-and-cautionary-notes-on-usage/",
@@ -14120,6 +14129,15 @@
     "chapter:ch68"
    ],
    "from": "sources/ch68-nubia-kush.md"
+  },
+  {
+   "id": "source:pes-hds-harvard-edu/a08611c2aa",
+   "type": "source",
+   "label": "https://pes.hds.harvard.edu/publications/hail-resistance-spiritual-resistance-christian-hegemony-within-satanic-temple",
+   "links": [
+    "chapter:ch39"
+   ],
+   "from": "sources/ch39-satanism.md"
   },
   {
    "id": "source:pewresearch-org/0fdaf4d304",
