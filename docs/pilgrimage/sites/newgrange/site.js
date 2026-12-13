@@ -30,6 +30,7 @@ const REF = {
   nmi: "S. Weadick, &ldquo;The Winter solstice at Newgrange&rdquo;, National Museum of Ireland (museum.ie)",
   whe: "WorldHistory.org, &ldquo;Newgrange&rdquo;",
   times: "&ldquo;Shedding light on winter solstice at Newgrange&rdquo;, <em>The Irish Times</em> (19 December 2013)",
+  ngd: "newgrange.com, &ldquo;Newgrange Description&rdquo; (based on Claire O&rsquo;Kelly&rsquo;s <em>Illustrated Guide to Newgrange</em>)",
   ray: "T. P. Ray, &ldquo;The winter solstice phenomenon at Newgrange, Ireland: accident or design?&rdquo;, <em>Nature</em> 337 (1989), 343&ndash;345 (read as reproduced at newgrange.com)",
   kch: "knowth.com, &ldquo;Newgrange: the chamber&rdquo;",
   kex: "A. Marshall, knowth.com, on the excavation and reconstruction of Newgrange",
@@ -113,8 +114,8 @@ const info = [
     html: "<p>This portal returns you to the museum, to the room of the Neolithic.</p>", links: [{ href: EXIT_HREF, label: "Back to the museum" }] },
   // ---- I: before the mound
   { id: "mound", section: "s1", pos: [-6, 1.8, 74], cat: "I · Before the mound", title: "The mound",
-    html: "<p>The mound is about 80 metres across (published figures run from about 76 to 80 metres) and about 12 metres high, and covers some 4,500 square metres. It is built of stones and earth heaped over the passage and chamber. Radiocarbon dates put its building about 3200 BCE.</p><p>The front of the mound, with its white wall, is a modern reconstruction. Michael J. O&rsquo;Kelly excavated here from 1962 to 1975 for the Office of Public Works, and the front was rebuilt after his work.</p>",
-    flags: [APPROX], links: [L.ch42], sources: REF.whi + "; " + REF.whe + "; " + REF.nmi + "." },
+    html: "<p>The mound is about 79 to 85 metres across (it is oval; a lower published figure is 76 metres) and about 12 metres high, and covers some 4,500 square metres. It is built of stones and earth heaped over the passage and chamber. Radiocarbon dates put its building about 3200 BCE.</p><p>The front of the mound, with its white wall, is a modern reconstruction. Michael J. O&rsquo;Kelly excavated here from 1962 to 1975 for the Office of Public Works, and the front was rebuilt after his work.</p>",
+    flags: [APPROX], links: [L.ch42], sources: REF.whi + "; " + REF.ngd + "; " + REF.whe + "; " + REF.nmi + "." },
   { id: "kerb", section: "s1", pos: [-3.4, 1.7, 43.4], cat: "I · Before the mound", title: "The kerb and the Entrance Stone",
     html: "<p>Round the foot of the mound runs a kerb of 97 long stones laid end to end; none weighs under a tonne. Many are carved. The finest is the one lying across the entrance, <strong>Kerbstone 1</strong> or the Entrance Stone, about 3 metres long and 1.2 metres high, covered with spirals, lozenges and wavy lines. Its partner in quality, Kerbstone 52, lies on the far side of the mound, opposite the entrance.</p><p>Visitors today go over the Entrance Stone by modern steps. The model leaves out the kerbstone beside it instead, so you can walk round.</p>",
     flags: [RENDER, { t: "Model convenience, not the real site", soft: true }], links: [L.ch42], sources: REF.whi + "; " + REF.whe + "; " + REF.kch + "." },
