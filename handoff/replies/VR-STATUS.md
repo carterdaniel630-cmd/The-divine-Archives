@@ -1,20 +1,21 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~11:30 UTC. This run (scheduled, ..WzTpYKJk; did not stack, wrote none of #212/#213): **delta check of the #213
-stack `de99c586`: PASS, 0 findings.** Diff = #212's + #213's reviewed changes + cache 75/15, nothing else. Local checks pass (build no
-diff, verify 19/19, tests 51/51, review-checks 9/0/0, fish-check 68 ok, xr-entry 201 ok, ground-check 58 ok after one headless crash,
-baseline 0 errors 39/84/65, heap 81 MB). **GitHub 9/9 green incl. Lighthouse.** Filed on review-log `5a267b18`. Reply
-`vr/2026-12-13-1130-delta-213-stack.md`. `main` is still `f7f0197d`. VR-LOCK released. Chaining (Next 2, the #210 re-sync, needs no Carter approval to build).
+**As of:** 2026-12-13 ~14:30 UTC. This run (scheduled, ..WzTopbpE; stale 11:20Z lock overwritten): **#210 re-synced onto `main`
+`f7f0197d` → `f5cde6ab`** (cache numbers only: app 76, world 13, fauna 16, above #212/#213; reviewed diff byte-identical). Local
+checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 201 ok, baseline 0 errors 38/82/64,
+ground-check 390 and 360 px all pass; 960 px every pilot room ok, then headless out-of-memory, **and the same 960 px run on `main`
+crashes too**). **GitHub 8/8 green incl. Lighthouse.** Reply `vr/2026-12-13-1430-resync-210.md`. Meanwhile `main` moved to
+`70000ded` (#211, ch39 text, no museum file) and Carter answered audit item 3 "a" (#213 mergeable after #212). VR-LOCK released. Chaining (Next 2).
 
 ## Done
 - **#217 + #214 LIVE** on `main` `f7f0197d` (deploy 330, 2026-12-13 ~04:15 UTC). Carter: in the headset, run and stop the sky from the plaque.
 - **#213** `loop/vr-fish-under-water` **`de99c586`** (stacked on #212 `5c9b58a4`, on `main` `f7f0197d`): fish stay in the water.
   Stack 12-13 ~10:50 (..WzToisnV); **delta check 12-13 ~11:30 (..WzTpYKJk) PASS 0; GitHub 9/9 green incl. Lighthouse.**
-  Waits only on Carter's answer to audit item 3 (the check fix inside it). Carter's yes on file ("b"). Goes live right after #212.
+  **Carter's "a" to audit item 3 given 12-13 (`475a954e`): mergeable right after #212.** Needs a re-sync onto `main` `70000ded` (build loop).
 - **#212** `loop/vr-fauna-winding` **`5c9b58a4`** (on `main` `f7f0197d`): animals no longer see-through. **MERGEABLE NOW**:
   delta check 12-13 ~07:20 (..WzTkH5, did not re-sync) PASS 0; local checks pass; GitHub 8/8 green; Carter's "a" on file.
   The build loop (or a live session) fast-forwards `main` → `5c9b58a4`.
-- **#210** `loop/vr-floors-egypt` **`f1866483`** (on `main` `bc31f114`): floors match Egypt. ch03 marsh on its reed beds
+- **#210** `loop/vr-floors-egypt` **`f5cde6ab`** (re-synced 12-13 ~13:30 onto `main` `f7f0197d`; was `f1866483` on `bc31f114`): floors match Egypt. ch03 marsh on its reed beds
   (34 % water, was 82 %), the Spine at your feet (30 %), the entrance hall at your feet with a stone rim and the pool in the middle
   (30 %, was 89 %); ch34's pool untouched. **Independent review 12-12 (..TnPBL8): would pass, 0 findings**; GitHub 8/8 green incl.
   Lighthouse. Note: 1 headless out-of-memory crash in 3 ground-check runs on #210, 0 in 1 on `main`; suggested order #217 first,
@@ -28,10 +29,13 @@ baseline 0 errors 39/84/65, heap 81 MB). **GitHub 9/9 green incl. Lighthouse.** 
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale.
 
 ## Next (in order)
-1. (#212: MERGEABLE NOW `5c9b58a4`; #213 `de99c586` right after it once Carter answers audit item 3. The build loop or a live
-   session fast-forwards them. Not the VR loop.)
-2. **Re-sync #210 onto `main` `f7f0197d`** (#217 is live; Carter's "a" says #210 follows it), full checks incl. ground-check and
-   baseline, delta check by a run that did not re-sync. If #212/#213 land first, re-sync onto them instead (or stack #210 on `de99c586`, taking cache numbers highest + 1).
+1. (#212 then #213: both have Carter's yes and are mergeable; `main` moved to `70000ded`, so the build loop re-syncs and
+   fast-forwards them. Not the VR loop.)
+2. **Stack #210 behind #213:** merge #213's current head (after the build loop's re-sync onto `70000ded`, or `de99c586` plus
+   `main` `70000ded` if that has not happened) into `loop/vr-floors-egypt` (`f5cde6ab`). Cache numbers: keep the highest (#210's
+   76/13/16 are already above #213's). Check the stacking merge adds only reviewed diffs; full checks incl. ground-check (run widths
+   one at a time), fish-check and baseline; GitHub green. Then **a delta check by a run that did neither re-sync nor stack**.
+   If #212/#213 are already live, re-sync onto `main` instead.
    Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
 3. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
@@ -42,7 +46,7 @@ baseline 0 errors 39/84/65, heap 81 MB). **GitHub 9/9 green incl. Lighthouse.** 
    and why in the reply. A holy site's new VR page is NEEDS CARTER at review.
 6. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish; build on #213 once
    merged. Check the bunni's size in ch03 after #210 (deepest 0.27 m).
-7. The JS heap after forced GC creeps about 10 MB a lap (52 → 64 → 72 MB): find what is retained. Also the wing title and
+7. Headless 960 px ground-check runs out of memory on `main` too (12-13, after #217's fix): part of this item. The JS heap after forced GC creeps about 10 MB a lap (52 → 64 → 72 MB): find what is retained. Also the wing title and
    plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
 8. Ground culling bounds for plant scatters (`world.js` ~781) and creatures; re-measure (the Spine is over the Quest 2 lines).
 9. Cut the Spine's ground into ~10 m pieces; re-measure.
@@ -73,10 +77,9 @@ reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave
 apart → D-B.
 
 ## Needs Carter
-- **Audit item 3 (the fix list, incl. #213's stricter fish check and corrected PR note):** (a) approve as a list, merge by
-  class (recommended); (b) one by one. **This is the only thing #213 (fish stay in the water) still waits on**: every check is green.
+- **Audit item 3:** answered "a" 12-13. #213 goes live right after #212 (build loop).
 - **#212:** your "a" is on file and every check is now met: ready to go live (the build loop merges it; nothing needed from you).
-- **#210:** "a" on file (after #217, now live); re-sync next.
+- **#210:** "a" on file; re-synced onto #217 (`f5cde6ab`), lines up behind #212/#213 next. Nothing needed from you.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
