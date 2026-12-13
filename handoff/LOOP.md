@@ -21,8 +21,10 @@ with no memory of the last one: the repo is the memory.
    A later run picks the waiting item back up once its condition is met.
 4. **Read the queue, newest first:**
    - `handoff/manifest-v2.md` and any Items added since `handoff/replies/STATUS.md` was last written;
-   - Carter's rulings: every `handoff/decisions-*.md`, and especially any committed after STATUS was last written.
-     Fold their actions into STATUS → Next so the ruling is never lost when STATUS is overwritten;
+   - Carter's rulings: the `handoff/decisions-*.md` files committed after STATUS was last written
+     (`git log --since="<STATUS's last commit time>" --name-only -- 'handoff/decisions-*'`). Older ones are already
+     folded into STATUS; open one only when STATUS points to it. Fold the new ones' actions into STATUS → Next so the
+     ruling is never lost when STATUS is overwritten;
    - `STATUS.md` → Next;
    - `handoff/claude-ready-line.md` order.
    Newest Carter ruling wins. Pickup order every time: finish anything in progress → audit → fold → rebuild better.
@@ -81,6 +83,30 @@ verify before going live … polish passes as well."
 - **Carter verifies before live:** merges stay per item; ask them as one batch list in one notification, with a screenshot or
   preview link for anything visual.
 - Holding the lock while building a batch is fine; still never while waiting.
+
+## Lean handoff files (Carter 2026-12-13, live: "optimize" → the build loop)
+Every run starts by reading STATUS, MERGEABLE and CURRENT, so their size is paid on every run. On 2026-12-13 they were
+460 KB, 220 KB and 88 KB: too big to read in one go, so runs spent their first steps paging through history.
+- **Caps:** STATUS about 25 KB, MERGEABLE about 20 KB, CURRENT about 15 KB.
+- **What stays:** STATUS keeps the "As of" line (this run only), In progress (open items only), Next (the newest "Now"
+  entry plus any older entry that still has an open item, rewritten into it), Parked, Needs Carter (open only, plus the
+  last 10 answered). MERGEABLE keeps open and waiting items plus the last 10 merged. CURRENT keeps the latest 3 entries.
+- **What moves:** everything else moves word for word, newest first, to `handoff/archive/<FILE>-to-YYYY-MM-DD.md`
+  (for example `handoff/archive/STATUS-to-2026-12-13.md`), with a one-line pointer to it at the foot of the file. That
+  is a move, not a deletion: nothing is dropped, and git history keeps every version.
+- **"As of" lines:** the newest run's line only, not a chain of "Earlier:" lines. The dated reply is the history.
+- **When:** the first run that writes STATUS after this section was added does the one-time trim, as its first write-back
+  item, checking by script that every line removed is in the archive file. After that, every write-back keeps the caps.
+- **Claims:** a run that finds a `handoff/loop/CLAIM-*.md` over 3 hours old moves it to `handoff/loop/_to_delete/`
+  and notes it in its reply.
+
+## Fewer refused steps (inferred from 2026-12-13 runs, B001)
+The session's safety check refuses some steps. Inferred from the refusals so far (not documented by the check
+itself), long mixed commands get refused more often. To lower the odds:
+- run commits and pushes as their own short commands, not chained after edits, builds or file links;
+- don't link `node_modules` into a worktree: the checkout has none, and the tools run without it (checked 2026-12-13);
+- when a step is refused, never retry it another way. Save the work as a diff in `handoff/previews/<item>/`, say so in
+  STATUS, and go on to the next item.
 
 ## Graph refresh — every run, every commit (Carter 2026-10-17)
 
