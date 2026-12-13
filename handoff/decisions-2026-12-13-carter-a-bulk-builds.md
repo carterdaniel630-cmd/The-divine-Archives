@@ -33,3 +33,10 @@ build we need to get it done. polish passes as well"
 CLAUDE.md "Pacing" says "one chapter (or one clearly bounded piece of work) per task". Read together with this ruling: each item
 is still one chapter or one bounded piece on its own branch and PR; a run now does several. Asked whether to update CLAUDE.md's
 wording to match.
+
+## 3. Carter, ~17:35 UTC: "a" (to both follow-ups)
+Asked: "1. Scheduled tasks: a) update both tasks' instructions to work in batches (recommended) · b) leave them. 2. Project
+rules: a) update CLAUDE.md's pacing line (recommended) · b) keep it." Carter: **"a"**, read as a to both.
+- Done: both scheduled tasks' prompts now say "batch under LOOP.md Bulk mode" (VR loop and build loop, ~17:31 UTC).
+- Done: PR #221 `loop/claude-md-bulk-pacing` (CLAUDE.md pacing line, docs only). Merges on Carter's per-item yes after an
+  independent review (rules file, so per item).
