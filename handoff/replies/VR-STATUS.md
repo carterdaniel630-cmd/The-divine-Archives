@@ -1,11 +1,11 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~14:30 UTC. This run (scheduled, ..WzTopbpE; stale 11:20Z lock overwritten): **#210 re-synced onto `main`
-`f7f0197d` → `f5cde6ab`** (cache numbers only: app 76, world 13, fauna 16, above #212/#213; reviewed diff byte-identical). Local
-checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry 201 ok, baseline 0 errors 38/82/64,
-ground-check 390 and 360 px all pass; 960 px every pilot room ok, then headless out-of-memory, **and the same 960 px run on `main`
-crashes too**). **GitHub 8/8 green incl. Lighthouse.** Reply `vr/2026-12-13-1430-resync-210.md`. Meanwhile `main` moved to
-`70000ded` (#211, ch39 text, no museum file) and Carter answered audit item 3 "a" (#213 mergeable after #212). VR-LOCK released. Chaining (Next 2).
+**As of:** 2026-12-13 ~16:50 UTC. This run (scheduled; the 14:16Z VR-LOCK of ..WzTn7mPP was stale and overwritten: that run
+stacked #210 and pushed `d30218fb`, then stopped before checks or write-back): **delta check of the #210 stack `d30218fb`: PASS,
+0 findings.** Rebuilt the stack independently from the reviewed heads: tree byte-identical. Local checks pass (build no diff,
+verify 19/19, tests 51/51, review-checks 9/0/0, xr-entry 201 ok, ground-check 109 ok at 960/390/360 with no crash, fish-check 68 ok,
+baseline 0 errors 38/82/64). **GitHub 7/7 green incl. Lighthouse.** Filed on `review-log`. Reply `vr/2026-12-13-1650-delta-210-stack.md`.
+Meanwhile `main` moved to `fd2b66a4` (#218, a Pilgrimage file; no museum file). VR-LOCK released. Chaining (Next 1).
 
 ## Done
 - **#217 + #214 LIVE** on `main` `f7f0197d` (deploy 330, 2026-12-13 ~04:15 UTC). Carter: in the headset, run and stop the sky from the plaque.
@@ -15,7 +15,7 @@ crashes too**). **GitHub 8/8 green incl. Lighthouse.** Reply `vr/2026-12-13-1430
 - **#212** `loop/vr-fauna-winding` **`5c9b58a4`** (on `main` `f7f0197d`): animals no longer see-through. **MERGEABLE NOW**:
   delta check 12-13 ~07:20 (..WzTkH5, did not re-sync) PASS 0; local checks pass; GitHub 8/8 green; Carter's "a" on file.
   The build loop (or a live session) fast-forwards `main` → `5c9b58a4`.
-- **#210** `loop/vr-floors-egypt` **`f5cde6ab`** (re-synced 12-13 ~13:30 onto `main` `f7f0197d`; was `f1866483` on `bc31f114`): floors match Egypt. ch03 marsh on its reed beds
+- **#210** `loop/vr-floors-egypt` **`d30218fb`** (stacked behind #213 12-13 ~14:20 on `main` `70000ded`; **stack delta check 12-13 ~16:50 PASS 0, GitHub 7/7 green**; was `f5cde6ab`, `f1866483`): floors match Egypt. ch03 marsh on its reed beds
   (34 % water, was 82 %), the Spine at your feet (30 %), the entrance hall at your feet with a stone rim and the pool in the middle
   (30 %, was 89 %); ch34's pool untouched. **Independent review 12-12 (..TnPBL8): would pass, 0 findings**; GitHub 8/8 green incl.
   Lighthouse. Note: 1 headless out-of-memory crash in 3 ground-check runs on #210, 0 in 1 on `main`; suggested order #217 first,
@@ -29,13 +29,13 @@ crashes too**). **GitHub 8/8 green incl. Lighthouse.** Reply `vr/2026-12-13-1430
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale.
 
 ## Next (in order)
-1. (#212 then #213: both have Carter's yes and are mergeable; `main` moved to `70000ded`, so the build loop re-syncs and
-   fast-forwards them. Not the VR loop.)
-2. **Stack #210 behind #213:** merge #213's current head (after the build loop's re-sync onto `70000ded`, or `de99c586` plus
-   `main` `70000ded` if that has not happened) into `loop/vr-floors-egypt` (`f5cde6ab`). Cache numbers: keep the highest (#210's
-   76/13/16 are already above #213's). Check the stacking merge adds only reviewed diffs; full checks incl. ground-check (run widths
-   one at a time), fish-check and baseline; GitHub green. Then **a delta check by a run that did neither re-sync nor stack**.
-   If #212/#213 are already live, re-sync onto `main` instead.
+1. **Re-sync the chain onto `main` `fd2b66a4`** (#218 changed only `docs/pilgrimage/sites/library-of-alexandria/site.js`): merge
+   `fd2b66a4` into #212 `5c9b58a4`; merge that into #213 `de99c586`; merge that into #210 `d30218fb`. Expect clean merges (no
+   shared file). Rebuild (no diff expected), full local checks on the #210 head (browser checks one at a time), GitHub green.
+   Any loop may do it (build loop or VR loop); whoever re-syncs does **not** do step 2. If the build loop has already merged
+   #212/#213, re-sync #210 onto the new `main` instead.
+2. **Delta check of that re-sync** by a run that did not re-sync (the change over `d30218fb` etc. must be `fd2b66a4`'s only).
+   Then #212 → #213 → #210 are mergeable back to back (Carter's yes for each on file; build loop or live session fast-forwards).
    Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
 3. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
@@ -79,7 +79,7 @@ apart → D-B.
 ## Needs Carter
 - **Audit item 3:** answered "a" 12-13. #213 goes live right after #212 (build loop).
 - **#212:** your "a" is on file and every check is now met: ready to go live (the build loop merges it; nothing needed from you).
-- **#210:** "a" on file; re-synced onto #217 (`f5cde6ab`), lines up behind #212/#213 next. Nothing needed from you.
+- **#210:** "a" on file; stacked behind #213 (`d30218fb`) and checked (0 findings, all green). One routine re-sync onto today's `main`, then it goes live right after #212 and #213. Nothing needed from you.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
