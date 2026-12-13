@@ -178,6 +178,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 > **Note 2026-11-01 ~14:20 UTC (session ..pNYSq7BmWdg5BE1NX):** Lighthouse on stacked head `5299aaa` FAILED once (The Reliquary 86 → 80; whole run slow, base chapters down 10–25 too). The stack's diff cannot reach Reliquary. A local headless measurement (4× CPU, 5 runs) shows PR ≤ base on blocking time and 0 layout shift for Reliquary and Ziggurat (PR #100 comment 6559155123). Failed job re-run once (run 41313185763). **Do not merge #100/#96/#101 until that re-run is green.** If it fails again on a page the diff cannot reach, put it to Carter rather than re-running again.
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #211 ch39 dates** (Satanic Temple 2012 cited to Colin + Koberg; Baphomet first printed 1854) `loop/d5-ch39-dates`
+  `70000ded` (on `main` `f7f0197d`). **Per item**: Carter's ch39 re-clear (`decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`) and his "b" (`decisions-2026-12-13-carter-b-211-merge-recommended.md`). Independent review PASS 0 by ..WzTooPeT (`replies/2026-12-13-run-1338-pr211-independent-review.md`, `review-log` `ef823c5b`); local checks pass. **Missing: Lighthouse** (running at 13:50 UTC; 9/10 other checks green).
 - **PR #217 VR — free each jointed creature's bone texture when its ground is dropped** `loop/vr-free-creature-bones`
   `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
   calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
