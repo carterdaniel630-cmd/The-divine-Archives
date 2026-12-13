@@ -23,5 +23,34 @@ The Wikipedia entries above were removed from the page's Sources list by the 202
 - Flag 108, Temple of Set — Britannica, "Satanism" (1975, Aquino) and "Church of Satan" (Aquino's defection); Encyclopedia.com "Temple of Set" (Gale): Aquino, *The Book of Coming Forth by Night* as the temple's account, "Left-Hand Path". **Gap:** "Xeper" appears in neither entry's text.
 - Flag 109, Baphomet / Black Mass — Julian Strube, *Correspondences* 4 (2016) 37–79 (Lévi's image; first issued 1854, frontispiece of the 1855–56 *Dogme et rituel*; Templar idol story older than Lévi). Britannica "Satanism" (*Là-Bas* and the black mass). **Wording note:** the chapter's "1856 drawing" is the frontispiece date; Strube shows first issue in 1854. Strube does not mention *solve et coagula* — not checked here.
 - Church of Satan independent source — Britannica, "Church of Satan" (30 April 1966, Walpurgisnacht; *Satanic Bible* 1969; Satan as symbol; Barton after 1997). Peter Gilmore and the Sigil of Baphomet are not in it.
-- The Satanic Temple — own tenets page (adherent source); NPR/KPBS 17 Aug 2018 (Baphomet statue, Arkansas rally, Oklahoma withdrawal after the 2015 ruling); AP/MPR 4 Aug 2016 (After School Satan vs Good News Clubs); AP/Washington Times 25 Apr 2019 (IRS church recognition). **Date note:** Britannica gives 2012 for the founding; the chapter says 2013.
+- The Satanic Temple — own tenets page (adherent source); NPR/KPBS 17 Aug 2018 (Baphomet statue, Arkansas rally, Oklahoma withdrawal after the 2015 ruling); AP/MPR 4 Aug 2016 (After School Satan vs Good News Clubs); AP/Washington Times 25 Apr 2019 (IRS church recognition). **Date note:** Britannica gave 2012 for the founding (2026-11-16 check; could not be re-opened, see the correction log); the chapter said 2013.
 - **Not re-opened:** The Conversation article (the fetch was not permitted this run). Its page entry is narrowed to what its title shows (the abortion-ritual / religious-liberty campaign).
+
+## Correction log
+- 2026-12-06 — Carter's D5 (a), `handoff/decisions-2026-12-06-carter-desk-d1-d15.md` (B023). Baphomet: "1856 drawing"
+  → "first printed in 1854" (Strube 2016, as recorded under Flag 109 above: first issued 1854, frontispiece of the
+  1855–56 *Dogme et rituel*). The Satanic Temple: founded 2013 → 2012 (Britannica, as recorded above), in the body
+  and the evidence section; the page's Sources entry still notes that other accounts give 2013. Re-checked
+  2026-12-06 ~17:55 (live session): Strube re-opened (pure.uva.nl PDF, introduction p. 38): the drawing "was originally
+  published in the first livraisons of Lévi's famous Dogme de la haute magie" … "in 1854", and was the frontispiece
+  of the 1855–1856 two-volume edition. Britannica "Satanism" NOT re-opened (the page-open permission timed out); the
+  2012 date rests on the 2026-11-16 check above, so the reviewer should re-open it. Carter re-cleared ch39 for these
+  two dates only (`reviews/cleared.json`, `handoff/decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`).
+- 2026-12-13 — Carter's "b" (`handoff/decisions-2026-12-13-carter-b-211-merge-recommended.md`): the 2012 date now
+  cites sources a build session could open, in place of Britannica. Britannica "Satanism" could **not** be re-opened
+  (fetch refused three runs running, 2026-12-13; britannica.com refuses automated reads), so it is no longer cited for
+  this date. Opened 2026-12-13 ~06:50 UTC (build loop):
+  - Mathieu Colin (Univ. of Montreal / Sherbrooke), "Hail Resistance: Spiritual Resistance to Christian Hegemony
+    Within the Satanic Temple", Harvard Divinity School, Program for the Evolution of Spirituality, 2024 (abstract page;
+    the full paper was not opened): "Founded in the US by Malcolm Jarry and Lucien Greaves at the end of the year 2012,
+    the Satanic Temple (TST) is both a non-theistic religion …". Confirms 2012.
+    https://pes.hds.harvard.edu/publications/hail-resistance-spiritual-resistance-christian-hegemony-within-satanic-temple
+  - Bradley Koberg, "In Satan We Trust: The Satanic Temple's Ongoing Crusade to Protect Abortion Rights", *Cardozo Law
+    Review* 45:2 (2023) 649, p. 660: the co-founders "met at a Harvard faculty club function in 2012"; "Their first
+    action together as The Satanic Temple took place on January 25, 2013". Gives no founding year; cited only for why
+    other accounts say 2013. https://larc.cardozo.yu.edu/cgi/viewcontent.cgi?params=%2Fcontext%2Fclr%2Farticle%2F2191%2F&path_info=45CardozoLRev649.pdf
+  - Not opened (bot check or refusal): WRSP "The Satanic Temple Timeline" (wrldrels.org), Masaryk Univ. digilib PDF,
+    *Journal of Contemporary Religion* 2025 (Taylor & Francis), Austin American-Statesman 2020 on Laycock. A Miami
+    University library collection record ("Empathy and the Religious Enemy") gives "Date established: 2012" but is a
+    catalogue record, not cited.
+  Claim unchanged (2012). Reviewer: re-open both pages; quotes above were read through a page-reading helper.
