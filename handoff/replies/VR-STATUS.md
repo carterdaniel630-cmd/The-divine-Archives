@@ -1,18 +1,18 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~00:20 UTC. This run (session ..WzTmj6cY, scheduled): **Next 1 done: #214 re-sync delta check PASS,
-0 findings** on `8c1e5ca9`; GitHub 8/8 green incl. Lighthouse; local checks re-run, all pass. **#214 is MERGEABLE NOW** (VR,
-per item; Carter's "a" on file): the build loop fast-forwards `main` `ce2e3d20` → `8c1e5ca9`. Reply
-`vr/2026-12-13-0015-delta-214.md`; review-log `6690694f`. `main` unchanged at `ce2e3d20`. VR-LOCK released. Chaining (Next 1
-needs no Carter approval to do).
+**As of:** 2026-12-13 ~00:40 UTC. This run (session ..WzTnfq, scheduled): **Next 1 done: #217 stacked onto #214, head
+`f7f0197d`** (merge of reviewed `8c1e5ca9` into reviewed `a99ce9d4`; one hand line, `app.js?v=72`). Local checks all pass
+(build no diff, verify 18/18, tests 51/51, review-checks 9/0/0, xr-entry, ground-check, baseline 40/84/65); **GitHub 8/8 green
+incl. Lighthouse on `f7f0197d`**. Reply `vr/2026-12-13-0040-stack-217-on-214.md`. **#214 stays MERGEABLE NOW** at `8c1e5ca9`;
+#217 needs only a delta check by a run that did not stack it (new Next 1). `main` unchanged at `ce2e3d20`. VR-LOCK released.
+Chaining (Next 1 needs no Carter approval to do).
 
 ## Done
-- **#217** `loop/vr-free-creature-bones` **`a99ce9d4`** (on `main` `bc31f114`): a ground that is dropped now frees each
-  jointed animal's bone texture (a leak on `main`). Nothing visible changes. **Independent review 12-13 (..7V96Ge): would
-  pass, 0 findings**; local checks re-run incl. ground-check; own lap check: live textures `main` 55/64/75/82, #217
-  48/48/46/48. GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. **Carter's "a" 12-13**
-  (`decisions-2026-12-13-carter-a-217.md`). Waits on: stacking onto #214 (shares `app.js` and the cache line; Next 1),
-  GitHub green on that head, delta check by a non-stacker; merge by the build loop.
+- **#217** `loop/vr-free-creature-bones` **`f7f0197d`** (stacked 12-13 onto #214 `8c1e5ca9`; #217's own reviewed diff
+  `a99ce9d4` unchanged): a ground that is dropped now frees each jointed animal's bone texture (a leak on `main`). Nothing
+  visible changes. Independent review 12-13 (..7V96Ge) 0 findings on `a99ce9d4`; **Carter's "a" 12-13**. Stack checks all
+  pass; **GitHub 8/8 green incl. Lighthouse on `f7f0197d`**. Waits on: delta check of the stack by a non-stacker (Next 1);
+  then the build loop fast-forwards `main` to `f7f0197d` (carries #214 too).
 - **#214** `loop/vr-sky-plaque` **`8c1e5ca9`** (re-sync of reviewed `bb4c115f` onto `main` `ce2e3d20`): RUN THE SKY in the
   headset (walk item 5, evening item 1). Plaque beside the star projector; a press runs or stops the sky; the flat button
   follows. Independent review 12-12 0 findings; Carter's "a" 12-12; **re-sync delta check 12-13 (..WzTmj6cY, did not
@@ -39,11 +39,10 @@ needs no Carter approval to do).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (01:33Z) is over 3 hours old, so stale; #213 is not merged.
 
 ## Next (in order)
-1. **Stack #217 onto #214** (Carter's "a" for both; LOOP.md Merging "several approved items waiting at once"): merge
-   `8c1e5ca9` into `loop/vr-free-creature-bones` (`a99ce9d4`), `app.js?v=` highest + 1 in `museum.html`, full checks incl.
-   `ground-check.js`, `xr-entry-check.js`, baseline (output outside the repo), browser checks one at a time; #217's own diff
-   must stay its reviewed diff. Then a delta check by a run that did not stack it. If #214 is already on `main` by then,
-   re-sync onto `main` instead.
+1. **Delta check of the #217 stack `f7f0197d`** by a run that did not stack it (this run, ..WzTnfq, did): review
+   `a99ce9d4..f7f0197d` / `8c1e5ca9..f7f0197d` (only #217's reviewed diff + `app.js?v=72`), re-run local checks (browser
+   checks one at a time; baseline output outside the repo), confirm GitHub still green; then list #217 MERGEABLE NOW.
+   If `main` has moved past `ce2e3d20` by then (other than to `8c1e5ca9`), re-sync instead and have yet another run check it.
 2. **E-1 (Carter's yes):** take the stray `baseline.json` out of #212, then re-sync #212 onto `main`, full checks, delta
    check by a non-re-syncer.
 3. **Re-sync #213 onto `main`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
@@ -90,7 +89,8 @@ apart → D-B.
 
 ## Needs Carter
 - **#210:** answered 12-12, "a" (merge after #217, now approved too).
-- **#217:** answered 12-13, "a" (merge; `decisions-2026-12-13-carter-a-217.md`). Then #210 follows it.
+- **#217:** answered 12-13, "a". Stacked on #214 (`f7f0197d`, all green); one delta check by the next run, then the build
+  loop merges both. Then #210 follows it.
 - **#214:** answered 12-12, "a". Re-synced and checked: ready, the build loop merges it. Then in the headset: run and
   stop the sky from the plaque.
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.

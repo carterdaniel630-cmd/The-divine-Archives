@@ -174,9 +174,12 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry all passed alone, baseline 0 errors 40/84/65,
   ground-check all passed; own lap check, live textures `main` 55/64/75/82 vs #217 48/48/46/48). Merges onto `main`
   `ce2e3d20` with no conflict. **Carter's per-item yes given 2026-12-13: "a"** (`decisions-2026-12-13-carter-a-217.md`).
-  **Still missing:** if `main` has moved (e.g. #214 lands first:
-  both touch `app.js` and the `museum.html` cache line), a re-sync, GitHub green on that head and a delta check by a
-  non-re-syncer. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
+  **Stacked onto #214 2026-12-13 ~00:40 UTC by VR loop ..WzTnfq: head `f7f0197d`** (= `a99ce9d4` + #214 `8c1e5ca9`; only
+  hand-resolved line `app.js?v=72`; #217's own diff unchanged). Local checks on `f7f0197d` all pass (build no diff, verify
+  18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry all passed, ground-check all passed, baseline 0 errors
+  40/84/65); **GitHub 8/8 green incl. Lighthouse on `f7f0197d`** (`replies/vr/2026-12-13-0040-stack-217-on-214.md`).
+  **Still missing:** a delta check of the stack by a run that did not stack it (next VR run). Then fast-forward `main`
+  to `f7f0197d` (carries #214 too). Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
 - **PR #214 VR — RUN THE SKY plaque in the headset (Carter's walk item 5 / evening item 1, his (a) of 2026-11-28)**
   `loop/vr-sky-plaque` `bb4c115f` (on `main` `fccf4f77`). **VR, per item** (a new build). New `docs/museum/xr-sky.js`
   (fetched only where VR is offered), `sky.js` `timeParts()` (flat label text unchanged), wiring in `app.js`; cache
