@@ -1,0 +1,24 @@
+diff --git a/docs/pilgrimage/sites/library-of-alexandria/site.js b/docs/pilgrimage/sites/library-of-alexandria/site.js
+index af5d5d2f..ccff4945 100644
+--- a/docs/pilgrimage/sites/library-of-alexandria/site.js
++++ b/docs/pilgrimage/sites/library-of-alexandria/site.js
+@@ -42,7 +42,7 @@ const CONTESTED = { t: "Contested", soft: false };
+ 
+ const sections = [
+   { id: "v", name: "The Pilgrim's Vestibule", short: "the Vestibule", module: "s0-vestibule.js", box: [V0.x - 6, -1, V0.z - 7, V0.x + 6, 6, V0.z + 7], start: { x: V0.x, z: V0.z + 3.2, yaw: 0, y: 0 }, blurb: "The archive's own room: what is known and what is not, a Ptolemaic object for comparison, and the way in." },
+-  { id: "s1", name: "I · The walk and the exedra (reconstruction)", short: "the walk", module: "s1-court.js", box: [-22, -1, -24, 22, 12, 20], start: { x: 0, z: 7, yaw: 0, y: 0 }, blurb: "A colonnaded walk round a garden court, and a semicircular exedra with seats: Strabo's 'public walk' and 'exedra', as an ordinary Hellenistic builder might have made them." },
++  { id: "s1", name: "I · The walk and the exedra (reconstruction)", short: "the walk", module: "s1-court.js", box: [-22, -1, -24, 22, 12, 20], start: { x: 0, z: 10, yaw: 0, y: 0 }, blurb: "A colonnaded walk round a garden court, and a semicircular exedra with seats: Strabo's 'public walk' and 'exedra', as an ordinary Hellenistic builder might have made them." },
+   { id: "s2", name: "II · The large house (reconstruction)", short: "the large house", module: "s2-hall.js", box: [H.x - 12, -1, H.z - 16, H.x + 12, 12, H.z + 16], start: { x: H.x, z: H.z - H.d / 2 + 1.2, yaw: S_, y: 0 }, blurb: "Strabo's 'large house' with the scholars' dining hall, and a book room of wall niches after later Roman libraries." }
+ ];
+ 
+@@ -66,7 +66,9 @@ const P = (x, z, y, stop, yaw) => ({ x, z, y, stop: !!stop, yaw });
+ const route = [
+   P(V0.x, V0.z + 2.0, 0, true),
+   P(V0.x, V0.z - 5.2, 0, true),
+-  P(0, 7, 0, true, 0),
++  // the stop stands on the paved walk, facing the exedra across the garden, so the first step forward moves
++  // (at z 7 it stood on the garden edge, which is not walkable: health report 2026-11-07, P-1)
++  P(0, 10, 0, true, 0),
+   // round the colonnaded walk (the court's middle is not walkable, so the stops stand on the walk)
+   P(-12, 9, 0), P(-12, -5, 0, true, -PI / 2),
+   P(-12, -9, 0), P(0, -9, 0), P(0, cz0 - 1.6, 0, true, 0),
