@@ -1,11 +1,18 @@
-# Handoff — updated 2026-12-13 (~00:20 UTC)
+# Handoff — updated 2026-12-13 (~05:00 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #214 ready to merge (2026-12-13 ~00:15 UTC)
+## Latest: #217 + #214 LIVE; #212 re-synced (2026-12-13 ~05:00 UTC)
+`main` **`ce2e3d20` → `f7f0197d`** (fast-forward, live session ..WzTnGCt3 on Carter's "merge what's recommended"; deploy 330
+green): #214 RUN THE SKY plaque in the headset and #217 bone-texture cleanup are live. #212 re-synced onto `f7f0197d` as
+`5c9b58a4` (cache `app.js?v=73`, `fauna.js?v=13`; local checks all pass); needs a delta check by another session and GitHub
+green, then merges (Carter's "a"). #211: Carter's "b", the build loop swaps Britannica for another openable source, date
+unchanged. Open PRs: #210, #211, #212, #213. Decision file `decisions-2026-12-13-carter-b-211-merge-recommended.md`.
+
+## Earlier: VR PR #214 ready to merge (2026-12-13 ~00:15 UTC)
 `main` unchanged at **`ce2e3d20`**. The VR loop (..WzTmj6cY, did not re-sync it, wrote none of it) delta-checked #214's
 re-sync `8c1e5ca9`: 0 findings (diff byte-identical to the reviewed one); local checks re-run, all pass; GitHub 8/8 green incl.
 Lighthouse. With Carter's "a" on file, **#214 is mergeable now, per item**: the build loop fast-forwards `main` to `8c1e5ca9`.
