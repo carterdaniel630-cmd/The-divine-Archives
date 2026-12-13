@@ -67,7 +67,7 @@ In the close-up view the rendition stands in a stone niche under a single warm l
 - P. Charlier, P. Froesch et al., "Computer-Aided Facial Reconstruction of 'Mary-Magdalene' Relics Following Hair and Skull Analyses", *Clinical Medicine Insights: Ear, Nose and Throat* (2019), https://journals.sagepub.com/doi/10.1177/1179550618821933 (open copy: https://hal.science/hal-02263987v1)
 - "Is This the Face of Mary Magdalene?", National Geographic, https://www.nationalgeographic.com/history/article/mary-magdalene-face-skull-france-video-spd
 - "St. Mary Magdalen", *Catholic Encyclopedia* (1910), https://www.newadvent.org/cathen/09761a.htm
-- "Archdiocese of Aix", *Catholic Encyclopedia* (1913), https://en.wikisource.org/wiki/Catholic_Encyclopedia_(1913)/Archdiocese_of_Aix
+- "Archdiocese of Aix", *Catholic Encyclopedia* (1913), New Advent edition, https://www.newadvent.org/cathen/01237e.htm
 - "The Relics of Saint Marie-Magdalene at La Sainte Baume", EWTN, https://www.ewtn.com/catholicism/library/relics-of-saint-mariemagdalene-at-la-sainte-baume-1728
 - "The Skull and Bones of Mary Magdalene", Atlas Obscura, https://www.atlasobscura.com/articles/marys-house-in-provence
 - "Who framed Mary Magdalene?", U.S. Catholic, https://uscatholic.org/articles/201603/who-framed-mary-magdalene/
