@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2049,
+ "count": 2051,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -751,6 +751,15 @@
    "from": "sources/pilgrimage-library-of-alexandria.md"
   },
   {
+   "id": "source:archive-org/05e761c872",
+   "type": "source",
+   "label": "https://archive.org/details/in.gov.ignca.16167",
+   "links": [
+    "relic:v82"
+   ],
+   "from": "sources/v82-bardo-thodol.md"
+  },
+  {
    "id": "source:archive-org/0a186647de",
    "type": "source",
    "label": "https://archive.org/details/ecclesiasticalhi00johnuoft",
@@ -794,6 +803,15 @@
     "relic:v67"
    ],
    "from": "sources/v67-incantation-bowls.md"
+  },
+  {
+   "id": "source:archive-org/adbc8aa04e",
+   "type": "source",
+   "label": "https://archive.org/details/sculpturesinscri00brituoft",
+   "links": [
+    "relic:v54"
+   ],
+   "from": "sources/v54-behistun-inscription.md"
   },
   {
    "id": "source:archive-org/b465d6060c",

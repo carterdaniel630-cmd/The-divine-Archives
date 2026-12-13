@@ -19,3 +19,13 @@ Per the project sourcing standard, this citation log records the real, checkable
 - W. Y. Evans-Wentz (ed.), Lama Kazi Dawa Samdup (trans.), *The Tibetan Book of the Dead* (Oxford University Press, 1927)
 - D. S. Lopez, *The Tibetan Book of the Dead: A Biography* (Princeton University Press, 2011)
 - "Walter Evans-Wentz", https://en.wikipedia.org/wiki/Walter_Evans-Wentz
+
+## Museum "Read it in English" quote — checked against the book, 2026-12-13
+The museum inspector (`docs/museum/english.js`, v82) quotes Evans-Wentz, Book I. On Carter's "a"
+(`handoff/decisions-2026-12-13-carter-a-a-quotes-221.md` 1) the quote was corrected to the book's own words, keeping the
+editor's bracket, and the link moved from Wikisource to a scan of the book.
+- W. Y. Evans-Wentz (ed.), *The Tibetan Book of the Dead*, third edition (Oxford University Press, 1957; first edition
+  1927), p. 90, Book I: "O nobly-born (so and so by name), the time hath now come for thee to seek the Path [in reality]."
+  https://archive.org/details/in.gov.ignca.16167 — read in the Internet Archive full-text (OCR) view on 2026-12-13 (two
+  sessions). The copy read is the 1957 third edition; the first-edition wording was not seen, so the panel names the book
+  as first published in 1927 and the link as the Oxford edition. The old quote dropped "[in reality]".
