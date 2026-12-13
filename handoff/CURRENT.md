@@ -1,11 +1,20 @@
-# Handoff — updated 2026-12-13 (~14:45 UTC)
+# Handoff — updated 2026-12-13 (~17:05 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #218 Alexandria start fix LIVE (2026-12-13 ~14:41 UTC)
+## Latest: #219 Newgrange size LIVE (2026-12-13 ~17:00 UTC)
+`main` **`fd2b66a4` → `7ecfc01a`** (fast-forward, live build-loop session ..WzTkj9Ke, per item on Carter's "a",
+`decisions-2026-12-13-carter-a-a-newgrange-license.md` 1 and `decisions-2026-12-13-carter-a-finish-219-license.md`; deploy green).
+The Pilgrimage Newgrange mound card now reads "about 79 to 85 metres across (it is oval; a lower published figure is 76
+metres)", sourced to newgrange.com (after Claire O'Kelly's guide); confirmed on the-divine-archives.pages.dev. Independent
+review PASS 0 with the page re-opened (`replies/2026-12-13-live-1652-pr219-independent-review.md`, `review-log` `1d75ee30`).
+**Open PRs:** #220 LICENSE third-party sentence (owes review by another session + green, then per item); VR #212, #213, #210
+(VR loop; now need a re-sync onto `7ecfc01a`, no shared files). Pre-existing: the walkable Newgrange site is 399 px wide at 390.
+
+## Earlier: #218 Alexandria start fix LIVE (2026-12-13 ~14:41 UTC)
 `main` **`70000ded` → `fd2b66a4`** (fast-forward, live session ..WzTkMSrQ, per item on Carter's "a",
 `decisions-2026-12-13-carter-a-218-and-merge-ready.md`; deploy 332 green). The Pilgrimage's Library of Alexandria section I now
 starts on the paved walk (0, 10), so the first step forward moves. Independent review PASS 0
