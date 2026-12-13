@@ -31,6 +31,12 @@
 //     button follows (and the other way); no landing on it; set again on the other side when the visitor comes in from
 //     there, not moved by a step; not drawn farther out on the Spine or from Egypt; clear of the posture and walking
 //     plaques when VR is entered under the dome; gone on leaving VR.
+// 14. holding a relic (xr-grab.js; Carter's "D-B (a)", 2026-12-12): which relics a grip can lift (Vault renditions in
+//     the pilot rooms whose reading opens in full; never a veiled pending element, never outside the pilot); the grip lifts
+//     a copy with one soft pulse while the original stays on its plinth; it follows the hand, stops short of the eyes;
+//     two grips scale it 0.5–2.0 and turn it; release eases it back and removes it within 1.5 s, with the renderer's
+//     geometries and textures as before; a teleport away puts it back at once; a grip while a reading is open, and one on
+//     the plaque; leaving VR puts it away.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
 // device), which a build session cannot wear.
@@ -79,6 +85,8 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     check(!readJs, `${label}: the VR reading module is not downloaded`);
     const skyJs = await page.evaluate(() => performance.getEntriesByType("resource").some((r) => /xr-sky\.js/.test(r.name)));
     check(!skyJs, `${label}: the VR sky plaque module is not downloaded`);
+    const grabJs = await page.evaluate(() => performance.getEntriesByType("resource").some((r) => /xr-grab\.js/.test(r.name)));
+    check(!grabJs, `${label}: the VR relic-grab module is not downloaded`);
     check(errors.length === 0, `${label}: 0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await ctx.close();
   }
@@ -1091,6 +1099,171 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     const dP = Math.hypot(k.pos[0] - pp[0], k.pos[2] - pp[2]), dW = Math.hypot(k.pos[0] - wp[0], k.pos[2] - wp[2]), rg = Math.hypot(k.pos[0], k.pos[2] + 14);
     check(dP >= 1.6 && dW >= 1.6 && Math.abs(rg - 3.2) < 0.01, `entering VR facing the projector from 3.8 m: the sky plaque stands on the ring ${dP.toFixed(2)} m from the posture plaque and ${dW.toFixed(2)} m from the walking plaque (1.6 m apart at least)`);
     await page.evaluate(() => window.__MU.xrExit()); await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 15000 });
+    check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+    await ctx.close();
+  }
+
+  console.log("14. holding a relic: the grip lifts a copy, two grips scale it, release puts it back (Carter's \"D-B (a)\", 2026-12-12)");
+  {
+    const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true, left: true } });
+    const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+    const G = () => page.evaluate(() => window.__MU.xrGrab());
+    const mem = () => page.evaluate(() => { const s = window.__MU.state(); return { g: s.geometries, t: s.textures, calls: s.calls }; });
+    check(await page.evaluate(() => performance.getEntriesByType("resource").some((r) => /xr-grab\.js/.test(r.name))), "a device that offers VR fetches the grab module");
+    await page.evaluate(() => Promise.all([window.__MU.load("rotunda"), window.__MU.load("02-bronze-age")]));
+    await page.evaluate(() => window.__MU.teleport("ch02")); await page.waitForTimeout(800);
+    await page.waitForFunction(() => window.__MU.state().built.includes("02-bronze-age") && window.__MU.state().built.includes("rotunda") && !!window.__MU.xrRead() && !!window.__MU.xrGrab(), null, { timeout: 120000 });
+    // every case's rendition is built one per frame, nearest first: wait for the pilot rooms' cases
+    await page.waitForFunction(() => window.__MU.xrGrabbable().filter((e) => e.grab).length >= 6, null, { timeout: 120000 }).catch(() => {});
+    const L = await page.evaluate(() => window.__MU.xrGrabbable());
+    const can = L.filter((e) => e.grab), per = {};
+    can.forEach((e) => { const k = e.zone === "rotunda" ? "rotunda" : e.room; per[k] = (per[k] || 0) + 1; });
+    check(can.length > 0 && can.every((e) => e.type === "vault" && !e.held && (e.zone === "rotunda" || e.room === "ch02" || e.room === "ch03")),
+      `${can.length} relics can be held, every one a Vault rendition in a pilot room, none pending: ${Object.entries(per).map(([k, n]) => k + " " + n).join(", ")} (${can.map((e) => e.id).join(", ")})`);
+    const heldL = L.filter((e) => e.held);
+    check(heldL.length > 0 && heldL.every((e) => !e.grab) && heldL.every((e) => e.room !== "ch02"), `none of the ${heldL.length} veiled pending elements (all outside Egypt) can be held`);
+    check(L.filter((e) => e.type !== "vault").every((e) => !e.grab), `nothing that is not a relic can be held (${L.filter((e) => e.type !== "vault").length} lecterns, plates, medallions, boards, statues)`);
+
+    // a relic in Egypt, from a clear spot about 2 m away; both hands connected
+    const target = can.find((e) => e.room === "ch02");
+    const spot = await page.evaluate((c) => {
+      for (const r of [2.0, 1.8, 2.4, 2.8]) for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16, x = c[0] + Math.sin(a) * r, z = c[2] + Math.cos(a) * r, ex = c[0] + Math.sin(a) * 1.0, ez = c[2] + Math.cos(a) * 1.0;
+        if (window.__MU.xrCanStand(x, z, x, z) && window.__MU.xrClear(x, z, ex, ez)) return { x, z, yaw: Math.atan2(-(c[0] - x), -(c[2] - z)) }; }
+      return null; }, target.c);
+    check(!!spot, `test setup: ${target.id} in ch02, a clear spot ${spot ? Math.hypot(spot.x - target.c[0], spot.z - target.c[2]).toFixed(2) : "?"} m away`);
+    await page.evaluate(([s]) => { window.__MU.place(s.x, s.z, s.yaw + Math.PI, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; window.__fx.lctrl = { x: -0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; }, [spot]);
+    await page.evaluate(() => document.exitPointerLock && document.exitPointerLock()); await page.click("#mu-vr-btn", { force: true });
+    await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 2, null, { timeout: 30000 });
+    await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [spot]); await frames(4);
+    // aim a hand (play space) at a world point; put a hand at a world point
+    const aimAt = (p, left) => page.evaluate(([p, left]) => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = left ? window.__fx.lctrl : window.__fx.ctrl;
+      const c = Math.cos(th), s = Math.sin(th), wx = rx + k.x * c + k.z * s, wy = ry + k.y, wz = rz - k.x * s + k.z * c;
+      let dx = p[0] - wx, dy = p[1] - wy, dz = p[2] - wz; const L = Math.hypot(dx, dy, dz); dx /= L; dy /= L; dz /= L;
+      const lx = dx * c - dz * s, lz = dx * s + dz * c; k.pitch = Math.asin(dy); k.yaw = Math.atan2(-lx, -lz);
+    }, [p, !!left]);
+    const handTo = (p, left) => page.evaluate(([p, left]) => {
+      const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = left ? window.__fx.lctrl : window.__fx.ctrl, c = Math.cos(th), s = Math.sin(th), dx = p[0] - rx, dz = p[2] - rz;
+      k.x = dx * c - dz * s; k.z = dx * s + dz * c; k.y = p[1] - ry;
+    }, [p, !!left]);
+    const hand = (left) => page.evaluate((left) => { const h = window.__MU.xrHeight(), [rx, ry, rz, th] = h.rig, k = left ? window.__fx.lctrl : window.__fx.ctrl, c = Math.cos(th), s = Math.sin(th); return [rx + k.x * c + k.z * s, ry + k.y, rz - k.x * s + k.z * c]; }, !!left);
+    const dist = (a, b2) => Math.hypot(a[0] - b2[0], a[1] - b2[1], a[2] - b2[2]);
+    const m0 = await mem();
+    // a. one grip lifts a copy; the original stays on its plinth; one soft pulse
+    await aimAt(target.rc); await frames(3);
+    await page.evaluate(() => { window.__fx.pulses.length = 0; window.__fx.press("squeezestart"); }); await frames(2);
+    let g = await G();
+    check(g.held && g.id === target.id && g.hands === 1 && g.nodes === 1 && g.inScene === 1 && g.phase === "lift", `grip pointing at ${target.id}: a copy is lifted (${g.nodes} copy in the scene, ${g.phase})`);
+    const pulses = await page.evaluate(() => window.__fx.pulses.slice());
+    check(pulses.length === 1 && pulses[0][0] === "right" && pulses[0][1] <= 0.5 && pulses[0][2] <= 60, `one soft haptic pulse on the grab (${JSON.stringify(pulses)})`);
+    await page.waitForTimeout(500); await frames(8);
+    g = await G();
+    const h0 = await hand();
+    check(g.phase === "hold" && dist(g.copyAt, h0) < 0.6 && !g.origMoved && dist(g.origAt, target.rc) < 1e-3, `it rises to the hand: centre ${dist(g.copyAt, h0).toFixed(2)} m from the grip; the original has not moved (${dist(g.origAt, target.rc).toFixed(4)} m)`);
+    const m1 = await mem();
+    check(m1.g === m0.g && m1.t === m0.t, `the copy shares the original's buffers: geometries ${m0.g} → ${m1.g}, textures ${m0.t} → ${m1.t}; stereo draw calls ${m0.calls} → ${m1.calls}`);
+    // b. it follows the hand, moved and turned
+    const off0 = dist(g.copyAt, h0), c0 = g.copyAt, qa = g.q;
+    await page.evaluate(() => { const k = window.__fx.ctrl; k.x += 0.15; k.y += 0.1; k.yaw += 0.6; }); await frames(4);
+    g = await G();
+    const h1 = await hand(), turnedBy = 2 * Math.acos(Math.min(1, Math.abs(qa[0] * g.q[0] + qa[1] * g.q[1] + qa[2] * g.q[2] + qa[3] * g.q[3]))) * 180 / Math.PI;
+    check(Math.abs(dist(g.copyAt, h1) - off0) < 0.01 && dist(g.copyAt, c0) > 0.1 && Math.abs(turnedBy - 0.6 * 180 / Math.PI) < 0.5 && !g.origMoved, `it follows the hand, moved 18 cm and turned 34.4°: the copy moved ${dist(g.copyAt, c0).toFixed(2)} m, turned ${turnedBy.toFixed(1)}°, and kept ${dist(g.copyAt, h1).toFixed(3)} m from the grip (was ${off0.toFixed(3)})`);
+    // c. brought to the face, it stops short of the eyes
+    await page.evaluate(() => { const k = window.__fx.ctrl; k.x = 0.02; k.y = 1.55; k.z = -0.05; k.yaw = 0; k.pitch = 0; }); await frames(4);
+    g = await G();
+    check(g.minEye >= 0.299, `brought to the face: its nearest side stays ${g.minEye} m from the eyes (at least 0.3 m)`);
+    await page.evaluate(() => { const k = window.__fx.ctrl; k.x = 0.2; k.y = 1.3; k.z = -0.3; }); await aimAt(target.rc); await frames(4);
+    // d. the other hand takes hold too (its ray on the same relic): two-hand scale, clamped 0.5–2.0
+    await aimAt(target.rc, true); await frames(2);
+    await page.evaluate(() => window.__fx.press("squeezestart", "left")); await frames(3);
+    g = await G();
+    const pulses2 = await page.evaluate(() => window.__fx.pulses.slice());
+    check(g.hands === 2 && g.joins === 1 && g.nodes === 1 && pulses2.length === 2 && pulses2[1][0] === "left", `the left grip on the same relic joins: two hands on one copy (${g.nodes} copy), one pulse in the left hand`);
+    const R0 = await hand(), L0 = await hand(true), d0 = dist(R0, L0), mid = R0.map((v, i) => (v + L0[i]) / 2), u = R0.map((v, i) => (v - L0[i]) / d0);
+    const spread = async (f) => { await handTo(mid.map((v, i) => v + u[i] * d0 * f / 2)); await handTo(mid.map((v, i) => v - u[i] * d0 * f / 2), true); await frames(4); return (await G()).k; };
+    const kWide = await spread(3), kNarrow = await spread(0.3), kMid = await spread(1.5);
+    check(kWide === 2 && kNarrow === 0.5 && Math.abs(kMid - 1.5) < 0.01, `spreading the hands scales it with their spread, held to 0.5–2.0: ×3 → ${kWide}, ×0.3 → ${kNarrow}, ×1.5 → ${kMid}`);
+    // turning the pair turns the copy: the line between the hands swung 90° about the vertical
+    const q1 = (await G()).q;
+    await handTo([mid[0] - u[2] * d0 * 0.75, mid[1], mid[2] + u[0] * d0 * 0.75]); await handTo([mid[0] + u[2] * d0 * 0.75, mid[1], mid[2] - u[0] * d0 * 0.75], true); await frames(4);
+    g = await G();
+    const turned = 2 * Math.acos(Math.min(1, Math.abs(q1[0] * g.q[0] + q1[1] * g.q[1] + q1[2] * g.q[2] + q1[3] * g.q[3]))) * 180 / Math.PI;
+    check(Math.abs(g.k - 1.5) < 0.01 && Math.abs(turned - 90) < 1 && !g.origMoved, `swinging the line between the hands 90° turns the copy ${turned.toFixed(1)}° with them (scale kept ${g.k})`);
+    // e. one hand lets go: the other keeps it; then the last lets go and it eases back into the original, gone within 1.5 s
+    await page.evaluate(() => window.__fx.press("squeezeend", "left")); await frames(3);
+    g = await G();
+    check(g.held && g.hands === 1 && g.nodes === 1, "the left hand lets go: the right hand keeps the copy");
+    const back = await page.evaluate(() => new Promise((ok) => { const t0 = performance.now(), f0 = window.__fx.frames; window.__fx.press("squeezeend");
+      const w = () => { const g = window.__MU.xrGrab(); if (g.nodes === 0) ok({ ms: performance.now() - t0, frames: window.__fx.frames - f0, g }); else if (performance.now() - t0 > 20000) ok({ ms: -1, g }); else setTimeout(w, 10); }; w(); }));
+    check(back.ms > 0 && back.g.lastBack <= 1.5 && back.g.removed === 1 && back.g.releases === 1 && !back.g.origMoved, `release: it eases back to rest and is removed after ${back.g.lastBack} s of headset time (at most 1.5 s; ${back.frames} stand-in frames, ${(back.ms / 1000).toFixed(2)} s wall clock at SwiftShader's frame rate)`);
+    await frames(3);
+    const m2 = await mem();
+    check(back.g.inScene === 0 && m2.g === m0.g && m2.t === m0.t, `after release nothing is left: ${back.g.inScene} copies in the scene; geometries ${m0.g} → ${m2.g}, textures ${m0.t} → ${m2.t}`);
+    // e2. a teleport away with a copy in the hand: the copy is put back at once, during the teleport's dip, rather than
+    // flying home across the room after it
+    await aimAt(target.rc); await frames(2);
+    await page.evaluate(() => window.__fx.press("squeezestart")); await page.waitForTimeout(400); await frames(6);
+    const tp = (await page.evaluate(() => window.__MU.xrMove())).teleports;
+    await page.evaluate(() => { const k = window.__fx.ctrl; k.yaw = Math.PI; k.pitch = -0.35; window.__fx.press("selectstart"); });
+    await page.waitForFunction(() => window.__MU.xrMove().aiming, null, { timeout: 20000 }); await frames(2);
+    const aimOk = (await page.evaluate(() => window.__MU.xrMove())).valid;
+    await page.evaluate(() => window.__fx.press("selectend"));
+    await page.waitForFunction((n) => window.__MU.xrMove().teleports === n + 1 && window.__MU.xrMove().fade === 0, tp, { timeout: 20000 }).catch(() => {});
+    g = await G();
+    const away = await page.evaluate((c) => { const s = window.__MU.state(); return Math.hypot(s.x - c[0], s.z - c[2]); }, target.rc);
+    check(aimOk && g.nodes === 0 && g.putBack === 1 && !g.held, `teleporting ${away.toFixed(1)} m from it with the copy in the hand: put back at once in the dip (${g.nodes} left, put back ${g.putBack})`);
+    await page.evaluate(() => window.__fx.press("squeezeend")); await frames(2);
+    await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [spot]); await frames(4);
+    await page.evaluate(() => { const k = window.__fx.ctrl; k.x = 0.2; k.y = 1.3; k.z = -0.3; });
+    // f. a grip while the reading is open: the relic is still held, and the reading stays open; a grip on the plaque lifts nothing
+    await aimAt(target.rc); await frames(2);
+    await page.evaluate(() => { window.__fx.press("selectstart"); window.__fx.press("selectend"); }); await frames(3);
+    const rd = await page.evaluate(() => window.__MU.xrRead());
+    await page.evaluate(() => window.__fx.press("squeezestart")); await frames(3);
+    g = await G();
+    check(rd.open && (await page.evaluate(() => window.__MU.xrRead().open)) && g.held && g.id === target.id, `with its reading open, a grip on the relic lifts its copy and the reading stays open (${rd.title})`);
+    await page.evaluate(() => window.__fx.press("squeezeend")); await page.waitForFunction(() => window.__MU.xrGrab().nodes === 0, null, { timeout: 20000 });
+    await aimAt(rd.pos); await frames(3);
+    const ref0 = (await G()).refused;
+    await page.evaluate(() => window.__fx.press("squeezestart")); await frames(3);
+    g = await G();
+    check(!g.held && g.nodes === 0 && g.refused === ref0 + 1 && (await page.evaluate(() => window.__MU.xrRead().open)), "a grip with the ray on the open reading plaque lifts nothing (the plaque is the trigger's)");
+    await page.evaluate(() => window.__fx.press("squeezeend")); await frames(2);
+    // g. a veiled pending element outside Egypt cannot be held
+    const veil = heldL.find((e) => e.type !== "statue") || heldL[0];
+    const vs = await page.evaluate((c) => { for (const r of [2.2, 1.9, 2.6, 3.0]) for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16, x = c[0] + Math.sin(a) * r, z = c[2] + Math.cos(a) * r, ex = c[0] + Math.sin(a) * 1.0, ez = c[2] + Math.cos(a) * 1.0;
+      if (window.__MU.xrCanStand(x, z, x, z) && window.__MU.xrClear(x, z, ex, ez)) return { x, z, yaw: Math.atan2(-(c[0] - x), -(c[2] - z)) }; } return null; }, veil.c);
+    if (vs) {
+      await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [vs]); await frames(4);
+      await aimAt(veil.c); await frames(3);
+      const hov = (await page.evaluate(() => window.__MU.xrRead())).hover;
+      await page.evaluate(() => window.__fx.press("squeezestart")); await frames(3);
+      g = await G();
+      check(hov === (veil.id || veil.type) && !g.held && g.nodes === 0, `pointing at the veiled ${veil.type}:${veil.id} in ${veil.room || veil.zone} (the ray meets it: ${hov}) and gripping lifts nothing`);
+      await page.evaluate(() => window.__fx.press("squeezeend")); await frames(2);
+    } else check(false, `test setup: a clear spot by the veiled ${veil.type}:${veil.id}`);
+    // h. outside the pilot rooms: a relic in a built room outside the pilot cannot be held
+    const other = await page.evaluate(() => { const L = window.__MU.exhibits().filter((e) => e.type === "vault"); const ids = new Set(window.__MU.xrGrabbable().map((e) => e.id)); return L.filter((e) => !ids.has(e.id)); });
+    const o4 = other[0];
+    const os = o4 && await page.evaluate((c) => { for (const r of [2.0, 1.8, 2.4]) for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16, x = c[0] + Math.sin(a) * r, z = c[1] + Math.cos(a) * r, ex = c[0] + Math.sin(a) * 1.0, ez = c[1] + Math.cos(a) * 1.0;
+      if (window.__MU.xrCanStand(x, z, x, z) && window.__MU.xrClear(x, z, ex, ez)) return { x, z, yaw: Math.atan2(-(c[0] - x), -(c[1] - z)) }; } return null; }, [o4.x, o4.z]);
+    if (os) {
+      await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [os]); await frames(4);
+      await aimAt([o4.x, 1.3, o4.z]); await frames(2);
+      await page.evaluate(() => window.__fx.press("squeezestart")); await frames(3);
+      g = await G();
+      check(!g.held && g.nodes === 0, `outside the pilot rooms: gripping at the ${o4.id} case (${await page.evaluate(() => window.__MU.state().room)}) lifts nothing`);
+      await page.evaluate(() => window.__fx.press("squeezeend")); await frames(2);
+    } else check(false, "test setup: a clear spot by a relic outside the pilot rooms");
+    // i. leaving VR with a copy in the hand puts it away
+    await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [spot]); await frames(4);
+    await page.evaluate(() => { const k = window.__fx.ctrl; k.x = 0.2; k.y = 1.3; k.z = -0.3; }); await aimAt(target.rc); await frames(2);
+    await page.evaluate(() => window.__fx.press("squeezestart")); await frames(3);
+    const was = (await G()).nodes;
+    await page.evaluate(() => window.__MU.xrExit()); await page.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 15000 }); await page.waitForTimeout(300);
+    g = await G();
+    check(was === 1 && g.nodes === 0 && g.inScene === 0 && !g.held, `leaving VR while holding one (${was} in the hand) puts it away: ${g.nodes} left in the scene`);
+    check(await drawsFlat(page), "flat render loop draws after the grab checks");
     check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
     await ctx.close();
   }

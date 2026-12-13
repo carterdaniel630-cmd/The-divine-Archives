@@ -737,7 +737,8 @@ function buildQueuedRelic() {
   if (!rel) return false;
   const r = mergeStatic(rel.root); r.position.y = q.y != null ? q.y - 0.06 : 0.975;
   q.c.remove(q.p); q.p.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-  q.c.add(r); S.dirty = true; return true;
+  q.c.add(r); q.c.userData.relic = r;   // the rendition a VR grip may lift a copy of (xr-grab.js, xrRelic)
+  S.dirty = true; return true;
 }
 // a case's object never moves: merge its meshes by material into one mesh each (fewer draw calls)
 function mergeStatic(root) {
@@ -818,7 +819,9 @@ function caseAt(group, x, z, yaw, item, id, zoneId) {
   const hit = hitBoxFor(c, 0.4, 0.05);
   const bb = new THREE.Box3().setFromObject(c), Z = ZONES[zoneId];
   addBox((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2, (bb.max.x - bb.min.x) / 2 + 0.02, Z.segs, (bb.max.z - bb.min.z) / 2 + 0.02);
-  return addExhibit(group, hit, { type: "vault", id, name: item.title }, zoneId);
+  const ex = addExhibit(group, hit, { type: "vault", id, name: item.title }, zoneId);
+  if (item.prop && !item.floor && !item.rendition && hasRelic(id)) ex.relicCase = c;   // a case whose rendition a VR grip may lift (xrRelic)
+  return ex;
 }
 function medallion(group, x, y, z, nx, nz, fig, id, zoneId, scale) {
   const s = scale || 1, g = new THREE.Group();
@@ -1704,7 +1707,7 @@ function tick(now) {
   if (S.snd) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
   if (S.relicQ.length && !(S.insp && S.insp.active)) buildQueuedRelic();
   if (S.insp && S.insp.active && !xr) { S.insp.render(dt); return; }
-  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
+  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); if (S.xrGrab) S.xrGrab.update(dt); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
   else if ($("mu-card-wrap").hidden) step(dt);
   zoneT += dt; if (zoneT > 0.25) { zoneT = 0; manageZones(); }
   locT += dt; if (locT > 0.2) { locT = 0; locate(); }
@@ -1858,6 +1861,20 @@ function xrReading(ex) {
   }
   return { blocks, links, held: false, note: d.type === "vault" ? inspectNote(d.id) : null };
 }
+// Holding a relic in the headset (xr-grab.js): the rendition in a Vault case whose reading a trigger tap opens in full,
+// in a pilot room. Never a pending element VR veils, never an object shown without an image, and only once its
+// rendition is built. null: nothing to lift.
+function xrRelic(ex) {
+  if (!ex || !ex.relicCase || ex.data.type !== "vault" || !xrPilot(ex) || xrHeld(ex.data)) return null;
+  const v = findVaultItem(ex.data.id);
+  if (!v || v.noImage) return null;
+  const r = xrReading(ex);
+  if (!r || r.held) return null;
+  const rel = ex.relicCase.userData.relic;
+  return rel && rel.parent === ex.relicCase ? rel : null;
+}
+// does this hand's ray rest on a plaque it can press (the posture, walking or sky plaque, an open reading)?
+function xrOnPanel(ctrl) { return S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false); }
 function initXR() {
   const btn = $("mu-vr-btn"); if (!btn) return;
   S.xr = createXR({
@@ -1874,6 +1891,7 @@ function initXR() {
       if (S.xrSky) S.xrSky.attach();   // the sky plaque under the dome: placed when the visitor is in the Rotunda; if still loading, it attaches on arrival
       S.xrWalk.attach();   // stick walking: off unless this device kept the visitor's confirmed choice
       if (S.xrRead) S.xrRead.attach(S.xrMove.all);   // pointing at a relic and reading its label (pilot rooms); if still loading, it attaches on arrival
+      if (S.xrGrab) S.xrGrab.attach();   // holding a copy of a relic with the grip (pilot rooms); likewise
       S.snd.wake(); S.dirty = true;
     },
     onEnd: (at) => {
@@ -1884,6 +1902,7 @@ function initXR() {
       S.xrWalk.detach();
       if (S.xrSky) S.xrSky.detach();
       if (S.xrRead) S.xrRead.detach();
+      if (S.xrGrab) S.xrGrab.detach();
       if (at) { S.pos.set(at.x, EYE, at.z); S.yaw = at.yaw; }
       S.pitch = 0; S.keys.clear(); S.auto = null;
       resize(); manageZones(); locate(); savePos();
@@ -1892,8 +1911,8 @@ function initXR() {
     },
     onMessage: xrNote
   });
-  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
-    onPanel: (ctrl) => S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false) });
+  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); if (S.xrGrab) S.xrGrab.moved(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
+    onPanel: xrOnPanel });
   S.xrHeight = createXRHeight({
     camera, rig: S.xr.rig, scene, floorY: 0, standEye: EYE, seatedEye: 1.2,
     clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz),
@@ -1931,11 +1950,21 @@ function initXR() {
     });
     if (renderer.xr.isPresenting) S.xrRead.attach(S.xrMove.all);
   }).catch(() => { readLoad = null; }));
+  // holding a relic's copy with the grip (Carter's "D-B (a)", 2026-12-12): fetched, like the two above, only on a device
+  // that offers VR
+  let grabLoad = null;
+  const loadGrab = () => grabLoad || (grabLoad = import("./xr-grab.js?v=1").then((m) => {
+    S.xrGrab = m.createXRGrab({
+      renderer, camera, scene, pick: xrPick, relic: xrRelic, blocked: xrOnPanel,
+      clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz)
+    });
+    if (renderer.xr.isPresenting) S.xrGrab.attach();
+  }).catch(() => { grabLoad = null; }));
   let was = false;
   const paint = async () => {
     await probeXR();
     btn.hidden = !XRProbe.vrSupported;
-    if (XRProbe.vrSupported) { loadRead(); loadSky(); }
+    if (XRProbe.vrSupported) { loadRead(); loadSky(); loadGrab(); }
     if (was && !XRProbe.vrSupported) xrNote("This device does not offer a VR session; the museum remains open in 3D.");
     was = XRProbe.vrSupported;
   };
@@ -2043,6 +2072,9 @@ window.__MU = {
   xrReading: (i) => { const e = S.exhibits.filter((x) => xrPilot(x))[i]; const r = e && xrReading(e); return r ? { id: e.data.id || null, type: e.data.type, held: r.held, blocks: r.blocks, note: r.note || null, flat: e.data.type === "directory" ? null : cardHTML(e.data) } : null; },
   xrCanStand: (x, z, fx, fz) => xrCanStand(x, z, fx, fz),
   xrArches: () => S.arches ? S.arches.list() : [],
+  xrGrab: () => S.xrGrab ? Object.assign({}, S.xrGrab.debug, { nodes: S.xrGrab.copies.length, inScene: S.xrGrab.copies.filter((n) => n.parent === scene).length }) : null,
+  // every pilot exhibit (as xrExhibits) with whether a grip can lift a copy of it, and its case relic's centre when it can
+  xrGrabbable: () => S.exhibits.filter((e) => xrPilot(e)).map((e) => { const r = xrRelic(e); return { id: e.data.id || null, type: e.data.type, room: xrRoomOf(e), zone: e.zone, held: xrHeld(e.data), grab: !!r, c: e.center.toArray(), rc: r ? new THREE.Box3().setFromObject(r).getCenter(new THREE.Vector3()).toArray() : null }; }),
   // checks only: put the visitor in the headset at (x, z) facing yaw, as a teleport and a turn would (no dip)
   // the pooled lamp lights (updateLights): one step of `dt` seconds first when given; each light's place, strength, reach, decay
   lightPool: (dt) => { if (dt != null) updateLights(dt); return lit.map((L) => [L.position.x, L.position.y, L.position.z, L.intensity, L.distance, L.decay]); },
