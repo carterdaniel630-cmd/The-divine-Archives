@@ -220,11 +220,13 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   koi in ch09, ch20, ch24, ch52 34–50 → 27–33**; hall/ch34 koi 36–50 → 36–43; the rest about the same. Still missing:
   re-sync onto `main` `fccf4f77` (no shared files) with fresh checks, Carter's per-item yes. Overlaps #212 only in cache version lines. Reply `replies/vr/2026-12-07-0015-fish-in-water.md`.
 - **PR #212 VR — animals no longer see-through (Carter's 12-06 evening walk item 4)** `loop/vr-fauna-winding` **`eacbeafc`**
-  (**2026-12-13 ~03:10 UTC, VR loop ..WzTpEQYv: E-1 done, stray `baseline.json` out (`56481528`); re-synced onto `main` `ce2e3d20` by a
+  (**2026-12-13 ~04:00 UTC, VR loop ..WzTnGCt3 (did not re-sync): delta check of `eacbeafc` PASS, 0 findings; local checks
+  re-run all pass incl. xr-entry and ground-check; GitHub all green incl. Lighthouse. Reply `replies/vr/2026-12-13-0400-delta-212.md`,
+  filed on review-log. ONLY Carter's per-item yes is missing. If #217 lands first: re-sync onto it (cache highest + 1) and a new
+  delta check by a non-re-syncer.** Earlier, 2026-12-13 ~03:10 UTC, VR loop ..WzTpEQYv: E-1 done, stray `baseline.json` out (`56481528`); re-synced onto `main` `ce2e3d20` by a
   plain merge, no conflicts; diff is the 4 intended files; local checks pass on `eacbeafc` (build no diff, verify 19/19, tests 51/51,
   review-checks 9/0/0 `--build`, xr-entry-check all passed, baseline 0 errors 40/84/65); ground-check out of memory mid-run here
-  and on `main` alike. Reply `replies/vr/2026-12-13-0310-e1-resync-212.md`. Still missing: delta check by a non-re-syncer, GitHub
-  green on `eacbeafc`, Carter's per-item yes.** Was `73d4156f` on `main` `7c9d01c9`.) **VR, per item.** One-line winding fix in `docs/museum/fauna.js` + new
+  and on `main` alike. Reply `replies/vr/2026-12-13-0310-e1-resync-212.md`. Was `73d4156f` on `main` `7c9d01c9`.) **VR, per item.** One-line winding fix in `docs/museum/fauna.js` + new
   `tools/verify-fauna-winding.js`; cache bumps. Local checks pass (build no diff, every verify, tests 51/51, review-checks
   9/0 `--build`, xr-entry-check 12/12, baseline 0 errors); `ground-check.js` crashed headless Chromium on `main` too in
   that session. **Independent review done 2026-12-07 00:55 UTC (build loop, `replies/2026-12-07-run-0015-pr212-independent-review.md`): fix sound, ground-check re-run all pass, 1 open finding — stray `baseline.json` at repo root to drop.** **Still missing:** drop `baseline.json`, re-sync onto `fccf4f77` + delta check by a non-re-syncer, Carter's yes. **GitHub 9/9 green incl. Lighthouse on `73d4156f`** (2026-12-06 23:03 UTC); no merge conflict. Reply `replies/vr/2026-12-06-2315-animals-winding.md`.

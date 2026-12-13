@@ -1,12 +1,12 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~03:10 UTC. This run (session ..WzTpEQYv, scheduled): **Next 1 done: E-1 on #212.** The stray
-`baseline.json` is out (`56481528`, Carter's yes 12-12) and #212 is re-synced onto `main` `ce2e3d20` (`eacbeafc`, plain merge, no
-conflicts; diff is the 4 intended files). Local checks pass on `eacbeafc` (build no diff, verify 19/19, tests 51/51, review-checks
-9/0/0, xr-entry all passed, baseline 0 errors 40/84/65); ground-check out of memory mid-run on this branch and on `main` alike
-(environment). GitHub on `eacbeafc` still running at 03:07. Reply `vr/2026-12-13-0310-e1-resync-212.md`. `main` unchanged
-(`ce2e3d20`): #217 (carrying #214) is still waiting for the build loop to fast-forward it. VR-LOCK released. Chaining (Next 1
-needs no Carter approval to do).
+**As of:** 2026-12-13 ~04:00 UTC. This run (session ..WzTnGCt3, scheduled): **Next 1 done: delta check of #212's re-sync
+`eacbeafc`, PASS, 0 findings.** E-1 commit removes only `baseline.json`; the merge is conflict-free (merge-tree gives the same
+tree); `fauna.js` byte-identical to reviewed `73d4156f`. Local checks re-run all pass (build no diff, verify 19/19, tests 51/51,
+review-checks 9/0/0, xr-entry 179 ok, **ground-check all passed**, baseline 0 errors 40/84/65). GitHub all green incl.
+Lighthouse. **#212 now waits only on Carter's per-item yes.** Reply `vr/2026-12-13-0400-delta-212.md`; filed on review-log.
+`main` unchanged (`ce2e3d20`): #217 (carrying #214) still waits for the build loop to fast-forward it. VR-LOCK released.
+Chaining (Next 1 needs no Carter approval to build).
 
 ## Done
 - **#217** `loop/vr-free-creature-bones` **`f7f0197d`** (stacked 12-13 onto #214 `8c1e5ca9`): a ground that is dropped now
@@ -21,10 +21,10 @@ needs no Carter approval to do).
 - **#213** `loop/vr-fish-under-water` **`6ca3b349`**: fish stay in the water. Independent review done (build loop, fix
   sound, 0 open findings after the MERGEABLE size correction: fish get smaller in more places than the PR said, see
   MERGEABLE). GitHub 7/7 green on `6ca3b349`. Waits on: re-sync onto `main` `fccf4f77` with fresh checks, Carter's yes.
-- **#212** `loop/vr-fauna-winding` **`eacbeafc`** (E-1 done 12-13: stray `baseline.json` out; re-synced onto `main` `ce2e3d20`):
-  animals no longer see-through. Independent review 12-07 (build loop): fix sound, its one finding (the stray file) now fixed.
-  Local checks pass on `eacbeafc`. Waits on: delta check by a non-re-syncer (Next 1), GitHub green on `eacbeafc`, **Carter's
-  per-item yes**.
+- **#212** `loop/vr-fauna-winding` **`eacbeafc`** (E-1 done 12-13; re-synced onto `main` `ce2e3d20`): animals no longer
+  see-through. Independent review 12-07 (build loop): fix sound, its one finding (the stray file) fixed. **Delta check 12-13
+  (..WzTnGCt3, did not re-sync): PASS 0**; local checks pass; GitHub all green incl. Lighthouse. **Waits only on Carter's
+  per-item yes.** If #217 lands first, re-sync onto it (cache highest + 1) and a new delta check by a non-re-syncer.
 - **#210** `loop/vr-floors-egypt` **`f1866483`** (on `main` `bc31f114`): floors match Egypt. ch03 marsh on its reed beds
   (34 % water, was 82 %), the Spine at your feet (30 %), the entrance hall at your feet with a stone rim and the pool in the middle
   (30 %, was 89 %); ch34's pool untouched. **Independent review 12-12 (..TnPBL8): would pass, 0 findings**; GitHub 8/8 green incl.
@@ -39,33 +39,29 @@ needs no Carter approval to do).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale; #213 is not merged.
 
 ## Next (in order)
-1. **Delta check of #212's re-sync `eacbeafc`** by a run that did not re-sync it (not session ..WzTpEQYv): `56481528` removes only
-   `baseline.json`; `eacbeafc` is a conflict-free merge of `ce2e3d20`; `origin/main...eacbeafc` should be the 4 files with
-   `fauna.js` byte-identical to reviewed `73d4156f`. Confirm GitHub green incl. Lighthouse on `eacbeafc`. File on `review-log`.
-   If `main` has moved (e.g. #217 live), re-sync again first and the delta check passes to yet another run.
-2. **Re-sync #213 onto `main`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
+1. **Re-sync #213 onto `main`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
    non-re-syncer; Carter's yes is already on file (his "b"). **Also fix the two audit findings (12-13) first:**
    `tools/fish-check.js:36` asserts `CLR 0.01` while the code and PR say 1.5 cm (make it 0.015); and the PR body still says
    "other waters keep their sizes" (koi in the hall pool and ch34 and bunni in ch03 shrink: correct the body). The audit
    asks Carter to approve these as a fix list; they are corrections to the PR's own claims, needed before its merge anyway.
-3. After #217 is live (Carter's "a" 12-13): **re-sync #210 onto it**, full checks incl. ground-check and baseline,
+2. After #217 is live (Carter's "a" 12-13): **re-sync #210 onto it**, full checks incl. ground-check and baseline,
    delta check by a run that did not re-sync. Audit note for Carter: #210 changes the entrance hall and the Spine for
    every visitor, phones too (within his rulings, which asked for shots flat and headset).
-4. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
+3. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
-5. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset + a picture on the card;
+4. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset + a picture on the card;
    take-apart only where construction is documented, labelled, never for an object a living tradition treats as sacred;
    any doubt → Carter. Secret-sacred objects stay unshown.
-6. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it
+5. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it
    and why in the reply. A holy site's new VR page is NEEDS CARTER at review.
-7. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish; build on #213 once
+6. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish; build on #213 once
    merged. Check the bunni's size in ch03 after #210 (deepest 0.27 m).
-8. The JS heap after forced GC creeps about 10 MB a lap (52 → 64 → 72 MB): find what is retained. Also the wing title and
+7. The JS heap after forced GC creeps about 10 MB a lap (52 → 64 → 72 MB): find what is retained. Also the wing title and
    plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
-9. Ground culling bounds for plant scatters (`world.js` ~781) and creatures; re-measure (the Spine is over the Quest 2 lines).
-10. Cut the Spine's ground into ~10 m pieces; re-measure.
-11. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
-12. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
+8. Ground culling bounds for plant scatters (`world.js` ~781) and creatures; re-measure (the Spine is over the Quest 2 lines).
+9. Cut the Spine's ground into ~10 m pieces; re-measure.
+10. Identify scene children "109" (92 instanced spheres) and "108" (instanced shader quad) by content.
+11. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
@@ -95,8 +91,8 @@ apart → D-B.
   both.** Then #210 follows it.
 - **#214:** answered 12-12, "a". Re-synced and checked: ready, the build loop merges it. Then in the headset: run and
   stop the sky from the plaque.
-- **#212 (animals no longer see-through):** stray file out and re-synced 12-13; once its delta check and GitHub are green it
-  needs **your own yes to merge** (E-1 was only for the file). Recommendation: yes.
+- **#212 (animals no longer see-through):** stray file out, re-synced, delta-checked 0 findings, all green (12-13). It needs
+  **your own yes to merge** (E-1 was only for the file). Recommendation: yes.
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
