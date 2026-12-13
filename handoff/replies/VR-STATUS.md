@@ -18,7 +18,7 @@ needs no Carter approval to do).
   review 12-12 (..Tmd4EoJ5nR): would pass, 0 findings**; local checks re-run (xr-entry 201 ok alone, baseline 0 errors);
   GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"**
   (`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Re-synced 12-12 ~23:50 UTC → `8c1e5ca9`** (live
-  session ..Tmd4EoJ5nR; all local checks pass). Waits on: GitHub green on `8c1e5ca9`, delta check by a run that did not
+  session ..Tmd4EoJ5nR; all local checks pass). GitHub 8/8 green on `8c1e5ca9` incl. Lighthouse. Waits on: delta check by a run that did not
   re-sync (not ..Tmd4EoJ5nR); merge by the build loop.
 - **#213** `loop/vr-fish-under-water` **`6ca3b349`**: fish stay in the water. Independent review done (build loop, fix
   sound, 0 open findings after the MERGEABLE size correction: fish get smaller in more places than the PR said, see

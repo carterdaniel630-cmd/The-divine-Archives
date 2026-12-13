@@ -184,8 +184,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   Merges onto `main` `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"** (per item,
   `decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Re-synced 12-12 ~23:50 UTC onto `ce2e3d20` → `8c1e5ca9`**
   by live session ..Tmd4EoJ5nR (clean; diff vs `main` identical to the reviewed one; build no diff, verify 18/18, tests 51/51,
-  review-checks 9/0/0, xr-entry 201 ok, baseline 0 errors; `replies/vr/2026-12-12-2350-resync-214.md`). **Still missing:**
-  GitHub green on `8c1e5ca9` incl. Lighthouse, delta check by a run that did not re-sync (not ..Tmd4EoJ5nR), then the
+  review-checks 9/0/0, xr-entry 201 ok, baseline 0 errors; `replies/vr/2026-12-12-2350-resync-214.md`). **GitHub 8/8 green on `8c1e5ca9` incl. Lighthouse
+  (2026-12-13 ~00:10 UTC).** **Still missing:** delta check by a run that did not re-sync (not ..Tmd4EoJ5nR), then the
   build loop's fast-forward. (Was: re-sync onto the `main` of the day,
   green on that head, delta check by a non-re-syncer. Overlaps #210, #212, #213, #217 in `app.js` and the `museum.html`
   cache line (take the highest `?v=` + 1 when stacking). Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
