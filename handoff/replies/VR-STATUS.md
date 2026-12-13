@@ -89,9 +89,8 @@ reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave
 apart → D-B.
 
 ## Needs Carter
-- **#210:** answered 12-12, "a" (merge after #217). It waits on your #217 answer.
-- **#217 (memory fix for the animals, nothing visible):** reviewed 12-13, 0 problems, every check green. (a) yes, merge it
-  (recommended; #210 then follows it, per your "a"); (b) not yet.
+- **#210:** answered 12-12, "a" (merge after #217, now approved too).
+- **#217:** answered 12-13, "a" (merge; `decisions-2026-12-13-carter-a-217.md`). Then #210 follows it.
 - **#214:** answered 12-12, "a" (merge after a re-sync). Then in the headset: run and stop the sky from the plaque.
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.

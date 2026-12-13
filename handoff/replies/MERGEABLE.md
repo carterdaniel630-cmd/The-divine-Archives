@@ -169,7 +169,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   `replies/vr/2026-12-13-0005-review-217.md`, review-log `558eac90`); local checks re-run on `a99ce9d4` (build no diff,
   verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, xr-entry all passed alone, baseline 0 errors 40/84/65,
   ground-check all passed; own lap check, live textures `main` 55/64/75/82 vs #217 48/48/46/48). Merges onto `main`
-  `ce2e3d20` with no conflict. **Still missing:** Carter's per-item yes; then, if `main` has moved (e.g. #214 lands first:
+  `ce2e3d20` with no conflict. **Carter's per-item yes given 2026-12-13: "a"** (`decisions-2026-12-13-carter-a-217.md`).
+  **Still missing:** if `main` has moved (e.g. #214 lands first:
   both touch `app.js` and the `museum.html` cache line), a re-sync, GitHub green on that head and a delta check by a
   non-re-syncer. Reply `vr/2026-12-12-2045-crash-finding-bones.md`.
 - **PR #214 VR — RUN THE SKY plaque in the headset (Carter's walk item 5 / evening item 1, his (a) of 2026-11-28)**
