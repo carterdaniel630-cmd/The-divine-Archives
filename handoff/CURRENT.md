@@ -5,7 +5,13 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #220 LICENSE third-party sentence MERGED (2026-12-13 ~17:30 UTC)
+## Latest: build loop bulk batch 1 (2026-12-13 ~18:00 UTC), `main` unchanged at `d6a1e289`
+PR #222 (Journal: phone camera shows the tomb ceiling, audit fix 2) and PR #223 (ch01/ch02 source logs match their published
+lists, audit fix 1) opened; both merge by class (b) after an independent review. #221 reviewed PASS 0 (needs a re-sync and
+Carter's yes). Reviews of #197, #198, #207 filed on `review-log` (audit fix 4). Needs Carter list tidied to two questions.
+**Open PRs:** #221, #222, #223 (build loop); VR #212, #213, #210 (VR loop; re-sync onto `d6a1e289`).
+
+## Earlier: #220 LICENSE third-party sentence MERGED (2026-12-13 ~17:30 UTC)
 `main` **`7ecfc01a` → `d6a1e289`** (fast-forward, live session ..WzTmJcDe, which wrote none of it; per item on Carter's "a",
 `decisions-2026-12-13-carter-a-a-newgrange-license.md` 2, and his "B: merge as it is", `decisions-2026-12-13-carter-b-220-as-is.md`;
 deploy green). LICENSE now ends "Third-party files keep their own licences (see the licence files beside them)." The
