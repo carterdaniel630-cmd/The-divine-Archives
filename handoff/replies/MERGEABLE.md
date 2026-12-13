@@ -181,8 +181,11 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 - **PR #219 Newgrange — mound about 79 to 85 m across (oval), 76 m a lower figure** `loop/newgrange-79-85` `7ecfc01a`
   (on `main` `fd2b66a4`). **Per item** (Carter's "a", `decisions-2026-12-13-carter-a-a-newgrange-license.md` 1). Built by
   ..WzTm66uA after re-opening newgrange.com/description.htm (79 m NW-SE, 85 m NE-SW). Local checks pass (build matches,
-  verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, 390 px clean). **Missing:** independent review by a session other
-  than ..WzTm66uA (re-open the newgrange.com page), GitHub green incl. Lighthouse; then fast-forward per item.
+  verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, 390 px clean). **GitHub 10/10 green on `7ecfc01a` incl.
+  Lighthouse (checked 2026-12-13 ~16:45 UTC).** Diff reviewed by ..WzTkj9Ke (2026-12-13 16:41 run): 0 code findings, matches
+  the ruling. **Missing:** that run's re-open of newgrange.com/description.htm was refused (permission), so the review is
+  not complete: a session that can open the page confirms the 79 m / 85 m sentence, files the review, then fast-forward
+  per item. `replies/2026-12-13-run-1641-pr219-review-blocked-license-prepared.md`.
 - **PR #217 VR — free each jointed creature's bone texture when its ground is dropped** `loop/vr-free-creature-bones`
   `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
   calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
