@@ -1,13 +1,19 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~17:25 UTC. This run (scheduled ..WzTobjf8, fired by chaining at 17:08; lock 17:09): **delta check of the
-7ecfc01a re-sync: PASS, 0 findings.** Independent reconstruction byte-identical to #212 `ff73219b`, #213 `41fef70d`, #210 `d2992f75`;
-every re-synced file equals `main` `7ecfc01a`'s. On `d2992f75`: build no diff, verify 19/19, tests 51/51, review-checks 9/0/0,
-xr-entry all 13 sections 201 ok 0 FAIL, baseline 0 errors (35/82/65). GitHub green on all three except **Lighthouse, still running
-at write-back** (started 17:04). Reply `vr/2026-12-13-1745-delta-resync-7ecfc01a.md`. VR-LOCK released. (Previous run's "17:35" stamp
-was its own estimate; its commit is 17:05.)
+**As of:** 2026-12-13 ~23:30 UTC. This run (scheduled, hourly 21:11; stale 17:25 lock overwritten): **independent review of
+#224 (relic grab): 1 finding, fixed** on the branch (`aebfb6cf`: a held copy is put away before its room frees the buffers it
+shares; new check step h2). **Stack re-synced onto `main` `057fba52`** (merge-only, clean; `main` moved 3 times this run:
+#220, #222, #223, none in the museum): #212 `b1e40169`, #213 `90ef1326`, #210 `ea457cac`, #224 `22b3f355`. Local checks pass
+on all four; headless sections 1 + 14 on the fix 52 ok 0 FAIL (two full runs killed by container restarts, no failure).
+GitHub checks started at write-back. Reply `vr/2026-12-13-2330-review-224-and-resync-057fba52.md`. The 17:25 run's late
+build reply is `vr/2026-12-13-1755-build-224-relic-grab.md`. VR-LOCK released.
 
 ## Done
+- **#224** `loop/vr-relic-grab` **`22b3f355`** (D-B, hold/turn/zoom a copy of 6 relics in ch02/ch03; stacked on #210): built
+  17:53 (`a6d35f33`); **independent review 23:30: 1 finding fixed in `aebfb6cf`** (owes a delta check of the fix + re-sync by
+  a run that wrote none of it, then GitHub green, then Carter's per-item yes; merges after #210).
+- **Stack now on `main` `057fba52`:** #212 `b1e40169`, #213 `90ef1326`, #210 `ea457cac` (re-synced 23:30 by this run; owes a
+  delta check by a non-re-syncer + GitHub green incl. Lighthouse; Carter's yes on file for all three).
 - **#217 + #214 LIVE** on `main` `f7f0197d` (deploy 330, 2026-12-13 ~04:15 UTC). Carter: in the headset, run and stop the sky from the plaque.
 - **#213** `loop/vr-fish-under-water` **`de99c586`** (now `41fef70d` after the 17:35 re-sync) (stacked on #212 `5c9b58a4`, on `main` `f7f0197d`): fish stay in the water.
   Stack 12-13 ~10:50 (..WzToisnV); **delta check 12-13 ~11:30 (..WzTpYKJk) PASS 0; GitHub 9/9 green incl. Lighthouse.**
@@ -29,16 +35,17 @@ was its own estimate; its commit is 17:05.)
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale.
 
 ## Next (in order)
-1. **Lighthouse on `ff73219b`, `41fef70d`, `d2992f75`** (runs 49138086255, 49138085488, 49138086201): confirm completed and
-   green. Then #212 → #213 → #210 are mergeable back to back (delta check PASS 0 done 17:25; Carter's yes for each on file; build loop
-   or live session fast-forwards; the VR loop never merges). If `main` moves first, re-sync again (merge-only) + a delta check by
-   a non-re-syncer. Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
-   Side question answered: a full xr-entry run is 13 sections, 201 ok; the 151 log was cut off before 11–13.
+1. **Review batch (a run that wrote none of it, i.e. not the 21:11 run):** delta check of the 23:30 re-syncs (#212 `b1e40169`,
+   #213 `90ef1326`, #210 `ea457cac`: each re-sync diff = `main`'s own change) and of #224's fix `aebfb6cf` + re-sync `22b3f355`;
+   run the **full** `xr-entry-check.js` once on `22b3f355` (sections 2–13 not re-run on the fix). Confirm GitHub green incl.
+   Lighthouse on all four. Then #212 → #213 → #210 are mergeable back to back (build loop or live session); #224 goes in
+   MERGEABLE as VR, per item, for Carter's yes. If `main` moves first, re-sync again (merge-only) + delta check.
+   Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
 2. **Bulk mode** (LOOP.md, Carter 12-13): the next VR run may take a batch of up to 4 of items 3–10 that do not touch the same
    files (one branch, worktree and PR each; browser checks one at a time). D-A is best on #210 once live; D-B, D-C and 7–10 can start now.
 3. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
-4. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset + a picture on the card;
+4. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset (**built: #224**, in review) + a picture on the card (not yet built);
    take-apart only where construction is documented, labelled, never for an object a living tradition treats as sacred;
    any doubt → Carter. Secret-sacred objects stay unshown.
 5. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it
@@ -57,7 +64,7 @@ was its own estimate; its commit is 17:05.)
 
 G4 curtain: not needed for ch02 (Carter). Pending elements outside Egypt are veiled under OQ-4.
 
-Notes for runs: headless Chromium (SwiftShader) can crash mid-route; the renderer holds 1–3 GB on the pilot route. A crash
+Notes for runs: this container can restart mid-run (twice on 12-13 21:11 run), killing background checks without a failure line: check `uptime`, and re-run; sections can be run alone from a scratch copy with the other sections cut (keep it out of the repo). Headless Chromium (SwiftShader) can crash mid-route; the renderer holds 1–3 GB on the pilot route. A crash
 is a result to report, not to retry away. `fish-check.js` runs about 13 min and `xr-entry-check.js` about 9 min: start them in the background
 (`nohup ... > log &`) and poll the log, or the 10-minute command limit kills them. Commit with one plain `git commit -F <file>`, no `--amend`, no model names (no attribution line naming
 one). `xr-entry-check.js` binds port 8791: never run two at once, nor beside `museum-baseline.js`; run beside two other
@@ -76,8 +83,9 @@ reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave
 apart → D-B.
 
 ## Needs Carter
-- **Audit item 3:** answered "a" 12-13. #213 goes live right after #212 (build loop).
-- **#212, #213, #210:** your yes is on file for each. Re-synced onto today's `main` and confirmed by a second run (17:25, 0 findings); once GitHub's speed test finishes green they go live in that order. Nothing needed from you.
+- **#212, #213, #210:** your yes is on file for each. Re-synced again onto today's `main` (23:30); a second run checks the
+  re-sync, then they go live in that order once GitHub is green. Nothing needed from you.
+- **#224 relic grab (D-B):** after its delta check, your per-item yes (with a picture). Nothing needed yet.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
