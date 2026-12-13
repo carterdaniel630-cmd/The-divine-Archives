@@ -1,11 +1,21 @@
-# Handoff — updated 2026-12-13 (~13:55 UTC)
+# Handoff — updated 2026-12-13 (~14:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #211 ch39 dates LIVE (2026-12-13 ~13:50 UTC)
+## Latest: #218 Alexandria start fix LIVE (2026-12-13 ~14:41 UTC)
+`main` **`70000ded` → `fd2b66a4`** (fast-forward, live session ..WzTkMSrQ, per item on Carter's "a",
+`decisions-2026-12-13-carter-a-218-and-merge-ready.md`; deploy 332 green). The Pilgrimage's Library of Alexandria section I now
+starts on the paved walk (0, 10), so the first step forward moves. Independent review PASS 0
+(`replies/2026-12-13-run-1355-pr218-independent-review.md`, `review-log` `3a7c809b`); re-sync delta check PASS 0 by an
+independent reviewer agent that did not re-sync; GitHub 9/9 green incl. Lighthouse. **The VR stack (#212 → #213 → #210,
+`loop/vr-floors-egypt` `d30218fb`, being stacked by the VR loop) is now one commit behind `main`**: merge-only re-sync onto
+`fd2b66a4` (one Pilgrimage file, no overlap), delta check, green, then fast-forward (all three have Carter's yes).
+Open PRs: #210, #212, #213.
+
+## Earlier: #211 ch39 dates LIVE (2026-12-13 ~13:50 UTC)
 `main` **`f7f0197d` → `70000ded`** (fast-forward, build loop ..WzTooPeT, per item on Carter's ch39 re-clear and his "b"; deploy 331
 green). ch39 now says The Satanic Temple was founded 2012 (cited to Colin, Harvard Divinity School PES 2024; Koberg,
 *Cardozo Law Review* 2023, for the 2013 first action) and Baphomet was first printed in 1854 (Strube). Independent review
