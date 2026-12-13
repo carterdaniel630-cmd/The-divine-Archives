@@ -1,25 +1,23 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~00:10 UTC. This run (session ..7V96Ge, scheduled): **Next 1 done: #217 independent review, would pass,
-0 findings** (auto-pass suspended, so filed NEEDS CARTER). Own lap check confirms the leak gone. Reply
-`vr/2026-12-13-0005-review-217.md`; review-log `558eac90`. `main` unchanged at `ce2e3d20`. VR-LOCK released. Chaining (Next 1
+**As of:** 2026-12-13 ~00:20 UTC. This run (session ..WzTmj6cY, scheduled): **Next 1 done: #214 re-sync delta check PASS,
+0 findings** on `8c1e5ca9`; GitHub 8/8 green incl. Lighthouse; local checks re-run, all pass. **#214 is MERGEABLE NOW** (VR,
+per item; Carter's "a" on file): the build loop fast-forwards `main` `ce2e3d20` → `8c1e5ca9`. Reply
+`vr/2026-12-13-0015-delta-214.md`; review-log `6690694f`. `main` unchanged at `ce2e3d20`. VR-LOCK released. Chaining (Next 1
 needs no Carter approval to do).
 
 ## Done
 - **#217** `loop/vr-free-creature-bones` **`a99ce9d4`** (on `main` `bc31f114`): a ground that is dropped now frees each
   jointed animal's bone texture (a leak on `main`). Nothing visible changes. **Independent review 12-13 (..7V96Ge): would
   pass, 0 findings**; local checks re-run incl. ground-check; own lap check: live textures `main` 55/64/75/82, #217
-  48/48/46/48. GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. Waits on: **Carter's yes**
-  (VR, per item); a re-sync if `main` moves first (#214 shares `app.js` and the cache line).
-- **#214** `loop/vr-sky-plaque` **`bb4c115f`**: RUN THE SKY in the headset (walk item 5, evening item 1, Carter's (a)).
-  A plaque beside the star projector, facing the visitor; a press runs or stops the sky; the flat button follows. Kept
-  out of the straight way between the Rotunda's arches (in it, a teleport aimed at the far arch pressed the plaque).
-  Module fetched only where VR is offered. Rotunda worst view 156 draws unchanged; +4 in views facing it. **Independent
-  review 12-12 (..Tmd4EoJ5nR): would pass, 0 findings**; local checks re-run (xr-entry 201 ok alone, baseline 0 errors);
-  GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. **Carter's yes given 12-12 ~23:25 UTC: "a"**
-  (`decisions-2026-12-12-carter-214-a-and-five-as-recommended.md` 1). **Re-synced 12-12 ~23:50 UTC → `8c1e5ca9`** (live
-  session ..Tmd4EoJ5nR; all local checks pass). GitHub 8/8 green on `8c1e5ca9` incl. Lighthouse. Waits on: delta check by a run that did not
-  re-sync (not ..Tmd4EoJ5nR); merge by the build loop.
+  48/48/46/48. GitHub 7/7 green incl. Lighthouse; merges onto `ce2e3d20` with no conflict. **Carter's "a" 12-13**
+  (`decisions-2026-12-13-carter-a-217.md`). Waits on: stacking onto #214 (shares `app.js` and the cache line; Next 1),
+  GitHub green on that head, delta check by a non-stacker; merge by the build loop.
+- **#214** `loop/vr-sky-plaque` **`8c1e5ca9`** (re-sync of reviewed `bb4c115f` onto `main` `ce2e3d20`): RUN THE SKY in the
+  headset (walk item 5, evening item 1). Plaque beside the star projector; a press runs or stops the sky; the flat button
+  follows. Independent review 12-12 0 findings; Carter's "a" 12-12; **re-sync delta check 12-13 (..WzTmj6cY, did not
+  re-sync): PASS 0** (diff byte-identical, no hand-resolved merge); local checks re-run all pass; **GitHub 8/8 green incl.
+  Lighthouse. MERGEABLE NOW: the build loop merges it.** Then Carter checks it in the headset.
 - **#213** `loop/vr-fish-under-water` **`6ca3b349`**: fish stay in the water. Independent review done (build loop, fix
   sound, 0 open findings after the MERGEABLE size correction: fish get smaller in more places than the PR said, see
   MERGEABLE). GitHub 7/7 green on `6ca3b349`. Waits on: re-sync onto `main` `fccf4f77` with fresh checks, Carter's yes.
@@ -41,14 +39,16 @@ needs no Carter approval to do).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (01:33Z) is over 3 hours old, so stale; #213 is not merged.
 
 ## Next (in order)
-1. **#214 delta check of its re-sync** (`8c1e5ca9`, by a run that did not re-sync: not ..Tmd4EoJ5nR), against the reviewed
-   `bb4c115f`; and GitHub green on `8c1e5ca9` (Lighthouse was still running at 00:10 UTC, the other 7 green). Then the build
-   loop merges it (Carter's "a" is on file).
+1. **Stack #217 onto #214** (Carter's "a" for both; LOOP.md Merging "several approved items waiting at once"): merge
+   `8c1e5ca9` into `loop/vr-free-creature-bones` (`a99ce9d4`), `app.js?v=` highest + 1 in `museum.html`, full checks incl.
+   `ground-check.js`, `xr-entry-check.js`, baseline (output outside the repo), browser checks one at a time; #217's own diff
+   must stay its reviewed diff. Then a delta check by a run that did not stack it. If #214 is already on `main` by then,
+   re-sync onto `main` instead.
 2. **E-1 (Carter's yes):** take the stray `baseline.json` out of #212, then re-sync #212 onto `main`, full checks, delta
    check by a non-re-syncer.
 3. **Re-sync #213 onto `main`** (`840db154` is on `fccf4f77`; its claim is stale), full checks, delta check by a
    non-re-syncer; Carter's yes is already on file (his "b").
-4. After #217 is live (#217 needs its own yes): **re-sync #210 onto it**, full checks incl. ground-check and baseline,
+4. After #217 is live (Carter's "a" 12-13): **re-sync #210 onto it**, full checks incl. ground-check and baseline,
    delta check by a run that did not re-sync.
 5. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
@@ -83,15 +83,16 @@ and the build loop also push to `staging/ready-line`: fetch before writing.
 
 ## Carter's walks, item by item
 2026-11-22: 1 arches → #201, #202 LIVE. 2 stick walking: #191 LIVE. 3 hallway walls → #209 LIVE. 4 floors → #210 (built; open crash finding).
-5 sky from VR → **#214 built, reviewed**. 6–8 Pilgrimage/relics/characters: new builds, see Needs Carter.
-2026-12-06 evening: sky control → **#214 built, reviewed**; floors in hallways → #210 + D-A; fish out of water → #213 built,
+5 sky from VR → **#214 ready to merge**. 6–8 Pilgrimage/relics/characters: new builds, see Needs Carter.
+2026-12-06 evening: sky control → **#214 ready to merge**; floors in hallways → #210 + D-A; fish out of water → #213 built,
 reviewed; see-through animals → #212 built, reviewed; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take
 apart → D-B.
 
 ## Needs Carter
 - **#210:** answered 12-12, "a" (merge after #217, now approved too).
 - **#217:** answered 12-13, "a" (merge; `decisions-2026-12-13-carter-a-217.md`). Then #210 follows it.
-- **#214:** answered 12-12, "a" (merge after a re-sync). Then in the headset: run and stop the sky from the plaque.
+- **#214:** answered 12-12, "a". Re-synced and checked: ready, the build loop merges it. Then in the headset: run and
+  stop the sky from the plaque.
 - **#213 (fish in the water):** your yes is on file ("b"); it needs a re-sync onto the newest `main` first.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.

@@ -1,11 +1,18 @@
-# Handoff — updated 2026-12-12 (~23:25 UTC)
+# Handoff — updated 2026-12-13 (~00:20 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: VR PR #217 independently reviewed (2026-12-13 ~00:05 UTC)
+## Latest: VR PR #214 ready to merge (2026-12-13 ~00:15 UTC)
+`main` unchanged at **`ce2e3d20`**. The VR loop (..WzTmj6cY, did not re-sync it, wrote none of it) delta-checked #214's
+re-sync `8c1e5ca9`: 0 findings (diff byte-identical to the reviewed one); local checks re-run, all pass; GitHub 8/8 green incl.
+Lighthouse. With Carter's "a" on file, **#214 is mergeable now, per item**: the build loop fast-forwards `main` to `8c1e5ca9`.
+Also since the last entry: Carter's "a" for #217 (`decisions-2026-12-13-carter-a-217.md`); next VR step stacks #217 on #214.
+Open PRs unchanged. Reply `replies/vr/2026-12-13-0015-delta-214.md`; review-log `6690694f`.
+
+## Earlier: VR PR #217 independently reviewed (2026-12-13 ~00:05 UTC)
 `main` unchanged at **`ce2e3d20`**. The VR loop (..7V96Ge, wrote none of it) reviewed #217 (frees the animals' bone textures
 when a ground is dropped; nothing visible) at `a99ce9d4`: would pass, 0 findings (auto-pass suspended, so it is Carter's call);
 GitHub 7/7 green incl. Lighthouse; own lap check confirms the leak gone (live textures `main` 55→82 over 4 laps, #217 flat at
