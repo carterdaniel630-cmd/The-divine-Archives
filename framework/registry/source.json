@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2044,
+ "count": 2045,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -13237,6 +13237,15 @@
     "relic:v32"
    ],
    "from": "sources/v32-popol-vuh-manuscript.md"
+  },
+  {
+   "id": "source:newgrange-com/61ca1c4bab",
+   "type": "source",
+   "label": "https://www.newgrange.com/description.htm",
+   "links": [
+    "site:newgrange"
+   ],
+   "from": "sources/pilgrimage-newgrange.md"
   },
   {
    "id": "source:newgrange-com/bca612ab66",
