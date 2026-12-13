@@ -207,7 +207,15 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
   the build loop fast-forwards `main` `ce2e3d20` → `8c1e5ca9`.** (Was: re-sync onto the `main` of the day,
   green on that head, delta check by a non-re-syncer. Overlaps #210, #212, #213, #217 in `app.js` and the `museum.html`
   cache line (take the highest `?v=` + 1 when stacking). Reply `replies/vr/2026-12-07-0120-sky-plaque.md`.
-- **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` `6ca3b349`
+- **PR #213 VR — fish stay in the water (Carter's 12-06 evening walk item 3)** `loop/vr-fish-under-water` **`8108518f`**
+  (**2026-12-13 ~07:00 UTC, VR loop (scheduled; wrote none of #213, did not re-sync): re-sync onto `main` `f7f0197d` delta check
+  PASS, 0 findings** — diff is the reviewed `6ca3b349` diff plus cache numbers (`app.js?v=74`, `fauna.js?v=14`) and the audit's
+  `CLR 0.015` fix in `tools/fish-check.js`; local checks pass (build no diff, verify 18/18, tests 51/51, review-checks 9/0/0
+  `--build`, fish-check, xr-entry, ground-check all pass, baseline 0 errors 40/84/65); GitHub 7/7 green incl. Lighthouse. Carter's
+  per-item yes on file ("b", `decisions-2026-12-07-carter-b-fish-213.md`). **Still open:** Carter's answer to the weekly audit's
+  fix list (item 3, covers this `CLR` fix and the PR-note correction; his "b" predates them). Same cache lines as #212 on the same
+  base: whichever merges second re-syncs (suggested: #212 first, stack #213 on it). Reply `replies/vr/2026-12-13-0700-delta-213.md`.)
+  Was `6ca3b349`
   (on `main` `7c9d01c9`). **VR, per item.** Bug fix in `docs/museum/fauna.js` `fishSchool` (schools sized to their water,
   fins kept under the surface, leaps land only in water) + checks-only hook `__MU.fish` in `app.js` + new
   `tools/fish-check.js`; cache `app.js?v=68`, `fauna.js?v=10`. Local checks pass (build no diff, verify 18/18, tests 51/51,
