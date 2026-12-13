@@ -969,6 +969,7 @@ function buildBay(g, zoneId, id, r, f, d) {
 }
 function dropWing(zoneId) {
   const Z = ZONES[zoneId]; if (!Z || !Z.built) return;
+  if (S.xrGrab) S.xrGrab.release(Z.exGroup);   // a relic's copy in the hand shares this wing's buffers: put it away before they are freed
   Z.exGroup.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
     // dispose only materials this wing made: not the museum's shared ones nor the inspector's (a mesh may carry an array)
@@ -1953,7 +1954,7 @@ function initXR() {
   // holding a relic's copy with the grip (Carter's "D-B (a)", 2026-12-12): fetched, like the two above, only on a device
   // that offers VR
   let grabLoad = null;
-  const loadGrab = () => grabLoad || (grabLoad = import("./xr-grab.js?v=1").then((m) => {
+  const loadGrab = () => grabLoad || (grabLoad = import("./xr-grab.js?v=2").then((m) => {
     S.xrGrab = m.createXRGrab({
       renderer, camera, scene, pick: xrPick, relic: xrRelic, blocked: xrOnPanel,
       clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz)

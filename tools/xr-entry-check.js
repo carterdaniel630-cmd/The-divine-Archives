@@ -36,7 +36,7 @@
 //     a copy with one soft pulse while the original stays on its plinth; it follows the hand, stops short of the eyes;
 //     two grips scale it 0.5–2.0 and turn it; release eases it back and removes it within 1.5 s, with the renderer's
 //     geometries and textures as before; a teleport away puts it back at once; a grip while a reading is open, and one on
-//     the plaque; leaving VR puts it away.
+//     the plaque; walking far away with one in the hand (its wing taken down) puts it away first; leaving VR puts it away.
 // SHOTS=<dir> also saves the headset's two-eye view while aiming (open floor, then a wall).
 // A stand-in device proves the museum's side of the contract only. Certification is on a real Quest 2 (the floor
 // device), which a build session cannot wear.
@@ -1255,6 +1255,30 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       check(!g.held && g.nodes === 0, `outside the pilot rooms: gripping at the ${o4.id} case (${await page.evaluate(() => window.__MU.state().room)}) lifts nothing`);
       await page.evaluate(() => window.__fx.press("squeezeend")); await frames(2);
     } else check(false, "test setup: a clear spot by a relic outside the pilot rooms");
+    // h2. walking far away with a copy in the hand (no teleport dip, as stick walking does): when Egypt's wing is taken
+    // down, the copy goes first, before the wing frees the buffers it shares, so nothing is drawn from freed buffers
+    {
+      await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [spot]); await frames(4);
+      await page.evaluate(() => { const k = window.__fx.ctrl; k.x = 0.2; k.y = 1.3; k.z = -0.3; }); await aimAt(target.rc); await frames(2);
+      await page.evaluate(() => window.__fx.press("squeezestart")); await frames(3);
+      const g0 = await G();
+      // the standable spot farthest from the relic, on a 10 m grid
+      const far = await page.evaluate((c) => { let best = null, bd = 0;
+        for (let x = -400; x <= 400; x += 10) for (let z = -400; z <= 400; z += 10) { const d = Math.hypot(x - c[0], z - c[2]); if (d > bd && window.__MU.xrCanStand(x, z, x, z)) { bd = d; best = { x, z, d }; } }
+        return best; }, target.rc);
+      if (g0.held && g0.nodes === 1 && far && far.d > 60) {
+        await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, 0), [far]);
+        const gone = await page.waitForFunction(() => !window.__MU.state().built.includes("02-bronze-age"), null, { timeout: 30000 }).then(() => true, () => false);
+        await frames(3);
+        g = await G();
+        check(gone && g.nodes === 0 && g.inScene === 0 && !g.held && g.withRoom === 1, `walking ${far.d.toFixed(0)} m away with a copy in the hand: Egypt's wing is taken down and the copy goes with it first (${g.nodes} left, put away with its room ${g.withRoom})`);
+        await page.evaluate(() => window.__fx.press("squeezeend")); await frames(2);
+      } else check(false, `test setup: a copy in the hand (${g0.nodes}) and a spot over 60 m away (${far ? far.d.toFixed(0) : "none"})`);
+      // back to the spot: the wing and its cases are built again before the next step
+      await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [spot]);
+      await page.waitForFunction((id) => window.__MU.xrGrabbable().some((e) => e.id === id && e.grab), target.id, { timeout: 120000 }).catch(() => {});
+      await frames(4);
+    }
     // i. leaving VR with a copy in the hand puts it away
     await page.evaluate(([s]) => window.__MU.xrPlace(s.x, s.z, s.yaw), [spot]); await frames(4);
     await page.evaluate(() => { const k = window.__fx.ctrl; k.x = 0.2; k.y = 1.3; k.z = -0.3; }); await aimAt(target.rc); await frames(2);

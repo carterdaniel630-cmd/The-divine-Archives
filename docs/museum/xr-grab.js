@@ -57,7 +57,7 @@ export function twoHand(a0, b0, c0, q0, k0, a, b) {
 // rendition a grip may lift a copy of, or null (app.js decides). blocked(ctrl): does that hand's ray rest on a plaque?
 // clear(ax, az, bx, bz): is the floor line between two points free of walls?
 export function createXRGrab({ renderer, camera, scene, pick, relic, blocked, clear }) {
-  const dbg = { held: false, id: null, phase: null, hands: 0, k: null, copies: 0, grabs: 0, joins: 0, releases: 0, removed: 0, refused: 0, pulses: 0, putBack: 0, lastBack: null, minEye: null, copyAt: null, q: null, origAt: null, origMoved: false, handAt: null };
+  const dbg = { held: false, id: null, phase: null, hands: 0, k: null, copies: 0, grabs: 0, joins: 0, releases: 0, removed: 0, refused: 0, pulses: 0, putBack: 0, withRoom: 0, lastBack: null, minEye: null, copyAt: null, q: null, origAt: null, origMoved: false, handAt: null };
   const hands = [0, 1].map((i) => ({ i, ctrl: renderer.xr.getController(i), grip: renderer.xr.getControllerGrip(i), source: null, on: null }));
   let live = false, held = null;
   const copies = [];   // every copy in the scene: { ex, orig, node, cl, r0, s0, origC, origQ, phase, t, from, c, q, k, hands, off }
@@ -202,10 +202,17 @@ export function createXRGrab({ renderer, camera, scene, pick, relic, blocked, cl
     }
   }
 
+  // a room about to be taken down (app.js dropWing, before it frees its geometries and textures): every copy of a relic in
+  // it goes first, so a copy never draws with freed buffers (the renderer would upload them again, and nothing would free
+  // them). Reached by stick walking far away with a copy in the hand; a teleport puts it back before that (moved).
+  function release(root) {
+    for (const cp of copies.slice()) for (let p = cp.orig; p; p = p.parent) if (p === root) { dbg.withRoom++; remove(cp); break; }
+  }
+
   function update(dt) {
     if (!live) return;
     for (const cp of copies.slice()) {
-      // the original's room taken down (its wing dropped): the copy goes with it, before its shared buffers are freed
+      // a safety net: the original no longer in the scene (release above should already have taken its copy away)
       let inScene = false; for (let p = cp.orig; p; p = p.parent) if (p === scene) { inScene = true; break; }
       if (!inScene) { remove(cp); continue; }
       cp.t += dt;
@@ -239,5 +246,5 @@ export function createXRGrab({ renderer, camera, scene, pick, relic, blocked, cl
     if (held) { handPose(held.hands[0], ha, qa); dbg.handAt = ha.toArray().map((v) => +v.toFixed(3)); }
   }
 
-  return { attach, detach, update, moved, debug: dbg, get copies() { return copies.map((c) => c.node); } };
+  return { attach, detach, update, moved, release, debug: dbg, get copies() { return copies.map((c) => c.node); } };
 }
