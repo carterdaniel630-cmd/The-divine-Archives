@@ -49,3 +49,9 @@ at ~13:50 UTC. Merge waits on it.
 yes (his ch39 re-clear, `decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`, and his "b",
 `decisions-2026-12-13-carter-b-211-merge-recommended.md`: "merge per item … his ch39 re-clear stands"), independent
 review 0 findings, local checks pass, nothing in the diff needs a separate approval, nothing after the candidate.
+
+## Merged (13:50 UTC)
+Lighthouse completed success at 13:49 UTC (GitHub 10/10). Lock re-taken, MERGEABLE moved to "Mergeable now", then
+`main` fast-forwarded **`f7f0197d` → `70000ded`** (per item; branch head and `main` re-checked just before). Deploy 331
+completed success 13:54 UTC. CURRENT, MERGEABLE (Merged) and STATUS (0jg) updated. #210, #212, #213 and #218 are now one
+commit behind `main` and each needs a re-sync onto `70000ded` with a delta check before merging.

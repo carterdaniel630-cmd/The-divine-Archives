@@ -1,11 +1,19 @@
-# Handoff — updated 2026-12-13 (~05:00 UTC)
+# Handoff — updated 2026-12-13 (~13:55 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #217 + #214 LIVE; #212 re-synced (2026-12-13 ~05:00 UTC)
+## Latest: #211 ch39 dates LIVE (2026-12-13 ~13:50 UTC)
+`main` **`f7f0197d` → `70000ded`** (fast-forward, build loop ..WzTooPeT, per item on Carter's ch39 re-clear and his "b"; deploy 331
+green). ch39 now says The Satanic Temple was founded 2012 (cited to Colin, Harvard Divinity School PES 2024; Koberg,
+*Cardozo Law Review* 2023, for the 2013 first action) and Baphomet was first printed in 1854 (Strube). Independent review
+PASS 0 (`replies/2026-12-13-run-1338-pr211-independent-review.md`, `review-log` `ef823c5b`); GitHub 10/10 green incl.
+Lighthouse. **Every other open PR (#210, #212, #213, #218) is now one commit behind `main`** and needs a re-sync onto
+`70000ded` plus a delta check by a non-re-syncer before it merges. Open PRs: #210, #212, #213, #218.
+
+## Earlier: #217 + #214 LIVE; #212 re-synced (2026-12-13 ~05:00 UTC)
 `main` **`ce2e3d20` → `f7f0197d`** (fast-forward, live session ..WzTnGCt3 on Carter's "merge what's recommended"; deploy 330
 green): #214 RUN THE SKY plaque in the headset and #217 bone-texture cleanup are live. #212 re-synced onto `f7f0197d` as
 `5c9b58a4` (cache `app.js?v=73`, `fauna.js?v=13`); **07:20 UTC: delta check by another session (VR loop ..WzTkH5) PASS 0,
