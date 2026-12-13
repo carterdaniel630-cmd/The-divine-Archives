@@ -206,3 +206,5 @@
 2026-12-13 16:50 UTC reviewer loop #210 need Carter (stack delta check d30218fb by a non-stacker, 0 findings; auto-pass off; Carter "a" on file; goes live after #212/#213 once re-synced onto fd2b66a4)
 2026-12-13 16:55 UTC reviewer loop #219 passed
 2026-12-13 17:25 UTC reviewer loop #212 #213 #210 need Carter (re-sync delta check onto 7ecfc01a by a non-re-syncer, 0 findings; auto-pass off; Carter's yes on file; Lighthouse pending at write-back)
+2026-12-13 17:57 UTC reviewer loop #197 #198 #207 passed (filing catch-up, audit fix item 4; reports copied unchanged)
+2026-12-13 17:57 UTC reviewer loop #221 passed (CLAUDE.md pacing 3c5de827, 0 findings; merge per item on Carter's yes)
