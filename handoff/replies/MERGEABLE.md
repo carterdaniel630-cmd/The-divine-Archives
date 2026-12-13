@@ -179,7 +179,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 
 ## Waiting to qualify (not mergeable, and what is still missing)
 - **PR #211 ch39 dates** (Satanic Temple 2012 cited to Colin + Koberg; Baphomet first printed 1854) `loop/d5-ch39-dates`
-  `70000ded` (on `main` `f7f0197d`). **Per item**: Carter's ch39 re-clear (`decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`) and his "b" (`decisions-2026-12-13-carter-b-211-merge-recommended.md`). Independent review PASS 0 by ..WzTooPeT (`replies/2026-12-13-run-1338-pr211-independent-review.md`, `review-log` `ef823c5b`); local checks pass. **Missing: Lighthouse** (running at 13:50 UTC; 9/10 other checks green).
+  `70000ded` (on `main` `f7f0197d`). **Per item**: Carter's ch39 re-clear (`decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md`) and his "b" (`decisions-2026-12-13-carter-b-211-merge-recommended.md`). Independent review PASS 0 by ..WzTooPeT (`replies/2026-12-13-run-1338-pr211-independent-review.md`, `review-log` `ef823c5b`); local checks pass. GitHub **10/10 green incl. Lighthouse** (13:49 UTC). **Mergeable now, per item** — every LOOP.md "Merging" condition met; nothing after the candidate.
 - **PR #217 VR — free each jointed creature's bone texture when its ground is dropped** `loop/vr-free-creature-bones`
   `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
   calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
