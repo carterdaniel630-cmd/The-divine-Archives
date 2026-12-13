@@ -8,8 +8,8 @@ time and are kept as written. Build sessions still cannot open the live address;
 ## Latest: #217 + #214 LIVE; #212 re-synced (2026-12-13 ~05:00 UTC)
 `main` **`ce2e3d20` → `f7f0197d`** (fast-forward, live session ..WzTnGCt3 on Carter's "merge what's recommended"; deploy 330
 green): #214 RUN THE SKY plaque in the headset and #217 bone-texture cleanup are live. #212 re-synced onto `f7f0197d` as
-`5c9b58a4` (cache `app.js?v=73`, `fauna.js?v=13`; local checks all pass); needs a delta check by another session and GitHub
-green, then merges (Carter's "a"). #211: Carter's "b", the build loop swaps Britannica for another openable source, date
+`5c9b58a4` (cache `app.js?v=73`, `fauna.js?v=13`); **07:20 UTC: delta check by another session (VR loop ..WzTkH5) PASS 0,
+GitHub 8/8 green incl. Lighthouse: MERGEABLE NOW** on Carter's "a" (build loop fast-forwards `main` → `5c9b58a4`). #211: Carter's "b", the build loop swaps Britannica for another openable source, date
 unchanged. Open PRs: #210, #211, #212, #213. Decision file `decisions-2026-12-13-carter-b-211-merge-recommended.md`.
 
 ## Earlier: VR PR #214 ready to merge (2026-12-13 ~00:15 UTC)

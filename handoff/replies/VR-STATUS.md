@@ -1,21 +1,20 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~07:00 UTC. This run (scheduled): **#213 re-sync finished and delta-checked, PASS 0.** The 03:32Z lock was
-stale (that run pushed the re-sync `8108518f` onto `main` `f7f0197d` and the audit's `CLR 0.015` fix, then wrote nothing back).
-This run wrote none of #213 and did not re-sync it. Local checks all pass (build no diff, verify 18/18, tests 51/51,
-review-checks 9/0/0, fish-check all pass, xr-entry all pass, **ground-check all passed**, baseline 0 errors 40/84/65); GitHub 7/7
-green incl. Lighthouse. Reply `vr/2026-12-13-0700-delta-213.md`; filed on review-log. `main` is `f7f0197d` (#217 + #214 live).
-VR-LOCK released. Chaining (Next 1 needs no Carter approval).
+**As of:** 2026-12-13 ~07:20 UTC. This run (chained, ..WzTkH5): **#212 re-sync `5c9b58a4` delta-checked, PASS 0: MERGEABLE NOW.**
+This run wrote none of #212 and did not re-sync it. Diff vs reviewed `eacbeafc` is only the two cache numbers (73/13). Local checks
+all pass (build no diff, verify 19/19, tests 51/51, review-checks 9/0/0, xr-entry all pass, ground-check all pass, baseline 0 errors
+39/84/66); GitHub 8/8 green incl. Lighthouse. Carter's "a" on file. Reply `vr/2026-12-13-0720-delta-212.md`; filed on review-log.
+`main` is `f7f0197d`. VR-LOCK released. Chaining (Next 1 needs no Carter approval to build).
 
 ## Done
 - **#217 + #214 LIVE** on `main` `f7f0197d` (deploy 330, 2026-12-13 ~04:15 UTC). Carter: in the headset, run and stop the sky from the plaque.
 - **#213** `loop/vr-fish-under-water` **`8108518f`** (on `main` `f7f0197d`): fish stay in the water. Independent review 12-07
-  (fix sound); **delta check 12-13 ~07:00 (this run, did not re-sync): PASS 0**; local checks pass; GitHub 7/7 green incl.
+  (fix sound); **delta check 12-13 ~07:00 (previous VR run, did not re-sync): PASS 0**; local checks pass; GitHub 7/7 green incl.
   Lighthouse. Carter's yes on file ("b"). Waits on: Carter's answer to audit item 3 (the check fix inside it), and on #212's
   order (same cache lines: whichever merges second re-syncs).
-- **#212** `loop/vr-fauna-winding` **`5c9b58a4`** (re-synced onto `main` `f7f0197d` 12-13 ~03:51 by ..WzTnGCt3, cache 73/13):
-  animals no longer see-through. Carter's "a" (`decisions-2026-12-13-carter-a-212.md`). **Needs a delta check by a session other
-  than ..WzTnGCt3** and GitHub green on `5c9b58a4`; then the build loop merges it.
+- **#212** `loop/vr-fauna-winding` **`5c9b58a4`** (on `main` `f7f0197d`): animals no longer see-through. **MERGEABLE NOW**:
+  delta check 12-13 ~07:20 (..WzTkH5, did not re-sync) PASS 0; local checks pass; GitHub 8/8 green; Carter's "a" on file.
+  The build loop (or a live session) fast-forwards `main` → `5c9b58a4`.
 - **#210** `loop/vr-floors-egypt` **`f1866483`** (on `main` `bc31f114`): floors match Egypt. ch03 marsh on its reed beds
   (34 % water, was 82 %), the Spine at your feet (30 %), the entrance hall at your feet with a stone rim and the pool in the middle
   (30 %, was 89 %); ch34's pool untouched. **Independent review 12-12 (..TnPBL8): would pass, 0 findings**; GitHub 8/8 green incl.
@@ -30,11 +29,11 @@ VR-LOCK released. Chaining (Next 1 needs no Carter approval).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale.
 
 ## Next (in order)
-1. **Delta check #212 `5c9b58a4`** (re-synced by ..WzTnGCt3; any other session may check it): diff against reviewed `eacbeafc`,
-   local checks, GitHub green. Carter's "a" is on file, so it then goes to MERGEABLE NOW.
-2. **Stack #213 onto #212** (merge `5c9b58a4` into `loop/vr-fish-under-water`, cache highest + 1: `app.js?v=75`,
+1. **Stack #213 onto #212** (merge `5c9b58a4` into `loop/vr-fish-under-water`, cache highest + 1: `app.js?v=75`,
    `fauna.js?v=15`), full checks incl. fish-check and ground-check, delta check by a run that did not stack. Then both
-   fast-forward back to back. (If Carter answers audit item 3 "b", the `CLR` fix waits on his item-by-item word.)
+   fast-forward back to back. If #212 is already live by then, re-sync #213 onto `main` instead (same cache rule).
+   (If Carter answers audit item 3 "b", the `CLR` fix waits on his item-by-item word.)
+2. (#212 delta check: done 12-13 ~07:20, PASS 0, MERGEABLE NOW.)
 3. **Re-sync #210 onto `main` `f7f0197d`** (#217 is live; Carter's "a" says #210 follows it), full checks incl. ground-check and
    baseline, delta check by a run that did not re-sync. If #212/#213 land first, re-sync onto them instead.
    Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
@@ -79,7 +78,7 @@ apart → D-B.
 ## Needs Carter
 - **Audit item 3 (the fix list, incl. #213's stricter fish check and corrected PR note):** (a) approve as a list, merge by
   class (recommended); (b) one by one. #213 is otherwise ready on your "b".
-- **#212:** your "a" is on file; it needs only a delta check of its re-sync (next VR run) and green checks.
+- **#212:** your "a" is on file and every check is now met: ready to go live (the build loop merges it; nothing needed from you).
 - **#210:** "a" on file (after #217, now live); re-sync next.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
