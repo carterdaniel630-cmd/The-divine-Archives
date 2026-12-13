@@ -906,8 +906,11 @@ export function createWorld(opt) {
     return A;
   }
   const dist = (r, p) => Math.hypot(Math.max(r.x0 - p.x, 0, p.x - r.x1), Math.max(r.z0 - p.z, 0, p.z - r.z1));
+  // A dropped ground gives back what it holds on the GPU: its geometry, its own materials, and each jointed
+  // creature's bone texture (fauna.js's SkinnedMesh; a Skeleton keeps that texture until disposed, so without
+  // this every rebuild of a ground with jointed creatures left its bone textures behind).
   function dropPit(A) {
-    A.pit.traverse((o) => { if (o.geometry && !isShared(o.geometry)) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (!m.userData.shared) m.dispose(); }); });
+    A.pit.traverse((o) => { if (o.geometry && !isShared(o.geometry)) o.geometry.dispose(); [].concat(o.material || []).forEach((m) => { if (!m.userData.shared) m.dispose(); }); if (o.isSkinnedMesh && o.skeleton) o.skeleton.dispose(); });
     opt.scene.remove(A.pit); A.pit = null; A.fauna = null;
   }
   const isShared = (geo) => { for (const g2 of GEO.values()) if (g2 === geo) return true; return false; };
