@@ -120,7 +120,7 @@ aboard "two by two," the earliest known appearance of a detail everyone
 associates with Noah. Finkel published the text in *The Ark Before Noah* (2014);
 the same year a television team built a scaled-down version of the round ark
 in Kerala, India, about 40 feet across: a fifth of the tablet's size by the
-documentary's own count, though some accounts say a third. It floated, but water
+documentary's own count. It floated, but water
 came in through its seams from the moment it was launched, and the crew had to
 plug the gaps and set pumps working: a test
 of the boat type, not proof that the full-size design would have worked. The Ark Tablet is a reminder that the Mesopotamian flood tradition was
