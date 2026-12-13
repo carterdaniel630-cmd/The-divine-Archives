@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2045,
+ "count": 2049,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -291,6 +291,15 @@
    "id": "source:africame-factsanddetails-com/6bdf5b9646",
    "type": "source",
    "label": "https://africame.factsanddetails.com/article/entry-1098.html",
+   "links": [
+    "chapter:ch02"
+   ],
+   "from": "sources/ch02-egypt.md"
+  },
+  {
+   "id": "source:africame-factsanddetails-com/a15edcebe2",
+   "type": "source",
+   "label": "https://africame.factsanddetails.com/article/entry-143.html",
    "links": [
     "chapter:ch02"
    ],
@@ -1359,6 +1368,15 @@
     "site:qumran-caves"
    ],
    "from": "sources/pilgrimage-qumran-caves.md"
+  },
+  {
+   "id": "source:biblicalarchaeology-org/e420e74f5b",
+   "type": "source",
+   "label": "https://www.biblicalarchaeology.org/daily/news/the-animals-went-in-two-by-two-according-to-babylonian-ark-tablet/",
+   "links": [
+    "chapter:ch01"
+   ],
+   "from": "sources/ch01-the-flood.md"
   },
   {
    "id": "source:biblicalarchaeology-org/e84df11b27",
@@ -3094,6 +3112,15 @@
     "chapter:ch68"
    ],
    "from": "sources/ch68-nubia-kush.md"
+  },
+  {
+   "id": "source:britishmuseum-org/55a5046d79",
+   "type": "source",
+   "label": "https://www.britishmuseum.org/collection/object/Y_EA589",
+   "links": [
+    "chapter:ch02"
+   ],
+   "from": "sources/ch02-egypt.md"
   },
   {
    "id": "source:britishmuseum-org/568a5e1b7f",
@@ -6207,15 +6234,6 @@
    "from": "sources/ch64-pentecostalism-global-christianity.md"
   },
   {
-   "id": "source:en-wikipedia-org/4484c3c483",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Black_Sea_deluge_hypothesis",
-   "links": [
-    "chapter:ch01"
-   ],
-   "from": "sources/ch01-the-flood.md"
-  },
-  {
    "id": "source:en-wikipedia-org/44ba2f3bd1",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Kiriath-Jearim",
@@ -6487,15 +6505,6 @@
    "from": "sources/ch22-patristic-christianity.md"
   },
   {
-   "id": "source:en-wikipedia-org/58c4b8b9e6",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Eridu_Genesis",
-   "links": [
-    "chapter:ch01"
-   ],
-   "from": "sources/ch01-the-flood.md"
-  },
-  {
    "id": "source:en-wikipedia-org/593dd39cca",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Descent_of_Inanna_into_the_Underworld",
@@ -6684,15 +6693,6 @@
     "relic:v26"
    ],
    "from": "sources/v26-black-stone.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/6916bd6967",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Ancient_Greek_flood_myths",
-   "links": [
-    "chapter:ch01"
-   ],
-   "from": "sources/ch01-the-flood.md"
   },
   {
    "id": "source:en-wikipedia-org/6a0b5e5dc7",
@@ -8760,15 +8760,6 @@
    "from": "sources/pantheon.md"
   },
   {
-   "id": "source:en-wikipedia-org/fe2079502a",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Finkel",
-   "links": [
-    "chapter:ch01"
-   ],
-   "from": "sources/ch01-the-flood.md"
-  },
-  {
    "id": "source:en-wikipedia-org/fe2d371da7",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Witch_trials_in_the_early_modern_period",
@@ -9409,6 +9400,15 @@
     "relic:v36"
    ],
    "from": "sources/v36-rok-runestone.md"
+  },
+  {
+   "id": "source:garstangmuseum-wordpress-com/bc517c666b",
+   "type": "source",
+   "label": "https://garstangmuseum.wordpress.com/2018/01/10/personal-piety-religion-and-the-people/",
+   "links": [
+    "chapter:ch02"
+   ],
+   "from": "sources/ch02-egypt.md"
   },
   {
    "id": "source:gendercide-org/3908c4c337",
@@ -11993,6 +11993,15 @@
    "from": "sources/ch01-the-flood.md"
   },
   {
+   "id": "source:livius-org/b73b75ebc2",
+   "type": "source",
+   "label": "https://www.livius.org/articles/misc/great-flood/flood3_t-berossus/",
+   "links": [
+    "chapter:ch01"
+   ],
+   "from": "sources/ch01-the-flood.md"
+  },
+  {
    "id": "source:livius-org/d6aac7d225",
    "type": "source",
    "label": "https://www.livius.org/sources/content/behistun-persian-text/behistun-t-01/",
@@ -12195,6 +12204,15 @@
     "chapter:ch29"
    ],
    "from": "sources/ch29-maya.md"
+  },
+  {
+   "id": "source:mayan-org/fba9e8b37b",
+   "type": "source",
+   "label": "https://mayan.org/myths/flood-myth/",
+   "links": [
+    "chapter:ch01"
+   ],
+   "from": "sources/ch01-the-flood.md"
   },
   {
    "id": "source:mayaruins-com/e843896898",
@@ -14669,6 +14687,15 @@
    "from": "sources/rok-runestone-decoded.md"
   },
   {
+   "id": "source:quran-com/66619b6b16",
+   "type": "source",
+   "label": "https://quran.com/en/hud/42",
+   "links": [
+    "chapter:ch01"
+   ],
+   "from": "sources/ch01-the-flood.md"
+  },
+  {
    "id": "source:quran-com/ba05212d1f",
    "type": "source",
    "label": "https://quran.com/22/37",
@@ -16594,6 +16621,15 @@
     "chapter:ch57"
    ],
    "from": "sources/ch08-early-greece.md"
+  },
+  {
+   "id": "source:thecollector-com/9b8b0acab4",
+   "type": "source",
+   "label": "https://www.thecollector.com/meretseger/",
+   "links": [
+    "chapter:ch02"
+   ],
+   "from": "sources/ch02-egypt.md"
   },
   {
    "id": "source:thecollector-com/b2374bbec2",

@@ -4,39 +4,22 @@ Per the project sourcing standard, this citation log records the real, checkable
 
 ## Sources cited
 
-*Primary texts*
-- *The Epic of Gilgamesh*, Tablet XI — Andrew George, trans., *The Epic of
-  Gilgamesh* (Penguin Classics).
-- *Atrahasis* — Old Babylonian flood epic (18th c. BCE). Overview:
-  [Center for Online Judaic Studies](https://cojs.org/atrahasis_epic-_the_flood_story-_18th_century_bce/).
-- *Eridu Genesis* / Ziusudra (Sumerian) —
-  [Livius: The Great Flood, Sumerian version](https://www.livius.org/articles/misc/great-flood/flood2/);
-  [Wikipedia: Eridu Genesis](https://en.wikipedia.org/wiki/Eridu_Genesis).
+- *The Epic of Gilgamesh*, Tablet XI — Andrew George, trans., *The Epic of Gilgamesh* (Penguin Classics).
+- *Atrahasis* — Old Babylonian flood epic (18th c. BCE). Overview: [Center for Online Judaic Studies](https://cojs.org/atrahasis_epic-_the_flood_story-_18th_century_bce/).
+- *Eridu Genesis* / Ziusudra (Sumerian) — [Livius: The Great Flood, Sumerian version](https://www.livius.org/articles/misc/great-flood/flood2/).
 - Genesis 6–9 (Hebrew Bible).
-- Ovid, *Metamorphoses* Bk. I (Deucalion); Plato, *Timaeus*. See
-  [Wikipedia: Ancient Greek flood myths](https://en.wikipedia.org/wiki/Ancient_Greek_flood_myths).
-- *Shatapatha Brahmana* (Manu and the fish);
-  [Britannica: Manu](https://www.britannica.com/topic/Manu).
-
-*Discovery and history of scholarship*
-- George Smith, *The Chaldean Account of the Deluge* (1872) and *The Chaldean
-  Account of Genesis* —
-  [Project Gutenberg](https://www.gutenberg.org/files/60559/60559-h/60559-h.htm);
-  [Britannica: George Smith](https://www.britannica.com/biography/George-Smith-British-Assyriologist);
-  [Linda Hall Library: Scientist of the Day](https://www.lindahall.org/about/news/scientist-of-the-day/george-smith/).
-
-*Comparison and interpretation*
+- Ovid, *Metamorphoses* Bk. I (Deucalion); Plato, *Timaeus*.
+- *Shatapatha Brahmana* (Manu and the fish); [Britannica: Manu](https://www.britannica.com/topic/Manu).
+- Qur'an, Surah Hud 11:25–49 and Surah Nuh 71 (Nuh, the drowned son, Mount Judi) — [Quran.com: Surah Hud](https://quran.com/en/hud/42).
+- *Popol Vuh* (the wooden people destroyed by flood) — [Mayan.org: The Maya Flood Myth](https://mayan.org/myths/flood-myth/).
+- Irving Finkel, *The Ark Before Noah: Decoding the Story of the Flood* (2014); the round-coracle ark and the "two by two" line — [Biblical Archaeology Society: The Animals Went in Two by Two](https://www.biblicalarchaeology.org/daily/news/the-animals-went-in-two-by-two-according-to-babylonian-ark-tablet/); [Jewish Chronicle: The tablet that altered the story of Noah's ark](https://thejc.com/life/the-tablet-that-altered-the-story-of-noahs-ark-k3x6gkoe) ("Finkel first came across the tablet in 1985"; "only managed to convince Simmonds to leave it with him in 2009"); [historyofinformation.com: Discovery of the "Ark Tablet"](https://historyofinformation.com/detail.php?id=4060) (a later summary: "In 2009 … received"); 2014 reports with no year — the Associated Press story, "Finkel got hold of it a few years ago", as reprinted by the [Christian Science Monitor, 25 January 2014](https://csmonitor.com/Science/2014/0125/Noah-s-Ark-Was-it-really-round) and [Times of Israel](https://www.timesofisrael.com/british-museum-prototype-for-noahs-ark-was-round/); [PBS NewsHour, 24 January 2014](https://www.pbs.org/newshour/world/new-evidence-suggests-noahs-ark-may-have-been-round); [Archaeology magazine, 27 January 2014](https://archaeology.org/news/2014/01/27/140127-ark-cuneiform-translation/); PBS NOVA, *Secrets of Noah's Ark* (aired 7 October 2015), programme text at [PBS NOVA: Secrets of Noah's Ark](https://dipsy.pbs.org/wgbh/nova/ancient/secrets-noahs-ark.html) ("about 40 feet in diameter, just a fifth the size of the ark described in the tablet"; at launch "a heck of a lot of water coming in"; "They plug the gaps and put a collection of pumps to work"; closing line: the team "never managed to duplicate Babylonian bitumen, but the structure of the ark is sound"); The Telegraph (India), "The Ark that Finkel built" (the Kerala build and its launch; it gives the size as "bigger than one-fifth of the original", so the page gives the scale as approximate). The paper's own URL could not be opened in the 2026-11-02 check; the text was read from a copy; [Channel 4 press: The Real Noah's Ark](https://www.channel4.com/press/news/real-noahs-ark) (the 2014 documentary).
+- Berossus, *Babyloniaca* (c. 281 BCE), and the Xisuthros flood — [Livius: The Great Flood — Berossus](https://www.livius.org/articles/misc/great-flood/flood3_t-berossus/).
+- George Smith, *The Chaldean Account of the Deluge* (1872) and *The Chaldean Account of Genesis* — [Project Gutenberg](https://www.gutenberg.org/files/60559/60559-h/60559-h.htm); [Britannica: George Smith](https://www.britannica.com/biography/George-Smith-British-Assyriologist); [Linda Hall Library: Scientist of the Day](https://www.lindahall.org/about/news/scientist-of-the-day/george-smith/).
 - [BioLogos: Gilgamesh, Atrahasis and the Flood](https://biologos.org/articles/gilgamesh-atrahasis-and-the-flood).
 - [TheTorah.com: The Mesopotamian Origin of the Biblical Flood Story](https://www.thetorah.com/article/the-mesopotamian-origin-of-the-biblical-flood-story).
 - [Big Think: Why are flood myths so common?](https://bigthink.com/high-culture/flood-myth-origin/).
-
-*Archaeology and geology*
-- Leonard Woolley's Ur flood layer and the cross-site correlation problem —
-  [NCSE: The Flood — Mesopotamian Archaeological Evidence](https://ncse.ngo/flood-mesopotamian-archaeological-evidence);
-  [Penn Museum, Expedition: Reflections on the Mesopotamian Flood](https://www.penn.museum/sites/expedition/reflections-on-the-mesopotamian-flood/).
-- Black Sea deluge hypothesis (Ryan & Pitman 1997) and its disputed status —
-  [Wikipedia: Black Sea deluge hypothesis](https://en.wikipedia.org/wiki/Black_Sea_deluge_hypothesis);
-  [Science: Black Sea Flood Theory Put to Test](https://www.science.org/content/article/black-sea-flood-theory-put-test).
+- Leonard Woolley's Ur flood layer and the cross-site correlation problem — [NCSE: The Flood — Mesopotamian Archaeological Evidence](https://ncse.ngo/flood-mesopotamian-archaeological-evidence); [Penn Museum, Expedition: Reflections on the Mesopotamian Flood](https://www.penn.museum/sites/expedition/reflections-on-the-mesopotamian-flood/).
+- Black Sea deluge hypothesis (Ryan & Pitman 1997) and its disputed status — [Science: Black Sea Flood Theory Put to Test](https://www.science.org/content/article/black-sea-flood-theory-put-test).
 
 *Note on sourcing:* This draft relies on web research into primary translations
 and current scholarship rather than memory alone, per the project standard.
@@ -51,7 +34,7 @@ presented as such and can be cut if you'd prefer a drier opening.
   The page used to say a "full-scale" build "broadly vindicated the design". Corrected to: a scaled-down build
   (roughly a third of the tablet's size) in Kerala, 2014, that floated but leaked from the start and needed a
   continuously running pump. Sources checked 2026-11-02:
-  [Wikipedia: Finkel's replica of the Babylonian ark](https://en.wikipedia.org/wiki/Finkel's_replica_of_Babylonian_ark)
+  the Wikipedia article "Finkel's replica of the Babylonian ark" (no longer cited)
   (one-third scale; Alleppey; leaks; petrol pump run continuously; cites The Telegraph (India) and the PBS NOVA
   transcript of *Secrets of Noah's Ark*);
   [Channel 4 press: The Real Noah's Ark](https://www.channel4.com/press/news/real-noahs-ark) (the 2014 documentary).
@@ -75,7 +58,7 @@ presented as such and can be cut if you'd prefer a drier opening.
   open "In 2009 a member of the public brought Irving Finkel…" as if 2009 were the first visit. Re-opened this check
   (fetch tool, verbatim quotes): [Jewish Chronicle: The tablet that altered the story of Noah's ark](https://thejc.com/life/the-tablet-that-altered-the-story-of-noahs-ark-k3x6gkoe)
   ("Finkel first came across the tablet in 1985, when a man called Douglas Simmonds walked into the British Museum";
-  "only managed to convince Simmonds to leave it with him in 2009"); [Wikipedia: Finkel's replica of the Babylonian ark](https://en.wikipedia.org/wiki/Finkel's_replica_of_Babylonian_ark)
+  "only managed to convince Simmonds to leave it with him in 2009"); the Wikipedia article "Finkel's replica of the Babylonian ark" (no longer cited)
   ("Dr. Finkel first encountered … in 1985"; "unable to gain access to translate the whole tablet until 2009").
   The page now says accounts differ (1985 first sight; 2009 when it was left with him; many 2014 reports give only
   2009), does not resolve it, and points to Vault V90. *Historia*'s Finkel interview (https://historiamag.com/irving-finkel-and-the-ark/)
@@ -123,3 +106,10 @@ presented as such and can be cut if you'd prefer a drier opening.
   own count". Sources not re-opened in this change (a scheduled run cannot fetch pages); the quotes are the ones
   recorded in the 2026-11-02 entries above. B024 ("and Wikipedia" on the 1985 line) was already done on `main` by
   40c5b918.
+- 2026-12-13 — audit fix list item 1 (Carter's "a", `handoff/decisions-2026-12-13-carter-a-audit-item-3.md`; weekly
+  audit `reviews/2026-12-13-audit.md` on `review-log`). "Sources cited" above now matches the Sources list published with
+  the chapter, entry for entry: the three Wikipedia lines (Eridu Genesis, Ancient Greek flood myths, Black Sea deluge
+  hypothesis) are out, and the four published entries the log lacked (Qur'an, *Popol Vuh*, Finkel's *The Ark Before Noah*,
+  Berossus) are in. In the dated entries above, the Wikipedia links are turned into plain mentions marked "no longer
+  cited", so the record of what those checks read stays. No claim on the page changes; no source was re-opened in
+  this change (copied from the published list).
