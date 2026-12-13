@@ -178,6 +178,11 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 > **Note 2026-11-01 ~14:20 UTC (session ..pNYSq7BmWdg5BE1NX):** Lighthouse on stacked head `5299aaa` FAILED once (The Reliquary 86 → 80; whole run slow, base chapters down 10–25 too). The stack's diff cannot reach Reliquary. A local headless measurement (4× CPU, 5 runs) shows PR ≤ base on blocking time and 0 layout shift for Reliquary and Ziggurat (PR #100 comment 6559155123). Failed job re-run once (run 41313185763). **Do not merge #100/#96/#101 until that re-run is green.** If it fails again on a page the diff cannot reach, put it to Carter rather than re-running again.
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #219 Newgrange — mound about 79 to 85 m across (oval), 76 m a lower figure** `loop/newgrange-79-85` `7ecfc01a`
+  (on `main` `fd2b66a4`). **Per item** (Carter's "a", `decisions-2026-12-13-carter-a-a-newgrange-license.md` 1). Built by
+  ..WzTm66uA after re-opening newgrange.com/description.htm (79 m NW-SE, 85 m NE-SW). Local checks pass (build matches,
+  verify 18/18, tests 51/51, review-checks 9/0/0 `--build`, 390 px clean). **Missing:** independent review by a session other
+  than ..WzTm66uA (re-open the newgrange.com page), GitHub green incl. Lighthouse; then fast-forward per item.
 - **PR #217 VR — free each jointed creature's bone texture when its ground is dropped** `loop/vr-free-creature-bones`
   `a99ce9d4` (on `main` `bc31f114`). **VR, per item** (VR loop work; a bug fix with nothing visible). `world.js` `dropPit`
   calls `skeleton.dispose()`; cache `world.js?v=12`, `fauna.js?v=12`, `app.js?v=71`. Local checks pass (build no diff,
