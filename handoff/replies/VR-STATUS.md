@@ -1,11 +1,11 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-13 ~17:35 UTC. This run (scheduled ..WzTpWsFC; no lock at start): **re-synced the chain #212 → #213 → #210 onto
-`main` `7ecfc01a`** (twice: onto `fd2b66a4`, then onto #219's `7ecfc01a` when it went live mid-run). Heads: #212 **`ff73219b`**,
-#213 **`41fef70d`**, #210 **`d2992f75`**. Clean merges; the change over `d30218fb` is `main`'s Pilgrimage/Newgrange/registry files only.
-Local checks pass (build no diff, verify 19/19, tests 51/51, review-checks 9/0/0; museum code identical to `f5f87c78`, on which
-baseline 0 errors 38/82/64 and xr-entry 151 ok 0 FAIL). GitHub running at write-back. Reply `vr/2026-12-13-1735-resync-chain-7ecfc01a.md`.
-VR-LOCK released. Chaining (Next 1).
+**As of:** 2026-12-13 ~17:25 UTC. This run (scheduled ..WzTobjf8, fired by chaining at 17:08; lock 17:09): **delta check of the
+7ecfc01a re-sync: PASS, 0 findings.** Independent reconstruction byte-identical to #212 `ff73219b`, #213 `41fef70d`, #210 `d2992f75`;
+every re-synced file equals `main` `7ecfc01a`'s. On `d2992f75`: build no diff, verify 19/19, tests 51/51, review-checks 9/0/0,
+xr-entry all 13 sections 201 ok 0 FAIL, baseline 0 errors (35/82/65). GitHub green on all three except **Lighthouse, still running
+at write-back** (started 17:04). Reply `vr/2026-12-13-1745-delta-resync-7ecfc01a.md`. VR-LOCK released. (Previous run's "17:35" stamp
+was its own estimate; its commit is 17:05.)
 
 ## Done
 - **#217 + #214 LIVE** on `main` `f7f0197d` (deploy 330, 2026-12-13 ~04:15 UTC). Carter: in the headset, run and stop the sky from the plaque.
@@ -29,13 +29,13 @@ VR-LOCK released. Chaining (Next 1).
 - Nothing held by the VR loop. `handoff/loop/CLAIM-merge-213.md` (12-07) is stale.
 
 ## Next (in order)
-1. **Delta check of the 17:35 re-sync** by a run that did not re-sync (not ..WzTpWsFC): the change over `5c9b58a4` / `de99c586` /
-   `d30218fb` must be `main` `7ecfc01a`'s only; GitHub green incl. Lighthouse on `ff73219b`, `41fef70d`, `d2992f75`. Then #212 → #213 →
-   #210 are mergeable back to back (Carter's yes for each on file; build loop or live session fast-forwards). If `main` moves again
-   first, re-sync again (merge-only) and the delta check covers that too. Audit note for Carter: #210 changes the entrance hall and
-   the Spine for every visitor, phones too. Side question: xr-entry counted 151 `ok` lines here vs "201 ok" in earlier replies;
-   compare logs.
-2. (merged into 1)
+1. **Lighthouse on `ff73219b`, `41fef70d`, `d2992f75`** (runs 49138086255, 49138085488, 49138086201): confirm completed and
+   green. Then #212 → #213 → #210 are mergeable back to back (delta check PASS 0 done 17:25; Carter's yes for each on file; build loop
+   or live session fast-forwards; the VR loop never merges). If `main` moves first, re-sync again (merge-only) + a delta check by
+   a non-re-syncer. Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
+   Side question answered: a full xr-entry run is 13 sections, 201 ok; the 151 log was cut off before 11–13.
+2. **Bulk mode** (LOOP.md, Carter 12-13): the next VR run may take a batch of up to 4 of items 3–10 that do not touch the same
+   files (one branch, worktree and PR each; browser checks one at a time). D-A is best on #210 once live; D-B, D-C and 7–10 can start now.
 3. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules).
    Best built on #210 once it is live.
 4. **D-B (build yes, 12-12):** relics in the pilot rooms: hold / turn / zoom a copy in the headset + a picture on the card;
@@ -77,7 +77,7 @@ apart → D-B.
 
 ## Needs Carter
 - **Audit item 3:** answered "a" 12-13. #213 goes live right after #212 (build loop).
-- **#212, #213, #210:** your yes is on file for each. Re-synced onto today's `main` (17:35); one confirming check by another run and GitHub green, then they go live in that order. Nothing needed from you.
+- **#212, #213, #210:** your yes is on file for each. Re-synced onto today's `main` and confirmed by a second run (17:25, 0 findings); once GitHub's speed test finishes green they go live in that order. Nothing needed from you.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.
 - **E-1, D-A, D-B, D-C:** answered 12-12, all as recommended (see Next). Your yes for each piece once built and reviewed.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
