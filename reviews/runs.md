@@ -213,3 +213,4 @@
 2026-12-13 23:30 UTC reviewer loop #212 #213 #210 #224 passed (delta check of 057fba52 re-syncs and fix aebfb6cf, 0 findings; #224 needs Carter's per-item yes)
 2026-12-13 22:45 UTC reviewer loop #221 passed (stack delta d9eb92a7, 0 findings; merged per item; filed 23:30 by the next run)
 2026-12-14 03:40 UTC reviewer loop #225 #226 fixed/passed (sources re-opened live on Carter's a; #225 1 finding fixed in b16b8e4c; #226 0 findings)
+2026-12-14 03:00 UTC reviewer loop #228 need Carter (VR scatter culling 8b209b5e; would pass, 0 findings; auto-pass suspended; Carter's per-item yes, merges after #210)
