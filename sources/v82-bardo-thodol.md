@@ -25,7 +25,8 @@ The museum inspector (`docs/museum/english.js`, v82) quotes Evans-Wentz, Book I.
 (`handoff/decisions-2026-12-13-carter-a-a-quotes-221.md` 1) the quote was corrected to the book's own words, keeping the
 editor's bracket, and the link moved from Wikisource to a scan of the book.
 - W. Y. Evans-Wentz (ed.), *The Tibetan Book of the Dead*, third edition (Oxford University Press, 1957; first edition
-  1927), p. 90, Book I: "O nobly-born (so and so by name), the time hath now come for thee to seek the Path [in reality]."
+  1927), p. 90 or 91 (the OCR's running heads are garbled: "90 BARDO OF THE DYING" comes before the passage and a
+  "PART I] THE DEATH PROCESS 9?" head directly before it, which points to p. 91; re-read 2026-12-14 by the reviewer), Book I: "O nobly-born (so and so by name), the time hath now come for thee to seek the Path [in reality]."
   https://archive.org/details/in.gov.ignca.16167 — read in the Internet Archive full-text (OCR) view on 2026-12-13 (two
   sessions). The copy read is the 1957 third edition; the first-edition wording was not seen, so the panel names the book
   as first published in 1927 and the link as the Oxford edition. The old quote dropped "[in reality]".
