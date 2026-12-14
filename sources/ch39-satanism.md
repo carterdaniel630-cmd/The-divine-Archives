@@ -54,3 +54,20 @@ The Wikipedia entries above were removed from the page's Sources list by the 202
     University library collection record ("Empathy and the Religious Enemy") gives "Date established: 2012" but is a
     catalogue record, not cited.
   Claim unchanged (2012). Reviewer: re-open both pages; quotes above were read through a page-reading helper.
+
+## Audit fix 3 (B005) — Strube entry narrowed to what Strube says, 2026-12-14
+Weekly audit 2026-11-28: the Sources entry "the Templar–Baphomet idol story is an older polemical accusation (Nicolai 1782,
+Barruel 1797, Hammer-Purgstall 1818) that Lévi reworked" credits Strube with more than he says. Strube re-opened 2026-12-14
+(pure.uva.nl PDF and the journal's own copy, correspondencesjournal.com, download/39/39; pp. 37–51 read verbatim, pp. 52–79 and
+the bibliography not seen verbatim):
+- p. 50: the idol-head charge "had been described by various sources throughout the centuries"; "The old accusations gained
+  fresh interest when Masonic Neo-Templarism was established in the eighteenth century"; the notion of the Baphomet "can only be
+  understood in light of the more recent quarrels about Neo-Templarism".
+- p. 51: Nicolai (1733–1811) "questioned the authenticity of the Templar legend"; his *Versuch* "of 1782"; "convinced of the
+  'Gnostic' beliefs of the Knights Templar". Barruel (1741–1820), *Mémoires pour servir a l'histoire du jacobinisme*, "from
+  1797", held the French Revolution "the outcome of a Masonic complot" traced back through the Templars, Cathars and Gnostics.
+  So Nicolai was a critic of the legend, not an accuser, and Barruel's subject is a Masonic plot, not the idol.
+- p. 49: Hammer-Purgstall's 1818 Latin piece in the *Mines de l'Orient* (n. 43: Vienna, 1818), *Mysterium baphometis revelatum*.
+- p. 48: Lévi writes that some Templars "worshiped the 'monstrous idol of Baphomet'".
+- Strube does not say in the pages read that Lévi "reworked" the idol accusation; that phrase is dropped.
+Entry reworded to those statements. Only the Sources list changed (the chapter body is unchanged), so under review-checks the page stays cleared; class (b), audit fix list (decisions-2026-11-28-carter-census-first-1a-2a-3a.md 2a).
