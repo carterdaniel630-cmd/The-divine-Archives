@@ -1,9 +1,6 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-14 ~03:25 UTC. Scheduled 02:11 VR run: built Next 9 (scatter culling bounds). Its commit and the chain call
-were refused by the safety check; Carter then answered **"a"** live (`decisions-2026-12-14-carter-a-vr-commit-and-chain.md`):
-committed as **PR #228** `loop/vr-scatter-cull` `8b209b5e` (on #210), and the next run fired. Reply
-`vr/2026-12-14-0215-scatter-cull-preview.md`. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-14 ~03:20 UTC. Scheduled VR run (fired 02:54): review batch, **#228 reviewed by a run that wrote none of it: would pass, 0 findings** (filed NEEDS CARTER while auto-pass is suspended; review-log `c16fa225`). Reply `vr/2026-12-14-0315-review-228.md`. VR-LOCK released. History: `replies/vr/`.
 
 ## Done
 - **#212** `loop/vr-fauna-winding` **`b1e40169`**, **#213** `loop/vr-fish-under-water` **`90ef1326`**, **#210**
@@ -11,22 +8,21 @@ committed as **PR #228** `loop/vr-scatter-cull` `8b209b5e` (on #210), and the ne
   file for all three (`decisions-2026-12-13-carter-a-212.md`, `-a-audit-item-3.md`, `decisions-2026-12-12-carter-a-210-after-217.md`).
 - **#224** `loop/vr-relic-grab` **`22b3f355`** (D-B, hold/turn/zoom a copy of 6 relics in ch02/ch03; stacked on #210): built
   17:53, reviewed 21:11 run (1 finding fixed in `aebfb6cf`), delta checked + full headset check (23:30 run). Needs Carter's yes.
+- **#228** `loop/vr-scatter-cull` **`8b209b5e`** (Next 9, stacked on #210): built 02:11, independent review 03:15 (0 findings; ground-check 390/360/960 one width per browser all pass; stricter bounds check holds; GitHub 8/8 green incl. Lighthouse). In MERGEABLE as VR, per item; needs Carter's yes; merges after #210.
 - LIVE on `main`: #217 + #214 (sky from the plaque); #209, #202, #201, #191, #190, #189, #188, #187, #185, #183, #182, #181,
   the living-ground stack, #166.
 
 ## In progress
-- **#228** `loop/vr-scatter-cull` `8b209b5e` (Next 9, stacked on #210): built and checked (PR body); **not yet reviewed**.
+- Nothing.
 
 ## Next (in order)
-0. **Review #228** (review batch first, Bulk mode): by a run that wrote none of it; re-run ground-check 390/360 px one width per
-   browser; then MERGEABLE as VR, per item. Merges after #210 (and after #224 if that goes first: one-line cache-key conflicts).
 1. **Merge the stack (build loop or live session, never the VR loop):** `main` is now `d9eb92a7` (#221, CLAUDE.md only). Merge it
    into #212 → #213 → #210 → #224 (merge-only; a trial merge adds only `CLAUDE.md`, no site file, so no new delta check is
    needed beyond confirming that), wait for GitHub green incl. Lighthouse on the new heads, then fast-forward #212 → #213 →
    #210 on Carter's yeses on file. If a re-sync is anything but a clean automatic merge, a non-re-syncer delta-checks it.
    Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
-2. **#224:** in MERGEABLE as VR, per item; ask Carter's yes (with a picture) once Lighthouse is green; merges after #210.
-3. **Bulk build batch** (LOOP.md Bulk mode; the last review batch passed clean, so up to 4 items that share no files; one branch,
+2. **#224 and #228:** in MERGEABLE as VR, per item; ask Carter's yes (with a picture for #224) once their heads are green after the re-sync; both merge after #210 (one-line cache-key conflict between them).
+3. **Bulk build batch** (LOOP.md Bulk mode; the last review batch (#228) passed clean, so up to 4 items that share no files; one branch,
    worktree and PR each; browser checks one at a time): from items 4–11. D-B picture, D-C, 8–11 can start now; D-A waits for #210 live.
 4. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules). After #210 is live.
 5. **D-B rest (build yes, 12-12):** a picture on the relic card (not yet built). Take-apart only where construction is documented,
@@ -45,6 +41,7 @@ committed as **PR #228** `loop/vr-scatter-cull` `8b209b5e` (on #210), and the ne
    seen; 14.7k triangles both eyes): split per wing or cull with the portal set. "108" (instanced shader quad) still unidentified.
 12. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
+- Whoever next touches `tools/ground-check.js`: add the parted stem's downward drop (0.9 × lean², times the instance's y scale) to item 6 (#228 review note; the bounds hold anyway).
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
 
@@ -65,6 +62,7 @@ in the stack). 5 sky from VR → #214 LIVE. 6–8 Pilgrimage/relics/characters �
 
 ## Needs Carter
 - **#224 relic grab:** your per-item yes, once Lighthouse is green (picture in the notification).
+- **#228 plant/stone culling:** your per-item yes (no visible change; reviewed, 0 findings); merges after #210.
 - **#212, #213, #210:** your yes is on file for each. Nothing needed.
 - **#214 (live):** in the headset, run and stop the sky from the plaque.
 - **Branch `loop/vr-floors-spine-hall`:** delete approved; left for the branch clean-up (Carter 12-12). Do not ask again.
