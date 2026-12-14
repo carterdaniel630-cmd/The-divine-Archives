@@ -1,1 +1,2 @@
 2026-12-14T02:43Z build loop run (scheduled 02:41): review batch PR #225 #226
+NOTE 2026-12-14T03:08Z: run finished (review blocked, see replies/2026-12-14-run-0241-*). Removing this lock was refused by the session's safety check; treat as stale (no run working).
