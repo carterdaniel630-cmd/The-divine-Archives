@@ -791,7 +791,7 @@ function buildPit(A, q, faunaFn) {
       const [ls, lt] = A.toL(x, z), wd = Math.min(ls, A.L - ls, lt + A.W / 2, A.W / 2 - lt), ao = 0.5 + 0.5 * smooth(0, 0.9, wd);
       const f = (0.8 + R() * 0.4) * ao; if (kind === "flower") cc.setHSL([0.0, 0.13, 0.75, 0.83, 0.15][Math.floor(R() * 5)], 0.75, 0.6 * ao); else cc.setRGB(f, f, f); im.setColorAt(k, cc); k++;
     }
-    im.count = k; im.frustumCulled = false; if (k) g.add(im); else im.dispose();
+    im.count = k; if (k) { scatterBounds(im, kind, A); g.add(im); } else im.dispose();
   });
   if (B.extras) EXTRAS[B.extras](A, g, R);
   if (B.embers) { const e = embers(A, R); g.add(e); A.embers = e; }
@@ -800,6 +800,21 @@ function buildPit(A, q, faunaFn) {
   if (!feet) addGlass(h, g);
   if (faunaFn) { const F = faunaFn(A, q); if (F) { g.add(F.group); A.fauna = F; } }
   return g;
+}
+// Culling bounds for one scatter (VR-STATUS Next 9). three.js fits a sphere round the placed instances (InstancedMesh
+// .computeBoundingSphere, over `count`); the vertex shader can then move a stem further than that, so the sphere is widened
+// by the most it can: the sway at the strongest gust (pitMat: |sw| <= 1.5 * uGust, uGust <= 1 + DAY.GUST; x gets
+// 2 * amp * y^2, z half that) and, where plants part at your feet, the lean (PART.LEAN), both times the largest scale any
+// instance axis gets (1.3, and 1.3 * 1.3 for reeds and papyrus). The instances never move after this, so the sphere stays
+// right and a plant is never culled while any of it could be on screen.
+const SC_MAX = 1.69;
+function scatterBounds(im, kind, A) {
+  im.computeBoundingSphere();
+  const geo = im.geometry; if (!geo.boundingBox) geo.computeBoundingBox();
+  const top = Math.max(Math.abs(geo.boundingBox.max.y), Math.abs(geo.boundingBox.min.y)), amp = SWAY[kind] || 0;
+  const sway = 1.5 * (1 + DAY.GUST) * amp * top * top * Math.hypot(2, 0.5), lean = A.feet && amp ? PART.LEAN : 0;
+  im.boundingSphere.radius += SC_MAX * (sway + lean);
+  im.userData.scatter = { kind, amp, gust: DAY.GUST, lean };   // read by tools/ground-check.js (window.__MU.scatterBounds)
 }
 function addGlass(h, g) {
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(h.x1 - h.x0, h.z1 - h.z0), GLASS); glass.name = "pit-glass"; glass.rotation.x = -Math.PI / 2; glass.position.set((h.x0 + h.x1) / 2, 0.002, (h.z0 + h.z1) / 2); glass.renderOrder = 3; g.add(glass);

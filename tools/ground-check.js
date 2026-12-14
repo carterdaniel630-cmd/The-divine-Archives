@@ -10,7 +10,9 @@
 //  3. a room outside the pilot keeps its pit under glass (the change goes no further than the pilot);
 //  4. phones (360 and 390 px): 0 script errors with the pilot grounds built;
 //  5. floors match Egypt (Carter 2026-11-28, "the way it's done in Egypt's room is perfect"): in Egypt you walk on the
-//     Nile's banks with the water in its channel (about 28 % of the ground); no pilot area is mostly water underfoot.
+//     Nile's banks with the water in its channel (about 28 % of the ground); no pilot area is mostly water underfoot;
+//  6. culling bounds (VR-STATUS Next 9, world.js scatterBounds): every plant and stone scatter it visits is culled on its
+//     own bounding sphere, and no stem at its furthest sway (strongest gust) or lean (plants parting) reaches outside it.
 // Comfort §a.6 (no pits, no drops): the land is at most TOP_MAX below the floor and the water's bed at most BED_MAX.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -47,6 +49,10 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
     for (const [id, target] of (w > 800 ? PILOT.concat(OUTSIDE) : PILOT)) {
       const g = await visit(id, target);
       if (!g) { check(false, `${id}: its ground was built`); continue; }
+      const sb = await page.evaluate((i) => window.__MU.scatterBounds(i), id), sc = sb ? sb.scatters : [];
+      const worst = sc.reduce((a, s) => Math.max(a, s.over), -Infinity);
+      check(!!sb && sc.length > 0 && sb.culledOff === 0 && sc.every((s) => s.culled && s.over <= 1e-4),   // 0.1 mm: float rounding where a stone's far vertex is the sphere's edge
+        `${id}: ${sc.length} plant/stone scatters culled on their own bounds; every stem at its furthest sway inside (nearest ${(-worst).toFixed(3)} m from the edge)`);
       if (OUTSIDE.some(([o]) => o === id)) { check(!g.feet && g.glass && g.hi < -0.3, `${id} (outside the pilot): still a pit under glass (ground ${g.lo}..${g.hi} m)`); continue; }
       check(g.feet && !g.glass, `${id}: ground at your feet, no glass`);
       check(g.hi <= TOP_MAX && g.hi > -0.05, `${id}: the land reaches the floor and never rises above it (highest ${g.hi} m)`);
