@@ -24,8 +24,8 @@ import { createSky } from "./sky.js?v=2";
 import { createInspector } from "./inspect.js?v=11";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
-import { createWorld } from "./world.js?v=12";
-import { makeFauna } from "./fauna.js?v=12";
+import { createWorld } from "./world.js?v=14";
+import { makeFauna } from "./fauna.js?v=17";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -2048,18 +2048,43 @@ window.__MU = {
   lightPool: (dt) => { if (dt != null) updateLights(dt); return lit.map((L) => [L.position.x, L.position.y, L.position.z, L.intensity, L.distance, L.decay]); },
   xrPlace: (x, z, yaw) => { const r = S.xr.rig; r.rotation.y = yaw; r.updateMatrixWorld(true); camera.getWorldPosition(xrTmp); r.position.x += x - xrTmp.x; r.position.z += z - xrTmp.z; r.updateMatrixWorld(true); xrFollow(); manageZones(); locate(); S.dirty = true; },
   // one area's ground (world.js): raised to the floor or under glass, its height range sampled on a 0.2 m grid,
-  // the water level, and where its creatures stand (ground-check.js)
-  ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0;
-    for (let x = h.x0 + 0.05; x < h.x1; x += 0.2) for (let z = h.z0 + 0.05; z < h.z1; z += 0.2) { const y = A.groundH(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); n++; }
+  // the water level, the share of that grid under water (wet), and where its creatures stand (ground-check.js)
+  ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0, wn = 0;
+    for (let x = h.x0 + 0.05; x < h.x1; x += 0.2) for (let z = h.z0 + 0.05; z < h.z1; z += 0.2) { const y = A.groundH(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); n++; if (A.waterY != null && y < A.waterY) wn++; }
     let glass = false, plants = 0; A.pit.traverse((o) => { if (o.name === "pit-glass") glass = true; if (o.isInstancedMesh && o.parent === A.pit) plants += o.count; });
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push([+v.x.toFixed(2), +v.y.toFixed(3), +v.z.toFixed(2), +A.groundH(v.x, v.z).toFixed(3)]); } } else fauna.push([+o.position.x.toFixed(2), +o.position.y.toFixed(3), +o.position.z.toFixed(2), +A.groundH(o.position.x, o.position.z).toFixed(3)]); });
-    return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
+    return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, wet: +(wn / n).toFixed(3), plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
+  // Culling bounds of one area's plant and stone scatters (world.js scatterBounds; VR-STATUS Next 9): for every instance and
+  // vertex, the furthest the vertex shader can carry it (sway at the strongest gust, plus the lean where plants part), times
+  // that instance's own largest scale, must stay inside the mesh's bounding sphere. `over` is the worst overshoot in metres
+  // (<= 0 holds); `culledOff` counts scatters still drawn without culling.
+  scatterBounds: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const out = [];
+    A.pit.children.forEach((o) => { if (!o.isInstancedMesh || !o.userData.scatter) return; const sc = o.userData.scatter, bs = o.boundingSphere, P = o.geometry.attributes.position;
+      const m = new THREE.Matrix4(), v = new THREE.Vector3(); let over = -Infinity;
+      for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const ms = m.getMaxScaleOnAxis();
+        for (let k = 0; k < P.count; k++) { const y = P.getY(k), hy = Math.max(y, 0);
+          const d = 1.5 * (1 + sc.gust) * sc.amp * y * y * Math.hypot(2, 0.5) + (sc.lean ? Math.min(hy * hy * 1.6, sc.lean) : 0);
+          v.fromBufferAttribute(P, k).applyMatrix4(m); over = Math.max(over, v.distanceTo(bs.center) + ms * d - bs.radius); } }
+      out.push({ kind: sc.kind, n: o.count, r: +bs.radius.toFixed(2), over: +over.toFixed(4), culled: o.frustumCulled }); });
+    let culledOff = 0; A.pit.children.forEach((o) => { if (o.isInstancedMesh && !o.frustumCulled) culledOff++; });
+    return { scatters: out, culledOff }; },
   // React to you (world.js feel, fauna.js SHY): where the area thinks the visitor is, the plants' lean (x, z,
   // strength), the visitor's two ripple slots, a point over its water, and its creatures (fish or not, y)
   react: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let wet = null;
     if (A.waterY != null) { let lo = A.waterY - 0.02; for (let x = h.x0 + 0.3; x < h.x1 - 0.3; x += 0.1) for (let z = h.z0 + 0.3; z < h.z1 - 0.3; z += 0.1) { const s = A.toL(x, z)[0]; if (s < 1.6 || s > A.L - 1.6) continue; const y = A.groundH(x, z); if (y < lo) { lo = y; wet = [+x.toFixed(2), +z.toFixed(2)]; } } }
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push({ fish: o.userData.kind !== "air", air: o.userData.kind === "air", x: v.x, y: v.y, z: v.z }); } } else if (o.visible) fauna.push({ fish: false, air: false, x: o.position.x, y: o.position.y, z: o.position.z, shy: o.userData.shy || 0 }); });
     return { feet: !!A.feet, me: Object.assign({}, A.me), plantsMe: S.world.plantsMe(), rip: A.splash.slice(4).map((s) => s.slice()), waterY: A.waterY, wet, axis: A.axis, hole: [h.x0, h.x1, h.z0, h.z1], bounds: A.bounds, fauna }; },
+  // the fish in one area's water (fauna.js fishSchool), stepped like reactSim for `secs` of world time: per fish,
+  // the worst moments over the run (how far its highest point came above the water while swimming, how far its
+  // lowest point went into the bed, ever over dry ground), and how many leaps ended over dry ground (fish-check.js)
+  fish: (id, secs) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
+    const schools = A.fauna.group.children.filter((o) => o.userData.check); if (!schools.length) return { schools: 0 };
+    const dt = 1 / 60, n = Math.round((secs || 0) / dt), out = schools.map((o) => o.userData.check().map((f) => ({ len: f.len, above: -9, into: -9, dry: 0, landDry: 0, leaps: 0, wasLeap: f.leap })));
+    const look = () => schools.forEach((o, si) => o.userData.check().forEach((f, i) => { const r = out[si][i], wet = f.under < f.water;
+      if (!f.leap) { r.above = Math.max(r.above, f.top - f.water); r.into = Math.max(r.into, f.ground - f.bottom); if (!wet) r.dry++; if (r.wasLeap && !wet) r.landDry++; }
+      if (f.leap && !r.wasLeap) r.leaps++; r.wasLeap = f.leap; }));
+    look(); for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
+    S.world.events.length = 0; return { schools: schools.length, waterY: A.waterY, feet: !!A.feet, fish: out.flat().map((r) => ({ len: +r.len.toFixed(3), above: +r.above.toFixed(3), into: +r.into.toFixed(3), dry: r.dry, landDry: r.landDry, leaps: r.leaps })) }; },
   // run the world (creatures, plants, water) for `secs` of world time at 1/60 s steps without drawing, sampling
   // react(id) every `every` s: the headless browser draws a pilot room at well under 1 fps, too slow to watch live
   reactSim: (id, secs, every) => { const out = [], dt = 1 / 60, n = Math.round(secs / dt), k = Math.max(1, Math.round((every || 0.1) / dt));

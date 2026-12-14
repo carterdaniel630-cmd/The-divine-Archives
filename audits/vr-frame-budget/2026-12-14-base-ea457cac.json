@@ -1,0 +1,738 @@
+{
+ "root": "docs",
+ "device": "stand-in Quest 2 (floor tier), SwiftShader; per-eye projection 1.6 rad vertical, aspect 0.9 (an approximation of the headset's field, not a Meta figure)",
+ "ceilings": {
+  "calls": {
+   "q2": 160,
+   "q3": 240,
+   "hard": 320
+  },
+  "tris": {
+   "q2": 350000,
+   "q3": 600000,
+   "hard": 500000
+  },
+  "lights": {
+   "q2": 5,
+   "q3": 6,
+   "hard": 8
+  },
+  "points": {
+   "q2": 4000,
+   "q3": 8000,
+   "hard": 15000
+  },
+  "canvasTex": {
+   "q2": 14,
+   "q3": 20,
+   "hard": 28
+  },
+  "texMB": {
+   "q2": 16,
+   "q3": 24,
+   "hard": 40
+  },
+  "sessionMB": {
+   "q2": 128,
+   "q3": 256,
+   "hard": null
+  }
+ },
+ "places": [
+  {
+   "label": "Rotunda — arrival",
+   "target": "@rotunda",
+   "inward": 0,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "The Rotunda · Comparative themes|The Flood",
+   "worst": {
+    "calls": 152,
+    "tris": 260716,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 5206,
+    "textures": 53,
+    "texMB": 68.7,
+    "canvasTex": 50,
+    "sessionMB": 144.5,
+    "sessionCanvasTex": 86,
+    "programs": 46,
+    "msPerFrameSwiftShader": 87
+   },
+   "verdict": {
+    "calls": "within Q2",
+    "tris": "within Q2",
+    "lights": "within Q2",
+    "points": "over Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 150,
+     "tris": 260716,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 45,
+     "calls": 140,
+     "tris": 260608,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 90,
+     "calls": 116,
+     "tris": 255224,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 135,
+     "calls": 72,
+     "tris": 166088,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 180,
+     "calls": 92,
+     "tris": 166482,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 225,
+     "calls": 128,
+     "tris": 169666,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 270,
+     "calls": 152,
+     "tris": 258034,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 315,
+     "calls": 124,
+     "tris": 259800,
+     "lights": 5,
+     "points": 5206
+    }
+   ]
+  },
+  {
+   "label": "Rotunda — centre",
+   "target": "@rotunda",
+   "inward": 8,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "The Rotunda · Comparative themes|The Rotunda",
+   "worst": {
+    "calls": 146,
+    "tris": 269640,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 5206,
+    "textures": 61,
+    "texMB": 77.2,
+    "canvasTex": 53,
+    "sessionMB": 173.2,
+    "sessionCanvasTex": 123,
+    "programs": 49,
+    "msPerFrameSwiftShader": 94
+   },
+   "verdict": {
+    "calls": "within Q2",
+    "tris": "within Q2",
+    "lights": "within Q2",
+    "points": "over Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 122,
+     "tris": 269640,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 45,
+     "calls": 112,
+     "tris": 260256,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 90,
+     "calls": 104,
+     "tris": 254364,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 135,
+     "calls": 94,
+     "tris": 172320,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 180,
+     "calls": 144,
+     "tris": 175822,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 225,
+     "calls": 146,
+     "tris": 175846,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 270,
+     "calls": 104,
+     "tris": 262996,
+     "lights": 5,
+     "points": 5206
+    },
+    {
+     "heading": 315,
+     "calls": 122,
+     "tris": 269284,
+     "lights": 5,
+     "points": 5206
+    }
+   ]
+  },
+  {
+   "label": "ch02 Egypt — doorway",
+   "target": "ch02",
+   "inward": 0,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "Wing II · The Bronze Age|Egypt",
+   "worst": {
+    "calls": 144,
+    "tris": 316678,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 92,
+    "textures": 90,
+    "texMB": 65.9,
+    "canvasTex": 59,
+    "sessionMB": 257.2,
+    "sessionCanvasTex": 254,
+    "programs": 73,
+    "msPerFrameSwiftShader": 128
+   },
+   "verdict": {
+    "calls": "within Q2",
+    "tris": "within Q2",
+    "lights": "within Q2",
+    "points": "within Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2 and Q3"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 144,
+     "tris": 316678,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 45,
+     "calls": 138,
+     "tris": 314246,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 90,
+     "calls": 114,
+     "tris": 310518,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 135,
+     "calls": 106,
+     "tris": 310254,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 180,
+     "calls": 102,
+     "tris": 310246,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 225,
+     "calls": 104,
+     "tris": 310250,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 270,
+     "calls": 108,
+     "tris": 310486,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 315,
+     "calls": 120,
+     "tris": 313118,
+     "lights": 5,
+     "points": 92
+    }
+   ]
+  },
+  {
+   "label": "ch02 Egypt — mid-room",
+   "target": "ch02",
+   "inward": 3,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "Wing II · The Bronze Age|Egypt",
+   "worst": {
+    "calls": 128,
+    "tris": 314150,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 92,
+    "textures": 112,
+    "texMB": 60.6,
+    "canvasTex": 52,
+    "sessionMB": 340.9,
+    "sessionCanvasTex": 389,
+    "programs": 73,
+    "msPerFrameSwiftShader": 163
+   },
+   "verdict": {
+    "calls": "within Q2",
+    "tris": "within Q2",
+    "lights": "within Q2",
+    "points": "within Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2 and Q3"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 120,
+     "tris": 313870,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 45,
+     "calls": 128,
+     "tris": 314150,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 90,
+     "calls": 118,
+     "tris": 312262,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 135,
+     "calls": 104,
+     "tris": 310418,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 180,
+     "calls": 100,
+     "tris": 310334,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 225,
+     "calls": 106,
+     "tris": 310422,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 270,
+     "calls": 112,
+     "tris": 311550,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 315,
+     "calls": 118,
+     "tris": 313038,
+     "lights": 5,
+     "points": 92
+    }
+   ]
+  },
+  {
+   "label": "ch03 Mesopotamia — doorway",
+   "target": "ch03",
+   "inward": 0,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "Wing II · The Bronze Age|Mesopotamia",
+   "worst": {
+    "calls": 110,
+    "tris": 353022,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 92,
+    "textures": 106,
+    "texMB": 54.6,
+    "canvasTex": 44,
+    "sessionMB": 257.2,
+    "sessionCanvasTex": 254,
+    "programs": 71,
+    "msPerFrameSwiftShader": 137
+   },
+   "verdict": {
+    "calls": "within Q2",
+    "tris": "over Q2",
+    "lights": "within Q2",
+    "points": "within Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2 and Q3"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 110,
+     "tris": 353022,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 45,
+     "calls": 106,
+     "tris": 346718,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 90,
+     "calls": 98,
+     "tris": 344986,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 135,
+     "calls": 88,
+     "tris": 344750,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 180,
+     "calls": 90,
+     "tris": 344754,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 225,
+     "calls": 96,
+     "tris": 344766,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 270,
+     "calls": 96,
+     "tris": 344962,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 315,
+     "calls": 104,
+     "tris": 351446,
+     "lights": 5,
+     "points": 92
+    }
+   ]
+  },
+  {
+   "label": "ch03 Mesopotamia — mid-room",
+   "target": "ch03",
+   "inward": 3,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "Wing II · The Bronze Age|Mesopotamia",
+   "worst": {
+    "calls": 102,
+    "tris": 351358,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 92,
+    "textures": 129,
+    "texMB": 49.3,
+    "canvasTex": 37,
+    "sessionMB": 209.4,
+    "sessionCanvasTex": 164,
+    "programs": 71,
+    "msPerFrameSwiftShader": 105
+   },
+   "verdict": {
+    "calls": "within Q2",
+    "tris": "over Q2",
+    "lights": "within Q2",
+    "points": "within Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 92,
+     "tris": 344974,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 45,
+     "calls": 98,
+     "tris": 346606,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 90,
+     "calls": 102,
+     "tris": 346614,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 135,
+     "calls": 102,
+     "tris": 346462,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 180,
+     "calls": 92,
+     "tris": 344822,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 225,
+     "calls": 90,
+     "tris": 344874,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 270,
+     "calls": 94,
+     "tris": 351330,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 315,
+     "calls": 98,
+     "tris": 351358,
+     "lights": 5,
+     "points": 92
+    }
+   ]
+  },
+  {
+   "label": "Wing II corridor (sightline into ch02/ch03)",
+   "target": "@02-bronze-age",
+   "inward": 0,
+   "tier": "floor",
+   "foveation": 1,
+   "scale": 0.8,
+   "where": "Corridor|Wing II · The Bronze Age",
+   "worst": {
+    "calls": 192,
+    "tris": 733992,
+    "lights": 5,
+    "lightsAt0": 0,
+    "lightTypes": {
+     "HemisphereLight": 1,
+     "AmbientLight": 1,
+     "PointLight": 3
+    },
+    "points": 92,
+    "textures": 137,
+    "texMB": 91,
+    "canvasTex": 81,
+    "sessionMB": 299.1,
+    "sessionCanvasTex": 292,
+    "programs": 68,
+    "msPerFrameSwiftShader": 204
+   },
+   "verdict": {
+    "calls": "over Q2",
+    "tris": "HARD FAIL",
+    "lights": "within Q2",
+    "points": "within Q2",
+    "canvasTex": "upper bound over Q2 (per-room ledger not built yet)",
+    "texMB": "upper bound over Q2 (per-room ledger not built yet)",
+    "sessionMB": "over Q2 and Q3"
+   },
+   "views": [
+    {
+     "heading": 0,
+     "calls": 188,
+     "tris": 733992,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 45,
+     "calls": 180,
+     "tris": 704084,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 90,
+     "calls": 192,
+     "tris": 702812,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 135,
+     "calls": 174,
+     "tris": 697760,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 180,
+     "calls": 148,
+     "tris": 652824,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 225,
+     "calls": 172,
+     "tris": 696636,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 270,
+     "calls": 166,
+     "tris": 693720,
+     "lights": 5,
+     "points": 92
+    },
+    {
+     "heading": 315,
+     "calls": 162,
+     "tris": 694084,
+     "lights": 5,
+     "points": 92
+    }
+   ]
+  }
+ ],
+ "errors": [],
+ "overQuest2": [
+  "Rotunda — arrival: points 5206 (over Q2)",
+  "Rotunda — arrival: canvasTex 50 (upper bound over Q2 (per-room ledger not built yet))",
+  "Rotunda — arrival: texMB 68.7 (upper bound over Q2 (per-room ledger not built yet))",
+  "Rotunda — arrival: sessionMB 144.5 (over Q2)",
+  "Rotunda — centre: points 5206 (over Q2)",
+  "Rotunda — centre: canvasTex 53 (upper bound over Q2 (per-room ledger not built yet))",
+  "Rotunda — centre: texMB 77.2 (upper bound over Q2 (per-room ledger not built yet))",
+  "Rotunda — centre: sessionMB 173.2 (over Q2)",
+  "ch02 Egypt — doorway: canvasTex 59 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch02 Egypt — doorway: texMB 65.9 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch02 Egypt — doorway: sessionMB 257.2 (over Q2 and Q3)",
+  "ch02 Egypt — mid-room: canvasTex 52 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch02 Egypt — mid-room: texMB 60.6 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch02 Egypt — mid-room: sessionMB 340.9 (over Q2 and Q3)",
+  "ch03 Mesopotamia — doorway: tris 353022 (over Q2)",
+  "ch03 Mesopotamia — doorway: canvasTex 44 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch03 Mesopotamia — doorway: texMB 54.6 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch03 Mesopotamia — doorway: sessionMB 257.2 (over Q2 and Q3)",
+  "ch03 Mesopotamia — mid-room: tris 351358 (over Q2)",
+  "ch03 Mesopotamia — mid-room: canvasTex 37 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch03 Mesopotamia — mid-room: texMB 49.3 (upper bound over Q2 (per-room ledger not built yet))",
+  "ch03 Mesopotamia — mid-room: sessionMB 209.4 (over Q2)",
+  "Wing II corridor (sightline into ch02/ch03): calls 192 (over Q2)",
+  "Wing II corridor (sightline into ch02/ch03): tris 733992 (HARD FAIL)",
+  "Wing II corridor (sightline into ch02/ch03): canvasTex 81 (upper bound over Q2 (per-room ledger not built yet))",
+  "Wing II corridor (sightline into ch02/ch03): texMB 91 (upper bound over Q2 (per-room ledger not built yet))",
+  "Wing II corridor (sightline into ch02/ch03): sessionMB 299.1 (over Q2 and Q3)"
+ ]
+}
