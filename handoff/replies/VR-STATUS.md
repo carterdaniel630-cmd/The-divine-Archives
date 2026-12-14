@@ -3,7 +3,7 @@
 **As of:** 2026-12-14 ~03:15 UTC. Scheduled 02:11 VR run (stale 23:31 lock overwritten): **build batch of one, Next 9, scatter
 culling bounds; built and fully checked, but the commit was refused by the session's safety check**, so it is saved as a
 patch, `handoff/previews/vr-scatter-cull/` (README has the checks), not a branch or PR. Reply
-`vr/2026-12-14-0215-scatter-cull-preview.md`. VR-LOCK released. History: `replies/vr/` (the dated replies).
+`vr/2026-12-14-0215-scatter-cull-preview.md`. VR-LOCK released. Chaining (fire_trigger) refused by the safety check: notified once; the hourly schedule carries on. History: `replies/vr/`.
 
 ## Done
 - **#212** `loop/vr-fauna-winding` **`b1e40169`**, **#213** `loop/vr-fish-under-water` **`90ef1326`**, **#210**
