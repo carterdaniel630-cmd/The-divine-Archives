@@ -2,12 +2,15 @@
 // facts workflow, which has no browser, does not run it)
 // "Ground at your feet" (Carter 2026-11-16, handoff/decisions-2026-11-16-carter-ground-at-your-feet.md), checked in
 // the flat museum, which is the same build the headset draws:
-//  1. the VR pilot's grounds (ch02 Egypt, ch03 Mesopotamia, the Bronze Age corridor) have no glass; their ground is
+//  1. the VR pilot's grounds (ch02 Egypt, ch03 Mesopotamia, the Bronze Age corridor) and the walk to them (the
+//     Spine and the entrance hall) have no glass; their ground is
 //     at the floor (never above it, never more than a shallow bed below it); their water sits just below the floor;
 //  2. their plants and creatures are still there, and every creature stands on, swims in or flies over that ground
 //     (none left down where the old pit floor was, none buried);
 //  3. a room outside the pilot keeps its pit under glass (the change goes no further than the pilot);
-//  4. phones (360 and 390 px): 0 script errors with the pilot grounds built.
+//  4. phones (360 and 390 px): 0 script errors with the pilot grounds built;
+//  5. floors match Egypt (Carter 2026-11-28, "the way it's done in Egypt's room is perfect"): in Egypt you walk on the
+//     Nile's banks with the water in its channel (about 28 % of the ground); no pilot area is mostly water underfoot.
 // Comfort §a.6 (no pits, no drops): the land is at most TOP_MAX below the floor and the water's bed at most BED_MAX.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -16,9 +19,12 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/ja
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
   fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); return s.end(); } s.writeHead(200, { "content-type": TYPES[path.extname(f)] || "application/octet-stream" }); s.end(d); }); });
 
-const PILOT = [["ch02", "ch02"], ["ch03", "ch03"], ["cor:02-bronze-age", "@02-bronze-age"]];
-const OUTSIDE = [["ch05", "ch05"]];
-const WATER = -0.06, TOP_MAX = 0, BED_MAX = -0.45;
+// the pilot's grounds, and the walk to them, the Spine and the entrance hall (Carter 2026-12-06 "a",
+// handoff/decisions-2026-12-06-carter-floors-spine-hall-a.md; the hall's stone rim: decisions-2026-12-07-carter-hall-floor-a.md).
+// "+m" walks m metres in from the arrival spot.
+const PILOT = [["ch02", "ch02"], ["ch03", "ch03"], ["cor:02-bronze-age", "@02-bronze-age"], ["spine", "@rotunda+30"], ["hall", "@hall"]];
+const OUTSIDE = [["ch05", "ch05"]];   // under glass: a room outside the route
+const WATER = -0.06, TOP_MAX = 0, BED_MAX = -0.45, WET_MAX = 0.4;
 const fails = [];
 const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); if (!ok) fails.push(what); };
 
@@ -33,7 +39,7 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
     await page.waitForFunction(() => window.__MU && window.__MU.state().built.length > 0, null, { timeout: 120000 });
     await page.evaluate(() => { const e = document.getElementById("mu-enter"); if (e) e.click(); });
     const visit = async (id, target) => {
-      await page.evaluate((t) => window.__MU.teleport(t), target);
+      await page.evaluate((p) => { const [t, d] = p.split("+"); window.__MU.teleport(t); if (+d) { const s = window.__MU.state(); window.__MU.place(s.x - Math.sin(s.yaw) * d, s.z - Math.cos(s.yaw) * d, s.yaw, 0); } }, target);
       await page.waitForFunction((i) => !!window.__MU.ground(i), id, { timeout: 60000 }).catch(() => {});
       await page.waitForTimeout(2500);                       // creatures settle on their ground
       return page.evaluate((i) => window.__MU.ground(i), id);
@@ -47,6 +53,7 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
       check(g.lo >= BED_MAX, `${id}: the deepest point is a shallow bed, not a drop (lowest ${g.lo} m, limit ${BED_MAX})`);
       check(g.waterY == null || Math.abs(g.waterY - WATER) < 1e-6, `${id}: the water lies just below the floor (${g.waterY} m)`);
       check(g.plants > 0, `${id}: plants and stones still grow (${g.plants})`);
+      check(g.wet <= WET_MAX, `${id}: walked on its banks, as in Egypt: water under ${Math.round(g.wet * 100)} % of the ground (limit ${WET_MAX * 100} %)`);
       const lost = g.fauna.filter(([, y, , gy]) => y < Math.min(gy, g.waterY == null ? gy : g.waterY) - 0.35 || y < -0.7);
       check(g.fauna.length > 0 && lost.length === 0, `${id}: ${g.fauna.length} creatures, all on or over the raised ground${lost.length ? " (left below: " + JSON.stringify(lost.slice(0, 3)) + ")" : ""}`);
     }

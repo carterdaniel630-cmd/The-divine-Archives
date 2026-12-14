@@ -24,8 +24,8 @@ import { createSky } from "./sky.js?v=2";
 import { createInspector } from "./inspect.js?v=11";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
-import { createWorld } from "./world.js?v=12";
-import { makeFauna } from "./fauna.js?v=12";
+import { createWorld } from "./world.js?v=13";
+import { makeFauna } from "./fauna.js?v=16";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -737,7 +737,8 @@ function buildQueuedRelic() {
   if (!rel) return false;
   const r = mergeStatic(rel.root); r.position.y = q.y != null ? q.y - 0.06 : 0.975;
   q.c.remove(q.p); q.p.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
-  q.c.add(r); S.dirty = true; return true;
+  q.c.add(r); q.c.userData.relic = r;   // the rendition a VR grip may lift a copy of (xr-grab.js, xrRelic)
+  S.dirty = true; return true;
 }
 // a case's object never moves: merge its meshes by material into one mesh each (fewer draw calls)
 function mergeStatic(root) {
@@ -818,7 +819,9 @@ function caseAt(group, x, z, yaw, item, id, zoneId) {
   const hit = hitBoxFor(c, 0.4, 0.05);
   const bb = new THREE.Box3().setFromObject(c), Z = ZONES[zoneId];
   addBox((bb.min.x + bb.max.x) / 2, (bb.min.z + bb.max.z) / 2, (bb.max.x - bb.min.x) / 2 + 0.02, Z.segs, (bb.max.z - bb.min.z) / 2 + 0.02);
-  return addExhibit(group, hit, { type: "vault", id, name: item.title }, zoneId);
+  const ex = addExhibit(group, hit, { type: "vault", id, name: item.title }, zoneId);
+  if (item.prop && !item.floor && !item.rendition && hasRelic(id)) ex.relicCase = c;   // a case whose rendition a VR grip may lift (xrRelic)
+  return ex;
 }
 function medallion(group, x, y, z, nx, nz, fig, id, zoneId, scale) {
   const s = scale || 1, g = new THREE.Group();
@@ -966,6 +969,7 @@ function buildBay(g, zoneId, id, r, f, d) {
 }
 function dropWing(zoneId) {
   const Z = ZONES[zoneId]; if (!Z || !Z.built) return;
+  if (S.xrGrab) S.xrGrab.release(Z.exGroup);   // a relic's copy in the hand shares this wing's buffers: put it away before they are freed
   Z.exGroup.traverse((o) => {
     if (o.geometry) o.geometry.dispose();
     // dispose only materials this wing made: not the museum's shared ones nor the inspector's (a mesh may carry an array)
@@ -1704,7 +1708,7 @@ function tick(now) {
   if (S.snd) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
   if (S.relicQ.length && !(S.insp && S.insp.active)) buildQueuedRelic();
   if (S.insp && S.insp.active && !xr) { S.insp.render(dt); return; }
-  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
+  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); if (S.xrGrab) S.xrGrab.update(dt); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
   else if ($("mu-card-wrap").hidden) step(dt);
   zoneT += dt; if (zoneT > 0.25) { zoneT = 0; manageZones(); }
   locT += dt; if (locT > 0.2) { locT = 0; locate(); }
@@ -1858,6 +1862,20 @@ function xrReading(ex) {
   }
   return { blocks, links, held: false, note: d.type === "vault" ? inspectNote(d.id) : null };
 }
+// Holding a relic in the headset (xr-grab.js): the rendition in a Vault case whose reading a trigger tap opens in full,
+// in a pilot room. Never a pending element VR veils, never an object shown without an image, and only once its
+// rendition is built. null: nothing to lift.
+function xrRelic(ex) {
+  if (!ex || !ex.relicCase || ex.data.type !== "vault" || !xrPilot(ex) || xrHeld(ex.data)) return null;
+  const v = findVaultItem(ex.data.id);
+  if (!v || v.noImage) return null;
+  const r = xrReading(ex);
+  if (!r || r.held) return null;
+  const rel = ex.relicCase.userData.relic;
+  return rel && rel.parent === ex.relicCase ? rel : null;
+}
+// does this hand's ray rest on a plaque it can press (the posture, walking or sky plaque, an open reading)?
+function xrOnPanel(ctrl) { return S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false); }
 function initXR() {
   const btn = $("mu-vr-btn"); if (!btn) return;
   S.xr = createXR({
@@ -1874,6 +1892,7 @@ function initXR() {
       if (S.xrSky) S.xrSky.attach();   // the sky plaque under the dome: placed when the visitor is in the Rotunda; if still loading, it attaches on arrival
       S.xrWalk.attach();   // stick walking: off unless this device kept the visitor's confirmed choice
       if (S.xrRead) S.xrRead.attach(S.xrMove.all);   // pointing at a relic and reading its label (pilot rooms); if still loading, it attaches on arrival
+      if (S.xrGrab) S.xrGrab.attach();   // holding a copy of a relic with the grip (pilot rooms); likewise
       S.snd.wake(); S.dirty = true;
     },
     onEnd: (at) => {
@@ -1884,6 +1903,7 @@ function initXR() {
       S.xrWalk.detach();
       if (S.xrSky) S.xrSky.detach();
       if (S.xrRead) S.xrRead.detach();
+      if (S.xrGrab) S.xrGrab.detach();
       if (at) { S.pos.set(at.x, EYE, at.z); S.yaw = at.yaw; }
       S.pitch = 0; S.keys.clear(); S.auto = null;
       resize(); manageZones(); locate(); savePos();
@@ -1892,8 +1912,8 @@ function initXR() {
     },
     onMessage: xrNote
   });
-  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
-    onPanel: (ctrl) => S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false) });
+  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); if (S.xrGrab) S.xrGrab.moved(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
+    onPanel: xrOnPanel });
   S.xrHeight = createXRHeight({
     camera, rig: S.xr.rig, scene, floorY: 0, standEye: EYE, seatedEye: 1.2,
     clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz),
@@ -1931,11 +1951,21 @@ function initXR() {
     });
     if (renderer.xr.isPresenting) S.xrRead.attach(S.xrMove.all);
   }).catch(() => { readLoad = null; }));
+  // holding a relic's copy with the grip (Carter's "D-B (a)", 2026-12-12): fetched, like the two above, only on a device
+  // that offers VR
+  let grabLoad = null;
+  const loadGrab = () => grabLoad || (grabLoad = import("./xr-grab.js?v=2").then((m) => {
+    S.xrGrab = m.createXRGrab({
+      renderer, camera, scene, pick: xrPick, relic: xrRelic, blocked: xrOnPanel,
+      clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz)
+    });
+    if (renderer.xr.isPresenting) S.xrGrab.attach();
+  }).catch(() => { grabLoad = null; }));
   let was = false;
   const paint = async () => {
     await probeXR();
     btn.hidden = !XRProbe.vrSupported;
-    if (XRProbe.vrSupported) { loadRead(); loadSky(); }
+    if (XRProbe.vrSupported) { loadRead(); loadSky(); loadGrab(); }
     if (was && !XRProbe.vrSupported) xrNote("This device does not offer a VR session; the museum remains open in 3D.");
     was = XRProbe.vrSupported;
   };
@@ -2043,23 +2073,37 @@ window.__MU = {
   xrReading: (i) => { const e = S.exhibits.filter((x) => xrPilot(x))[i]; const r = e && xrReading(e); return r ? { id: e.data.id || null, type: e.data.type, held: r.held, blocks: r.blocks, note: r.note || null, flat: e.data.type === "directory" ? null : cardHTML(e.data) } : null; },
   xrCanStand: (x, z, fx, fz) => xrCanStand(x, z, fx, fz),
   xrArches: () => S.arches ? S.arches.list() : [],
+  xrGrab: () => S.xrGrab ? Object.assign({}, S.xrGrab.debug, { nodes: S.xrGrab.copies.length, inScene: S.xrGrab.copies.filter((n) => n.parent === scene).length }) : null,
+  // every pilot exhibit (as xrExhibits) with whether a grip can lift a copy of it, and its case relic's centre when it can
+  xrGrabbable: () => S.exhibits.filter((e) => xrPilot(e)).map((e) => { const r = xrRelic(e); return { id: e.data.id || null, type: e.data.type, room: xrRoomOf(e), zone: e.zone, held: xrHeld(e.data), grab: !!r, c: e.center.toArray(), rc: r ? new THREE.Box3().setFromObject(r).getCenter(new THREE.Vector3()).toArray() : null }; }),
   // checks only: put the visitor in the headset at (x, z) facing yaw, as a teleport and a turn would (no dip)
   // the pooled lamp lights (updateLights): one step of `dt` seconds first when given; each light's place, strength, reach, decay
   lightPool: (dt) => { if (dt != null) updateLights(dt); return lit.map((L) => [L.position.x, L.position.y, L.position.z, L.intensity, L.distance, L.decay]); },
   xrPlace: (x, z, yaw) => { const r = S.xr.rig; r.rotation.y = yaw; r.updateMatrixWorld(true); camera.getWorldPosition(xrTmp); r.position.x += x - xrTmp.x; r.position.z += z - xrTmp.z; r.updateMatrixWorld(true); xrFollow(); manageZones(); locate(); S.dirty = true; },
   // one area's ground (world.js): raised to the floor or under glass, its height range sampled on a 0.2 m grid,
-  // the water level, and where its creatures stand (ground-check.js)
-  ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0;
-    for (let x = h.x0 + 0.05; x < h.x1; x += 0.2) for (let z = h.z0 + 0.05; z < h.z1; z += 0.2) { const y = A.groundH(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); n++; }
+  // the water level, the share of that grid under water (wet), and where its creatures stand (ground-check.js)
+  ground: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let lo = 9, hi = -9, n = 0, wn = 0;
+    for (let x = h.x0 + 0.05; x < h.x1; x += 0.2) for (let z = h.z0 + 0.05; z < h.z1; z += 0.2) { const y = A.groundH(x, z); lo = Math.min(lo, y); hi = Math.max(hi, y); n++; if (A.waterY != null && y < A.waterY) wn++; }
     let glass = false, plants = 0; A.pit.traverse((o) => { if (o.name === "pit-glass") glass = true; if (o.isInstancedMesh && o.parent === A.pit) plants += o.count; });
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push([+v.x.toFixed(2), +v.y.toFixed(3), +v.z.toFixed(2), +A.groundH(v.x, v.z).toFixed(3)]); } } else fauna.push([+o.position.x.toFixed(2), +o.position.y.toFixed(3), +o.position.z.toFixed(2), +A.groundH(o.position.x, o.position.z).toFixed(3)]); });
-    return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
+    return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, wet: +(wn / n).toFixed(3), plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
   // React to you (world.js feel, fauna.js SHY): where the area thinks the visitor is, the plants' lean (x, z,
   // strength), the visitor's two ripple slots, a point over its water, and its creatures (fish or not, y)
   react: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let wet = null;
     if (A.waterY != null) { let lo = A.waterY - 0.02; for (let x = h.x0 + 0.3; x < h.x1 - 0.3; x += 0.1) for (let z = h.z0 + 0.3; z < h.z1 - 0.3; z += 0.1) { const s = A.toL(x, z)[0]; if (s < 1.6 || s > A.L - 1.6) continue; const y = A.groundH(x, z); if (y < lo) { lo = y; wet = [+x.toFixed(2), +z.toFixed(2)]; } } }
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push({ fish: o.userData.kind !== "air", air: o.userData.kind === "air", x: v.x, y: v.y, z: v.z }); } } else if (o.visible) fauna.push({ fish: false, air: false, x: o.position.x, y: o.position.y, z: o.position.z, shy: o.userData.shy || 0 }); });
     return { feet: !!A.feet, me: Object.assign({}, A.me), plantsMe: S.world.plantsMe(), rip: A.splash.slice(4).map((s) => s.slice()), waterY: A.waterY, wet, axis: A.axis, hole: [h.x0, h.x1, h.z0, h.z1], bounds: A.bounds, fauna }; },
+  // the fish in one area's water (fauna.js fishSchool), stepped like reactSim for `secs` of world time: per fish,
+  // the worst moments over the run (how far its highest point came above the water while swimming, how far its
+  // lowest point went into the bed, ever over dry ground), and how many leaps ended over dry ground (fish-check.js)
+  fish: (id, secs) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
+    const schools = A.fauna.group.children.filter((o) => o.userData.check); if (!schools.length) return { schools: 0 };
+    const dt = 1 / 60, n = Math.round((secs || 0) / dt), out = schools.map((o) => o.userData.check().map((f) => ({ len: f.len, above: -9, into: -9, dry: 0, landDry: 0, leaps: 0, wasLeap: f.leap })));
+    const look = () => schools.forEach((o, si) => o.userData.check().forEach((f, i) => { const r = out[si][i], wet = f.under < f.water;
+      if (!f.leap) { r.above = Math.max(r.above, f.top - f.water); r.into = Math.max(r.into, f.ground - f.bottom); if (!wet) r.dry++; if (r.wasLeap && !wet) r.landDry++; }
+      if (f.leap && !r.wasLeap) r.leaps++; r.wasLeap = f.leap; }));
+    look(); for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
+    S.world.events.length = 0; return { schools: schools.length, waterY: A.waterY, feet: !!A.feet, fish: out.flat().map((r) => ({ len: +r.len.toFixed(3), above: +r.above.toFixed(3), into: +r.into.toFixed(3), dry: r.dry, landDry: r.landDry, leaps: r.leaps })) }; },
   // run the world (creatures, plants, water) for `secs` of world time at 1/60 s steps without drawing, sampling
   // react(id) every `every` s: the headless browser draws a pilot room at well under 1 fps, too slow to watch live
   reactSim: (id, secs, every) => { const out = [], dt = 1 / 60, n = Math.round(secs / dt), k = Math.max(1, Math.round((every || 0.1) / dt));

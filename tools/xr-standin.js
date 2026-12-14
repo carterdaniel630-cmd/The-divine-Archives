@@ -4,7 +4,8 @@
 // head pose (window.__fx.head) — it proves the museum's side of the contract and lets draw calls be counted through the
 // real XR render path; it says nothing about a real headset's frame time. `left` adds a left-hand controller
 // (window.__fx.lctrl, window.__fx.lsource) beside the right one; `leftOnly` (with `controller`) connects that left
-// controller alone, no right one.
+// controller alone, no right one. __fx.press(type, hand) sends select* and squeeze* (grip) events from the right hand, or
+// the left with hand "left"; __fx.pulses logs every haptic pulse asked of either hand.
 function fakeXR(opts) {
   const o = opts || {};
   try { delete window.XRWebGLBinding; } catch (e) { /* not there */ }
@@ -18,7 +19,12 @@ function fakeXR(opts) {
     // the left-hand controller (opts.left): its own spaces and thumbstick
     lctrl: { x: -0.2, y: 1.2, z: -0.3, yaw: 0, pitch: -0.6 },
     lsource: { handedness: "left", targetRayMode: "tracked-pointer", targetRaySpace: { id: "lray" }, gripSpace: { id: "lgrip" }, profiles: ["generic-trigger-squeeze-thumbstick"], gamepad: { axes: [0, 0, 0, 0], buttons: [] } } };
-  window.__fx.press = (type) => { const e = new Event(type); e.inputSource = window.__fx.source; e.frame = window.__fx.lastFrame; window.__fx.session.dispatchEvent(e); };
+  // a controller event (select*, squeeze*) from the right hand, or from the left with hand "left"
+  window.__fx.press = (type, hand) => { const e = new Event(type); e.inputSource = hand === "left" ? window.__fx.lsource : window.__fx.source; e.frame = window.__fx.lastFrame; window.__fx.session.dispatchEvent(e); };
+  // haptics: every pulse asked of either hand, [hand, strength, ms] (a check that replaces a gamepad calls this again)
+  window.__fx.pulses = [];
+  window.__fx.haptics = () => { for (const s of [window.__fx.source, window.__fx.lsource]) s.gamepad.hapticActuators = [{ pulse: (v, ms) => { window.__fx.pulses.push([s.handedness, v, ms]); return Promise.resolve(true); } }]; };
+  window.__fx.haptics();
   class FakeLayer {
     constructor(session, gl, init) { this.gl = gl; this.framebuffer = null; this.framebufferWidth = gl.drawingBufferWidth; this.framebufferHeight = gl.drawingBufferHeight; this.ignoreDepthValues = true; window.__fx.layerScale = init && init.framebufferScaleFactor; }
     getViewport(view) { const w = this.framebufferWidth / 2; return { x: view.eye === "left" ? 0 : w, y: 0, width: w, height: this.framebufferHeight }; }
