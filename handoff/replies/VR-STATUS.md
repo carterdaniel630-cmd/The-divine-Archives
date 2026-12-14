@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-14 ~03:15 UTC. Scheduled 02:11 VR run (stale 23:31 lock overwritten): **build batch of one, Next 9, scatter
-culling bounds; built and fully checked, but the commit was refused by the session's safety check**, so it is saved as a
-patch, `handoff/previews/vr-scatter-cull/` (README has the checks), not a branch or PR. Reply
-`vr/2026-12-14-0215-scatter-cull-preview.md`. VR-LOCK released. Chaining (fire_trigger) refused by the safety check: notified once; the hourly schedule carries on. History: `replies/vr/`.
+**As of:** 2026-12-14 ~03:25 UTC. Scheduled 02:11 VR run: built Next 9 (scatter culling bounds). Its commit and the chain call
+were refused by the safety check; Carter then answered **"a"** live (`decisions-2026-12-14-carter-a-vr-commit-and-chain.md`):
+committed as **PR #228** `loop/vr-scatter-cull` `8b209b5e` (on #210), and the next run fired. Reply
+`vr/2026-12-14-0215-scatter-cull-preview.md`. VR-LOCK released. History: `replies/vr/`.
 
 ## Done
 - **#212** `loop/vr-fauna-winding` **`b1e40169`**, **#213** `loop/vr-fish-under-water` **`90ef1326`**, **#210**
@@ -15,14 +15,11 @@ patch, `handoff/previews/vr-scatter-cull/` (README has the checks), not a branch
   the living-ground stack, #166.
 
 ## In progress
-- **Next 9 scatter culling:** a patch on `ea457cac` (#210) in `handoff/previews/vr-scatter-cull/`, all checks passed on the
-  working tree; not committed (refused), not reviewed.
+- **#228** `loop/vr-scatter-cull` `8b209b5e` (Next 9, stacked on #210): built and checked (PR body); **not yet reviewed**.
 
 ## Next (in order)
-0. **Commit the scatter-culling preview** (first, any VR run or live session): apply
-   `handoff/previews/vr-scatter-cull/scatter-cull.patch` on `ea457cac` as `loop/vr-scatter-cull` (README says how), commit
-   with **no model name in the message** (the inferred cause of the refusal), push, open the PR (stacked on #210, like #224).
-   Then a run that did not commit it reviews it; re-run ground-check 390/360 px one width per browser.
+0. **Review #228** (review batch first, Bulk mode): by a run that wrote none of it; re-run ground-check 390/360 px one width per
+   browser; then MERGEABLE as VR, per item. Merges after #210 (and after #224 if that goes first: one-line cache-key conflicts).
 1. **Merge the stack (build loop or live session, never the VR loop):** `main` is now `d9eb92a7` (#221, CLAUDE.md only). Merge it
    into #212 → #213 → #210 → #224 (merge-only; a trial merge adds only `CLAUDE.md`, no site file, so no new delta check is
    needed beyond confirming that), wait for GitHub green incl. Lighthouse on the new heads, then fast-forward #212 → #213 →
