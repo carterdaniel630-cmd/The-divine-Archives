@@ -185,7 +185,10 @@ archive or build on them.
 5. Save to the correct era folder, log sources used in /sources/
 
 ## Pacing
-- One chapter (or one clearly bounded piece of work) per task; this is a quality-over-speed project, not a word-count race
+- One chapter (or one clearly bounded piece of work) per branch and PR; this is a quality-over-speed project, not a word-count race
+- Bulk work (Carter 2026-12-13): a session may build several such pieces at once, each on its own branch and PR, each verified
+  to the quality bar on its own and independently reviewed before it is called ready; the loops' rules are `handoff/LOOP.md`
+  "Bulk mode". Merges stay Carter's per-item yes, asked in one batch.
 - Never fabricate sources or invent citations to fill gaps in the historical record; flag gaps instead of papering over them
 - Publisher, museum and archive sites are often blocked from build sessions: when a source could only be
   confirmed through search results, say so in the source log so the reviewer re-reads it
