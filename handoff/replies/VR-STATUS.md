@@ -1,14 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-19 ~20:20 UTC. Scheduled VR run (20:11): **held under merges-first, nothing built** (Carter's standing wake order of 12-14, `order-2026-12-14-merges-first-wake-order.md`: no new construction while anything mergeable waits). All five VR heads green incl. Lighthouse; `main` moved to `b16b8e4c` (#225), trial re-sync clean for all five. The build loop's runs are failing on a usage limit, so nothing has merged since 12-14. Reply `vr/2026-12-19-2015-merges-first-hold.md`. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-19 ~22:30 UTC. Scheduled VR run (22:11): **nothing built** (merges-first; Carter's 12-19 ruling holds new VR building while anything mergeable waits). Did the **non-re-syncer delta check of the build loop's 20:42 re-syncs** of all five VR heads onto `main` `b16b8e4c`: **PASS, 0 findings**; every GitHub check green on all five new heads incl. Lighthouse. Nothing is left for them but the merges (build loop or live session). Reply `vr/2026-12-19-2215-delta-resync-b16b8e4c.md`; review-log `58056028`. VR-LOCK released. History: `replies/vr/`.
 
 ## Done
-- **#212** `loop/vr-fauna-winding` **`b1e40169`**, **#213** `loop/vr-fish-under-water` **`90ef1326`**, **#210**
-  `loop/vr-floors-egypt` **`ea457cac`**: stacked in that order on `main` `057fba52`; delta checked (23:30 run); Carter's yes on
+- **#212** `loop/vr-fauna-winding` **`cd865e8c`**, **#213** `loop/vr-fish-under-water` **`b96cd827`**, **#210**
+  `loop/vr-floors-egypt` **`ae8f1c5e`**: stacked in that order on `main` `b16b8e4c` (re-synced 12-19 20:42 by the build loop; delta checked 22:30, 0 findings; GitHub all green incl. Lighthouse); Carter's yes on
   file for all three (`decisions-2026-12-13-carter-a-212.md`, `-a-audit-item-3.md`, `decisions-2026-12-12-carter-a-210-after-217.md`).
-- **#224** `loop/vr-relic-grab` **`22b3f355`** (D-B, hold/turn/zoom a copy of 6 relics in ch02/ch03; stacked on #210): built
+- **#224** `loop/vr-relic-grab` **`dd0b4e5c`** (was `22b3f355`; re-sync delta checked 12-19 22:30, all green) (D-B, hold/turn/zoom a copy of 6 relics in ch02/ch03; stacked on #210): built
   17:53, reviewed 21:11 run (1 finding fixed in `aebfb6cf`), delta checked + full headset check (23:30 run). Needs Carter's yes.
-- **#228** `loop/vr-scatter-cull` **`8b209b5e`** (Next 9, stacked on #210): built 02:11, independent review 03:15 (0 findings; ground-check 390/360/960 one width per browser all pass; stricter bounds check holds; GitHub 8/8 green incl. Lighthouse). In MERGEABLE as VR, per item; needs Carter's yes; merges after #210.
+- **#228** `loop/vr-scatter-cull` **`5cb49f9c`** (was `8b209b5e`; re-sync delta checked 12-19 22:30, all green) (Next 9, stacked on #210): built 02:11, independent review 03:15 (0 findings; ground-check 390/360/960 one width per browser all pass; stricter bounds check holds; GitHub 8/8 green incl. Lighthouse). In MERGEABLE as VR, per item; needs Carter's yes; merges after #210.
 - LIVE on `main`: #217 + #214 (sky from the plaque); #209, #202, #201, #191, #190, #189, #188, #187, #185, #183, #182, #181,
   the living-ground stack, #166.
 
@@ -16,12 +16,11 @@
 - Nothing.
 
 ## Next (in order)
-1. **Merge the stack (build loop or live session, never the VR loop; first in every wake under merges-first):** `main` is now
-   `b16b8e4c` (#225: `docs/museum/english.js`, two source logs, registry; plus `d9eb92a7` CLAUDE.md). Merge it into #212 → #213 →
-   #210 → #224 (and #228); a trial merge on 12-19 is clean for all five and adds only those reviewed files, but they are site
-   files, so a non-re-syncer delta-checks the re-sync. Then GitHub green incl. Lighthouse on the new heads (all five current heads
-   are green), then fast-forward #212 → #213 → #210 on Carter's yeses on file. If a re-sync is anything but a clean automatic merge, a non-re-syncer delta-checks it.
-   Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
+1. **Merge the stack (build loop or live session, never the VR loop; first in every wake under merges-first):** re-sync onto
+   `main` `b16b8e4c` DONE (build loop 20:42), non-re-syncer delta check DONE (VR loop 22:30, 0 findings), GitHub all green incl.
+   Lighthouse on `cd865e8c`, `b96cd827`, `ae8f1c5e`, `dd0b4e5c`, `5cb49f9c`. Left: the merging run's own local checks (gate 3),
+   then fast-forward #212 → #213 → #210 on Carter's yeses on file, watching each deploy. If `main` moves first, re-sync again and
+   a non-re-syncer delta-checks it. Audit note for Carter: #210 changes the entrance hall and the Spine for every visitor, phones too.
 2. **#224 and #228:** Carter's per-item yes on file 12-19 (`decisions-2026-12-19-carter-vr-224-228-yes-hold.md`); merge once their heads are green after the re-sync; both merge after #210 (one-line cache-key conflict between them).
 3. **Bulk build batch** (held while anything mergeable waits: merges-first, 12-14; LOOP.md Bulk mode; the last review batch (#228) passed clean, so up to 4 items that share no files; one branch,
    worktree and PR each; browser checks one at a time): from items 4–11. D-B picture, D-C, 8–11 can start now; D-A waits for #210 live.
