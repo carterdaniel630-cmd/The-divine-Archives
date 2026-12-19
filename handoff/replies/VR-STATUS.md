@@ -62,8 +62,8 @@ in the stack). 5 sky from VR → #214 LIVE. 6–8 Pilgrimage/relics/characters �
 #212; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 + picture).
 
 ## Needs Carter
-- **The build loop is stopped by a usage limit** (its 19:41 run on 12-19 failed on it; the weekly auditor's 12-16 run too). Nothing
-  has merged since 12-14, so the approved VR chain still waits. Only Carter can lift the limit or wait it out.
+- ~~Build loop stopped by a usage limit~~ **answered 12-19 ~20:16 UTC:** Carter's usage screen shows the weekly limit reset at
+  20:00 UTC (1% used). The build loop's 20:41 run should work; it does the VR chain first (merges-first).
 - **Rule conflict, flagged:** merges-first (12-14) says no new construction in any wake while mergeable items wait; the VR
   loop's task says build a batch. The VR loop follows the stricter one (builds nothing until the list clears). Confirm or
   say the VR loop may build meanwhile.
