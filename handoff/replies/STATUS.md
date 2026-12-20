@@ -1,6 +1,6 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-20 ~21:20 UTC (build loop run 20:58: review batch **#240** reviewed independently, 0 findings (would pass; auto-pass suspended); **B129** shop links not built: the Gumroad pages could not be opened this run (page reads not approved), and the package forbids wiring a door not checked live. Reply `replies/2026-12-20-run-2058-review-240-b129-blocked.md`.)
+**As of:** 2026-12-20 ~21:20 UTC (build loop run 20:58: review batch **#240** reviewed independently, 0 findings (would pass; auto-pass suspended); **B129** shop links not built: the Gumroad pages could not be opened this run (page reads not approved), and the package forbids wiring a door not checked live. Reply `replies/2026-12-20-run-2058-review-240-b129-blocked.md`. Chaining refused by the session's safety check (fire_trigger); the hourly schedule carries on at :41.)
 
 ## In progress
 - PR #240 **`8497752d`** (B130 previous/next chapter doors; built run 20:37, so run 20:37 may not review it): local 9/0/0, 19/19, 51/51; headless 390/1280 px 0 errors; screenshots `handoff/previews/b130-chapter-doors/`. **Reviewed run 20:58: 0 findings (review-log `9dd32e35`). Left: Lighthouse (running at 21:20), then Carter's per-item merge yes.** Homepage podcast door not built (no URL in the repo; asked).
