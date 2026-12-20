@@ -11,8 +11,10 @@
      (a brook, a lotus pond, the Nile's reeds, a shore with waves, dunes,
      a forest floor, snow, red earth, a cave, lava, a starry abyss...),
      which you walk over as if it were under glass in a museum floor.
-     Areas marked `feet` (the VR pilot's: ch02, ch03 and their corridor, and
-     the walk to them: the Spine and the entrance hall) have no glass: their
+     Areas marked `feet` (the VR pilot's: ch02, ch03 and their corridor; the
+     walk to them: the Spine and the entrance hall; and all nine Age
+     corridors, decisions-2026-12-12-carter-214-a-and-five-as-recommended.md
+     D-A) have no glass: their
      ground is raised to the floor, so the visitor walks on the earth with
      the water just below (Carter, 2026-11-16, "ground at your feet";
      handoff/decisions-2026-11-16-carter-ground-at-your-feet.md; Spine and
@@ -44,16 +46,17 @@ export const ENV = {
   // (Carter 2026-12-07 "a", handoff/decisions-2026-12-07-carter-hall-floor-a.md).
   hall: { sky: "dawn", ground: "pool", fauna: ["koi"], feet: true, bank: 1.75 },
   spine: { sky: "time", ground: "river", fauna: ["trout", "swallows"], feet: true },
-  // corridors, one per Age
-  "cor:01-prehistory": { sky: "night", ground: "brook", fauna: ["trout"] },
+  // corridors, one per Age; every one has the ground at your feet, as the Bronze Age's (Carter 2026-12-12 "D-A (a)",
+  // handoff/decisions-2026-12-12-carter-214-a-and-five-as-recommended.md); ground only, no `day` beyond the Bronze Age's
+  "cor:01-prehistory": { sky: "night", ground: "brook", fauna: ["trout"], feet: true },
   "cor:02-bronze-age": { sky: "golden", ground: "brook", fauna: ["trout"], feet: true, day: { to: "clear", el: 68 } },
-  "cor:03-early-iron-age": { sky: "clear", ground: "brook", fauna: ["trout"] },
-  "cor:04-axial-age": { sky: "clear", ground: "brook", fauna: ["trout"] },
-  "cor:05-late-antiquity": { sky: "dusk", ground: "brook", fauna: ["trout"] },
-  "cor:06-early-medieval": { sky: "overcast", ground: "brook", fauna: ["trout"] },
-  "cor:07-high-medieval": { sky: "dusk", ground: "brook", fauna: ["trout"] },
-  "cor:08-early-modern": { sky: "rain", ground: "brook", fauna: ["trout"] },
-  "cor:09-modern": { sky: "night", ground: "brook", fauna: ["trout"] },
+  "cor:03-early-iron-age": { sky: "clear", ground: "brook", fauna: ["trout"], feet: true },
+  "cor:04-axial-age": { sky: "clear", ground: "brook", fauna: ["trout"], feet: true },
+  "cor:05-late-antiquity": { sky: "dusk", ground: "brook", fauna: ["trout"], feet: true },
+  "cor:06-early-medieval": { sky: "overcast", ground: "brook", fauna: ["trout"], feet: true },
+  "cor:07-high-medieval": { sky: "dusk", ground: "brook", fauna: ["trout"], feet: true },
+  "cor:08-early-modern": { sky: "rain", ground: "brook", fauna: ["trout"], feet: true },
+  "cor:09-modern": { sky: "night", ground: "brook", fauna: ["trout"], feet: true },
   // Prehistory
   ch41: { sky: "night", ground: "cave", fauna: ["bats"] },                          // the Paleolithic: painted caves
   ch42: { sky: "dawn", ground: "field", fauna: ["swallows", "mice"] },              // the Neolithic: the first fields
