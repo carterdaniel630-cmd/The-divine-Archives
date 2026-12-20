@@ -226,3 +226,5 @@
 2026-12-20 07:35 UTC reviewer loop #234 passed (VR loop second review, 0 findings; merged 07:21 by class (b); Lighthouse attempt 2 green)
 2026-12-20 07:58 UTC reviewer loop #232 delta passed (v=81 bump + 5 sync merges, 0 findings; Lighthouse pending; #232's earlier finding still with Carter)
 2026-12-20 12:20 UTC reviewer loop #237 need Carter (VR loop independent review; would pass, 0 findings; new build, per item)
+2026-12-20 14:00 UTC reviewer loop #232 passed (completion of fix 5, 0 findings, build loop run 13:41)
+2026-12-20 14:00 UTC reviewer loop #236 passed (ch50 SF51, 0 findings, 8/8 sources checked; per item to Carter)
