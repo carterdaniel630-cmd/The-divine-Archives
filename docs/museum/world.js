@@ -476,14 +476,15 @@ function groundTex(kind) {
 // Plants part (ENV `feet` only): a stem within PART.R of the visitor leans away from them, most at the top, as if
 // brushed aside. uMe = (x, z, strength, 0) is set by the world each frame; the strength fades in over a moment after
 // a teleport, so nothing at your feet snaps (Comfort §e.22). The lean is turned into the instance's own frame.
-export const PART = { R: 0.85, IN: 0.25, LEAN: 0.5, FADE: 1.6 };
+// A stem that leans by `bend` also drops by DROP * |bend|^2 (so it bows rather than stretching).
+export const PART = { R: 0.85, IN: 0.25, LEAN: 0.5, DROP: 0.9, FADE: 1.6 };
 const PART_GLSL = `
       #ifdef USE_INSTANCING
       { vec2 dme = io.xz - uMe.xy; float dl = length(dme);
         float push = (1. - smoothstep(${PART.IN.toFixed(2)}, ${PART.R.toFixed(2)}, dl)) * uMe.z;
         if (push > 0.) { vec3 pd = transpose(mat3(instanceMatrix)) * vec3(dme.x, 0., dme.y) / max(dl, .001); pd.y = 0.; pd = normalize(pd + vec3(1e-5));
           float hy = max(transformed.y, 0.); vec2 bend = pd.xz * push * min(hy * hy * 1.6, ${PART.LEAN.toFixed(2)});
-          transformed.xz += bend; transformed.y -= dot(bend, bend) * .9; } }
+          transformed.xz += bend; transformed.y -= dot(bend, bend) * ${PART.DROP.toFixed(2)}; } }
       #endif`;
 function pitMat(o, LU) {
   const m = new THREE.MeshBasicMaterial({ map: o.map || null, vertexColors: true, side: o.side || THREE.FrontSide });
@@ -804,8 +805,8 @@ function buildPit(A, q, faunaFn) {
 // Culling bounds for one scatter (VR-STATUS Next 9). three.js fits a sphere round the placed instances (InstancedMesh
 // .computeBoundingSphere, over `count`); the vertex shader can then move a stem further than that, so the sphere is widened
 // by the most it can: the sway at the strongest gust (pitMat: |sw| <= 1.5 * uGust, uGust <= 1 + DAY.GUST; x gets
-// 2 * amp * y^2, z half that) and, where plants part at your feet, the lean (PART.LEAN), both times the largest scale any
-// instance axis gets (1.3, and 1.3 * 1.3 for reeds and papyrus). The instances never move after this, so the sphere stays
+// 2 * amp * y^2, z half that) and, where plants part at your feet, the lean (PART.LEAN) plus the drop that comes with it
+// (PART.DROP * PART.LEAN^2, downward; weekly audit 2026-12-20 fix 3), all times the largest scale any instance axis gets (1.3, and 1.3 * 1.3 for reeds and papyrus). The instances never move after this, so the sphere stays
 // right and a plant is never culled while any of it could be on screen.
 const SC_MAX = 1.69;
 function scatterBounds(im, kind, A) {
@@ -813,8 +814,8 @@ function scatterBounds(im, kind, A) {
   const geo = im.geometry; if (!geo.boundingBox) geo.computeBoundingBox();
   const top = Math.max(Math.abs(geo.boundingBox.max.y), Math.abs(geo.boundingBox.min.y)), amp = SWAY[kind] || 0;
   const sway = 1.5 * (1 + DAY.GUST) * amp * top * top * Math.hypot(2, 0.5), lean = A.feet && amp ? PART.LEAN : 0;
-  im.boundingSphere.radius += SC_MAX * (sway + lean);
-  im.userData.scatter = { kind, amp, gust: DAY.GUST, lean };   // read by tools/ground-check.js (window.__MU.scatterBounds)
+  im.boundingSphere.radius += SC_MAX * (sway + lean + PART.DROP * lean * lean);
+  im.userData.scatter = { kind, amp, gust: DAY.GUST, lean, drop: PART.DROP };   // read by tools/ground-check.js (window.__MU.scatterBounds)
 }
 function addGlass(h, g) {
   const glass = new THREE.Mesh(new THREE.PlaneGeometry(h.x1 - h.x0, h.z1 - h.z0), GLASS); glass.name = "pit-glass"; glass.rotation.x = -Math.PI / 2; glass.position.set((h.x0 + h.x1) / 2, 0.002, (h.z0 + h.z1) / 2); glass.renderOrder = 3; g.add(glass);
