@@ -434,7 +434,7 @@ async function openRelic(info) {
   const r = info.relic;
   // a site's own relic: its builder lives in the site's relics.js; hand it to the museum's inspector catalogue
   if (r.build) {
-    const [own, cat] = await Promise.all([import(`./sites/${S.site.id}/relics.js?v=${S.site.version || 1}`), import("../museum/relics.js?v=2")]);
+    const [own, cat] = await Promise.all([import(`./sites/${S.site.id}/relics.js?v=${S.site.version || 1}`), import("../museum/relics.js?v=3")]);
     if (!cat.CAT[r.id]) cat.CAT[r.id] = () => own[r.build]();
   }
   if (!S.insp) {
