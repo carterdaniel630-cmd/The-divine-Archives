@@ -252,4 +252,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // a clear Greek sky over Parnassus
 const sky = { bg: "#bcd3e6", fog: "#d6dde2", hemi: "#f2f2ee", ground: "#9a8d6e", sunPos: [60, 80, 50], sun: 1.6 };
 
-export default { title: "Delphi", version: 1, stones: ["gallery", "block", "floor", "rock", "limestone"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Delphi", version: 2, stones: ["gallery", "block", "floor", "rock", "limestone"], sky, sections, regions, route, info, about, D, V0 };

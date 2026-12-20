@@ -179,4 +179,4 @@ const sky = { bg: "#b9c4c8", fog: "#c3ccc9", hemi: "#e2e8e6", ground: "#5f7448",
 // the passage and chamber lamps, registered by their sections so the solstice sunrise can dim them
 export const lamps = [];
 
-export default { title: "Newgrange", version: 1, stones: ["quartz", "sarsen", "turf", "rock", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Newgrange", version: 2, stones: ["quartz", "sarsen", "turf", "rock", "wood"], sky, sections, regions, route, info, about, D, V0 };

@@ -1,7 +1,7 @@
 /* The Pilgrim's Vestibule: the archive's own room before the site (not part of Chichén Itzá). */
 import * as THREE from "three";
 import site, { V0 } from "./site.js?v=1";
-import { buildRelic } from "../../../museum/relics.js?v=2";
+import { buildRelic } from "../../../museum/relics.js?v=3";
 import { Bucket, room } from "../../kit.js?v=1";
 import { markers, sign, glassCase, goldMat, lamp, finish } from "../../parts.js?v=1";
 
