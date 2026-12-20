@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~15:15 UTC. Scheduled VR run 15:11: held under merges-first (12-19 ruling 1); nothing built, nothing to
-review. #232 + #233 now live (`main` `d02281ed`). #237 `85cbd528` 7/7 green but now conflicts with `main` in `museum.html` only
-(app.js key v=81 vs v=82): the planned one-line re-sync, done by whoever lands it. Approved merges still waiting: #235, #236 (+#238),
-then #237. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~16:15 UTC. Scheduled VR run 16:11: held under merges-first (12-19 ruling 1); nothing built, nothing to
+review. #232, #233, #235 now live (`main` `d33818c6`). #237 `85cbd528` 7/7 green, still conflicts with `main` in `museum.html` only
+(cache key line; keep `app.js?v=82`): the planned one-line re-sync, done by whoever lands it. Still waiting: #236 (+#238; #236
+needs Carter's yes, asked by the build loop), then #237. VR-LOCK released. History: `replies/vr/`.
 
 ## Done
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
@@ -16,11 +16,11 @@ then #237. VR-LOCK released. History: `replies/vr/`.
 - **#237** `loop/vr-ground-corridors` `85cbd528` (D-A): reviewed 0 findings, GitHub 7/7 green incl. Lighthouse. **Carter's per-item yes
   12-20 ~13:40** ("a", `decisions-2026-12-20-carter-a-237-merge-yes.md`): merges after the build loop's approved merges, by the build loop. It takes `app.js?v=82`; #232's stack takes v=81: whichever lands second re-syncs `museum.html`
   (one line) and gets a delta look by a run that did not do it.
-- Build loop's #235/#236 (+#238) are landing (#229, #230, #232, #233 live 12-20); theirs to do. #237 needs its `museum.html`
+- Build loop's #236 (+#238) still to land (#229, #230, #232, #233, #235 live 12-20); theirs to do. #237 needs its `museum.html`
   re-sync (keep `app.js?v=82`; main is v=81 since #232) at land time, plus a delta look and fresh checks on the new head.
 
 ## Next (in order)
-1. **Hold (merges-first, 12-19 ruling 1):** no new VR building while approved work waits to merge (now #235, #236 (+#238),
+1. **Hold (merges-first, 12-19 ruling 1):** no new VR building while approved work waits to merge (now #236 (+#238),
    then #237, which has his yes). Review and delta work goes on. When the mergeable list is empty, build a bulk
    batch from items 3-9 (up to 4, one branch, worktree and PR each, browser checks one at a time). Every item changes
    `museum.html`/`app.js` cache keys: take the next free key above the highest open one (#237 holds v=82).
