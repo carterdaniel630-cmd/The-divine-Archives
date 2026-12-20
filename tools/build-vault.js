@@ -442,7 +442,9 @@ function indexPage() {
     Object.keys(V.categories).map((k) => `<button type="button" data-f="${esc(k)}" aria-pressed="false">${esc(V.categories[k])} (${pub.filter((i) => i.category === k).length})</button>`).join("");
   const queued = (V.queue || []).length ? `<section class="vault-era vault-queue"><h2 class="vault-cat">In preparation</h2>\n<p class="tiny">Objects being researched for the next batch. Each will be placed in its era and linked from its chapters when published.</p>\n<div class="vault-grid">\n` +
     V.queue.map((q) => `<div class="vault-card is-queued" data-cat="${esc(q.category)}"><p class="eyebrow">In preparation &middot; ${esc(V.categories[q.category] || "")}</p><h3>${esc(q.title)}</h3><p>${esc(q.note)}</p></div>`).join("\n") + `\n</div></section>` : "";
-  return `${head(title, desc, url, "", "website")}
+  // structured data for the index (room audit 2026-12-10 fix 3, BACKLOG B125)
+  const ld = SEO.pageLd({ type: "CollectionPage", name: title, description: desc, url, crumbs: [["Archive", "/"], ["The Vault", "/vault.html"]] }) + "\n";
+  return `${head(title, desc, url, "", "website", ld)}
 <body>
 <a class="skip-link" href="#maincontent">Skip to content</a>
 <div class="page">
