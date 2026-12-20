@@ -1,26 +1,24 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~07:05 UTC. Scheduled VR run (06:11; stale 01:11 lock overwritten): Carter's 12-19 hold is lifted (MERGEABLE "Mergeable now" empty), so **built audit fix 3 as PR #234** (plant culling bound includes the parting drop; class (b) once reviewed and green). All local checks green; ground-check run in parts (Chromium runs out of memory on `main` too). Reply `vr/2026-12-20-0615-audit-fix-3-parting-drop.md`. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~07:40 UTC. Scheduled VR run 06:55: review batch, a second independent review of **#234** (0 findings,
+`review-log` `476a1227`). The build loop reviewed it too and **merged #234 by class (b) at 07:21** (`main` `d00be46f`, deploy
+green). No VR PR is open now. Reply `vr/2026-12-20-0655-review-234-merged.md`. VR-LOCK released. History: `replies/vr/`.
 
 ## Done
+- LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
 - LIVE on `main` `984560ab` (2026-12-19): **#212** animals not see-through, **#213** fish in the water, **#210** floors match
   Egypt (Spine, hall, ch03 marsh), **#224** hold/turn/zoom a relic copy (D-B), **#228** plants and stones culled on their bounds.
 - LIVE earlier: #217 + #214 (sky from the plaque); #209, #202, #201, #191, #190, #189, #188, #187, #185, #183, #182, #181,
   the living-ground stack, #166.
 
 ## In progress
-- **PR #234** `loop/vr-scatter-parting-drop` `d00be46f`: audit fix 3 (`decisions-2026-12-20-carter-a-audit-fix-list.md` 3; **the VR loop
-  took it**, not the build loop). Built and checked; waiting for an independent review and GitHub checks incl. Lighthouse.
-  Overlap: #232/#233 also set `app.js?v=80`; whichever lands second re-syncs to `v=81` (one line) + delta check by a non-re-syncer.
+- No VR PR open. Build loop's #232/#233/#235 must re-sync to `app.js?v=81` (#234 landed first with `v=80`); theirs to do.
 
 ## Next (in order)
-0. **Review batch first** (LOOP.md Bulk mode, by a run that wrote none of it): **#234** against `reviews/REVIEWER.md` §3–§4; re-run
-   ground-check item 6 (in parts, `WIDTHS`/`AREAS` as in the 06:11 reply), xr-entry-check; file on `review-log`; with 0 findings
-   and GitHub green incl. Lighthouse, list it in MERGEABLE "Mergeable now" **by class (b)** (approved audit fix list, fix 3). A
-   finding goes to Carter (his decision says so).
-1. **Bulk build batch** (hold lifted 12-20: "Mergeable now" empty). Every item below changes `museum.html`/`app.js` cache keys,
-   so either stack on #234 or build one at a time; up to 4 pieces if stacked, one branch, worktree and PR each, browser checks one
-   at a time, from items 2–9.
+1. **Bulk build batch** (no unreviewed VR PRs; "Mergeable now" holds nothing VR). Every item below changes `museum.html`/`app.js`
+   cache keys (now `app.js?v=80` on main; the build loop's #232 stack will take `v=81`, so a VR PR takes the next free key and
+   re-syncs on landing). Stack or build one at a time; up to 4 pieces if stacked, one branch, worktree and PR each, browser
+   checks one at a time, from items 2–9.
 2. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules). #210 is live: ready.
 3. **D-B rest (build yes, 12-12):** a picture on the relic card. Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
