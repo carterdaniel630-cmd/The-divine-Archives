@@ -90,6 +90,45 @@ function seeAlso(ch) {
   return out;
 }
 
+// Previous / next chapter doors (BACKLOG B130, fix-note-2026-12-15-discovery-doors.md ask 1; Carter's build yes,
+// decisions-2026-12-20-carter-yes-4-238-merge-b130-build.md). Culture chapters run in one line through the nine ages,
+// in the order each era page lists its traditions; any published era chapter an era page does not list follows its
+// era's listed ones. The comparative themes run in their own line, in the order of the Themes page.
+const READING = (() => {
+  const pub = A.chapters.filter((c) => c.status === "published");
+  const line = [], seen = new Set();
+  for (const era of A.eras) {
+    for (const name of era.traditions || []) {
+      const c = pub.find((x) => x.kind !== "theme" && x.era === era.slug && x.title.toLowerCase() === String(name).toLowerCase());
+      if (c && !seen.has(c.id)) { seen.add(c.id); line.push(c); }
+    }
+    for (const c of pub) if (c.kind !== "theme" && c.era === era.slug && !seen.has(c.id)) { seen.add(c.id); line.push(c); }
+  }
+  const themes = [];
+  for (const t of A.themes || []) {
+    const c = pub.find((x) => x.id === t.chapter && x.kind === "theme");
+    if (c && !seen.has(c.id)) { seen.add(c.id); themes.push(c); }
+  }
+  for (const c of pub) if (c.kind === "theme" && !seen.has(c.id)) { seen.add(c.id); themes.push(c); }
+  return { line, themes };
+})();
+function chapterDoors(ch) {
+  const list = ch.kind === "theme" ? READING.themes : READING.line;
+  const i = list.findIndex((c) => c.id === ch.id);
+  if (i === -1) return "";
+  const door = (c, rel) => {
+    if (!c) return '<span class="door-gap" aria-hidden="true"></span>';
+    const era = c.era ? eraBySlug(c.era) : null;
+    // name the age only when the door leads out of this one
+    const where = era && c.era !== ch.era ? `<span class="door-era">${esc(era.name)}</span>` : "";
+    return `<a class="door door-${rel}" rel="${rel}" href="${encodeURIComponent(c.id)}.html">` +
+      `<span class="door-label">${rel === "prev" ? "&larr; Previous chapter" : "Next chapter &rarr;"}</span>` +
+      `<span class="door-title">${esc(c.title)}</span>${where}</a>`;
+  };
+  return '\n      <nav class="chapter-doors" aria-label="' + (ch.kind === "theme" ? "Previous and next theme" : "Previous and next chapter") + '">' +
+    door(list[i - 1], "prev") + door(list[i + 1], "next") + "</nav>";
+}
+
 // objects in the Vault that belong to this chapter (their registry lists it among their chapters)
 function vaultFor(ch) {
   // a withdrawn entry (an absence kept at its old URL) keeps one plain link, labelled as the absence
@@ -283,7 +322,7 @@ ${HEADER}
         <button type="button" class="print-btn" onclick="window.print()" title="Save this chapter as a PDF">Save as PDF</button></p>
     </div>
     <section class="wrap article">
-${ch.pending ? `      <div class="pending-banner"><strong>Recently added &middot; pending full review.</strong> This chapter is live but has not yet completed the keeper&rsquo;s review pass. It is sourced to the project&rsquo;s standard, but wording and detail may still change. The tag is removed once the chapter is cleared.</div>\n` : ""}${rendered}${figuresFor(ch)}${vaultFor(ch)}${seeAlso(ch)}${museumLink(ch)}
+${ch.pending ? `      <div class="pending-banner"><strong>Recently added &middot; pending full review.</strong> This chapter is live but has not yet completed the keeper&rsquo;s review pass. It is sourced to the project&rsquo;s standard, but wording and detail may still change. The tag is removed once the chapter is cleared.</div>\n` : ""}${rendered}${figuresFor(ch)}${vaultFor(ch)}${chapterDoors(ch)}${seeAlso(ch)}${museumLink(ch)}
       <p class="print-only">From <strong>The Divine Archives</strong> &middot; ${url} &middot; a comparative library of the sacred.</p>
       <div class="chapter-nav">${backNav}<a href="../eras.html">Browse the ages &rarr;</a></div>
     </section>
