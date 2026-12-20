@@ -16,7 +16,7 @@
    history exhibits. They always move; the motion switch only affects the view.
    ========================================================================== */
 import * as THREE from "three";
-import { colorize, mergeG, rng, fbm2, smooth, PLANT_U } from "./world.js?v=16";
+import { colorize, mergeG, rng, fbm2, smooth, PLANT_U } from "./world.js?v=17";
 
 const TAU = Math.PI * 2;
 const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -179,11 +179,13 @@ function fishSchool(A, kind, q, ctx) {
     const deep = wet.map((w) => w[2]).sort((a, b) => b - a);
     hi = deep.length ? Math.min(F.len[1], (deep[Math.min(deep.length - 1, 23)] - 2 * CLR) / (UP + DN)) : 0;   // room to roam: the 24th-deepest point
   }
+  // three rounds need not settle in a narrow, deep channel (a wide reach finds less depth than the size asked for):
+  // then no spot is deep enough for that size, so the size steps down until one is
+  let need = 0, spots = [];
+  const ok = (x, z) => inside(x, z) && bedIn(x, z, hi * 0.5) < W - need;
+  for (let k = 0; k < 30 && hi >= 0.06; k++, hi *= 0.95) { need = (UP + DN) * hi + 2 * CLR; spots = pts.filter(([x, z]) => ok(x, z)); if (spots.length) break; }
+  if (hi < 0.06 || !spots.length) { im.dispose(); return null; }
   const lo = Math.min(F.len[0], hi * 0.8);
-  if (hi < 0.06) { im.dispose(); return null; }
-  const need = (UP + DN) * hi + 2 * CLR, ok = (x, z) => inside(x, z) && bedIn(x, z, hi * 0.5) < W - need;
-  const spots = wet.filter((w) => ok(w[0], w[1])).map((w) => [w[0], w[1]]);
-  if (!spots.length) { im.dispose(); return null; }
   // a swimming fish's centre: its highest point CLR under the surface at most, its lowest CLR over the bed at least
   const yTop = (f) => W - CLR - UP * f.len, bed = (f) => { const dx = Math.sin(f.h) * f.len * 0.5, dz = Math.cos(f.h) * f.len * 0.5; return Math.max(A.groundH(f.x, f.z), A.groundH(f.x + dx, f.z + dz), A.groundH(f.x - dx, f.z - dz)); },
     yBot = (f) => bed(f) + CLR + DN * f.len, yIn = (f, y) => Math.min(yTop(f), Math.max(yBot(f), y));

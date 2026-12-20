@@ -32,6 +32,10 @@ const AREAS = [
   ["ch08", "ch08", "shore"],
   ["ch54", "ch54", "zen (no fish expected: see NONE)"],
   ["ch11", "ch11", "forestbrook"],
+  // beds dug deeper so the fish keep their natural lengths (Carter 2026-12-07 "b"): the lengths line reports them
+  ["ch12", "ch12", "brook (trout)"],
+  ["ch25", "ch25", "brook (koi)"],
+  ["ch20", "ch20", "pond"],
 ];
 const CLR = 0.015, BED = 0.02;   // CLR matches fauna.js fishSchool (1.5 cm under the surface)
 // zen ground (ch54, ch71) lists koi but its pool is about 4 cm deep (world.js BIOME.zen: bed -0.98, water -0.94), too

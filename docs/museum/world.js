@@ -615,8 +615,14 @@ const SWAY = { tuft: 0.18, drytuft: 0.2, reed: 0.06, papyrus: 0.05, fern: 0.08, 
 
 // ---------------------------------------------------------------- biomes
 // heights are metres relative to the glass; s runs along the pit's long axis (0..L), t across it (-W/2..W/2)
+// Brook and pond beds dug deeper (Carter 2026-12-07 "b", handoff/decisions-2026-12-07-carter-b-fish-213.md): each fish
+// school is sized to its water (fauna.js fishSchool), so the beds are dug DIG metres deeper, only under the water (from
+// nothing at the waterline to all of it where the old bed was deepest), for trout and koi of their natural lengths. The
+// banks, the water level and the share of water are as before; at your feet the brook's bed stays inside Comfort's
+// limit (tools/ground-check.js BED_MAX).
+const DIG = { brook: 0.18, pond: 0.12 };
 const BIOME = {
-  brook: { tex: "pebble", h: (s, t, A) => -0.78 + 0.1 * fbm2(s * 0.5, t * 0.5, 1) - 0.34 * chan(s, t, A, 0.28), wet: -0.9, water: { y: -0.94, flow: [1, 0], deep: "#0d3a38", shallow: "#4a9a8a" },
+  brook: { tex: "pebble", h: (s, t, A) => { const n = fbm2(s * 0.5, t * 0.5, 1), c = chan(s, t, A, 0.28), y = -0.78 + 0.1 * n - 0.34 * c; return y - DIG.brook * smooth(-0.94, -1.12, y); }, wet: -0.9, water: { y: -0.94, flow: [1, 0], deep: "#0d3a38", shallow: "#4a9a8a" },
     tint: (h, w) => h < w ? [0.7, 0.68, 0.62] : [0.46, 0.6, 0.32], scatter: [["mossrock", 0.12, "bank"], ["pebble", 1.2, "any"], ["tuft", 1.6, "bank"], ["fern", 0.16, "bank"]] },
   forestbrook: { like: "brook", tex: "leaf", tint: (h, w) => h < w ? [0.7, 0.68, 0.62] : [0.5, 0.42, 0.3], scatter: [["mossrock", 0.14, "bank"], ["pebble", 1.2, "any"], ["fern", 0.5, "bank"], ["mushroom", 0.4, "bank"], ["tuft", 0.8, "bank"], ["branch", 0.08, "bank"]] },
   river: { tex: "mud", h: (s, t, A) => -0.72 + 0.08 * fbm2(s * 0.4, t * 0.4, 2) - 0.42 * chan(s, t, A, 0.42), wet: -0.88, water: { y: -0.9, flow: [0.7, 0], deep: "#1a3a2c", shallow: "#5a8a60", murk: 0.15 },
@@ -631,7 +637,7 @@ const BIOME = {
     tint: () => [0.62, 0.62, 0.46], scatter: [["reed", 3.5, "shore"], ["papyrus", 0.4, "shore"]] },
   lake: { tex: "pebble", h: (s, t, A) => -1.1 + 0.55 * smooth(A.L * 0.62, A.L * 0.95, s) + 0.05 * fbm2(s, t, 8), wet: -0.88, water: { y: -0.88, flow: [0.1, 0.05], calm: 0.5, deep: "#0f3446", shallow: "#4a8aa0" },
     tint: (h, w) => h < w ? [0.72, 0.7, 0.62] : [0.86, 0.8, 0.64], scatter: [["reed", 1.2, "shore"], ["pebble", 1.4, "any"], ["tuft", 0.6, "bank"]] },
-  pond: { tex: "mud", h: (s, t, A) => -1.08 + 0.4 * edge(s, t, A, 0.7), wet: -0.88, water: { y: -0.88, flow: [0.05, 0.03], calm: 0.85, deep: "#16302a", shallow: "#4a7a64", murk: 0.1 },
+  pond: { tex: "mud", h: (s, t, A) => { const y = -1.08 + 0.4 * edge(s, t, A, 0.7); return y - DIG.pond * smooth(-0.88, -1.08, y); }, wet: -0.88, water: { y: -0.88, flow: [0.05, 0.03], calm: 0.85, deep: "#16302a", shallow: "#4a7a64", murk: 0.1 },
     tint: (h, w) => h < w ? [0.6, 0.56, 0.46] : [0.46, 0.58, 0.3], scatter: [["lotusPad", 3.2, "water"], ["lotus", 0.5, "water"], ["reed", 0.5, "shore"], ["tuft", 1, "bank"]] },
   // `bank` (ENV, metres; the entrance hall only): a stone rim that wide at the floor, stepping down over 0.3 m to the
   // pool in the middle, a plain rectangle. Without it (ch34's sarovar) the pool is exactly as it always was.
