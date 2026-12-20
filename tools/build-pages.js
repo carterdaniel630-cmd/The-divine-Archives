@@ -79,8 +79,9 @@ const STATUS = {
   draft: { label: "In draft", cls: "is-review" },
   planned: { label: "In preparation", cls: "is-planned" }
 };
-function badge(status, pending) {
-  if (pending) return '<span class="badge is-pending">Recently added &middot; pending review</span>';
+// Review state (`pending`) is an internal flag and is not shown on the site: Carter's ruling,
+// handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md item 5.
+function badge(status) {
   const s = STATUS[status] || STATUS.planned;
   return '<span class="badge ' + s.cls + '">' + s.label + "</span>";
 }
@@ -140,7 +141,7 @@ function themesFragment() {
     const head =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">' +
         '<span style="font-family:var(--font-display);letter-spacing:0.05em;color:var(--parchment);font-size:1.2rem">' + esc(t.name) + "</span>" +
-        badge(status, ch && ch.pending) + "</div>";
+        badge(status) + "</div>";
     // every theme has a side-by-side comparison view (compare.html?theme=<slug>)
     const compareLink = '\n      <p style="margin:0.1rem 0 0.4rem;text-align:right"><a href="compare.html?theme=' + encodeURIComponent(t.slug) + '" style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.16em;font-size:0.62rem">&#8646; Compare side by side &rarr;</a></p>';
     if (ch) {
@@ -173,7 +174,7 @@ function traditionsFragment() {
       '<span class="tile-art">' + artFor(r.chapter, r.era) + "</span>" +
       '<span class="tile-name">' + esc(r.name) + "</span>" +
       '<span class="tile-era">Era ' + esc(r.era.num) + " &middot; " + esc(r.era.name) + "</span>" +
-      badge(r.status, r.chapter && r.chapter.pending) + "</a>";
+      badge(r.status) + "</a>";
   }).join("\n");
 }
 
@@ -227,7 +228,7 @@ function tradTile(name, era) {
   const head =
     '<span class="tile-art">' + artFor(ch, era) + "</span>" +
     '<span class="tile-name">' + esc(name) + "</span>" +
-    badge(status, ch && ch.pending);
+    badge(status);
   if (ch) {
     return '        <a class="tile" href="../chapters/' + encodeURIComponent(ch.id) + '.html">' +
       head + '<p class="tile-sum">' + esc(ch.summary) + "</p></a>";
@@ -239,7 +240,7 @@ function themeTileForEra(ch) {
   return '        <a class="tile" href="../chapters/' + encodeURIComponent(ch.id) + '.html">' +
     '<span class="tile-art">' + artFor(ch, null) + "</span>" +
     '<span class="tile-name">' + esc(ch.title) + "</span>" +
-    badge(ch.status, ch.pending) +
+    badge(ch.status) +
     '<p class="tile-sum">' + esc(ch.summary) + "</p></a>";
 }
 function pageForEra(era) {
@@ -512,8 +513,7 @@ function pilgrimageListPage() {
   const card = (s) => {
     const live = s.status === "live";
     const tags = (live ? '<span class="pg-tag live">Open · walk it</span>' : '<span class="pg-tag">Coming</span>') +
-      (s.label ? `<span class="pg-tag ${esc(s.label)}" title="${esc(LABELS[s.label][1])}">${esc(LABELS[s.label][0])}</span>` : "") +
-      (live && s.pending ? '<span class="pg-tag" style="border-color:var(--warn);color:var(--warn)">Recently added · pending review</span>' : "");
+      (s.label ? `<span class="pg-tag ${esc(s.label)}" title="${esc(LABELS[s.label][1])}">${esc(LABELS[s.label][0])}</span>` : "");
     const chs = (s.chapters || []).map((id) => `<a href="chapters/${esc(id)}.html">${esc(chTitle(id))}</a>`).join(", ");
     const vs = (s.vault || []).map((id) => { const v = (VAULT.items || []).find((x) => x.id === id); return v ? `<a href="vault/${esc(v.slug)}.html">${esc(v.title)}</a>` : ""; }).filter(Boolean).join(", ");
     return `        <li class="pg-site${live ? " is-live" : ""}">${tags}<h3>${live ? `<a href="pilgrimage/${esc(s.id)}.html">${esc(s.name)}</a>` : esc(s.name)}</h3>` +
@@ -637,7 +637,6 @@ ${pilgrimageShareHead(s, title)}</head>
 <div class="mu-intro" id="mu-intro" hidden>
   <div class="mu-intro-card" role="dialog" aria-modal="true" aria-labelledby="mu-intro-h">
     <p class="mu-kicker">The Pilgrimage · ${esc(s.place || "")}</p>
-    ${s.pending ? '<p class="pg-pending">Recently added · pending full review</p>' : ""}
     <h1 id="mu-intro-h">${esc(s.name)}</h1>
     <p>${esc(s.blurb || "")}</p>
     <p class="mu-note">${s.note ? esc(s.note) + " " : "Sizes, slopes and proportions come from published survey measurements; "}the stone is drawn in code, not photographed. Gold markers open notes on what you see, including <strong>what is measured, what is approximate and what is unknown</strong>. Objects in the cases are renditions, not replicas.</p>
@@ -666,7 +665,7 @@ ${pilgrimageShareHead(s, title)}</head>
 </div>
 <main class="pg-fallback" id="pg-fallback">
   <div class="wrap">
-    <p class="eyebrow">The Pilgrimage${s.pending ? " · recently added, pending full review" : ""}</p>
+    <p class="eyebrow">The Pilgrimage</p>
     <h1>${esc(s.name)}</h1>
     <p class="lede">${esc(s.blurb || "")}</p>
 ${PILG_GUIDE[s.id]
