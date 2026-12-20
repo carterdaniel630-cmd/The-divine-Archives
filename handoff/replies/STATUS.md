@@ -1,6 +1,6 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-20 ~17:45 UTC (build loop run 16:53: #238 review **passed** (0), but the push to `main` waited for approval twice and did not run, so #238 is **not live**; #239 B127 built, Lighthouse red on the museum; B128 blocked. `main` = `51aefd54`. Reply `replies/2026-12-20-run-1653-review-238-b127-built.md`.)
+**As of:** 2026-12-20 ~17:45 UTC (build loop run 16:53: #238 review **passed** (0), but the push to `main` waited for approval twice and did not run, so #238 is **not live**; #239 B127 built, Lighthouse red on the museum; B128 blocked. `main` = `51aefd54`. Reply `replies/2026-12-20-run-1653-review-238-b127-built.md`. Chaining refused (fire_trigger blocked by the approval check); the hourly run carries on.)
 
 ## In progress
 - PR #238 **`bdcae69c`** (ch50 wording): **ready to merge**: review PASSED 0 (run 16:53, review-log `4eadd1fe`), GitHub all green incl. Lighthouse, local 9/0/0, 19/19, 51/51, ch50 headless 0 errors, fast-forwards `51aefd54`, Carter's per-item yes on file. Only the push itself is left (two attempts run 16:53 waited for approval, not answered).
