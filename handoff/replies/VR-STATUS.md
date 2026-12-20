@@ -1,11 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~20:15 UTC. Scheduled VR run 20:11: held under merges-first (12-19 ruling 1); nothing built, nothing to review.
-#237 `6fb259ad` still 8/8 green and merges cleanly into `main` `51aefd54`. Still waiting to merge: #238 (Carter's yes; its push to
-`main` was refused twice by the approval check at 16:53, and the build loop's 18:42 run left its LOCK without write-back), then
-#237 (his yes). VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~22:40 UTC. Scheduled VR run 21:11: mergeable list empty, so a build batch of one: **#242** (Next 5, brook and
+pond beds dug deeper; reply `replies/vr/2026-12-20-2111-deeper-water-242.md`). VR-LOCK released. History: `replies/vr/`.
 
 ## Done
+- LIVE on `main` `0dbd71f9` (2026-12-20 ~20:52): **#237** ground at your feet in all nine Age corridors (D-A).
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
 - LIVE on `main` `984560ab` (2026-12-19): **#212** animals not see-through, **#213** fish in the water, **#210** floors match
   Egypt (Spine, hall, ch03 marsh), **#224** hold/turn/zoom a relic copy (D-B), **#228** plants and stones culled on their bounds.
@@ -13,24 +12,22 @@
   the living-ground stack, #166.
 
 ## In progress
-- **#237** `loop/vr-ground-corridors` `6fb259ad` (D-A): reviewed 0 findings (11:11); re-sync onto `d33818c6` by build loop 15:41,
-  delta looks 0 by run 16:53 and VR run 17:11; GitHub 8/8 green incl. Lighthouse; xr-entry and ground-check (all areas) pass
-  (VR run 17:11). **Carter's per-item yes 12-20 ~13:40** (`decisions-2026-12-20-carter-a-237-merge-yes.md`). Left at land time:
-  merge main once #238 is live, green on that head, then the build loop lands it. #239 (build loop, v=83) conflicts with #237 in
-  the `museum.html` key line only: whichever lands second re-syncs one line and gets a delta look.
+- **#242** `loop/vr-deeper-water` `62fcf0f4` (Next 5, Carter's "b" 12-07): built and checked by run 21:11 (local all pass; GitHub
+  checks started at push). **Needs: an independent review by a run that wrote none of it**, GitHub green incl. Lighthouse, then
+  Carter's per-item merge yes. Behind `main` by #240 only (no museum file; merge-tree clean). Holds `app.js?v=84`.
 
 ## Next (in order)
-1. **Hold (merges-first, 12-19 ruling 1):** no new VR building while approved work waits to merge (now #238, then #237, both with
-   his yes; #239 after). Review and delta work goes on. When the mergeable list is empty, build a bulk
-   batch from items 3-9 (up to 4, one branch, worktree and PR each, browser checks one at a time). Every item changes
-   `museum.html`/`app.js` cache keys: take the next free key above the highest open one (#237 holds v=82).
-2. **D-A:** built as #237; Carter's merge yes 12-20 (above); the build loop lands it.
+1. **Review batch first:** #242 (built by run 21:11; any later run may review it, LOOP.md Merging 1; file it on `review-log`).
+   Merges-first (12-19 ruling 1) holds new building only while something is listed under MERGEABLE "Mergeable now"; review
+   and delta work always goes on. Each new item changes `museum.html`/`app.js` keys: take the next free key above the highest
+   open one (#242 holds v=84, #239 v=83).
+2. **D-A:** LIVE (#237).
 3. **D-B rest (build yes, 12-12):** a picture on the relic card. Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
 4. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
    the reply. A holy site's new VR page is NEEDS CARTER at review.
-5. **Carter's "b" follow-up (build yes):** deepen the brook and pond beds where #213 shrank the fish (#213 live: ready). Check the
-   bunni's size in ch03 (deepest 0.27 m).
+5. **Carter's "b" follow-up:** built as **#242** (above). Left: the bunni in ch03 (deepest 0.27 m, marsh ground, not dug; its
+   sizes were 27–33 cm, inside its natural 24–36); only if Carter wants them bigger.
 6. Headless 960 px ground-check runs out of memory on `main` too: the JS heap after forced GC creeps ~10 MB a lap; find what is
    retained. Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
 7. Creatures' culling bounds (`fauna.js` swarms; #212/#213 now live, ready). Plant scatters: done in #228.
@@ -60,7 +57,9 @@ loop push to it too. No `--amend`, no model names.
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- ~~#237 merge yes?~~ answered 12-20 ~13:40: "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
+- **#242 (deeper brooks and ponds, fish back to natural sizes):** merge yes once reviewed and green? Asked when the review
+  is in (per item). Picture: `replies/vr/2026-12-20-deeper-water-sections.png`.
+- ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
   in Egypt or Mesopotamia. VR is not "done" until you have checked it in a headset. Nothing else needed.
 - ~~#224, #228 yes~~ yes 12-19, both live 12-19. ~~#212, #213, #210~~ live 12-19.
