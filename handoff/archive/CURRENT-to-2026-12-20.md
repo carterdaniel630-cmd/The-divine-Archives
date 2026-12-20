@@ -1,4 +1,10 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
+(Moved word for word 2026-12-20 by build loop run 06:41:)
+## Earlier: Carter's audit fixes built (2026-12-20 ~02:42 UTC), build loop run 02:27
+`main` unchanged at **`d7910c1b`**. **Open PRs:** #229, #230 (phone touch sizes; reviewed 0 findings, waiting on Lighthouse for #230 and
+Carter's yes), #231 (audit fixes 1, 2, 4: ch39 log, LICENSE, LOOP.md onto main) and #232 (fix 5: museum English-panel cache keys), both
+waiting for an independent review; they merge by class (b) on Carter's "a". Fix 3 (VR) is left for the VR loop.
+
 (Moved word for word 2026-12-20 by build loop run 02:44:)
 ## Earlier: two phone fixes built, waiting for review (2026-12-20 ~02:45 UTC), build loop run 02:07
 `main` unchanged at **`d7910c1b`**. **Open PRs:** #229 (sound button, Save as PDF, homepage scroll and pill) and #230 (Vault viewer
