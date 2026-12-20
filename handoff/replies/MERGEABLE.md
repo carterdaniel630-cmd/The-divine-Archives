@@ -4,7 +4,7 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-20 ~17:00 UTC (build loop run 15:41: #235 and #236 live per item; #237 re-synced to `6fb259ad`, #238 re-synced to `bdcae69c`). Carter's per-item yes on file and not yet used: #237 (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
+**As of:** 2026-12-20 ~17:00 UTC (build loop run 15:41: #235 and #236 live per item; #237 re-synced to `6fb259ad`, #238 re-synced to `bdcae69c`). Carter's per-item yes on file and not yet used: #237 (`decisions-2026-12-20-carter-a-237-merge-yes.md`), #238 (`decisions-2026-12-20-carter-yes-4-238-merge-b130-build.md`).
 
 ## Mergeable now
 (none)
@@ -12,7 +12,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 ## Waiting to qualify (not mergeable, and what is still missing)
 
 - **PR #237 VR D-A: ground at your feet in all nine Age corridors** `loop/vr-ground-corridors` **`6fb259ad`** (was `85cbd528`; run 15:41 merged main `d33818c6`, one conflict resolved: `docs/museum.html` takes `app.js?v=82`, never on main; merged `app.js` has main's `inspect.js?v=12` and this branch's world v=16, fauna v=19). **VR, per item**; Carter's yes on file. Reviewed VR loop run 11:11 (0 findings). Local on `6fb259ad`: full build no diff, 9/0/0, 19/19, 51/51, museum headless 0 errors; ground-check not completed (ran past the time limit). Still missing: delta look at the v=82 line by a run that did not write it (not run 15:41), ground-check in parts, xr-entry, a clean merge of main `51aefd54` (ch50 only), green incl. Lighthouse on the merging head.
-- **PR #238 ch50: "purify or punish the wicked (the texts differ)"** `loop/ch50-wicked-wording` **`bdcae69c`** (re-synced run 15:41 onto main `51aefd54`; local 9/0/0, 19/19, 51/51, ch50 headless 0 errors). Per item (chapter text, religious subject). Review by run 15:41 **not finished**: two phrases quoted as Hintze's words in the source-log note are unchecked (page read refused); review-log `reviews/2026-12-20-loop-review-238-blocked.md`. Still missing: that check, green incl. Lighthouse on the head, Carter's merge yes.
+- **PR #238 ch50: "purify or punish the wicked (the texts differ)"** `loop/ch50-wicked-wording` **`bdcae69c`** (re-synced run 15:41 onto main `51aefd54`; local 9/0/0, 19/19, 51/51, ch50 headless 0 errors). Per item (chapter text, religious subject). Review by run 15:41 **not finished**: two phrases quoted as Hintze's words in the source-log note are unchecked (page read refused); review-log `reviews/2026-12-20-loop-review-238-blocked.md`. **Carter's per-item yes on file** (`decisions-2026-12-20-carter-yes-4-238-merge-b130-build.md`). Still missing: that check, green incl. Lighthouse on the head.
 
 ## Merged
 - **#236 ch50 End of Days: re-source flags 118–119 (SF51)** `51aefd54`: merged 2026-12-20 ~16:39 UTC per item (Carter's yes, `decisions-2026-12-20-carter-1-yes-2b-ch50.md` 1) by build loop run 15:41, which wrote none of it; review 0 findings (run 13:41); re-sync by run 15:41 a clean merge, diff line-for-line the reviewed change; GitHub all green incl. Lighthouse; local 9/0/0, 19/19, 51/51, ch50 headless 0 errors; fast-forward from `d33818c6`; deploy green. Pending tag kept.
