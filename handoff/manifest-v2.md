@@ -18,7 +18,7 @@
 | 6 | Audit brief 2026-10-15 (D1–D14 rulings + addenda) | NEW | `handoff/audits/advisory-brief-2026-10-15.md` |
 | 7 | Audit brief 2026-10-16 (full-scope audit) + specialist briefs | NEW | `handoff/audits/advisory-brief-2026-10-16.md` + `handoff/audits/specialist-briefs-2026-10-16.md` |
 | 8 | Witch's Grimoire preview (self-contained) | NEW | `handoff/previews/witch-s-grimoire.html` |
-| 9 | Ouija fortune-board preview (self-contained) | NEW | `handoff/previews/ouija-board.html` |
+| 9 | Spirit Board fortune-board preview (self-contained; renamed from `ouija-board.html` 2026-12-20, B017) | NEW | `handoff/previews/spirit-board.html` |
 | 10 | Multilingual plan | ON HOLD — on file only, do not build; English only | `handoff/multilingual-plan-for-claude.md` |
 | 11 | 900 Theses specs (research + room + debate-table integration) | NEW | `handoff/nine-hundred-theses/` (3 files) |
 | 12 | Hiss defect file (corrected: removal-only, `brook()`) | OVERWRITES | `handoff/defects/hallway-hiss-babble.md` |
