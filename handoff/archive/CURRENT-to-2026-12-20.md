@@ -1,5 +1,9 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 
+## Earlier: #227 LIVE; everything waiting has landed (2026-12-20 ~02:15 UTC), build loop run 01:41
+`main` **`c8d2a36f` → `d7910c1b`** (#227 ch39 Strube Sources entry: fast-forward by class (b), approved audit fix list; review PASS 0 by
+this run, which wrote none of it, Strube PDF re-opened; GitHub all green incl. Lighthouse; deploy green). **Open PRs:** none.
+
 ## Earlier: VR stack, #224, #228, #226 LIVE (2026-12-19 22:13 → 2026-12-20 00:00 UTC), build loop runs 20:41 and 22:18
 `main` **`b16b8e4c` → `ae8f1c5e` (#212, #213, #210) → `dd0b4e5c` (#224) → `984560ab` (#228) → `c8d2a36f` (#226)**, per item on Carter's
 yeses (`decisions-2026-12-14-carter-merge-finished.md`, `decisions-2026-12-19-carter-vr-224-228-yes-hold.md`) and #226 by class (b);
