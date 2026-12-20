@@ -13,3 +13,6 @@ Carter's words, verbatim: "1.a 2. yes send it"
    museum score is found. Carter's yes to clear the tags (`decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md` 5)
    covers both; each still needs independent review, every check green incl. Lighthouse, and merges per item.
 2. **Podcast door: build yes**, once the show's link is in hand. "yes send it" carried no link; the session asked Carter for it.
+
+**Follow-up, 21:22 UTC:** asked for the link, Carter answered "Not ready yet". The podcast door waits until the show is live and its
+link is in `handoff/`; nothing to build until then.
