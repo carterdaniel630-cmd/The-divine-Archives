@@ -9,7 +9,7 @@ time and are kept as written. Build sessions still cannot open the live address;
 **`main` = `0dbd71f9`**: **#237** (VR: ground at your feet in all nine Age corridors) merged per item on Carter's yes by a run that wrote none
 of it; delta look 0 (re-sync diff line-for-line the reviewed one); all checks green incl. Lighthouse; deploy green. **#239** (no public "pending
 review" labels): reviewed, 0 substance findings, but Lighthouse on the museum red a third time (77 → 54): sent to Carter. **#240** (B130
-previous/next chapter doors) built, waits for an independent review. **Open PRs:** #239, #240.
+previous/next chapter doors) reviewed 0, Lighthouse re-run. On Carter's "1a" (21:20) #239 was split: **#241** carries the label removal on every page except the 3D museum; #239 keeps the museum part. **Open PRs:** #239, #240, #241.
 
 ## Earlier: #238 live (2026-12-20 ~20:30 UTC), build loop run 17:41
 **`main` = `bdcae69c`**: **#238** (ch50 wording: "purify or punish the wicked (the texts differ)") merged per item on Carter's yes by a run that
