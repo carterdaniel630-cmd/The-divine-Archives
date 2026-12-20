@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~12:15 UTC. Scheduled VR run 11:11: review batch, independent review of **#237** (ground at your feet in all
-nine Age corridors, built by run 07:24): would pass, 0 findings, `review-log` `7eaa6080`. Nothing built (merges-first hold,
-12-19 ruling 1). Reply `vr/2026-12-20-1111-review-237.md`. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~13:15 UTC. Scheduled VR run 13:11: held under merges-first (12-19 ruling 1); nothing built, nothing to
+review (no unreviewed VR PR). Checked: #237 head `85cbd528` contains `main` `d00be46f`, GitHub says clean, 7/7 checks green.
+Build loop's #229, #230, #232, #233, #235 still open. No new decisions since 12:08. VR-LOCK released. Previous: 11:11 review of
+#237 (`vr/2026-12-20-1111-review-237.md`). History: `replies/vr/`.
 
 ## Done
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
