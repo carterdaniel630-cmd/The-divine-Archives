@@ -13,17 +13,17 @@ Build loop's #229, #230, #232, #233, #235 still open. No new decisions since 12:
   the living-ground stack, #166.
 
 ## In progress
-- **#237** `loop/vr-ground-corridors` `85cbd528` (D-A): reviewed 0 findings, GitHub 7/7 green incl. Lighthouse. Waits for
-  **Carter's per-item yes**. It takes `app.js?v=82`; #232's stack takes v=81: whichever lands second re-syncs `museum.html`
+- **#237** `loop/vr-ground-corridors` `85cbd528` (D-A): reviewed 0 findings, GitHub 7/7 green incl. Lighthouse. **Carter's per-item yes
+  12-20 ~13:40** ("a", `decisions-2026-12-20-carter-a-237-merge-yes.md`): merges after the build loop's approved merges, by the build loop. It takes `app.js?v=82`; #232's stack takes v=81: whichever lands second re-syncs `museum.html`
   (one line) and gets a delta look by a run that did not do it.
 - Build loop's #229/#230/#233/#235 (Carter's yes 12-20) and #232 are landing; theirs to do.
 
 ## Next (in order)
 1. **Hold (merges-first, 12-19 ruling 1):** no new VR building while approved work waits to merge (now #229, #230, #233, #235,
-   then #232; and #237 once Carter says yes). Review and delta work goes on. When the mergeable list is empty, build a bulk
+   then #232, then #237, which has his yes). Review and delta work goes on. When the mergeable list is empty, build a bulk
    batch from items 3-9 (up to 4, one branch, worktree and PR each, browser checks one at a time). Every item changes
    `museum.html`/`app.js` cache keys: take the next free key above the highest open one (#237 holds v=82).
-2. **D-A:** built as #237; waits for Carter's yes (above).
+2. **D-A:** built as #237; Carter's merge yes 12-20 (above); the build loop lands it.
 3. **D-B rest (build yes, 12-12):** a picture on the relic card. Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
 4. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
@@ -59,9 +59,7 @@ loop push to it too. No `--amend`, no model names.
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#237 merge yes?** Ground at your feet in all nine Age corridors (your D-A, 12-12). Reviewed by a run that wrote none of it:
-  0 findings, all checks green. Before/after: `replies/vr/2026-12-20-corridors-ground-before-after.png`. (a) yes, merge it after
-  the build loop's approved merges; (b) not yet. Recommend (a).
+- ~~#237 merge yes?~~ answered 12-20 ~13:40: "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
   in Egypt or Mesopotamia. VR is not "done" until you have checked it in a headset. Nothing else needed.
 - ~~#224, #228 yes~~ yes 12-19, both live 12-19. ~~#212, #213, #210~~ live 12-19.
