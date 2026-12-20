@@ -1,7 +1,7 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~22:40 UTC. Scheduled VR run 21:11: mergeable list empty, so a build batch of one: **#242** (Next 5, brook and
-pond beds dug deeper; reply `replies/vr/2026-12-20-2111-deeper-water-242.md`). VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~23:35 UTC. Scheduled VR run 22:36: a review batch of one, **#242** (would pass, 0 findings; reply
+`replies/vr/2026-12-20-2236-review-242.md`). Built nothing, merged nothing. VR-LOCK released; chained. History: `replies/vr/`.
 
 ## Done
 - LIVE on `main` `0dbd71f9` (2026-12-20 ~20:52): **#237** ground at your feet in all nine Age corridors (D-A).
@@ -12,14 +12,14 @@ pond beds dug deeper; reply `replies/vr/2026-12-20-2111-deeper-water-242.md`). V
   the living-ground stack, #166.
 
 ## In progress
-- **#242** `loop/vr-deeper-water` `62fcf0f4` (Next 5, Carter's "b" 12-07): built and checked by run 21:11 (local all pass; GitHub
-  checks started at push). **Needs: an independent review by a run that wrote none of it**, GitHub green incl. Lighthouse, then
-  Carter's per-item merge yes. Behind `main` by #240 only (no museum file; merge-tree clean). Holds `app.js?v=84`.
+- **#242** `loop/vr-deeper-water` `62fcf0f4` (Next 5, Carter's "b" 12-07): built run 21:11; **independently reviewed run 22:36, 0 findings**
+  (review-log `4a171c4c`); GitHub all green incl. Lighthouse. **Waits only for Carter's per-item merge yes.** Behind `main` by #240
+  only (no museum file; re-sync before the fast-forward). Holds `app.js?v=84`.
 
 ## Next (in order)
-1. **Review batch first:** #242 (built by run 21:11; any later run may review it, LOOP.md Merging 1; file it on `review-log`).
-   Merges-first (12-19 ruling 1) holds new building only while something is listed under MERGEABLE "Mergeable now"; review
-   and delta work always goes on. Each new item changes `museum.html`/`app.js` keys: take the next free key above the highest
+1. **Review batch:** none waiting (#242 reviewed 22:36). Next run builds, in value order below (one batch under Bulk mode;
+   the quality brake is not on: the last review batch was clean). Merges-first (12-19 ruling 1) holds new building only while
+   something is listed under MERGEABLE "Mergeable now" (none at 23:35; #242 lacks only Carter's yes, so it does not hold building). Each new item changes `museum.html`/`app.js` keys: take the next free key above the highest
    open one (#242 holds v=84, #239 v=83).
 2. **D-A:** LIVE (#237).
 3. **D-B rest (build yes, 12-12):** a picture on the relic card. Take-apart only where construction is documented, labelled,
@@ -57,8 +57,8 @@ loop push to it too. No `--amend`, no model names.
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#242 (deeper brooks and ponds, fish back to natural sizes):** merge yes once reviewed and green? Asked when the review
-  is in (per item). Picture: `replies/vr/2026-12-20-deeper-water-sections.png`.
+- **#242 (deeper brooks and ponds, fish back to natural sizes):** reviewed (0 findings) and green. Merge yes? (per item; asked
+  22:36 run). Picture: `replies/vr/2026-12-20-deeper-water-sections.png`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
   in Egypt or Mesopotamia. VR is not "done" until you have checked it in a headset. Nothing else needed.
