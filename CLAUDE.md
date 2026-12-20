@@ -157,7 +157,7 @@ archive or build on them.
   its listing entry (title, era, `status`, `pending`) lives in `docs/assets/data.js`.
 - `verify.yml` re-checks every game's facts against chapter text (`tools/verify-*.js`); keep them passing.
 - `review.yml` runs on every PR: `node tools/review-checks.js` (internal links, garbled links, 2 MB file limit,
-  sitemap coverage, pending banners, new/changed content must be `pending` unless cleared in `reviews/cleared.json`,
+  sitemap coverage, no public pending-review label, new/changed content must be `pending` unless cleared in `reviews/cleared.json`,
   Wikipedia share warning, and with `--build` that the committed output matches a fresh build), plus a `guard` job
   that fails any PR into main from a `review-test/` branch or carrying the planted-error marker. Keep it passing.
 - Besides chapters the site carries the Vault (`docs/vault/`, data in `docs/assets/vault-data.js`), the
@@ -227,12 +227,13 @@ evidence-honesty format, not a different one.
 - Auto-publish is ON for content review: a chapter does not need Carter's line-by-line approval
   before it goes live. It still reaches the live site only through a merge to `main`, which
   needs his go-ahead (Operating rules), after the reviewer has passed it.
-- Every newly published chapter MUST carry a visible "Recently added — pending full review" tag
-  on its live page until Carter clears it in a batch review pass. This tag is mandatory, not
-  optional — it's what replaces the old approval gate.
+- No public review label (Carter, 2026-12-20, `handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md`
+  item 5): the site shows no "pending review" / "recently added" tag, badge or banner. Review state is
+  internal: every new or changed chapter, Vault entry or Pilgrimage site keeps `pending: true` in its data
+  until Carter clears it (logged in `reviews/cleared.json`); only Carter clears it.
 - Carter reviews in batches, not chapter-by-chapter, and sends back correction notes. Revise in
-  place when notes come back; remove the pending-review tag only when Carter explicitly clears
-  that chapter.
+  place when notes come back. The about and methodology pages say this plainly: content is
+  published when it meets the standard, and is corrected in place.
 - Still applies, not relaxed: real sourcing only, no fabricated citations, contested claims
   flagged not resolved. Auto-publish removes the pre-publish approval step, not the accuracy bar.
 - If Carter requests changes to a chapter, revise in place — don't start a parallel new draft.
@@ -268,10 +269,10 @@ never blur them into one.
 ## Website & Domain
 - Domain: getconexto.com (repurposed for this project; the wellness/dropshipping use of this
   domain is on hold — do not revert or repurpose it again without being told explicitly)
-- Purpose: public-facing presentation of all published chapters, including those pending review
-  (clearly tagged as such)
+- Purpose: public-facing presentation of all published chapters, including those still in
+  Carter's batch review (not labelled; see "Publishing Policy")
 - Structure: home/intro → browse by era → browse by tradition → individual chapter pages → about/
-  methodology page (sourcing standard, disclaimers on contested claims, note on pending-review tags)
+  methodology page (sourcing standard, disclaimers on contested claims, how content is reviewed and corrected)
 - Every chapter page must visibly carry its sourcing/evidence-honesty section — don't strip it out
   for the public version
 - Do not make further domain/DNS/infrastructure changes beyond the current live setup without

@@ -5,7 +5,7 @@ name: Review checks
 # Claude Code session that follows reviews/REVIEWER.md.
 #
 #   checks  runs tools/review-checks.js against the PR's base (links, garbled links,
-#           file sizes, sitemap, pending banners, pending status of new/changed
+#           file sizes, sitemap, no public pending label, pending status of new/changed
 #           content, Wikipedia share), then the build-matches-committed check as its
 #           own step, and uploads both JSON results as an artifact.
 #   guard   keeps the auditor's planted-error test batches away from main: it fails
