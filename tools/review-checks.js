@@ -17,8 +17,9 @@
                       (archive.css no longer @imports them; see fontTags in tools/seo.js)
      sitemap          every indexable docs/<every>.html is in sitemap.xml, nothing in the
                       sitemap is noindex or missing; the base URL comes from the sitemap
-     pending-banner   every published chapter / Vault entry marked `pending: true` shows the
-                      visible pending banner on its built page, and no cleared one still does
+     pending-label    no page or script on the site shows a public review label ("pending
+                      review", "recently added") or its old banner/badge class: review state
+                      is the internal `pending` flag only (Carter, 2026-12-20)
      pending-diff     every chapter, Vault entry or Pantheon figure ADDED or CHANGED since
                       --base is `pending: true`, unless the same change adds a clearance
                       for it to reviews/cleared.json (Carter's append-only log)
@@ -305,24 +306,42 @@ function registries(read) {
 }
 let HEAD_REG = null;
 function headReg() { return HEAD_REG || (HEAD_REG = registries(readHead)); }
-const BANNER_RE = /class\s*=\s*["'][^"']*\bpending-banner\b/;
-
-function checkPendingBanner() {
-  const R = headReg();
+// No public review label (Carter, handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md
+// item 5): review state is the internal `pending` flag only. This replaces the old check that REQUIRED a
+// visible pending banner. It looks for the label's wording and its old styling hooks in what the site can show:
+// every docs/ page (HTML comments ignored, inline scripts included) and the string literals of every docs/ script
+// (code comments ignored). pending-diff below still checks the internal flag itself.
+const LABEL_RE = /\bpending (?:full )?review\b|\brecently added\b/gi;
+const HOOK_RE = /class\s*=\s*["'][^"']*\b(?:pending-banner|is-pending|pg-pending|da-pending)\b/gi;
+const JS_STRING_RE = /(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g;
+function checkPendingLabel() {
   const bad = [];
-  let pending = 0;
-  const look = (label, id, isPending, page) => {
-    const f = path.join(ROOT, page);
-    if (!fs.existsSync(f)) { bad.push(`${label} ${id}: built page ${page} is missing`); return; }
-    const has = BANNER_RE.test(fs.readFileSync(f, "utf8"));
-    if (isPending) { pending++; if (!has) bad.push(`${label} ${id} is pending but ${page} has no pending banner`); }
-    else if (has) bad.push(`${label} ${id} is not pending but ${page} still shows the pending banner (rebuild?)`);
+  let pages = 0, scripts = 0;
+  const scan = (file, text, label) => {
+    for (const re of [LABEL_RE, HOOK_RE]) {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(text))) bad.push(`${rel(file)}:${lineOf(text, m.index)} ${label}: ${JSON.stringify(m[0])}`);
+    }
   };
-  for (const ch of R.chapters || []) if (ch.status === "published") look("chapter", ch.id, !!ch.pending, `docs/chapters/${ch.id}.html`);
-  for (const it of R.vault || []) if (it.status === "published") look("vault", it.id, !!it.pending, `docs/vault/${it.slug}.html`);
-  record("pending-banner", "Pending items show the banner", bad.length ? "fail" : "pass",
-    bad.length ? `${bad.length} mismatch(es)` : `${pending} pending chapter/Vault pages all show the banner; no cleared page shows it`,
-    bad.concat(["(The Pantheon has no pending field or banner yet, so Pantheon figures are not checked here.)"]));
+  for (const f of htmlFiles()) {
+    pages++;
+    const html = fs.readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
+    scan(f, html, "shows a review label");
+  }
+  for (const f of walk(DOCS, [], (p) => p.endsWith(".js"))) {
+    scripts++;
+    const src = fs.readFileSync(f, "utf8");
+    // keep only string literals (offsets kept, so line numbers stay right); comments and code are blanked
+    const only = src.replace(/[^\n]/g, " ").split("");
+    JS_STRING_RE.lastIndex = 0;
+    let m;
+    while ((m = JS_STRING_RE.exec(src))) for (let i = m.index; i < m.index + m[0].length; i++) only[i] = src[i];
+    scan(f, only.join(""), "script text shows a review label");
+  }
+  record("pending-label", "No public review label", bad.length ? "fail" : "pass",
+    bad.length ? `${bad.length} public review label(s) found` : `no "pending review" / "recently added" label or banner hook in ${pages} pages and ${scripts} scripts`,
+    bad.slice(0, 100));
 }
 
 // reviews/cleared.json is an append-only log of Carter's clearances. An entry is a
@@ -475,7 +494,7 @@ function checkBuild() {
 // ================================================================ run
 const CHECKS = [
   ["internal-links", checkInternalLinks], ["garbled-links", checkGarbled], ["file-size", checkSizes],
-  ["fonts", checkFonts], ["sitemap", checkSitemap], ["pending-banner", checkPendingBanner], ["pending-diff", checkPendingDiff],
+  ["fonts", checkFonts], ["sitemap", checkSitemap], ["pending-label", checkPendingLabel], ["pending-diff", checkPendingDiff],
   ["wikipedia-share", checkWikipedia]
 ];
 const wanted = (id) => !ONLY || ONLY.has(id);
