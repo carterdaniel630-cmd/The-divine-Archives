@@ -322,7 +322,7 @@
         "background:var(--gold-bright,#e6c27a);border:1px solid var(--gold,#c9a24b);cursor:pointer}" +
       ".da-audio .vol::-moz-range-thumb{width:13px;height:13px;border-radius:50%;" +
         "background:var(--gold-bright,#e6c27a);border:1px solid var(--gold,#c9a24b);cursor:pointer}" +
-      ".da-audio .mute{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;" +
+      ".da-audio .mute{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;" +
         "cursor:pointer;color:var(--gold,#c9a24b);background:rgba(22,17,11,.62);border:1px solid var(--gold,#c9a24b);" +
         "-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:color .3s,border-color .3s,transform .1s}" +
       ".da-audio .mute:hover{color:var(--gold-bright,#e6c27a)}" +
@@ -336,11 +336,11 @@
       ".da-audio.is-on .mute{color:var(--gold-bright,#e6c27a)}" +
       "@keyframes da-pulse{0%,100%{opacity:1}50%{opacity:.45}}" +
       "@media (prefers-reduced-motion:reduce){.da-audio.is-on .dot{animation:none}}" +
-      // phones: a smaller button with no slider (the phone's own volume keys do that), tucked away
+      // phones: no slider, button kept at the 44px touch size (the phone's own volume keys do that), tucked away
       // while the reader scrolls down so it never sits on top of the text; and none at all while a
       // game is open (every game has its own sound button)
       "@media (max-width:640px){.da-audio{right:.6rem;bottom:.6rem;transition:transform .3s ease,opacity .3s ease}" +
-        ".da-audio .vol{display:none}.da-audio .mute{width:34px;height:34px}.da-audio .mute svg{width:18px;height:18px}" +
+        ".da-audio .vol{display:none}.da-audio .mute{width:44px;height:44px}.da-audio .mute svg{width:20px;height:20px}" +
         ".da-audio.is-tucked{transform:translateY(160%);opacity:0;pointer-events:none}}" +
       "@media (max-width:640px) and (prefers-reduced-motion:reduce){.da-audio{transition:none}}" +
       "body:has(.game-overlay) .da-audio{display:none}" +

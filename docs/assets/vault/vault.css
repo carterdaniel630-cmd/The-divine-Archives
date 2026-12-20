@@ -32,15 +32,16 @@ a.vault-card:hover, a.vault-card:focus-visible { border-color: var(--gold); tran
 .study-rights { font-size: .9rem; color: var(--ink-dim); }
 .study-bar { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .6rem 0; }
 .study-bar .sep { width: .6rem; }
-.study button, .study select, .study input[type=url], .study textarea {
+.study button, .study select, .study input[type=url], .study input[type=file], .study textarea {
   font: inherit; font-size: .9rem; color: var(--parchment); background: var(--panel-2);
   border: 1px solid var(--line); border-radius: 3px; padding: .35rem .6rem;
+  min-height: 44px; /* touch size (room audit 2026-12-10) */
 }
 .study button { cursor: pointer; }
 .study button:hover:not(:disabled), .study button:focus-visible { border-color: var(--gold); color: var(--gold-bright); }
 .study button[aria-pressed="true"] { background: var(--ember-deep); border-color: var(--gold); }
 .study button:disabled { opacity: .4; cursor: default; }
-.study button.linkish { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; }
+.study button.linkish { background: none; border: 0; padding: 0; color: var(--gold); text-decoration: underline; min-height: 0; }
 .study-folio { min-width: 8rem; max-width: 60vw; }
 .study-stage { position: relative; height: min(78vh, 52rem); background: #0b0703; border: 1px solid var(--line-soft); overflow: hidden; touch-action: none; }
 .study-osd { position: absolute !important; inset: 0; width: 100%; height: 100%; }

@@ -215,8 +215,8 @@ function head(title, desc, url, rel, type, extra, ogKey) {
   <meta name="description" content="${esc(desc)}" />
   <link rel="icon" href="${FAVICON}" />
   <link rel="stylesheet" href="${rel}assets/archive.css" />
-${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=4" />
-  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=20" />
+${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=5" />
+  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=21" />
   <link rel="canonical" href="${url}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:site_name" content="The Divine Archives" />
@@ -353,7 +353,7 @@ ${footer("../")}
 <script src="../assets/vault/study.js?v=4" defer></script>
 <script src="../assets/vault/relic.js?v=13" defer></script>
 <script src="../assets/framework/archive-ledger.js?v=2" defer data-entity="relic:${item.id}"></script>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -400,7 +400,7 @@ ${body}
 
 ${footer("../")}
 </div>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -483,7 +483,7 @@ ${footer("")}
   });
 })();
 </script>
-<script src="assets/ambient.js?v=2" defer></script>
+<script src="assets/ambient.js?v=3" defer></script>
 <script src="site-config.js" defer></script>
 </body>
 </html>
