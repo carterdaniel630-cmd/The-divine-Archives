@@ -4,7 +4,7 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-20 ~03:00 UTC (build loop run 02:36: #231 merged by class (b); #232 1 review finding → Carter; #229/#230 synced with main, waiting on re-run checks and Carter's per-item yes).
+**As of:** 2026-12-20 ~03:15 UTC (build loop run 02:44: PR #233 built (B132), stacked on #232; nothing merged).
 
 ## Mergeable now
 - Nothing (2026-12-20 ~02:45 UTC).
@@ -14,6 +14,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 - **PR #230 Vault viewer and exhibit controls at touch size** `loop/vault-viewer-touch` **`b508537e`** (was `18d85eef`, Lighthouse green there; synced run 02:36), **stacked on #229** (room audit item 2). Built 2026-12-20 by run 02:07. **Reviewed** run 02:20: 0 findings (same report). Still missing: GitHub checks on the synced head; Carter's per-item yes; merges after #229.
 
 - **PR #232 Audit fix 5: English panel cache keys** `loop/english-cache-key` `95e60e3c`. Built run 02:27; local checks green, phone museum load clean. Class (b) once ready (same decision, fix 5). **Reviewed** run 02:36: 1 finding (`docs/pilgrimage/engine.js:441` still imports `../museum/inspect.js?v=11`; review-log `reviews/2026-12-20-loop-audit-fixes-231-232.md`). Per Carter's decision a finding goes back to him (asked run 02:36). Still missing: his answer, the completed fix, a re-review, Lighthouse.
+- **PR #233 Pilgrimage: a site's own objects show their model** `loop/pilgrimage-relics-v3` `99f1bb48`, **stacked on #232** (B132: `museum/relics.js?v=2` → `?v=3` in the engine and 14 section files; site keys +1; engine key 9). Built run 02:44; local checks green (9/0/0, 51/51, every verify; 15 Pilgrimage pages headless, no script errors); before/after `handoff/previews/relics-v3/`. Still missing: independent review, GitHub checks incl. Lighthouse, #232 landing first, **Carter's per-item yes** (a bug fix outside an approved audit list, so no class).
 
 ## Merged
 - **#231 Audit fixes 1, 2, 4: ch39 source log, LICENSE wording, LOOP.md onto main** `180bd08a`: merged 2026-12-20 ~02:58 UTC by class (b) (fixes from the audit list Carter approved, `decisions-2026-12-20-carter-a-audit-fix-list.md` 1, 2, 4) by build loop run 02:36, which wrote none of it; review 0 findings (would pass; auto-pass off, as for #227) `replies/2026-12-20-run-0236-review-231-232.md`; GitHub all green (Lighthouse not triggered, no page change); local 9/0/1 (warning pre-existing), 51/51, every verify; deploy green.
@@ -34,7 +35,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 - Treaty of Kadesh tablet (relic 1 of 4): rebuilt 2026-10-19 as a preview in `handoff/previews/treaty-of-kadesh/`
   (`2026-10-19-treaty-of-kadesh-rebuilt.md`). Not a site change yet; a museum placement is a new exhibit and needs
   Carter's yes, then a `loop/*` branch, independent review and checks.
-- Small defects part 2 (Bagh-chal board fixed 2026-10-18; zodiac `dispose()`, Oracle Bones, exhibit fonts, Grimoire remain): all in `handoff/`
+- Small defects part 2 (Bagh-chal board fixed 2026-10-18; zodiac `dispose()` and Oracle Bones wording fixed 2026-12-20 run 02:44; exhibit fonts, Grimoire remain): all in `handoff/`
   drafts and previews, not on the live site, so not part of batch B. Next loop item.
 - Protection charter: D1–D3 PARKED by Carter (Item 26); D4 is approved only once it is up to standard (Item 23). The draft is `handoff/protection-charter-DRAFT.md`.
 - 900 Theses room: hold LIFTED (Council 14b, 2026-10-20); spec work queued, nothing built yet.

@@ -171,7 +171,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 const PHILOS = [
  {id:'socrates', name:'Socrates', dates:'470–399 BCE', mid:-435, lon:23.7, lat:38.0, color:0xf2c46a,
   school:'Athenian · Classical', era:'Classical',
-  cmp:'PARAPHRASE · Wrongdoing is ignorance — "no one errs willingly." The will follows what the soul takes to be good; vice is a failure of knowledge, never of freedom.',
+  cmp:'PARAPHRASE · Wrongdoing is ignorance: no one errs willingly. The will follows what the soul takes to be good; vice is a failure of knowledge, never of freedom.',
   text:'Athenian philosopher who questioned his fellow citizens in the agora. He wrote nothing; we know him through Plato, Xenophon, and Aristophanes.'},
  {id:'confucius', name:'Confucius', dates:'551–479 BCE', mid:-515, lon:117.0, lat:35.6, color:0xe09a4a,
   school:'Ru · Confucian', era:'Classical',
@@ -179,7 +179,7 @@ const PHILOS = [
   text:'Chinese teacher whose Analects record his teaching on ren — humaneness — and on ritual and the moral cultivation of rulers.'},
  {id:'nagarjuna', name:'Nagarjuna', dates:'c. 150–250 CE', mid:200, lon:78.0, lat:16.0, color:0x6a8ad4,
   school:'Madhyamaka · Mahayana', era:'Imperial',
-  cmp:'PARAPHRASE · All things are empty of inherent self, so the "free will" of the debate dissolves under analysis — agency is conventionally real, but ultimately empty.',
+  cmp:'PARAPHRASE · All things are empty of inherent self, so the free will of the debate dissolves under analysis — agency is conventionally real, but ultimately empty.',
   text:'Indian Mahayana philosopher. His doctrine of emptiness (sunyata), argued through the tetralemma, stands in the Mulamadhyamakakarika.'},
  {id:'augustine', name:'Augustine of Hippo', dates:'354–430 CE', mid:392, lon:8.6, lat:36.9, color:0xd4543a,
   school:'Latin Patristic', era:'Late Antique',
@@ -195,7 +195,7 @@ const PHILOS = [
   text:'Dominican friar. The Summa Theologiae; the five ways; faith and reason held as compatible, never at war.'},
  {id:'nietzsche', name:'Nietzsche', dates:'1844–1900 CE', mid:1872, lon:13.4, lat:52.5, color:0x9a86c8,
   school:'\u2014', era:'Modern',
-  cmp:'PARAPHRASE · "Free will" is a theologians\u2019 fiction invented to assign guilt. What exists are drives and instincts; consciousness is their late-born witness.',
+  cmp:'PARAPHRASE · Free will is a theologians\u2019 fiction invented to assign guilt. What exists are drives and instincts; consciousness is their late-born witness.',
   text:'German philosopher. "God is dead," the eternal recurrence, Thus Spoke Zarathustra. Note: the famous "will to power" book was assembled posthumously — never cite it as his doctrine.'}
 ];
 const ERAS = [[-600,'Archaic'],[-400,'Classical'],[-100,'Hellenistic'],[150,'Imperial'],[400,'Late Antique'],[700,'Early Medieval'],[1100,'High Medieval'],[1400,'Late Medieval'],[1600,'Early Modern'],[1800,'Modern'],[2100,'Modern']];
@@ -889,8 +889,15 @@ $('cmpbtn').addEventListener('click',()=>{
 /* ---------- session bookmark token ---------- */
 function sealBookmark(){
  if(!debate.side){ toast('Begin a debate first — the token seals a live debate'); return; }
- const bm={side:debate.side,turn:debate.turn,open:debate.turn<3,
-  log:$('log').innerHTML,ts:Date.now()};
+ /* D14: the token keeps plain text only (kind, tier, words, citation), never the log's HTML,
+    so nothing read back from storage is ever parsed as markup */
+ const entries=[...$('log').children].map(d=>{
+  const kind=d.classList.contains('u-phil')?'phil':d.classList.contains('u-vis')?'vis':d.classList.contains('u-note')?'note':'hall';
+  if(kind!=='phil') return {kind,text:d.textContent};
+  const tier=d.querySelector('.tier'), tw=d.querySelector('.tw'), cite=d.querySelector('.cite');
+  return {kind,tier:tier?tier.textContent:'',text:tw?tw.textContent:d.textContent,cite:cite?cite.textContent:''};
+ });
+ const bm={side:debate.side,turn:debate.turn,open:debate.turn<3,entries,ts:Date.now()};
  try{ localStorage.setItem('dh3d-bookmark',JSON.stringify(bm)); toast('The debate is sealed into the token'); }
  catch(e){ toast('The token would not hold it'); }
  updateResume();
@@ -907,7 +914,17 @@ function resumeDebate(){
  let bm=null; try{ bm=JSON.parse(localStorage.getItem('dh3d-bookmark')||'null'); }catch(e){}
  if(!bm||!bm.side) return;
  debate.side=bm.side; debate.turn=bm.turn; debate.open=bm.turn<3;
- $('sides').classList.add('hidden'); $('log').innerHTML=bm.log||'';
+ $('sides').classList.add('hidden'); $('log').textContent='';
+ /* rebuilt from plain text with DOM text nodes; an older token's raw HTML (bm.log) is not restored */
+ (Array.isArray(bm.entries)?bm.entries:[]).forEach(e=>{
+  if(!e||typeof e!=='object') return;
+  const d=addUtter(['phil','vis','note','hall'].includes(e.kind)?e.kind:'hall','');
+  if(d.classList.contains('u-phil')){
+   if(e.tier==='VERBATIM'||e.tier==='PARAPHRASE'){ const t=document.createElement('div'); t.className='tier'+(e.tier==='PARAPHRASE'?' par':''); t.textContent=e.tier; d.appendChild(t); }
+   const w=document.createElement('span'); w.className='tw'; w.textContent=String(e.text||''); d.appendChild(w);
+   if(e.cite){ const c=document.createElement('div'); c.className='cite'; c.textContent=String(e.cite); d.appendChild(c); }
+  } else d.textContent=String(e.text||'');
+ });
  drawTurnRing(Math.min(1,debate.turn/3));
  document.querySelector('#dh3d-tabs [data-tab="debate"]').click();
  if(debate.open){ addUtter('hall','<i>The token is broken open. The debate resumes where it slept.</i>'); showSugg(); }

@@ -11,6 +11,11 @@ no longer exists only in chat.
   historically audited. The Artistry Standard (clause 2) requires provenance
   verification before any glyph ships.
 - Target path per the emission: `/assets/zodiac/glyphs.js`
+- **One change since recovery (2026-12-20, build loop; Carter's D8 ruling, BACKLOG B029):**
+  `disposeGlyph()` no longer sets `this.svg = null`. The recovered version wiped the glyph's
+  own SVG, so after one `dispose()` (or `disposeAll()`) no glyph could be mounted again until
+  reload. It now clears the host only. The glyph paths themselves are unchanged and still
+  unaudited: the primary-source audit above is still required before any use.
 
 ---
 
@@ -28,8 +33,8 @@ function mountGlyph(host) {
 }
 
 function disposeGlyph() {
+  // clears the host only; the glyph's data stays, so it can be mounted again (fix 2026-12-20, D8)
   if (this._host) { try { this._host.innerHTML = ""; } catch (e) {} this._host = null; }
-  this.svg = null;
   return null;
 }
 
