@@ -17,3 +17,7 @@ Carter's words, verbatim: "1. yes" / "2b"
   "will burn away the wicked" → wording that says the ordeal purifies or punishes the wicked and that the texts differ.
   Own branch `loop/ch50-wicked-wording`, stacked on `loop/resource-ch50` (same files); pending tag stays; independent
   review by a run that did not write it; then merge needs Carter's per-item yes (asked as part of the next batch).
+
+## Done in the same session (~14:20 UTC)
+- Wording built as **PR #238** `loop/ch50-wicked-wording` `a037ba46`, stacked on #236: one sentence in ch50 plus a dated source-log note; pending tag kept. Local: build order, review-checks --build 9/0/0, 19/19 verify, 51/51 tests, ch50 headless 0 errors. Needs: independent review (not this session), green incl. Lighthouse, and a merge yes per item (Carter's 2b was the build yes; the merge is asked in the next batch).
+- #236 merge: left to the build loop (run 14:00 held the lock).
