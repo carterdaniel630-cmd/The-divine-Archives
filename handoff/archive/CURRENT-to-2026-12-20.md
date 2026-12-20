@@ -1,4 +1,8 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
+(Moved word for word 2026-12-20 by build loop run 07:12:)
+## Earlier: review batch (2026-12-20 ~07:05 UTC), build loop run 06:41
+`main` unchanged at **`180bd08a`**. PR #233 reviewed by a run that wrote none of it: 0 findings, all checks green; it waits on #232 and Carter's yes.
+#229/#230 checks green on their synced heads, waiting on Carter's yes. **Open PRs:** #229, #230, #232, #233.
 (Moved word for word 2026-12-20 by build loop run 06:48:)
 ## Earlier: build batch (2026-12-20 ~03:15 UTC), build loop run 02:44
 `main` unchanged at **`180bd08a`**. **New PR #233** (Pilgrimage: a site's own objects, such as Khufu's statuette, showed a stand-in

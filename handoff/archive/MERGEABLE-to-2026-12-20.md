@@ -1,4 +1,6 @@
 # MERGEABLE: text moved 2026-12-20 ~02:10 UTC (build loop run 01:41, LOOP.md "Lean handoff files")
+(Moved word for word 2026-12-20 by build loop run 07:12:)
+- **#219 Pilgrimage Newgrange: mound about 79 to 85 m across (oval), 76 m a lower figure** `7ecfc01a`: merged 2026-12-13 ~17:00 UTC per item (Carter's "a", `decisions-2026-12-13-carter-a-a-newgrange-license.md` 1; "a" to finish, `decisions-2026-12-13-carter-a-finish-219-license.md`) by live session ..WzTkj9Ke, which wrote none of it; review PASS 0 with newgrange.com re-opened (`replies/2026-12-13-live-1652-pr219-independent-review.md`, `review-log` `1d75ee30`); GitHub 10/10 green incl. Lighthouse; local checks pass; deploy green, live page checked.
 
 Every item below was merged on 2026-12-14 / 2026-12-19 / 2026-12-20 (see MERGEABLE "Merged"). Moved word for word, newest first as it stood.
 
