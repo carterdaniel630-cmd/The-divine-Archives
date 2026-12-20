@@ -18,7 +18,7 @@
                sensitive (exterior only unless Carter approves otherwise), or ""
      chapters  the archive chapters it links to
      vault     Vault objects shown there (found at, kept at, or related to the site)
-     pending   true while the site carries the "pending full review" tag
+     pending   internal review flag (true until Carter clears the site); not shown on the site
      note      optional: replaces the default "sizes come from published survey
                measurements" line on the site page. Required wherever that line
                would be untrue (sizes estimated or conjectured, not surveyed).
