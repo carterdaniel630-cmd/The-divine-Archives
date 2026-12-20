@@ -1,5 +1,14 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 
+## Earlier: VR stack, #224, #228, #226 LIVE (2026-12-19 22:13 → 2026-12-20 00:00 UTC), build loop runs 20:41 and 22:18
+`main` **`b16b8e4c` → `ae8f1c5e` (#212, #213, #210) → `dd0b4e5c` (#224) → `984560ab` (#228) → `c8d2a36f` (#226)**, per item on Carter's
+yeses (`decisions-2026-12-14-carter-merge-finished.md`, `decisions-2026-12-19-carter-vr-224-228-yes-hold.md`) and #226 by class (b);
+delta checks PASS 0 by the VR loop; deploys green. Run 22:18 stopped before writing this up; run 01:41 recorded it.
+
+## Earlier: #225 LIVE (2026-12-14 ~03:19 UTC)
+`main` `d9eb92a7` → `b16b8e4c`: museum v54/v82 quotes match the books (class (c)); review FIXED, 0 open.
+
+
 # Handoff — updated 2026-12-13 (~22:35 UTC)
 ## Latest: PR #225 and #226 opened (2026-12-13 ~23:55 UTC), Carter's "a"
 `main` unchanged at `d9eb92a7`. **Open PRs:** #225 museum quotes, #226 ch33 log (build loop; review owed); VR #212, #213, #210, #224 (VR loop).

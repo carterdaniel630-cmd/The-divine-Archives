@@ -27,6 +27,11 @@ utterance-tier system.
 
 ## 1. Room concept
 
+> **Amendment (2026-12-20, BACKLOG B018; advisory brief 2026-10-16 items 4 and 10):** the ring now has **16 stations:
+> 15 question stations + 1 disputation station** (the 900 Theses station), as required by
+> `handoff/nine-hundred-theses/debate-table-integration.md` §1.1. Wherever this spec says "fifteen" stations or questions
+> below, read it as 15 questions plus the 16th disputation station. Build from the integration spec for Station 16.
+
 **The form:** a circular stone hall in the agora tradition — concentric
 stepped seating rising around a central atlas table, fifteen debate stations
 inscribed around the ring wall. Chiaroscuro opening per the Artistry
