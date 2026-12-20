@@ -1,5 +1,12 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 
+## Earlier: #232, #233, #235, #236 live (2026-12-20 ~17:00 UTC), build loop runs 14:00 and 15:41
+**`main` = `51aefd54`**: **#232** (English-panel cache keys, class (b)) and **#233** (Pilgrimage objects show their own model) merged by run 14:00;
+**#235** (search data and share text on 25 room and section pages) and **#236** (ch50 sources) merged per item on Carter's yes by run 15:41,
+which wrote none of them; all checks green incl. Lighthouse; deploys green. **#237** (VR ground) and **#238** (ch50 wording) re-synced; #238's
+review is open (two quotes unchecked, page read refused). **Open PRs:** #237, #238.
+
+
 ## Earlier: #229 and #230 live; reviews; stack re-synced (2026-12-20 ~14:05 UTC), build loop run 13:41
 **`main` = `8b26c460`**: **#229** (phone touch sizes, homepage fixes) and **#230** (Vault viewer controls at touch size) merged per item
 on Carter's yes, by a run that wrote none of them; all checks green; deploys green. **#232** (English-panel cache keys, finished by run 07:34)
