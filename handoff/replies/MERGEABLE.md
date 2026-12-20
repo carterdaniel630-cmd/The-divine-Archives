@@ -4,15 +4,15 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-20 ~21:05 UTC (build loop run 20:37: **#237 merged** (per item), deploy green; #239 to Carter (Lighthouse red third time); #240 built). `main` = `0dbd71f9`.
+**As of:** 2026-12-20 ~21:20 UTC (build loop run 20:58: #240 independently reviewed, 0 findings, Lighthouse still running; B129 not built, shop pages could not be read). `main` = `0dbd71f9`.
 
 ## Mergeable now
-- (none at 21:05: #239 waits for Carter, #240 for its review)
+- (none at 21:20: #239 waits for Carter; #240 waits for Lighthouse and Carter's merge yes)
 
 ## Waiting to qualify (not mergeable, and what is still missing)
 
 - **PR #239 B127: no public "pending review" labels** `loop/b127-pending-labels` **`474a98cb`**. **Per item** (Carter's yes to clear the tags: `decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md` 5). Independent review run 20:37: 0 substance findings (review-log `210962df`, `reviews/loop/2026-12-20-run-2037-review-239.md`); local 9/0/0, 19/19, 51/51, xr-entry all pass, 13 pages headless 0 errors. **Still missing: Lighthouse green (Museum red 3 times: 68→61, ?, 77→54) → quality brake, Needs Carter (split / hold / accept);** re-sync onto `0dbd71f9` (`app.js` key after v=82).
-- **PR #240 B130: previous / next chapter doors** `loop/b130-chapter-doors` **`8497752d`**. **Per item** (new build; Carter's build yes `decisions-2026-12-20-carter-yes-4-238-merge-b130-build.md`, merge yes still needed). Built run 20:37: local 9/0/0, 19/19, 51/51; headless 0 errors. Still missing: GitHub checks, independent review by another run, Carter's merge yes.
+- **PR #240 B130: previous / next chapter doors** `loop/b130-chapter-doors` **`8497752d`**. **Per item** (new build; Carter's build yes `decisions-2026-12-20-carter-yes-4-238-merge-b130-build.md`, merge yes still needed). Built run 20:37: local 9/0/0, 19/19, 51/51; headless 0 errors. **Independent review run 20:58 (wrote none of it): 0 findings, would pass** (auto-pass suspended, so filed under Needs Carter; review-log `9dd32e35`, `reviews/loop/2026-12-20-run-2058-review-240.md`); full build order reproduces the committed output, 9/0/0, 19/19, 51/51; every chapter page has doors, all links reciprocal (script); headless 390/1280 px 0 errors. GitHub: all green except **Lighthouse, still running at 21:20**. Still missing: Lighthouse green, Carter's per-item merge yes.
 
 ## Merged
 - **#237 VR D-A: ground at your feet in all nine Age corridors** `0dbd71f9`: merged 2026-12-20 ~20:52 UTC per item (Carter's yes, `decisions-2026-12-20-carter-a-237-merge-yes.md`) by build loop run 20:37, which wrote none of it; review 0 (VR loop run 11:11), delta look by run 20:37: re-synced diff line-for-line the reviewed one (119 lines, identical); GitHub all green incl. Lighthouse on `0dbd71f9`; local 9/0/0, 19/19, 51/51 (run 17:41); fast-forward from `bdcae69c`; deploy green.
