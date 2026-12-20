@@ -215,8 +215,8 @@ function head(title, desc, url, rel, type, extra, ogKey) {
   <meta name="description" content="${esc(desc)}" />
   <link rel="icon" href="${FAVICON}" />
   <link rel="stylesheet" href="${rel}assets/archive.css" />
-${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=4" />
-  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=20" />
+${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=5" />
+  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=21" />
   <link rel="canonical" href="${url}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:site_name" content="The Divine Archives" />
