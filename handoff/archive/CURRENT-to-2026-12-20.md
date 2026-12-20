@@ -1,4 +1,11 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
+(Moved word for word 2026-12-20 by build loop run 06:48:)
+## Earlier: #231 LIVE; #232 back to Carter (2026-12-20 ~03:00 UTC), build loop run 02:36
+`main` **`d7910c1b` → `180bd08a`** (#231: ch39 source log superseded lines, LICENSE "original material only" with scan credits, LOOP.md
+onto main; fast-forward by class (b), Carter's audit fix list; review 0 findings by this run, which wrote none of it; deploy green).
+**Open PRs:** #229 `edbaebc5`, #230 `b508537e` (synced with main; waiting on re-run checks and Carter's yes), #232 (1 review finding:
+Pilgrimage inspector key; asked Carter).
+
 (Moved word for word 2026-12-20 by build loop run 06:41:)
 ## Earlier: Carter's audit fixes built (2026-12-20 ~02:42 UTC), build loop run 02:27
 `main` unchanged at **`d7910c1b`**. **Open PRs:** #229, #230 (phone touch sizes; reviewed 0 findings, waiting on Lighthouse for #230 and
