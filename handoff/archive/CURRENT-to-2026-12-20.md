@@ -1,5 +1,10 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 (Moved word for word 2026-12-20 by build loop run 06:48:)
+## Earlier: build batch (2026-12-20 ~03:15 UTC), build loop run 02:44
+`main` unchanged at **`180bd08a`**. **New PR #233** (Pilgrimage: a site's own objects, such as Khufu's statuette, showed a stand-in
+shape; stacked on #232), waiting for an independent review. Debate Hall preview safety (B018) and the zodiac `dispose()` and
+Oracle Bones wording (B029) fixed in `handoff/`. **Open PRs:** #229, #230, #232, #233.
+
 ## Earlier: #231 LIVE; #232 back to Carter (2026-12-20 ~03:00 UTC), build loop run 02:36
 `main` **`d7910c1b` → `180bd08a`** (#231: ch39 source log superseded lines, LICENSE "original material only" with scan credits, LOOP.md
 onto main; fast-forward by class (b), Carter's audit fix list; review 0 findings by this run, which wrote none of it; deploy green).
