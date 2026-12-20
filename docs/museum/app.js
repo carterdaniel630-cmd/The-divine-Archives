@@ -24,8 +24,8 @@ import { createSky } from "./sky.js?v=2";
 import { createInspector } from "./inspect.js?v=11";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
-import { createWorld } from "./world.js?v=14";
-import { makeFauna } from "./fauna.js?v=17";
+import { createWorld } from "./world.js?v=15";
+import { makeFauna } from "./fauna.js?v=18";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -2088,7 +2088,8 @@ window.__MU = {
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push([+v.x.toFixed(2), +v.y.toFixed(3), +v.z.toFixed(2), +A.groundH(v.x, v.z).toFixed(3)]); } } else fauna.push([+o.position.x.toFixed(2), +o.position.y.toFixed(3), +o.position.z.toFixed(2), +A.groundH(o.position.x, o.position.z).toFixed(3)]); });
     return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, wet: +(wn / n).toFixed(3), plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
   // Culling bounds of one area's plant and stone scatters (world.js scatterBounds; VR-STATUS Next 9): for every instance and
-  // vertex, the furthest the vertex shader can carry it (sway at the strongest gust, plus the lean where plants part), times
+  // vertex, the furthest the vertex shader can carry it (sway at the strongest gust, plus the lean where plants part and the
+  // drop that comes with the lean, drop * lean^2), times
   // that instance's own largest scale, must stay inside the mesh's bounding sphere. `over` is the worst overshoot in metres
   // (<= 0 holds); `culledOff` counts scatters still drawn without culling.
   scatterBounds: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const out = [];
@@ -2096,7 +2097,7 @@ window.__MU = {
       const m = new THREE.Matrix4(), v = new THREE.Vector3(); let over = -Infinity;
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const ms = m.getMaxScaleOnAxis();
         for (let k = 0; k < P.count; k++) { const y = P.getY(k), hy = Math.max(y, 0);
-          const d = 1.5 * (1 + sc.gust) * sc.amp * y * y * Math.hypot(2, 0.5) + (sc.lean ? Math.min(hy * hy * 1.6, sc.lean) : 0);
+          const b = sc.lean ? Math.min(hy * hy * 1.6, sc.lean) : 0, d = 1.5 * (1 + sc.gust) * sc.amp * y * y * Math.hypot(2, 0.5) + b + (sc.drop || 0) * b * b;
           v.fromBufferAttribute(P, k).applyMatrix4(m); over = Math.max(over, v.distanceTo(bs.center) + ms * d - bs.radius); } }
       out.push({ kind: sc.kind, n: o.count, r: +bs.radius.toFixed(2), over: +over.toFixed(4), culled: o.frustumCulled }); });
     let culledOff = 0; A.pit.children.forEach((o) => { if (o.isInstancedMesh && !o.frustumCulled) culledOff++; });
