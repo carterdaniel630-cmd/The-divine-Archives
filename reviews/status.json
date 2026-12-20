@@ -1,5 +1,5 @@
 {
   "autoPass": false,
-  "reason": "audit 2026-12-13: 19 of 26 agreed (73%); rolling accuracy over the last 3 counted runs (2026-11-22, 2026-11-28, 2026-12-13) 51/76 = 67%, below 90%. Comes back only when a fresh test batch, scored after the cause is fixed, reaches 90% with no missed fake source or sensitivity error.",
-  "updated": "2026-12-13"
+  "reason": "audit 2026-12-20: 17 of 20 agreed (85%); rolling accuracy over the last 3 counted runs (2026-11-28, 2026-12-13, 2026-12-20) 39/49 = 80%, below 90%. Comes back only when a fresh test batch, scored after the cause is fixed, reaches 90% with no missed fake source or sensitivity error.",
+  "updated": "2026-12-20"
 }
