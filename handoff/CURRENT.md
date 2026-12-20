@@ -9,8 +9,8 @@ time and are kept as written. Build sessions still cannot open the live address;
 **`main` = `8497752d`**: **#240** (B130 previous/next chapter doors on every chapter page) merged per item on Carter's "1.a" (21:30,
 `decisions-2026-12-20-carter-1a-2a-3a-4a-240-live-shop-reads.md`) by run 20:58, which wrote none of it; independent review 0 findings (review-log
 `9dd32e35`); every GitHub check green incl. Lighthouse; local full build, 9/0/0, 19/19, 51/51, headless 0 errors; fast-forward from `0dbd71f9`;
-deploy green. **#241** (labels off the normal pages) was built before #240 landed and both change `tools/build-chapters.js` and the chapter
-pages: it needs a re-sync onto `8497752d`. B129 shop links: page reads still refused, Printify link asked of Carter. **Open PRs:** #239, #241.
+deploy green. **#241** (labels off the normal pages) re-synced onto `8497752d` (`fed32751`) by the run 20:37 live session; waits for checks and
+an independent review. B129 shop links: page reads still refused, Printify link asked of Carter. **Open PRs:** #239, #241.
 
 ## Earlier: #237 live (2026-12-20 ~20:52 UTC), build loop run 20:37
 **`main` = `0dbd71f9`**: **#237** (VR: ground at your feet in all nine Age corridors) merged per item on Carter's yes by a run that wrote none
