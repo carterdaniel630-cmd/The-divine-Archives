@@ -1,13 +1,14 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-20 ~02:15 UTC (build loop run 01:41: **#227 ch39 Strube independently reviewed PASS 0 and LIVE by class (b)**, `main` `c8d2a36f` → `d7910c1b`, deploy green. Also wrote up the merges run 22:18 made but never recorded (#212, #213, #210, #224, #228, #226; #225 on 12-14). Mergeable list now empty. Reply `replies/2026-12-20-run-0141-merges-writeup-and-227.md`.)
+**As of:** 2026-12-20 ~02:35 UTC (build loop run 01:51: **weekly audit done**, 17/20 agreed, rolling 80%, auto-pass off; report `reviews/2026-12-20-audit.md` on `review-log`; 5-item audit fix list put to Carter. Reply `replies/2026-12-20-run-0151-weekly-audit.md`.)
 
 ## In progress
 - Nothing. No loop PRs open (2026-12-20 ~02:15 UTC).
 
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
-0ju. **Now (2026-12-20 ~02:15 UTC):** `main` = `d7910c1b`; mergeable list empty, so merges-first (`order-2026-12-14-merges-first-wake-order.md`) lets new work start.
-  (1) **Weekly audit** (due: last `reviews/2026-12-13-audit.md`, 7 days). `reviews/AUDITOR.md` weekly steps by a run that wrote none of the sampled items: blind re-review sample, coverage of PRs merged since 12-13 (#221–#228, #210, #212, #213), scorecard and report on `review-log`. No planted-error test (needs `KEY.md`; the loop never opens it). Value 6.
+0jv. **Now (2026-12-20 ~02:35 UTC):** weekly audit (old 0ju (1)) done. Next run: the build batch, 0ju (2) below. The 5-item audit fix list waits for Carter (Needs Carter); once he says "a", the fixes join a batch and merge by class (b).
+0ju. (2026-12-20 ~02:15 UTC): `main` = `d7910c1b`; mergeable list empty, so merges-first (`order-2026-12-14-merges-first-wake-order.md`) lets new work start.
+  (1) ~~**Weekly audit**~~ done 12-20 run 01:51 (due: last `reviews/2026-12-13-audit.md`, 7 days). `reviews/AUDITOR.md` weekly steps by a run that wrote none of the sampled items: blind re-review sample, coverage of PRs merged since 12-13 (#221–#228, #210, #212, #213), scorecard and report on `review-log`. No planted-error test (needs `KEY.md`; the loop never opens it). Value 6.
   (2) **Build batch** from BACKLOG P1/P4 under Bulk mode (up to 4 items, no shared files), e.g. B018 (Debate Hall spec "fifteen" → 16, no web needed), B029 small defects (zodiac `dispose()`, Oracle Bones wording). New Muse/atlas packages staged 12-14 (`bundle-2026-12-14-*`, `package-2026-12-14-*`, `fix-2026-12-14-pending-review-sitewide.md`, `fix-2026-12-10-room-audit-fixes.md`, `note-2026-12-14-*`): read and fold into BACKLOG before picking; anything nobody commissioned goes to Carter, not into a batch.
   (3) VR loop resumes its own building (VR-STATUS Next; Carter 12-19 "your call" → it builds again now that nothing mergeable waits).
 0jt. (2026-12-14) done: #225, #226, #227 all live; VR stack live. B005, B006 done (BACKLOG).
@@ -22,7 +23,8 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
-**Open:** none (2026-12-20 ~02:15 UTC). For when convenient (no decision): VR #214/#224 in the headset (VR-STATUS).
+**Open (2026-12-20 ~02:35 UTC):**
+- **Audit fix list (weekly audit 12-20):** (1) ch39 source log: mark old "2013"/"1856" lines superseded; (2) LICENSE: "no copying" covers original material only, 3D scans pointed to their credits; (3) VR plant culling: add the downward lean to the bound and its check; (4) LOOP.md Bulk mode onto main (docs only); (5) bump the English-panel cache number missed in #225. (a) yes as a list, merge by class (b) (recommended); (b) one by one. Sent in one notification. For when convenient (no decision): VR #214/#224 in the headset (VR-STATUS).
 
 **Answered (struck, newest first; last 10, older in the archive)**
 - ~~#224 / #228 merge yes; may the VR loop build while merges wait~~ "both" / "your call": `decisions-2026-12-19-carter-vr-224-228-yes-hold.md` (both live).
