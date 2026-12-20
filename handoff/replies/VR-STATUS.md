@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~19:15 UTC. Scheduled VR run 19:11: held under merges-first (12-19 ruling 1); nothing built, nothing to review.
-#237 `6fb259ad` still 8/8 green and merges cleanly into `main` `51aefd54`. Still waiting to merge: #238 (Carter's yes; build loop
-run 18:42 is landing it), then #237 (his yes). VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~20:15 UTC. Scheduled VR run 20:11: held under merges-first (12-19 ruling 1); nothing built, nothing to review.
+#237 `6fb259ad` still 8/8 green and merges cleanly into `main` `51aefd54`. Still waiting to merge: #238 (Carter's yes; its push to
+`main` was refused twice by the approval check at 16:53, and the build loop's 18:42 run left its LOCK without write-back), then
+#237 (his yes). VR-LOCK released. History: `replies/vr/`.
 
 ## Done
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
