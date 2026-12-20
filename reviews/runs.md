@@ -219,3 +219,4 @@
 2026-12-20 02:00 UTC reviewer loop #227 passed (ch39 Strube entry d7910c1b; 0 findings; PDF re-opened pp. 48-51; class (b))
 2026-12-20 02:30 UTC auditor loop weekly audit 17/20 agreed (85%), rolling 80%, auto-pass off; 3 disagreements + #220 coverage to Carter as a 5-item fix list
 2026-12-20 02:30 UTC reviewer loop #229 #230 need Carter (would pass, 0 findings; auto-pass off; Lighthouse still running at review time)
+2026-12-20 02:55 UTC reviewer loop #231 #232 need Carter (#231 would pass, 0 findings, class (b); #232 1 finding: Pilgrimage inspect.js key not bumped)
