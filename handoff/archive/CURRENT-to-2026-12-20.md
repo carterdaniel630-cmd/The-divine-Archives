@@ -1,5 +1,11 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 
+## Earlier: delta look and ch50 re-sourcing (2026-12-20 ~08:00 UTC), build loop run 07:26
+`main` unchanged at **`d00be46f`**. #232's `app.js` v=81 bump and the five sync merges looked at by a run that wrote none of them: 0 findings.
+Lighthouse still running on all five re-synced heads. **PR #236** opened: ch50 End of Days, sources for the Zoroastrian and Islamic
+end-times passages (flags 118–119; Sources list only). Grimoire preview lore flags fixed in `handoff/` (B028). **Open PRs:** #229, #230, #232, #233, #235, #236.
+
+
 ## Earlier: #234 live; stack re-synced (2026-12-20 ~07:45 UTC), build loop run 07:12
 **`main` = `d00be46f`**: **#234 merged by class (b)** (VR plant culling bound includes the parting drop; Carter's approved audit fix list, fix 3),
 by a run that wrote none of it, after Lighthouse went green; deploy green. The waiting stack re-synced onto it: #229 `82983a0e`, #230 `8b26c460`,
