@@ -4,15 +4,17 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-20 ~02:10 UTC (build loop run 01:41: #227 independently reviewed PASS 0, listed mergeable by class (b); the merges of 12-14 and 12-19/20 written up below; resolved entries moved to `handoff/archive/MERGEABLE-to-2026-12-20.md`).
+**As of:** 2026-12-20 ~02:45 UTC (build loop run 02:07: #229 and #230 built, waiting for review; #227 moved to Merged).
 
 ## Mergeable now
-- **PR #227 ch39 Sources: Strube entry says only what Strube says** `loop/ch39-strube-entry` **`d7910c1b`** (contains `main` `c8d2a36f`, fast-forward). **By class (b):** a fix from the audit list Carter approved (`decisions-2026-11-28-carter-census-first-1a-2a-3a.md` 2a, "ch39 Strube"; BACKLOG B005). Sources list and source log only; chapter body unchanged, so ch39 stays cleared (no tag change). Independent review 2026-12-20 ~02:00 UTC by build loop run 01:41, which wrote none of it: **PASS, 0 findings**, Strube PDF re-opened (pp. 48–51 checked verbatim) (`replies/2026-12-20-run-0141-pr227-independent-review.md`, `review-log` `0d2ea755`). GitHub all green on `d7910c1b` incl. Lighthouse. Local checks on `d7910c1b`: build no diff, verify 18/18, tests 51/51, review-checks `--build` 9/0/2 (warnings: sources-only; existing Wikipedia share), headless 390 px no errors.
+- Nothing (2026-12-20 ~02:45 UTC).
 
 ## Waiting to qualify (not mergeable, and what is still missing)
-- Nothing (2026-12-20). VR loop builds resume once Mergeable now is empty (`decisions-2026-12-19-carter-vr-224-228-yes-hold.md` 1).
+- **PR #229 Phone touch sizes and homepage fixes** `loop/touch-size-buttons` `1e12841a` (room audit 2026-12-10 items 1 and 4: sound button and Save as PDF at 44 px; homepage sideways scroll and the Simple version pill). Built 2026-12-20 by build loop run 02:07. Missing: independent review by a run that wrote none of it; GitHub checks incl. Lighthouse; **Carter's per-item yes** (the room audit is not an audit list he approved in a decisions file, so no class applies).
+- **PR #230 Vault viewer and exhibit controls at touch size** `loop/vault-viewer-touch` `18d85eef`, **stacked on #229** (room audit item 2). Built 2026-12-20 by run 02:07. Missing: the same three as #229; merges after #229.
 
 ## Merged
+- **#227 ch39 Sources: Strube entry says only what Strube says** `d7910c1b`: merged 2026-12-20 ~02:00 UTC by class (b) (audit fix list, B005) by build loop run 01:41; review PASS 0; main = `d7910c1b`. (Its "Mergeable now" entry, moved here by run 02:07: - **PR #227 ch39 Sources: Strube entry says only what Strube says** `loop/ch39-strube-entry` **`d7910c1b`** (contains `main` `c8d2a36f`, fast-forward). **By class (b):** a fix from the audit list Carter approved (`decisions-2026-11-28-carter-census-first-1a-2a-3a.md` 2a, "ch39 Strube"; BACKLOG B005). Sources list and source log only; chapter body unchanged, so ch39 stays cleared (no tag change). I …)
 - **#226 ch33 source log: Temple 1976 date in Ortiz de Montellano p. 39** (stack head `c8d2a36f`): merged 2026-12-20 ~00:00 UTC by class (b) (audit fix list, fix 4) by build loop run 22:18 (12-19), which wrote none of it; review PASS 0 (`replies/2026-12-14-run-0241-pr225-pr226-independent-review.md`); deploy green. Written up late by run 01:41 (run 22:18 stopped before its write-back).
 - **#228 VR plants and stones culled on their own bounds** `984560ab`: merged 2026-12-19 ~23:03 UTC per item (Carter's yes, `decisions-2026-12-19-carter-vr-224-228-yes-hold.md` 2) by build loop run 22:18; delta checks PASS 0 (VR loop, `replies/vr/2026-12-19-2215-delta-resync-b16b8e4c.md`, `replies/vr/2026-12-19-2315-postmerge-delta-984560ab.md`); deploy green.
 - **#224 VR hold, turn and zoom a copy of a relic (D-B)** `dd0b4e5c`: merged 2026-12-19 ~22:42 UTC per item (same decision; also `decisions-2026-12-14-carter-merge-finished.md`) by build loop run 22:18; deploy green.

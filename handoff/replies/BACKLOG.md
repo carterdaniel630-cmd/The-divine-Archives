@@ -119,6 +119,25 @@ search only" lines in 146 source logs) and kind C (113 of 193 logs over 20% Wiki
 | B062 | Site speed fixes B–E: self-host fonts, load the manuscript viewer only when used, one data entry per Vault page, load search on demand | site-speed-finding 10-18; research/site-speed-diagnosis-2026-10-24; decisions-2026-10-24-batch-six 2; performance-critical 11-22 | needs-Carter → D8 | Carter: each needs its own yes | Fix A live (#76); Google Fonts still on 218 pages. ⚠ band P2 (part 04) vs P3 (part 08). |
 | B063 | "Step 6" queue lanes: conveyor remainder (Museum Shop = B101, inscribed walls = B055, site corrections = B025/B042) | audit-first-order Step 6 (11-05) | unclear | loop/atlas: find the conveyor order | Only the conveyor remainder is not covered elsewhere |
 
+## Folded 2026-12-20 (build loop run 02:07): Muse/atlas files staged 2026-12-10 → 12-17
+
+Read in full or in their heads by run 02:07; none was in this file before. "Carter ruled" claims below are as the atlas files record them; no `handoff/decisions-*` file carries them unless named.
+
+| ID | What | Source | State | Gate / owner | Notes |
+|---|---|---|---|---|---|
+| B123 | Room audit fix 1: sound button and Save as PDF at touch size | `fix-2026-12-10-room-audit-fixes.md` 1 | **built: PR #229** (with B126) | loop; review, then Carter per item | Bug fix (CLAUDE.md pre-approved to build) |
+| B124 | Room audit fix 2 / C2: Vault viewer and exhibit controls at touch size | same, 2; `note-2026-12-14-vault-viewer-controls.md` | **built: PR #230** (stacked on #229) | loop; review, then Carter per item | Inline tappable words left as they are (WCAG 2.5.8 inline exemption) |
+| B125 | Room audit fix 3: JSON-LD on 34 room/index pages; og:image on 13, og:title/description on 12, canonical on 1 | same, 3; `note-2026-12-14-schema-pattern.md` | orphaned | loop (fix); next build batch | Needs the page list re-measured on main first |
+| B126 | Room audit fix 4: homepage sideways scroll and the Simple version pill over the first door | same, 4 | **built: PR #229** | loop | — |
+| B127 | Strip the "pending review" labels site-wide; rewrite methodology/about to match | `fix-2026-12-14-pending-review-sitewide.md`; room audit fix 5 | **needs-Carter** | Carter | Contradicts CLAUDE.md "Publishing Policy" (tag mandatory until Carter clears) and review-checks; clearing a pending tag is never by class. The "Dec 7 ruling" it cites is NOT FOUND in any `handoff/` file (`fix-2026-12-07-site-audit-gaps.md` is not in the repo). The about.html "text is withheld" claim may be a true honesty error on its own: check and fix as class (c) once Carter answers. |
+| B128 | Cemetery flagship: the Remembrance Experience (Direction 15) | `package-2026-12-15-cemetery-flagship.md`, `amendment-2026-12-15-…`, `correction-2026-12-15-…` | **needs-Carter (confirm start)** | Carter, then loop phase by phase | Package says first build after the 12-19 merges by Carter's order (atlas record; no decisions file). New feature, personal family imagery, multi-phase: the loop asks once before Phase 1. |
+| B129 | Shop links: storefront page + per-page doors out to Gumroad/Printify | `package-2026-12-14-shop-links.md`; `note-2026-12-14-shop-links-amendment.md`; `fix-2026-12-16-vault-sourcebook-gumroad-slug.md` (slug `l/rjfnl` dead → `l/dfdvio`) | **needs-Carter** | Carter (money/accounts rule), then loop | Use the corrected slug if built |
+| B130 | Discovery doors: previous/next chapter at each chapter foot; podcast door on the homepage; onward doors at the museum directory foot | `fix-note-2026-12-15-discovery-doors.md` | **needs-Carter** | Carter (new feature), then loop | Podcast URL not in the note |
+| B131 | Pilgrimages environment pass (11 open sites) | `package-2026-12-14-pilgrimages-environment-pass.md` | held-by-gate | after B125, per land; merge per item | Visual pass: frontend-design skill not installed in loop sessions |
+| B132 | Games bundles: Royal Game of Ur v2, Senet Transport v3, Oracle Bones, Casting Table v2 | `bundle-2026-12-14-*.md` | held-by-gate | atlas pushes the build files | Builds live in atlas's workspace (`~/workspace/…`), "NOT PUSHED"; the loop cannot reach them. Each is a new game: Carter per item |
+| B133 | West Over Sea: design write-up and curator rulings | `package-2026-12-14-west-over-sea.md`; `decisions-2026-12-14-west-over-sea-curator-rulings.md` | parked (build not authorised) | Carter's Sitting 2 (ship/town names) | Package itself says the build waits |
+| B134 | Other 12-14 notes: games family queue, free-locomotion packaging, structural-unit packaging, template-ready gate, VR war room, VR workshop hosting correction | `note-2026-12-14-*.md` | unclear | atlas / VR loop | Process notes; no site build named |
+
 ## P4 — commissioned builds, in commission order
 
 All are new builds: the merge always needs Carter's per-item yes.

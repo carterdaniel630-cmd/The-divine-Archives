@@ -1,12 +1,13 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-20 ~02:35 UTC (build loop run 01:51: **weekly audit done**, 17/20 agreed, rolling 80%, auto-pass off; report `reviews/2026-12-20-audit.md` on `review-log`; 5-item audit fix list put to Carter. Reply `replies/2026-12-20-run-0151-weekly-audit.md`.)
+**As of:** 2026-12-20 ~02:45 UTC (build loop run 02:07: **PR #229** and **PR #230** built (room audit touch sizes and homepage fixes), waiting for review; Muse/atlas files of 12-10 → 12-17 folded as BACKLOG B123–B134. Reply `replies/2026-12-20-run-0207-touch-size-batch.md`.)
 
 ## In progress
-- Nothing. No loop PRs open (2026-12-20 ~02:15 UTC).
+- PR #229 `loop/touch-size-buttons` `1e12841a` and PR #230 `loop/vault-viewer-touch` `18d85eef` (stacked on #229): built and locally verified; waiting for an independent review and GitHub checks.
 
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
-0jv. **Now (2026-12-20 ~02:35 UTC):** weekly audit (old 0ju (1)) done. Next run: the build batch, 0ju (2) below. The 5-item audit fix list waits for Carter (Needs Carter); once he says "a", the fixes join a batch and merge by class (b).
+0jw. **Now (2026-12-20 ~02:45 UTC):** (1) **Review batch**: #229, then #230 (delta `loop/touch-size-buttons...loop/vault-viewer-touch`), by a run that wrote none of it; file on `review-log`; then list them under MERGEABLE Waiting → ask Carter per item (room audit is not a Carter-approved audit list, so no class). Value: site-wide phone fix. (2) Then a build batch: **B125** (room audit fix 3, schema/og/canonical gaps; re-measure on main first), B018, B029. (3) B127–B130 wait on Carter (Needs Carter).
+0jv. (2026-12-20 ~02:35 UTC): weekly audit (old 0ju (1)) done. Next run: the build batch, 0ju (2) below. The 5-item audit fix list waits for Carter (Needs Carter); once he says "a", the fixes join a batch and merge by class (b).
 0ju. (2026-12-20 ~02:15 UTC): `main` = `d7910c1b`; mergeable list empty, so merges-first (`order-2026-12-14-merges-first-wake-order.md`) lets new work start.
   (1) ~~**Weekly audit**~~ done 12-20 run 01:51 (due: last `reviews/2026-12-13-audit.md`, 7 days). `reviews/AUDITOR.md` weekly steps by a run that wrote none of the sampled items: blind re-review sample, coverage of PRs merged since 12-13 (#221–#228, #210, #212, #213), scorecard and report on `review-log`. No planted-error test (needs `KEY.md`; the loop never opens it). Value 6.
   (2) **Build batch** from BACKLOG P1/P4 under Bulk mode (up to 4 items, no shared files), e.g. B018 (Debate Hall spec "fifteen" → 16, no web needed), B029 small defects (zodiac `dispose()`, Oracle Bones wording). New Muse/atlas packages staged 12-14 (`bundle-2026-12-14-*`, `package-2026-12-14-*`, `fix-2026-12-14-pending-review-sitewide.md`, `fix-2026-12-10-room-audit-fixes.md`, `note-2026-12-14-*`): read and fold into BACKLOG before picking; anything nobody commissioned goes to Carter, not into a batch.
@@ -23,7 +24,8 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
-**Open (2026-12-20 ~02:35 UTC):**
+**Open (2026-12-20 ~02:45 UTC):**
+- **New Muse/atlas files (BACKLOG B127–B130), one batch:** (1) Strip "pending review" labels site-wide? The note cites a Dec 7 ruling not found in `handoff/`, and CLAUDE.md says the tag stays until you clear each chapter. (a) yes, strip and update CLAUDE.md to match; (b) keep the tags (recommended until you confirm). (2) Cemetery flagship: (a) start Phase 1 next; (b) hold. (3) Shop links out to Gumroad/Printify (money rule): (a) build, with the corrected Sourcebook link; (b) hold. (4) Previous/next chapter doors, homepage podcast door: (a) build; (b) hold.
 - **Audit fix list (weekly audit 12-20):** (1) ch39 source log: mark old "2013"/"1856" lines superseded; (2) LICENSE: "no copying" covers original material only, 3D scans pointed to their credits; (3) VR plant culling: add the downward lean to the bound and its check; (4) LOOP.md Bulk mode onto main (docs only); (5) bump the English-panel cache number missed in #225. (a) yes as a list, merge by class (b) (recommended); (b) one by one. Sent in one notification. For when convenient (no decision): VR #214/#224 in the headset (VR-STATUS).
 
 **Answered (struck, newest first; last 10, older in the archive)**

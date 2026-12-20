@@ -1,11 +1,16 @@
-# Handoff — updated 2026-12-20 (~02:15 UTC)
+# Handoff — updated 2026-12-20 (~02:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #227 LIVE; everything waiting has landed (2026-12-20 ~02:15 UTC), build loop run 01:41
+## Latest: two phone fixes built, waiting for review (2026-12-20 ~02:45 UTC), build loop run 02:07
+`main` unchanged at **`d7910c1b`**. **Open PRs:** #229 (sound button, Save as PDF, homepage scroll and pill) and #230 (Vault viewer
+controls; stacked on #229). Both need an independent review, green checks and Carter's per-item yes. Four new Muse/atlas items wait on
+Carter (STATUS → Needs Carter; BACKLOG B127–B130).
+
+## Earlier: #227 LIVE; everything waiting has landed (2026-12-20 ~02:15 UTC), build loop run 01:41
 `main` **`c8d2a36f` → `d7910c1b`** (#227 ch39 Strube Sources entry: fast-forward by class (b), approved audit fix list; review PASS 0 by
 this run, which wrote none of it, Strube PDF re-opened; GitHub all green incl. Lighthouse; deploy green). **Open PRs:** none.
 
