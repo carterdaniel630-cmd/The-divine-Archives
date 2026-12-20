@@ -1,4 +1,12 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
+
+## Earlier: review batch (2026-12-20 ~07:25 UTC), build loop run 06:55
+`main` unchanged at **`180bd08a`**. **#235 reviewed** (0 findings, all checks green incl. Lighthouse; waits for the stack under it and
+Carter's per-item yes). **#234 reviewed** (VR audit fix 3; 0 findings; class (b)); merges once its Lighthouse is green.
+Run 06:48's Oracle Bones line checked against the Cambridge page: correct. Reports on `review-log`
+(`reviews/2026-12-20-loop-schema-og-235.md`, `reviews/2026-12-20-loop-vr-parting-drop-234.md`).
+**Open PRs:** #229, #230, #232, #233, #234, #235.
+
 (Moved word for word 2026-12-20 by build loop run 07:26:)
 ## Earlier: build batch (2026-12-20 ~07:30 UTC), build loop run 06:48
 `main` unchanged at **`180bd08a`**. **New PR #235** (structured data on 25 room and section pages and share text on 12; room audit fix 3,
