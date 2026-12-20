@@ -466,7 +466,8 @@ body { font-size: 1.06rem; }
 .print-btn {
   font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.18em;
   font-size: 0.56rem; color: var(--gold-bright); background: transparent;
-  border: 1px solid var(--line); border-radius: 2px; padding: 0.32rem 0.7rem;
+  border: 1px solid var(--line); border-radius: 2px; padding: 0.32rem 0.9rem;
+  min-height: 44px; display: inline-flex; align-items: center; /* touch size (room audit 2026-12-10) */
   margin-left: 0.6rem; cursor: pointer; vertical-align: middle;
   transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
 }
