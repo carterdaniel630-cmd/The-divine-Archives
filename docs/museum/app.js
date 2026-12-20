@@ -21,7 +21,7 @@
    ========================================================================== */
 import * as THREE from "three";
 import { createSky } from "./sky.js?v=2";
-import { createInspector } from "./inspect.js?v=11";
+import { createInspector } from "./inspect.js?v=12";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
 import { createWorld } from "./world.js?v=16";

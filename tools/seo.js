@@ -91,4 +91,35 @@ function pageShareTags(key) {
   );
 }
 
-module.exports = { SITE, dates, shareTags, twitterCard, imageUrl, fontTags, FONT_CSS, PAGE_SHARE, pageShareUrl, pageShareTags };
+// Structured data for a page that is not an Article (section indexes, walkable sites, statue
+// pages): one page node plus its BreadcrumbList, in one @graph, the same shapes the chapter, era
+// and home pages already carry. crumbs: [[name, path], ...] from the archive root, path relative
+// to SITE ("/" for the root); the page itself is the last crumb. Text is plain (no entities).
+function pageLd({ type, name, description, url, crumbs }) {
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": type, name, description, url, isPartOf: { "@type": "WebSite", name: "The Divine Archives", url: SITE + "/" } },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: crumbs.map(([n, p], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: SITE + p }))
+      }
+    ]
+  };
+  // keep "</" out of the inline script
+  return '  <script type="application/ld+json">' + JSON.stringify(ld).replace(/<\//g, "<\\/") + "</script>";
+}
+
+// Decode the entities the hand-written pages use in <title> and meta description, so the text can
+// go into JSON-LD as plain text. An entity not in this list throws rather than leaking through.
+const NAMED = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: "\u00a0", rsquo: "\u2019", lsquo: "\u2018",
+  rdquo: "\u201d", ldquo: "\u201c", mdash: "\u2014", ndash: "\u2013", middot: "\u00b7", hellip: "\u2026" };
+function decodeEntities(s) {
+  return String(s).replace(/&(#x[0-9a-f]+|#[0-9]+|[a-z]+);/gi, (m, e) => {
+    if (e[0] === "#") return String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10));
+    if (!(e in NAMED)) throw new Error("decodeEntities: unknown entity " + m);
+    return NAMED[e];
+  });
+}
+
+module.exports = { SITE, dates, shareTags, twitterCard, imageUrl, fontTags, FONT_CSS, PAGE_SHARE, pageShareUrl, pageShareTags, pageLd, decodeEntities };

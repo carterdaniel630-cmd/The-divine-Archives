@@ -196,4 +196,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // the outdoor sky over the Harran plain: clear, dry, bright
 const sky = { bg: "#c7d4de", fog: "#d9d2c0", hemi: "#eef0f2", ground: "#b8a079", sunPos: [-50, 75, 45], sun: 1.55 };
 
-export default { title: "Göbekli Tepe", version: 1, stones: ["block", "core", "rock", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Göbekli Tepe", version: 2, stones: ["block", "core", "rock", "wood"], sky, sections, regions, route, info, about, D, V0 };

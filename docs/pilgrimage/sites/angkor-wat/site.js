@@ -207,4 +207,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // the outdoor sky of Siem Reap in the dry season: hazy, warm; the far setting is raised so the equinox sun shows
 const sky = { bg: "#c8d3d8", fog: "#d6d2c2", hemi: "#f2efe4", ground: "#8a8a5a", sunPos: [80, 70, -30], sun: 1.5, far: 2000, fogNear: 120, fogFar: 1500 };
 
-export default { title: "Angkor Wat", version: 1, stones: ["limestone", "block", "floor", "rock", "wood", "turf"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Angkor Wat", version: 2, stones: ["limestone", "block", "floor", "rock", "wood", "turf"], sky, sections, regions, route, info, about, D, V0 };

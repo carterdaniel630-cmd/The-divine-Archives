@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import site, { C1 } from "./site.js?v=1";
 import { D } from "./dims.js?v=1";
-import { buildRelic } from "../../../museum/relics.js?v=2";
+import { buildRelic } from "../../../museum/relics.js?v=3";
 import { Bucket } from "../../kit.js?v=1";
 import { cave, rubble } from "../../cave.js?v=1";
 import { markers, glassCase, finish } from "../../parts.js?v=1";

@@ -215,8 +215,8 @@ function head(title, desc, url, rel, type, extra, ogKey) {
   <meta name="description" content="${esc(desc)}" />
   <link rel="icon" href="${FAVICON}" />
   <link rel="stylesheet" href="${rel}assets/archive.css" />
-${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=4" />
-  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=20" />
+${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=5" />
+  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=21" />
   <link rel="canonical" href="${url}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:site_name" content="The Divine Archives" />
@@ -353,7 +353,7 @@ ${footer("../")}
 <script src="../assets/vault/study.js?v=4" defer></script>
 <script src="../assets/vault/relic.js?v=13" defer></script>
 <script src="../assets/framework/archive-ledger.js?v=2" defer data-entity="relic:${item.id}"></script>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -400,7 +400,7 @@ ${body}
 
 ${footer("../")}
 </div>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -442,7 +442,9 @@ function indexPage() {
     Object.keys(V.categories).map((k) => `<button type="button" data-f="${esc(k)}" aria-pressed="false">${esc(V.categories[k])} (${pub.filter((i) => i.category === k).length})</button>`).join("");
   const queued = (V.queue || []).length ? `<section class="vault-era vault-queue"><h2 class="vault-cat">In preparation</h2>\n<p class="tiny">Objects being researched for the next batch. Each will be placed in its era and linked from its chapters when published.</p>\n<div class="vault-grid">\n` +
     V.queue.map((q) => `<div class="vault-card is-queued" data-cat="${esc(q.category)}"><p class="eyebrow">In preparation &middot; ${esc(V.categories[q.category] || "")}</p><h3>${esc(q.title)}</h3><p>${esc(q.note)}</p></div>`).join("\n") + `\n</div></section>` : "";
-  return `${head(title, desc, url, "", "website")}
+  // structured data for the index (room audit 2026-12-10 fix 3, BACKLOG B125)
+  const ld = SEO.pageLd({ type: "CollectionPage", name: title, description: desc, url, crumbs: [["Archive", "/"], ["The Vault", "/vault.html"]] }) + "\n";
+  return `${head(title, desc, url, "", "website", ld)}
 <body>
 <a class="skip-link" href="#maincontent">Skip to content</a>
 <div class="page">
@@ -483,7 +485,7 @@ ${footer("")}
   });
 })();
 </script>
-<script src="assets/ambient.js?v=2" defer></script>
+<script src="assets/ambient.js?v=3" defer></script>
 <script src="site-config.js" defer></script>
 </body>
 </html>
