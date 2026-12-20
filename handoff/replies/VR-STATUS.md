@@ -1,6 +1,6 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-19 ~23:35 UTC. Scheduled VR run (23:11): **the whole VR stack is LIVE** (#212, #213, #210 22:13; #224 22:42; #228 23:03; `main` `984560ab`, merged by the build loop). This run built nothing (merges-first: #226/#227 still wait) and did the **non-re-syncer delta check of `984560ab`** (#224 merged into #228, cache key `app.js?v=79`): **PASS, 0 findings**; live `main` local checks all pass (xr-entry 230 ok). Reply `vr/2026-12-19-2315-postmerge-delta-984560ab.md`. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~07:05 UTC. Scheduled VR run (06:11; stale 01:11 lock overwritten): Carter's 12-19 hold is lifted (MERGEABLE "Mergeable now" empty), so **built audit fix 3 as PR #234** (plant culling bound includes the parting drop; class (b) once reviewed and green). All local checks green; ground-check run in parts (Chromium runs out of memory on `main` too). Reply `vr/2026-12-20-0615-audit-fix-3-parting-drop.md`. VR-LOCK released. History: `replies/vr/`.
 
 ## Done
 - LIVE on `main` `984560ab` (2026-12-19): **#212** animals not see-through, **#213** fish in the water, **#210** floors match
@@ -9,12 +9,18 @@
   the living-ground stack, #166.
 
 ## In progress
-- Nothing.
+- **PR #234** `loop/vr-scatter-parting-drop` `d00be46f`: audit fix 3 (`decisions-2026-12-20-carter-a-audit-fix-list.md` 3; **the VR loop
+  took it**, not the build loop). Built and checked; waiting for an independent review and GitHub checks incl. Lighthouse.
+  Overlap: #232/#233 also set `app.js?v=80`; whichever lands second re-syncs to `v=81` (one line) + delta check by a non-re-syncer.
 
 ## Next (in order)
-1. **Bulk build batch, held until the mergeable list is empty** (Carter 12-19: the VR loop holds new building while anything
-   mergeable waits; now only #226 and #227, non-VR, the build loop's). Then up to 4 items that share no files (the last review
-   batch passed clean), one branch, worktree and PR each, browser checks one at a time, from items 2–9.
+0. **Review batch first** (LOOP.md Bulk mode, by a run that wrote none of it): **#234** against `reviews/REVIEWER.md` §3–§4; re-run
+   ground-check item 6 (in parts, `WIDTHS`/`AREAS` as in the 06:11 reply), xr-entry-check; file on `review-log`; with 0 findings
+   and GitHub green incl. Lighthouse, list it in MERGEABLE "Mergeable now" **by class (b)** (approved audit fix list, fix 3). A
+   finding goes to Carter (his decision says so).
+1. **Bulk build batch** (hold lifted 12-20: "Mergeable now" empty). Every item below changes `museum.html`/`app.js` cache keys,
+   so either stack on #234 or build one at a time; up to 4 pieces if stacked, one branch, worktree and PR each, browser checks one
+   at a time, from items 2–9.
 2. **D-A (build yes, 12-12):** ground at your feet in all nine Age corridors (#210's pattern; `ground-check.js` rules). #210 is live: ready.
 3. **D-B rest (build yes, 12-12):** a picture on the relic card. Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
@@ -32,7 +38,7 @@
    seen; 14.7k triangles both eyes): split per wing or cull with the portal set. "108" (instanced shader quad) still unidentified.
 10. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
-- Whoever next touches `tools/ground-check.js`: add the parted stem's downward drop (0.9 × lean², times the instance's y scale) to item 6 (#228 review note; the bounds hold anyway).
+- `tools/ground-check.js` in one browser runs out of memory at 960 px and partway at 360 px (on `main` too); run it in parts until Next 6 (heap creep) is fixed.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
 
