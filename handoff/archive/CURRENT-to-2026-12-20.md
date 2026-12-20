@@ -1,5 +1,11 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 
+## Earlier: #229 and #230 live; reviews; stack re-synced (2026-12-20 ~14:05 UTC), build loop run 13:41
+**`main` = `8b26c460`**: **#229** (phone touch sizes, homepage fixes) and **#230** (Vault viewer controls at touch size) merged per item
+on Carter's yes, by a run that wrote none of them; all checks green; deploys green. **#232** (English-panel cache keys, finished by run 07:34)
+and **#236** (ch50 sources) reviewed: 0 findings each. #232 merges by class (b) once Lighthouse is green on `252fa2e5`. #233 (`d02281ed`, engine
+key v=10) and #235 (`d33818c6`) re-synced; #233's new line waits for a delta look. **Open PRs:** #232, #233, #235, #236, #237.
+
 ## Earlier: delta look and ch50 re-sourcing (2026-12-20 ~08:00 UTC), build loop run 07:26
 `main` unchanged at **`d00be46f`**. #232's `app.js` v=81 bump and the five sync merges looked at by a run that wrote none of them: 0 findings.
 Lighthouse still running on all five re-synced heads. **PR #236** opened: ch50 End of Days, sources for the Zoroastrian and Islamic
