@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2051,
+ "count": 2061,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -5083,6 +5083,15 @@
     "chapter:ch64"
    ],
    "from": "sources/ch64-pentecostalism-global-christianity.md"
+  },
+  {
+   "id": "source:ebsco-com/2672948006",
+   "type": "source",
+   "label": "https://www.ebsco.com/research-starters/ethnic-and-cultural-studies/mahdi-islamic-eschatology",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
   },
   {
    "id": "source:ebsco-com/2991deff25",
@@ -10725,6 +10734,15 @@
    "from": "sources/v54-behistun-inscription.md"
   },
   {
+   "id": "source:iranicaonline-org/0cb01cbecc",
+   "type": "source",
+   "label": "https://www.iranicaonline.org/?p=10705",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
    "id": "source:iranicaonline-org/0f32c4ee76",
    "type": "source",
    "label": "https://www.iranicaonline.org/articles/scythians/",
@@ -10750,6 +10768,15 @@
     "chapter:ch80"
    ],
    "from": "sources/ch80-shiism.md"
+  },
+  {
+   "id": "source:iranicaonline-org/217797fc67",
+   "type": "source",
+   "label": "https://iranicaonline.org/articles/frasokrti",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
   },
   {
    "id": "source:iranicaonline-org/29acd9ae40",
@@ -12170,6 +12197,15 @@
    "from": "sources/ch48-great-goddess.md"
   },
   {
+   "id": "source:mail-iranicaonline-org/406892de89",
+   "type": "source",
+   "label": "https://mail.iranicaonline.org/articles/eschatology-i",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
    "id": "source:main-sci-gov-in/5b213d19fb",
    "type": "source",
    "label": "https://main.sci.gov.in/AMB/mahadsatyagraha.php",
@@ -12690,6 +12726,15 @@
     "chapter:ch71"
    ],
    "from": "sources/ch71-korea.md"
+  },
+  {
+   "id": "source:muse-jhu-edu/5e04280ecc",
+   "type": "source",
+   "label": "https://muse.jhu.edu/books/9780813048949/9780813048949-11.pdf",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
   },
   {
    "id": "source:muse-jhu-edu/b2b6ea7baf",
@@ -15296,6 +15341,15 @@
    "from": "sources/ch46-creation.md"
   },
   {
+   "id": "source:sacred-texts-com/a0a5f0040b",
+   "type": "source",
+   "label": "https://sacred-texts.com/zor/sbe05/sbe0539.htm",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
    "id": "source:sacred-texts-com/c451e1b44c",
    "type": "source",
    "label": "https://sacred-texts.com/chr/kn/index.htm",
@@ -16148,6 +16202,15 @@
    "from": "sources/v13-tilma-of-guadalupe.md"
   },
   {
+   "id": "source:soas-repository-worktribe-com/08664c6851",
+   "type": "source",
+   "label": "https://soas-repository.worktribe.com/output/348734/frasokereti",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
    "id": "source:social-desa-un-org/d719c83485",
    "type": "source",
    "label": "https://social.desa.un.org/issues/sport-for-development-and-peace/international-day-of-yoga",
@@ -16326,6 +16389,33 @@
     "chapter:ch61"
    ],
    "from": "sources/ch61-aboriginal-australian-dreaming.md"
+  },
+  {
+   "id": "source:sunnah-com/6c9cafa644",
+   "type": "source",
+   "label": "https://sunnah.com/abudawud:4282",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
+   "id": "source:sunnah-com/8173be5f37",
+   "type": "source",
+   "label": "https://sunnah.com/abudawud:4285",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
+   "id": "source:sunnah-com/f4643ee663",
+   "type": "source",
+   "label": "https://sunnah.com/muslim:2937a",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
   },
   {
    "id": "source:sunypress-edu/3ca5ae8a34",
