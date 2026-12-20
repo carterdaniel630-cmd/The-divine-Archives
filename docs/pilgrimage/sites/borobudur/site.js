@@ -179,4 +179,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // the outdoor sky of central Java: humid, bright haze
 const sky = { bg: "#cfd8da", fog: "#d9dccf", hemi: "#f2f2ea", ground: "#7d8a5c", sunPos: [60, 80, 40], sun: 1.5, far: 2000, fogNear: 120, fogFar: 1500 };
 
-export default { title: "Borobudur", version: 1, stones: ["limestone", "block", "floor", "rock", "wood", "turf"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Borobudur", version: 2, stones: ["limestone", "block", "floor", "rock", "wood", "turf"], sky, sections, regions, route, info, about, D, V0 };

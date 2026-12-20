@@ -191,4 +191,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // the outdoor sky of Fars: high, clear and dry
 const sky = { bg: "#c9d6e2", fog: "#dcd3c0", hemi: "#f0f0ec", ground: "#b49b78", sunPos: [-60, 80, 40], sun: 1.6, far: 1400, fogFar: 1300 };
 
-export default { title: "Persepolis", version: 1, stones: ["limestone", "block", "floor", "rock", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Persepolis", version: 2, stones: ["limestone", "block", "floor", "rock", "wood"], sky, sections, regions, route, info, about, D, V0 };

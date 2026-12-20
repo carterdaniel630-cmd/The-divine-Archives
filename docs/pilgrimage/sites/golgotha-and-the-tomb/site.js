@@ -183,4 +183,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // the sky of a spring midday in Jerusalem: the sun high in the south (about 64° at noon in early April; brief, section 1.2)
 const sky = { bg: "#c4d4e2", fog: "#d6dde2", hemi: "#eef2f6", ground: "#bba27c", sunPos: [0, 90, 44], sun: 1.6 };
 
-export default { title: "Golgotha and the Tomb, c. 30 CE", version: 1, stones: ["rock", "block", "core", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Golgotha and the Tomb, c. 30 CE", version: 2, stones: ["rock", "block", "core", "wood"], sky, sections, regions, route, info, about, D, V0 };

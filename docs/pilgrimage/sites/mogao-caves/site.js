@@ -182,4 +182,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // a dry desert sky
 const sky = { bg: "#c9d6e0", fog: "#ddd4c2", hemi: "#f3efe6", ground: "#b29b78", sunPos: [70, 70, 30], sun: 1.6 };
 
-export default { title: "The Mogao Caves", version: 1, stones: ["rock", "floor", "limestone", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "The Mogao Caves", version: 2, stones: ["rock", "floor", "limestone", "wood"], sky, sections, regions, route, info, about, D, V0 };

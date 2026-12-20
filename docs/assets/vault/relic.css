@@ -12,6 +12,7 @@
 .relic-ctrls button {
   font: inherit; font-size: .88rem; color: var(--parchment); background: var(--panel-2);
   border: 1px solid var(--line); border-radius: 3px; padding: .35rem .8rem; cursor: pointer;
+  min-height: 44px; /* touch size (room audit 2026-12-10) */
 }
 .relic-ctrls button:hover, .relic-ctrls button:focus-visible { border-color: var(--gold); color: var(--gold-bright); }
 .relic-ctrls button[aria-pressed="true"] { background: var(--ember-deep); border-color: var(--gold); }
@@ -284,7 +285,7 @@
 .l-slabel { display: block; text-align: center; font-family: var(--font-display); letter-spacing: .12em; color: var(--ink-dim); font-size: .8rem; text-transform: uppercase; }
 .l-year { font-size: 1.5rem; color: var(--gold-bright); margin-left: .3rem; letter-spacing: .05em; }
 .l-ticks { position: relative; height: 1.4rem; margin: 0 .5rem; }
-.l-ticks button { position: absolute; transform: translateX(-50%); font: inherit; font-size: .66rem; color: var(--ink-faint); background: none; border: 0; padding: 0; cursor: pointer; }
+.l-ticks button { position: absolute; transform: translateX(-50%); font: inherit; font-size: .66rem; color: var(--ink-faint); background: none; border: 0; padding: 13px 4px; margin-top: -13px; cursor: pointer; } /* 44px tap height, label stays where it was */
 .l-ticks button.on { color: var(--gold-bright); }
 @media (max-width: 40rem) { .l-ticks button:nth-child(even) { display: none; } }
 
