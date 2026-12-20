@@ -1,5 +1,11 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
 
+## Earlier: #234 live; stack re-synced (2026-12-20 ~07:45 UTC), build loop run 07:12
+**`main` = `d00be46f`**: **#234 merged by class (b)** (VR plant culling bound includes the parting drop; Carter's approved audit fix list, fix 3),
+by a run that wrote none of it, after Lighthouse went green; deploy green. The waiting stack re-synced onto it: #229 `82983a0e`, #230 `8b26c460`,
+#232 `9be7cc75` (plus museum `app.js` key v=80 → v=81, since live v=80 is now #234's file), #233 `79eb3c96`, #235 `dd27a033`; local checks green;
+GitHub checks re-running. Spirit Board preview retitled and renamed in `handoff/` (B017). **Open PRs:** #229, #230, #232, #233, #235.
+
 ## Earlier: review batch (2026-12-20 ~07:25 UTC), build loop run 06:55
 `main` unchanged at **`180bd08a`**. **#235 reviewed** (0 findings, all checks green incl. Lighthouse; waits for the stack under it and
 Carter's per-item yes). **#234 reviewed** (VR audit fix 3; 0 findings; class (b)); merges once its Lighthouse is green.
