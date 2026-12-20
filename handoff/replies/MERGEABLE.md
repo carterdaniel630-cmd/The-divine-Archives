@@ -4,7 +4,7 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-20 ~08:00 UTC (build loop run 07:26: delta look at #232's v=81 bump and the five sync merges, 0 findings; Lighthouse still running on all five heads; PR #236 (ch50 re-sourcing) opened, unreviewed).
+**As of:** 2026-12-20 ~08:00 UTC (build loop run 07:26: delta look at #232's v=81 bump and the five sync merges, 0 findings; Lighthouse still running on all five heads; PR #236 (ch50 re-sourcing) opened, unreviewed). **Carter's per-item merge yes, 2026-12-20 ~07:30** (`decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md`): #229 and #230 (merge once Lighthouse is green on the current heads); #233 after #232; #235 after #233; #232 by class (b) once fix 5 is finished and re-reviewed.
 
 ## Mergeable now
 - Nothing (2026-12-20 ~02:45 UTC).
