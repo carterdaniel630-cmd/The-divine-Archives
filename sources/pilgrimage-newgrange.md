@@ -11,7 +11,7 @@ review. M. J. O'Kelly's excavation report, *Newgrange: Archaeology, Art and Lege
 not be opened, so the chamber's plan, the passage's width and the place of every stone are APPROX.
 
 Wikipedia ("Newgrange") is used as a labelled pointer only, for six facts the opened sources do not give
-(listed under "From Wikipedia only" below). It is 1 source in 14 (about 7%), under the 20% limit.
+(listed under "From Wikipedia only" below). It is 1 source in 15 (about 7%), under the 20% limit.
 
 ## Sources
 1. World Heritage Ireland, "Newgrange", https://www.worldheritageireland.ie/bru-na-boinne/built-heritage/newgrange/
@@ -73,6 +73,10 @@ Wikipedia ("Newgrange") is used as a labelled pointer only, for six facts the op
     which to reconstruct an elite".
 13. Wikipedia, "Newgrange", https://en.wikipedia.org/wiki/Newgrange (*opened*, pointer only).
 14. The archive's Neolithic chapter, ch42.
+15. newgrange.com, "Newgrange Description", based on Claire O'Kelly's *Illustrated Guide to Newgrange*,
+    https://www.newgrange.com/description.htm (*opened* 2026-12-13; the guide itself was not opened): "The diameter
+    of the kerb (and mound) varies between 79m (260 ft) NW-SE and 85m (280 ft) NE-SW"; encloses "just over one acre";
+    the cairn "about 11m (36 ft) high" (the card keeps 12 m from WorldHistory.org; see "Where sources differ").
 
 ## From Wikipedia only (to be checked against O'Kelly 1982 or another primary source at review)
 - Kerbstone 1 about 3 m long, 1.2 m high, about 5 tonnes (the card gives length and height only).
@@ -98,9 +102,16 @@ Wikipedia ("Newgrange") is used as a labelled pointer only, for six facts the op
   shorter than when built and barely reaches the back of the chamber; the National Museum of Ireland's article describes it
   reaching the triple spiral today. The card "Where the light falls" reports both and follows Ray in the model.
   ch42 was corrected to follow Ray on main (#85, approved by Carter 2026-10-25), and the card now says so.
-- **Size of the mound:** 76 m (WorldHistory.org), about 80 m (World Heritage Ireland). The card gives about 80 m and
-  the range 76–80 m. Changed 2026-12-05 on Carter's ruling (`handoff/decisions-2026-12-05-carter-merge-four-newgrange-chichen.md` 2):
-  the card used to say "76 to 85 metres", and the 85 m figure came only from the barred source, so it was dropped.
+- **Size of the mound:** 76 m (WorldHistory.org), about 80 m (World Heritage Ireland), 79 m NW-SE to 85 m NE-SW
+  (newgrange.com, after Claire O'Kelly's guide: the mound is oval). The card gives "about 79 to 85 metres across (it is
+  oval)" with 76 m as a lower published figure, on Carter's ruling of 2026-12-13
+  (`handoff/decisions-2026-12-13-carter-a-a-newgrange-license.md` 1). History: until 2026-12-05 the card said "76 to 85
+  metres", with 85 m taken from the barred source; it was then cut to "about 80 m (76–80 m)"; the 79–85 m figures now
+  come from newgrange.com, re-opened 2026-12-13, not from the barred source.
+- **Height of the mound:** 12 m (WorldHistory.org), about 11 m above original ground at the Entrance Stone
+  (newgrange.com). The card keeps 12 m; flagged here, not changed (outside the 2026-12-13 ruling).
+- **Area:** the card's "some 4,500 square metres" is WorldHistory.org's figure; newgrange.com says "just over one
+  acre" (about 4,050 m² and up). Flagged, not changed.
 
 ## Figures used in the model (dims.js)
 - SURVEY: radius 40 m (about 80 m across); height 12 m; 97 kerbstones; Kerbstone 1's length and height; passage
