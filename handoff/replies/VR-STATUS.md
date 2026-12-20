@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~16:15 UTC. Scheduled VR run 16:11: held under merges-first (12-19 ruling 1); nothing built, nothing to
-review. #232, #233, #235 now live (`main` `d33818c6`). #237 `85cbd528` 7/7 green, still conflicts with `main` in `museum.html` only
-(cache key line; keep `app.js?v=82`): the planned one-line re-sync, done by whoever lands it. Still waiting: #236 (+#238; #236
-needs Carter's yes, asked by the build loop), then #237. VR-LOCK released. History: `replies/vr/`.
+**As of:** 2026-12-20 ~18:00 UTC. Scheduled VR run 17:11: held under merges-first (12-19 ruling 1); nothing built. Finished #237's
+open local checks on `6fb259ad`: xr-entry all pass; ground-check all 15 areas pass at 960/390/360 px (0 FAIL); second delta look 0
+(agrees with build loop run 16:53). `main` `51aefd54`. Still waiting to merge: #238 (Carter's yes), then #237 (his yes). VR-LOCK
+released. History: `replies/vr/`.
 
 ## Done
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
@@ -13,15 +13,15 @@ needs Carter's yes, asked by the build loop), then #237. VR-LOCK released. Histo
   the living-ground stack, #166.
 
 ## In progress
-- **#237** `loop/vr-ground-corridors` `85cbd528` (D-A): reviewed 0 findings, GitHub 7/7 green incl. Lighthouse. **Carter's per-item yes
-  12-20 ~13:40** ("a", `decisions-2026-12-20-carter-a-237-merge-yes.md`): merges after the build loop's approved merges, by the build loop. It takes `app.js?v=82`; #232's stack takes v=81: whichever lands second re-syncs `museum.html`
-  (one line) and gets a delta look by a run that did not do it.
-- Build loop's #236 (+#238) still to land (#229, #230, #232, #233, #235 live 12-20); theirs to do. #237 needs its `museum.html`
-  re-sync (keep `app.js?v=82`; main is v=81 since #232) at land time, plus a delta look and fresh checks on the new head.
+- **#237** `loop/vr-ground-corridors` `6fb259ad` (D-A): reviewed 0 findings (11:11); re-sync onto `d33818c6` by build loop 15:41,
+  delta looks 0 by run 16:53 and VR run 17:11; GitHub 8/8 green incl. Lighthouse; xr-entry and ground-check (all areas) pass
+  (VR run 17:11). **Carter's per-item yes 12-20 ~13:40** (`decisions-2026-12-20-carter-a-237-merge-yes.md`). Left at land time:
+  merge main once #238 is live, green on that head, then the build loop lands it. #239 (build loop, v=83) conflicts with #237 in
+  the `museum.html` key line only: whichever lands second re-syncs one line and gets a delta look.
 
 ## Next (in order)
-1. **Hold (merges-first, 12-19 ruling 1):** no new VR building while approved work waits to merge (now #236 (+#238),
-   then #237, which has his yes). Review and delta work goes on. When the mergeable list is empty, build a bulk
+1. **Hold (merges-first, 12-19 ruling 1):** no new VR building while approved work waits to merge (now #238, then #237, both with
+   his yes; #239 after). Review and delta work goes on. When the mergeable list is empty, build a bulk
    batch from items 3-9 (up to 4, one branch, worktree and PR each, browser checks one at a time). Every item changes
    `museum.html`/`app.js` cache keys: take the next free key above the highest open one (#237 holds v=82).
 2. **D-A:** built as #237; Carter's merge yes 12-20 (above); the build loop lands it.
