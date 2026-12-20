@@ -12,7 +12,8 @@
 //  5. floors match Egypt (Carter 2026-11-28, "the way it's done in Egypt's room is perfect"): in Egypt you walk on the
 //     Nile's banks with the water in its channel (about 28 % of the ground); no pilot area is mostly water underfoot;
 //  6. culling bounds (VR-STATUS Next 9, world.js scatterBounds): every plant and stone scatter it visits is culled on its
-//     own bounding sphere, and no stem at its furthest sway (strongest gust) or lean (plants parting) reaches outside it.
+//     own bounding sphere, and no stem at its furthest sway (strongest gust) or lean (plants parting, with the drop that
+//     comes with it: drop * lean^2, scaled by the instance) reaches outside it.
 // Comfort §a.6 (no pits, no drops): the land is at most TOP_MAX below the floor and the water's bed at most BED_MAX.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
