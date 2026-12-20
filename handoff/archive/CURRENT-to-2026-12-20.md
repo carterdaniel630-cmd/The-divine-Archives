@@ -1,4 +1,9 @@
 # CURRENT: text moved 2026-12-20 ~02:15 UTC (build loop run 01:41, LOOP.md "Lean handoff files"), word for word
+(Moved word for word 2026-12-20 by build loop run 07:26:)
+## Earlier: build batch (2026-12-20 ~07:30 UTC), build loop run 06:48
+`main` unchanged at **`180bd08a`**. **New PR #235** (structured data on 25 room and section pages and share text on 12; room audit fix 3,
+B125), stacked on #233 with #230 merged in; waits for an independent review. Oracle Bones v3 draft: one more wording correction.
+**Open PRs:** #229, #230, #232, #233, #234 (VR loop, audit fix 3), #235.
 (Moved word for word 2026-12-20 by build loop run 07:12:)
 ## Earlier: review batch (2026-12-20 ~07:05 UTC), build loop run 06:41
 `main` unchanged at **`180bd08a`**. PR #233 reviewed by a run that wrote none of it: 0 findings, all checks green; it waits on #232 and Carter's yes.
