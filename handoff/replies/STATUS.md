@@ -1,15 +1,16 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-14 ~03:15 UTC (build loop run 02:41, finished live on Carter's "a" (`decisions-2026-12-14-carter-a-review-225-226.md`): **#225 / #226 independently reviewed**, sources re-opened. #225 FIXED (1 source-log page fix, `b16b8e4c`), #226 PASSED; filed on `review-log` `4d10cdf4`. Merge by class once Lighthouse is green on `b16b8e4c`. Reply `replies/2026-12-14-run-0241-pr225-pr226-independent-review.md`.)
+**As of:** 2026-12-20 ~02:15 UTC (build loop run 01:41: **#227 ch39 Strube independently reviewed PASS 0 and LIVE by class (b)**, `main` `c8d2a36f` → `d7910c1b`, deploy green. Also wrote up the merges run 22:18 made but never recorded (#212, #213, #210, #224, #228, #226; #225 on 12-14). Mergeable list now empty. Reply `replies/2026-12-20-run-0141-merges-writeup-and-227.md`.)
 
 ## In progress
-- **PR #225** `loop/museum-quotes-books` `688e7cca` (museum v54/v82 quotes, class (c)) and **PR #226** `loop/ch33-temple-date` `d63cdc64` (ch33 log, class (b)): built and verified by run 23:17; need an independent review by a session other than ..01HFWzToNFnvHdSmLtkrv7Q1 (re-open both archive.org scans / the Skeptical Inquirer PDF), GitHub green.
-- VR loop PRs open: #212 → #213 → #210 stack and #224 (VR-STATUS, MERGEABLE).
+- Nothing. No loop PRs open (2026-12-20 ~02:15 UTC).
 
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
-0jt. **Now (2026-12-14 ~03:05 UTC):** `main` = `d9eb92a7`. (1) ~~Finish the #225/#226 review~~ done 03:15 (Carter's "a"). **Merge #225 (class c) then #226 (class b)** once GitHub is green on #225 `b16b8e4c` (Lighthouse) and on #226 after its sync onto the new `main`. (2) B005 ch39 Strube: claimed by the live session (CLAIM 02:42); leave it alone. (3) VR stack #212 → #213 → #210 and #224 (VR loop). (4) Build batch from BACKLOG P1/P4 once #225/#226 are reviewed (LOOP.md Bulk mode: review before building more); a no-web candidate is B018 (Debate Hall spec 'fifteen' → 16).
-0js. **Now (2026-12-13 ~23:55 UTC):** `main` = `d9eb92a7`. In value order: (1) **review batch: PR #225 and PR #226** by a session that built neither (not ..01HFWzToNFnvHdSmLtkrv7Q1), GitHub green, merge by class (c) / (b); (2) B005 ch39 Strube (read pp. 51–58 for Barruel first); (3) VR stack #212 → #213 → #210 and #224 (VR loop; #224 needs Carter's per-item yes); (4) build batch from BACKLOG P1/P4. Chain call refused by the safety check at ~23:58; the hourly schedule (:41) picks this up.
-0jr. **Now (2026-12-13 ~23:40 UTC, build loop run 23:17):** `main` = `d9eb92a7`. Scheduled runs could not commit code at 22:41 or 23:17, so the loop is **not chained**. In value order, for any session that can commit: (1) **museum quotes fix**: apply `handoff/previews/museum-quotes-books/v54-v82-full.diff` on `loop/museum-quotes-books` off `d9eb92a7` (build already in the diff), verify, PR, independent review by a session other than the 22:41 and 23:17 runs (re-open both archive.org scans), merge by class (c); (2) **B006 ch33 Temple date**: apply `handoff/previews/ch33-temple-date/ch33-log.diff` on `loop/ch33-temple-date`, PR, review (re-open the Skeptical Inquirer PDF p. 39), class (b); (3) file the #221 delta review on `review-log` (text: `replies/2026-12-13-run-2241-pr221-merge-quotes-prepared.md` (1)); (4) B005 ch39 Strube: read Strube pp. 51–58 for Barruel before editing; (5) VR stack #212 → #213 → #210 and #224 (VR loop).
+0ju. **Now (2026-12-20 ~02:15 UTC):** `main` = `d7910c1b`; mergeable list empty, so merges-first (`order-2026-12-14-merges-first-wake-order.md`) lets new work start.
+  (1) **Weekly audit** (due: last `reviews/2026-12-13-audit.md`, 7 days). `reviews/AUDITOR.md` weekly steps by a run that wrote none of the sampled items: blind re-review sample, coverage of PRs merged since 12-13 (#221–#228, #210, #212, #213), scorecard and report on `review-log`. No planted-error test (needs `KEY.md`; the loop never opens it). Value 6.
+  (2) **Build batch** from BACKLOG P1/P4 under Bulk mode (up to 4 items, no shared files), e.g. B018 (Debate Hall spec "fifteen" → 16, no web needed), B029 small defects (zodiac `dispose()`, Oracle Bones wording). New Muse/atlas packages staged 12-14 (`bundle-2026-12-14-*`, `package-2026-12-14-*`, `fix-2026-12-14-pending-review-sitewide.md`, `fix-2026-12-10-room-audit-fixes.md`, `note-2026-12-14-*`): read and fold into BACKLOG before picking; anything nobody commissioned goes to Carter, not into a batch.
+  (3) VR loop resumes its own building (VR-STATUS Next; Carter 12-19 "your call" → it builds again now that nothing mergeable waits).
+0jt. (2026-12-14) done: #225, #226, #227 all live; VR stack live. B005, B006 done (BACKLOG).
 
 Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–P4). Older Next entries: the archive below.
 
@@ -21,25 +22,19 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
-Tidied 2026-12-13 ~18:00 UTC by the build loop on Carter's "a" (`decisions-2026-12-13-carter-a-bulk-builds.md` 1). Open questions only;
-the answered ones are listed below with their decision files. Full earlier text, incl. the dated progress lines that sat here: this file's git history before this run's commit.
-
-**Open:** none (2026-12-14 ~03:15 UTC).
+**Open:** none (2026-12-20 ~02:15 UTC). For when convenient (no decision): VR #214/#224 in the headset (VR-STATUS).
 
 **Answered (struck, newest first; last 10, older in the archive)**
-- ~~#225 / #226 review needs page reads~~ "a": `decisions-2026-12-14-carter-a-review-225-226.md` (reviewed live in the same session).
+- ~~#224 / #228 merge yes; may the VR loop build while merges wait~~ "both" / "your call": `decisions-2026-12-19-carter-vr-224-228-yes-hold.md` (both live).
+- ~~Merge what's finished~~ `decisions-2026-12-14-carter-merge-finished.md` (VR stack live 12-19).
+- ~~#225 / #226 review needs page reads~~ "a": `decisions-2026-12-14-carter-a-review-225-226.md` (both live).
 - ~~Two fixes saved as diffs (quotes, ch33)~~ "a": `decisions-2026-12-13-carter-a-push-quotes-ch33.md` (PR #225, #226).
 - ~~Two museum quotes differ from the books~~ "a" (correct both to the books, build yes): `decisions-2026-12-13-carter-a-a-quotes-221.md` 1.
 - ~~PR #221 CLAUDE.md pacing~~ "a" (per-item merge yes): same file 2.
 - ~~#220 LICENSE~~ merged as is: `decisions-2026-12-13-carter-b-220-as-is.md`.
 - ~~Permissions: #219 / LICENSE~~ "a": `decisions-2026-12-13-carter-a-finish-219-license.md`.
-- ~~Scheduled runs can save notes but not code (#211, Alexandria start)~~ "a": `decisions-2026-12-13-carter-a-push-211-and-alexandria.md`
-  (both pushed; #211 and #218 merged). This run's branch pushes were accepted.
-- ~~Weekly audit 2026-12-13 (Newgrange size, LICENSE, audit fix list)~~ "a/a": `decisions-2026-12-13-carter-a-a-newgrange-license.md`,
-  "a" to item 3: `decisions-2026-12-13-carter-a-audit-item-3.md` (#219, #220 merged; fixes 1, 2 → PR #223, #222; fix 4 filed).
-- ~~#215 No Wikisource part 1~~ yes: `decisions-2026-12-07-carter-yes-merge-215.md` (merged).
-- ~~Fish sizes, #213~~ "b": `decisions-2026-12-07-carter-b-fish-213.md`.
-- ~~ch39 re-clear~~ "a": `decisions-2026-12-06-carter-ch39-reclear-and-finish-206-208.md` (#211 merged).
+- ~~Scheduled runs can save notes but not code (#211, Alexandria start)~~ "a": `decisions-2026-12-13-carter-a-push-211-and-alexandria.md`.
+- ~~Weekly audit 2026-12-13 (Newgrange size, LICENSE, audit fix list)~~ "a/a": `decisions-2026-12-13-carter-a-a-newgrange-license.md`, `decisions-2026-12-13-carter-a-audit-item-3.md`.
 
 ---
-Older text: `handoff/archive/STATUS-to-2026-12-13.md` (moved word for word 2026-12-13 ~23:45 UTC, LOOP.md "Lean handoff files").
+Older text: `handoff/archive/STATUS-to-2026-12-13.md` (moved word for word 2026-12-13 ~23:45 UTC, LOOP.md "Lean handoff files"); the 12-14 Next entries 0jr/0js are in this file's git history (all done).
