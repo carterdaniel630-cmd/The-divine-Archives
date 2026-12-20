@@ -4,14 +4,14 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-20 ~02:45 UTC (build loop run 02:07: #229 and #230 built, waiting for review; #227 moved to Merged).
+**As of:** 2026-12-20 ~02:35 UTC (build loop run 02:20: #229 and #230 independently reviewed, 0 findings; waiting on Lighthouse and Carter's per-item yes).
 
 ## Mergeable now
 - Nothing (2026-12-20 ~02:45 UTC).
 
 ## Waiting to qualify (not mergeable, and what is still missing)
-- **PR #229 Phone touch sizes and homepage fixes** `loop/touch-size-buttons` `1e12841a` (room audit 2026-12-10 items 1 and 4: sound button and Save as PDF at 44 px; homepage sideways scroll and the Simple version pill). Built 2026-12-20 by build loop run 02:07. Missing: independent review by a run that wrote none of it; GitHub checks incl. Lighthouse; **Carter's per-item yes** (the room audit is not an audit list he approved in a decisions file, so no class applies).
-- **PR #230 Vault viewer and exhibit controls at touch size** `loop/vault-viewer-touch` `18d85eef`, **stacked on #229** (room audit item 2). Built 2026-12-20 by run 02:07. Missing: the same three as #229; merges after #229.
+- **PR #229 Phone touch sizes and homepage fixes** `loop/touch-size-buttons` `1e12841a` (room audit 2026-12-10 items 1 and 4: sound button and Save as PDF at 44 px; homepage sideways scroll and the Simple version pill). Built 2026-12-20 by build loop run 02:07. **Reviewed** 2026-12-20 run 02:20 (wrote none of it): 0 findings, local checks green, phone checks done (`replies/2026-12-20-run-0220-review-229-230.md`, review-log `reviews/2026-12-20-loop-touch-size-229-230.md`). Still missing: Lighthouse (was running at 02:25 UTC; every other GitHub check green); **Carter's per-item yes** (the room audit is not an audit list he approved in a decisions file, so no class applies).
+- **PR #230 Vault viewer and exhibit controls at touch size** `loop/vault-viewer-touch` `18d85eef`, **stacked on #229** (room audit item 2). Built 2026-12-20 by run 02:07. **Reviewed** run 02:20: 0 findings (same report). Still missing: Lighthouse; Carter's per-item yes; merges after #229.
 
 ## Merged
 - **#227 ch39 Sources: Strube entry says only what Strube says** `d7910c1b`: merged 2026-12-20 ~02:00 UTC by class (b) (audit fix list, B005) by build loop run 01:41; review PASS 0; main = `d7910c1b`. (Its "Mergeable now" entry, moved here by run 02:07: - **PR #227 ch39 Sources: Strube entry says only what Strube says** `loop/ch39-strube-entry` **`d7910c1b`** (contains `main` `c8d2a36f`, fast-forward). **By class (b):** a fix from the audit list Carter approved (`decisions-2026-11-28-carter-census-first-1a-2a-3a.md` 2a, "ch39 Strube"; BACKLOG B005). Sources list and source log only; chapter body unchanged, so ch39 stays cleared (no tag change). I …)
