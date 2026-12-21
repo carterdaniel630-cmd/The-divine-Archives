@@ -13,7 +13,7 @@
 
 ## In progress
 - **#242** `loop/vr-deeper-water` `62fcf0f4` (Next 5, Carter's "b" 12-07): built run 21:11; **independently reviewed run 22:36, 0 findings**
-  (review-log `4a171c4c`); GitHub all green incl. Lighthouse. **Waits only for Carter's per-item merge yes.** Behind `main` by #240
+  (review-log `4a171c4c`); GitHub all green incl. Lighthouse. **Carter's merge yes 12-21 ("a"); the build loop re-syncs onto `main` and merges.** Behind `main` by #240
   only (no museum file; re-sync before the fast-forward). Holds `app.js?v=84`.
 
 ## Next (in order)
@@ -57,8 +57,7 @@ loop push to it too. No `--amend`, no model names.
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#242 (deeper brooks and ponds, fish back to natural sizes):** reviewed (0 findings) and green. Merge yes? (per item; asked
-  22:36 run). Picture: `replies/vr/2026-12-20-deeper-water-sections.png`.
+- ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
   in Egypt or Mesopotamia. VR is not "done" until you have checked it in a headset. Nothing else needed.
