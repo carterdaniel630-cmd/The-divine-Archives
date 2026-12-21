@@ -9,7 +9,7 @@ time and are kept as written. Build sessions still cannot open the live address;
 **`main` = `fed32751`**: **#241** (no "pending review" labels on every page except the 3D museum; the internal `pending` flag and its check stay) merged per item on
 Carter's yes to clear the tags (`decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md` 5, split per `decisions-2026-12-20-carter-1a-2yes-split-239-podcast.md` 1)
 by run 23:41, which wrote none of it; independent review 0 findings (run 21:41, review-log `35b86657`); every GitHub check green incl. Lighthouse; local full build no diff,
-9/0/0, 19/19, 51/51, phone headless 0 errors; fast-forward from `8497752d`. Deploy was queued at write-back (next run confirms). **#239** now carries only the museum part:
+9/0/0, 19/19, 51/51, phone headless 0 errors; fast-forward from `8497752d`. Deploy green (00:3x). **#239** now carries only the museum part:
 rebase onto main next, then find the cause of the museum speed score. **Open PRs:** #239, #242.
 
 ## Earlier: #240 live (2026-12-20 ~21:35 UTC), build loop run 20:58

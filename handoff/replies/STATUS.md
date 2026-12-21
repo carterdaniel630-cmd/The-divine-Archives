@@ -3,7 +3,7 @@
 **As of:** 2026-12-21 ~00:10 UTC (build loop run 23:41, scheduled: took the stale 21:41 lock; **#241 merged** per item (`main` `fed32751`), deploy queued at write-back; run 21:41 had reviewed #241 (0 findings, review-log `35b86657`) but stopped before writing back.)
 
 ## In progress
-- **Deploy of `fed32751`** (#241) was queued at write-back (GitHub runners backed up ~25 min): next run confirms it finished green and notes it in CURRENT.
+- **Deploy of `fed32751`** (#241): green (confirmed 00:40).
 - PR #239 **`474a98cb`** (B127 labels): now **the museum part only**, held (Lighthouse Museum red 3 times, 77 → 54). #241 has landed, so now: rebase onto main (only museum files left), next `app.js` key after v=82, find the cause of the museum score, re-review.
 
 ## Next (value order, `decisions-2026-10-17-priority-by-value.md`; Perfection Standard on every piece)
