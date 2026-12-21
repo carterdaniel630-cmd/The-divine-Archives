@@ -15,11 +15,11 @@ Merged nothing. VR-LOCK released. The 01:11 run's lock was stale and left nothin
 
 ## In progress
 - **#243** `loop/vr-swarm-cull` `99e2840b` (Next 7, a performance fix; nothing looks different): **reviewed** run 03:11, would pass,
-  0 open findings (review-log `4e8aa33d`). Local all pass on this head; GitHub all 8 green incl. Lighthouse on `7eec3e07`; on `99e2840b`
-  (comment-only fix) running at write-back. **Waits for Carter's per-item yes.** Holds `app.js?v=85`, `fauna.js?v=21`.
+  0 open findings (review-log `4e8aa33d`). Local all pass on this head; GitHub all 8 green incl. Lighthouse on `7eec3e07`; and on `99e2840b`
+  (comment-only fix; Lighthouse green 04:10). **Waits for Carter's per-item yes.** Holds `app.js?v=85`, `fauna.js?v=21`.
 
 ## Next (in order)
-1. **#243:** reviewed (03:11). Left: GitHub green on `99e2840b` (check before listing it as mergeable) and Carter's yes. If #239 merges
+1. **#243:** reviewed (03:11). GitHub green on `99e2840b` (04:10). Left: Carter's yes. If #239 merges
    first, re-sync #243 (key 86) and re-run checks 2–3. Nothing mergeable waits (MERGEABLE "Mergeable now" empty), so building goes on
    (12-19 ruling 1). New items take the next key above v=85.
 2. **D-A:** LIVE (#237).
