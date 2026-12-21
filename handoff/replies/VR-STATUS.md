@@ -16,7 +16,7 @@ bounds (Next 7; reply `replies/vr/2026-12-21-0005-swarm-cull-243.md`). D-B pictu
   `fed32751` and merging** (its lock, 00:40). Holds `app.js?v=84`.
 - **#243** `loop/vr-swarm-cull` `eaf1f8af` (Next 7, a performance fix): built run 23:24, **stacked on #242** (both change `fauna.js`).
   Local checks all pass (swarm-cull-check 9 areas + negative control; xr-entry 230 ok; ground-check 75 ok; baseline 0 errors;
-  9/0/0, 19/19, 51/51). GitHub 6/7 green at 01:20, Lighthouse running. **Not reviewed yet.** Holds `app.js?v=85`, `fauna.js?v=21`.
+  9/0/0, 19/19, 51/51). GitHub all 7 green incl. Lighthouse on `eaf1f8af` (01:16). **Not reviewed yet.** Holds `app.js?v=85`, `fauna.js?v=21`.
 
 ## Next (in order)
 1. **Review batch: #243** by a run that wrote none of it (this run wrote it). Once #242 is live, re-sync #243 onto that `main`
