@@ -2125,6 +2125,10 @@ window.__MU = {
     for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
     S.world.events.length = 0;
     return { swarms: out.map((r) => ({ kind: r.kind, n: r.n, r: +r.r.toFixed(2), over: +r.over.toFixed(4), culled: r.culled })), culledOff: out.filter((r) => !r.culled).length }; },
+  // checks only (xr-entry-check.js section 9, the ray and plaque's cost): show or hide every area's creatures. Since the
+  // swarms are culled on their own bounds (fauna.js swarmBounds), a school swimming into view adds draw calls between two
+  // samples; hiding them for the sample measures what the ray and the plaque cost, not where the fish are.
+  faunaShown: (v) => { let n = 0; if (S.world) S.world.areas.forEach((A) => { if (A.fauna) { A.fauna.group.visible = !!v; n++; } }); S.dirty = true; return n; },
   // checks only (swarm-cull-check.js NEG=1, the negative control): drop one area's swarm reach to 0 (bare spheres)
   swarmReachZero: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return 0; let n = 0;
     A.fauna.group.children.forEach((o) => { if (!o.userData.swarm) return; o.userData.swarm.reach = 0; n++; if (o.isPoints) o.geometry.computeBoundingSphere(); else if (o.boundingSphere) o.computeBoundingSphere(); }); return n; },
