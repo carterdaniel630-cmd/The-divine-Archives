@@ -1,16 +1,18 @@
-# Handoff — updated 2026-12-21 (~00:10 UTC)
+# Handoff — updated 2026-12-21 (~01:40 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Latest: #241 live (2026-12-21 ~00:08 UTC), build loop run 23:41
-**`main` = `fed32751`**: **#241** (no "pending review" labels on every page except the 3D museum; the internal `pending` flag and its check stay) merged per item on
+## Latest: #241 and #242 live (2026-12-21 ~01:35 UTC), build loop run 23:41
+**`main` = `41130ed4`**: **#242** (VR: brook and pond beds dug deeper, fish back to natural sizes) merged per item on Carter's "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`) by run 23:41, which wrote none of it; review 0 (VR loop run 22:36); re-synced by merge commit; all checks green incl. Lighthouse; deploy green. **Open PRs:** #239.
+
+Before it, **`main` = `fed32751`**: **#241** (no "pending review" labels on every page except the 3D museum; the internal `pending` flag and its check stay) merged per item on
 Carter's yes to clear the tags (`decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md` 5, split per `decisions-2026-12-20-carter-1a-2yes-split-239-podcast.md` 1)
 by run 23:41, which wrote none of it; independent review 0 findings (run 21:41, review-log `35b86657`); every GitHub check green incl. Lighthouse; local full build no diff,
 9/0/0, 19/19, 51/51, phone headless 0 errors; fast-forward from `8497752d`. Deploy green (00:3x). **#239** now carries only the museum part:
-rebase onto main next, then find the cause of the museum speed score. **Open PRs:** #239, #242.
+rebase onto main next, then find the cause of the museum speed score. **Open PRs then:** #239, #242.
 
 ## Earlier: #240 live (2026-12-20 ~21:35 UTC), build loop run 20:58
 **`main` = `8497752d`**: **#240** (B130 previous/next chapter doors on every chapter page) merged per item on Carter's "1.a" (21:30,
