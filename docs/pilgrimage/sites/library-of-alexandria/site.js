@@ -124,4 +124,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
     "<p><strong>Not shown:</strong> the rest of the palace quarter, the harbour and the Pharos, the temple of Sarapis and its library, and the scholars themselves.</p>",
   links: [L.ch15], sources: REF.strabo + "; " + REF.bagnall + "." };
 
-export default { title: "The Library of Alexandria (reconstruction)", version: 2, stones: ["gallery", "block", "floor", "wood"], sections, regions, route, info, about, D, V0 };
+export default { title: "The Library of Alexandria (reconstruction)", version: 3, stones: ["gallery", "block", "floor", "wood"], sections, regions, route, info, about, D, V0 };
