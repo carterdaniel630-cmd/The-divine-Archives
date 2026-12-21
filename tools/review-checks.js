@@ -314,9 +314,14 @@ function headReg() { return HEAD_REG || (HEAD_REG = registries(readHead)); }
 const LABEL_RE = /\bpending (?:full )?review\b|\brecently added\b/gi;
 const HOOK_RE = /class\s*=\s*["'][^"']*\b(?:pending-banner|is-pending|pg-pending|da-pending)\b/gi;
 const JS_STRING_RE = /(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g;
+// The 3D museum's part is held back (Carter, handoff/decisions-2026-12-20-carter-1a-2yes-split-239-podcast.md 1: the museum
+// page's speed test failed on it), so its page, scripts and previews and the walkthrough player it loads are not scanned
+// until that part lands (PR #239). Remove this list then.
+const LABEL_HELD = ["docs/museum.html", "docs/museum/", "docs/assets/framework/ritual-player.js"];
+const labelHeld = (f) => LABEL_HELD.some((h) => (h.endsWith("/") ? rel(f).startsWith(h) : rel(f) === h));
 function checkPendingLabel() {
   const bad = [];
-  let pages = 0, scripts = 0;
+  let pages = 0, scripts = 0, held = 0;
   const scan = (file, text, label) => {
     for (const re of [LABEL_RE, HOOK_RE]) {
       re.lastIndex = 0;
@@ -325,11 +330,13 @@ function checkPendingLabel() {
     }
   };
   for (const f of htmlFiles()) {
+    if (labelHeld(f)) { held++; continue; }
     pages++;
     const html = fs.readFileSync(f, "utf8").replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, " "));
     scan(f, html, "shows a review label");
   }
   for (const f of walk(DOCS, [], (p) => p.endsWith(".js"))) {
+    if (labelHeld(f)) { held++; continue; }
     scripts++;
     const src = fs.readFileSync(f, "utf8");
     // keep only string literals (offsets kept, so line numbers stay right); comments and code are blanked
@@ -340,7 +347,7 @@ function checkPendingLabel() {
     scan(f, only.join(""), "script text shows a review label");
   }
   record("pending-label", "No public review label", bad.length ? "fail" : "pass",
-    bad.length ? `${bad.length} public review label(s) found` : `no "pending review" / "recently added" label or banner hook in ${pages} pages and ${scripts} scripts`,
+    bad.length ? `${bad.length} public review label(s) found` : `no "pending review" / "recently added" label or banner hook in ${pages} pages and ${scripts} scripts (${held} museum files held back for PR #239)`,
     bad.slice(0, 100));
 }
 

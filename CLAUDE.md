@@ -228,7 +228,8 @@ evidence-honesty format, not a different one.
   before it goes live. It still reaches the live site only through a merge to `main`, which
   needs his go-ahead (Operating rules), after the reviewer has passed it.
 - No public review label (Carter, 2026-12-20, `handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md`
-  item 5): the site shows no "pending review" / "recently added" tag, badge or banner. Review state is
+  item 5): the site shows no "pending review" / "recently added" tag, badge or banner (the 3D museum's own labels
+  are removed separately, PR #239). Review state is
   internal: every new or changed chapter, Vault entry or Pilgrimage site keeps `pending: true` in its data
   until Carter clears it (logged in `reviews/cleared.json`); only Carter clears it.
 - Carter reviews in batches, not chapter-by-chapter, and sends back correction notes. Revise in

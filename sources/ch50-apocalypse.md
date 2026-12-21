@@ -45,3 +45,9 @@ Gaps for the reviewer and Carter (not rewritten; the sources-only rule):
 - The chapter says the ordeal "will burn away the wicked". The sources say the wicked "suffer from the scorching heat" and (Bundahishn) that all "become pure"; Hintze notes some Pahlavi texts damn the wicked for eternity. "Burn away" can be read either as purging or destroying; a wording fix, if wanted, is Carter's call.
 - The chapter's "the earliest appearance in religion of the whole package" is the contested-origin point; Shaked supports flagging it, and the chapter's evidence section already does.
 - Islamic eschatology passage: the chapter does not say the Mahdi is absent from the Qur'an; adding that would be a content change, so it is only noted here.
+
+## 2026-12-20 wording fix (Carter's "2b", `handoff/decisions-2026-12-20-carter-1-yes-2b-ch50.md`)
+"will burn away the wicked" → "will purify or punish the wicked (the texts differ on their fate)", so the sentence says only
+what the sources above say: the wicked suffer in the molten metal (Shaked), the Bundahishn has all "become pure", and Hintze
+notes that Pahlavi texts "exhibit divergent views" on the fate of "the deceitful ones". No other text changed; the chapter
+keeps its pending tag.
