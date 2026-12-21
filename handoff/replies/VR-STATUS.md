@@ -1,9 +1,11 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-21 ~01:25 UTC. Scheduled VR run 23:24 (chained): a build batch of one, **#243** creatures culled on their own
-bounds (Next 7; reply `replies/vr/2026-12-21-0005-swarm-cull-243.md`). D-B picture put to Carter. Merged nothing. VR-LOCK released.
+**As of:** 2026-12-21 ~04:00 UTC. Scheduled VR run 03:11: a review batch of one, **#243** reviewed by a run that wrote none of it
+(re-synced onto `main` `41130ed4`; would pass, 0 open findings, 1 comment fixed; reply `replies/vr/2026-12-21-0311-review-243.md`).
+Merged nothing. VR-LOCK released. The 01:11 run's lock was stale and left nothing.
 
 ## Done
+- LIVE on `main` `41130ed4` (2026-12-21 ~01:00): **#242** brook and pond beds dug deeper, fish at natural sizes (Carter's "b").
 - LIVE on `main` `0dbd71f9` (2026-12-20 ~20:52): **#237** ground at your feet in all nine Age corridors (D-A).
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
 - LIVE on `main` `984560ab` (2026-12-19): **#212** animals not see-through, **#213** fish in the water, **#210** floors match
@@ -12,17 +14,14 @@ bounds (Next 7; reply `replies/vr/2026-12-21-0005-swarm-cull-243.md`). D-B pictu
   the living-ground stack, #166.
 
 ## In progress
-- **#242** `loop/vr-deeper-water` (Next 5): Carter's merge yes 12-21 00:10 ("a"); **the build loop is re-syncing it onto `main`
-  `fed32751` and merging** (its lock, 00:40). Holds `app.js?v=84`.
-- **#243** `loop/vr-swarm-cull` `eaf1f8af` (Next 7, a performance fix): built run 23:24, **stacked on #242** (both change `fauna.js`).
-  Local checks all pass (swarm-cull-check 9 areas + negative control; xr-entry 230 ok; ground-check 75 ok; baseline 0 errors;
-  9/0/0, 19/19, 51/51). GitHub all 7 green incl. Lighthouse on `eaf1f8af` (01:16). **Not reviewed yet.** Holds `app.js?v=85`, `fauna.js?v=21`.
+- **#243** `loop/vr-swarm-cull` `99e2840b` (Next 7, a performance fix; nothing looks different): **reviewed** run 03:11, would pass,
+  0 open findings (review-log `4e8aa33d`). Local all pass on this head; GitHub all 8 green incl. Lighthouse on `7eec3e07`; on `99e2840b`
+  (comment-only fix) running at write-back. **Waits for Carter's per-item yes.** Holds `app.js?v=85`, `fauna.js?v=21`.
 
 ## Next (in order)
-1. **Review batch: #243** by a run that wrote none of it (this run wrote it). Once #242 is live, re-sync #243 onto that `main`
-   first (merge commit; its diff then shrinks to this piece), re-run checks 2–3 on the new head, then review
-   `origin/main...head` (REVIEWER.md §3–§4) and file it on `review-log`. Building waits meanwhile: #242 sits under MERGEABLE
-   "Mergeable now" (merges-first, 12-19 ruling 1) until it is live. New items take the next key above v=85.
+1. **#243:** reviewed (03:11). Left: GitHub green on `99e2840b` (check before listing it as mergeable) and Carter's yes. If #239 merges
+   first, re-sync #243 (key 86) and re-run checks 2–3. Nothing mergeable waits (MERGEABLE "Mergeable now" empty), so building goes on
+   (12-19 ruling 1). New items take the next key above v=85.
 2. **D-A:** LIVE (#237).
 3. **D-B rest (build yes, 12-12):** a picture on the relic card: **Carter's "a" 12-21 01:35: an openly licensed photograph of each real object, credit and licence on the card, checked per image** (`decisions-2026-12-21-carter-a-relic-card-photo.md`). Buildable once merges-first allows. Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
@@ -60,7 +59,7 @@ loop push to it too. No `--amend`, no model names.
 
 ## Needs Carter
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
-- **#243 (creatures culled out of view):** a performance fix, nothing looks different. Merge yes comes after its review; not asked yet.
+- **#243 (creatures culled out of view):** a performance fix, nothing looks different. Reviewed 03:11, would pass. **Your yes to put it live?** Asked 12-21 ~04:00.
 - ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
