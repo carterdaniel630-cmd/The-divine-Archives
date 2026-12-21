@@ -24,7 +24,7 @@ bounds (Next 7; reply `replies/vr/2026-12-21-0005-swarm-cull-243.md`). D-B pictu
    `origin/main...head` (REVIEWER.md §3–§4) and file it on `review-log`. Building waits meanwhile: #242 sits under MERGEABLE
    "Mergeable now" (merges-first, 12-19 ruling 1) until it is live. New items take the next key above v=85.
 2. **D-A:** LIVE (#237).
-3. **D-B rest (build yes, 12-12):** a picture on the relic card: **waits for Carter's choice of picture** (Needs Carter). Take-apart only where construction is documented, labelled,
+3. **D-B rest (build yes, 12-12):** a picture on the relic card: **Carter's "a" 12-21 01:35: an openly licensed photograph of each real object, credit and licence on the card, checked per image** (`decisions-2026-12-21-carter-a-relic-card-photo.md`). Buildable once merges-first allows. Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
 4. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
    the reply. A holy site's new VR page is NEEDS CARTER at review.
@@ -59,11 +59,7 @@ loop push to it too. No `--amend`, no model names.
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **D-B picture on the relic card: which picture?** None of the six holdable objects has a picture of the real object on the
-  site; their Vault entries say the photographs belong to the museums and photographers, and none offers an image service to load
-  live. (a) a public-domain or openly licensed photograph of each real object, with its credit and licence on the card, checked
-  per image by a run (recommended); (b) the still of the museum's own rendition (already on the chapter pages), labelled as a
-  rendition; (c) no picture, the card points to the scan and the museum's page. Asked 2026-12-21 run 23:24.
+- ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - **#243 (creatures culled out of view):** a performance fix, nothing looks different. Merge yes comes after its review; not asked yet.
 - ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
