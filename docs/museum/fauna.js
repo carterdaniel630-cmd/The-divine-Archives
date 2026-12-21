@@ -33,7 +33,7 @@ const angWrap = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a +=
 // hypot(.8, .9), |fa| <= uAmp) and the insects' (r0 * |fa|, |fa| <= uAmp; chord <= arc), r0 the wing vertex's
 // distance from the body's axis. A swarm is never culled while any of it could be on screen. Until its first move
 // (flocks and insects place their instances in update) it stays drawn, as before.
-// userData.swarm is read by tools/ground-check.js (window.__MU.swarmBounds), which re-derives the reach per vertex.
+// userData.swarm is read by tools/swarm-cull-check.js (window.__MU.swarmBounds), which re-derives the reach per vertex.
 function shaderReach(geo, kind, amp) {
   const P = geo.attributes.position, W = geo.attributes.aWing; let m = 0;
   for (let k = 0; k < P.count; k++) {
