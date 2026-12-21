@@ -24,6 +24,29 @@ const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
 const angWrap = (a) => { while (a > Math.PI) a -= TAU; while (a < -Math.PI) a += TAU; return a; };
 
+// ---------------------------------------------------------------- culling bounds for the swarms (VR-STATUS Next 7)
+// Fish schools, flocks and insects were drawn at every heading (frustumCulled = false), facing away included
+// (handoff/replies/vr/2026-11-22-2145-corridor-ledger.md). Now each is culled on its own bounds: three.js fits a sphere
+// round the placed instances (InstancedMesh.computeBoundingSphere, over `count`), refitted after every move, and the
+// sphere is widened by the most the vertex shader can carry any vertex (`reach`, in the geometry's units, times the
+// largest scale any instance gets): the fish's tail swing (.07 * bw, bw <= 1), the flyers' wing beat (r0 * |fa| *
+// hypot(.8, .9), |fa| <= uAmp) and the insects' (r0 * |fa|, |fa| <= uAmp; chord <= arc), r0 the wing vertex's
+// distance from the body's axis. A swarm is never culled while any of it could be on screen. Until its first move
+// (flocks and insects place their instances in update) it stays drawn, as before.
+// userData.swarm is read by tools/ground-check.js (window.__MU.swarmBounds), which re-derives the reach per vertex.
+function shaderReach(geo, kind, amp) {
+  const P = geo.attributes.position, W = geo.attributes.aWing; let m = 0;
+  for (let k = 0; k < P.count; k++) {
+    if (kind === "fish") m = Math.max(m, 0.07 * smooth(0.35, -0.55, P.getZ(k)));
+    else if (W && W.getX(k) > 0) m = Math.max(m, Math.abs(P.getX(k)) * amp * (kind === "flyer" ? Math.hypot(0.8, 0.9) : 1));
+  }
+  return m;
+}
+function swarmBounds(im) {
+  const s = im.userData.swarm; im.computeBoundingSphere();
+  im.boundingSphere.radius += s.reach * s.scale; im.frustumCulled = true;
+}
+
 // ---------------------------------------------------------------- the creatures' material
 // Phong for smooth normals and a wet or glossy highlight, lit mostly by the area's sky (as the ground is)
 // and a little by the museum's lamps; o.vert is extra vertex motion (swimming, wing beats), with io the
@@ -196,6 +219,7 @@ function fishSchool(A, kind, q, ctx) {
   let nextJump = 3 + R() * 6; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, "YXZ"), P = new THREE.Vector3(), S = new THREE.Vector3();
   function place(f, i, pitch, roll) { E.set(pitch || 0, f.h, roll || 0); Q.setFromEuler(E); M.compose(P.set(f.x, f.y, f.z), Q, S.setScalar(f.len)); im.setMatrixAt(i, M); }
   fish.forEach((f, i) => place(f, i));
+  im.userData.swarm = { kind: "fish", amp: 0, reach: shaderReach(im.geometry, "fish", 0), scale: Math.max(...fish.map((f) => f.len)) }; swarmBounds(im);
   return {
     obj: im,
     update(dt, t) {
@@ -230,7 +254,7 @@ function fishSchool(A, kind, q, ctx) {
       const clear = (f) => fromMe(A, f.x, f.z) >= SHY.LEAP && fromMe(A, f.x + Math.sin(f.h) * f.v * 3, f.z + Math.cos(f.h) * f.v * 3) >= SHY.LEAP &&
         [0.5, 1, 1.5, 2, 2.5, 3].every((k) => ok(f.x + Math.sin(f.h) * f.v * k, f.z + Math.cos(f.h) * f.v * k));
       if (F.jump && nextJump <= 0) { nextJump = 5 + Math.random() * 9; const f = fish[Math.floor(Math.random() * n)]; if (f.jump < 0 && clear(f)) { f.jump = 0; f.jh = 0.25 + Math.random() * 0.3; f.y = W; ctx.splash(A, f.x, f.z, 0.8); } }
-      im.instanceMatrix.needsUpdate = true;
+      im.instanceMatrix.needsUpdate = true; swarmBounds(im);
     }
   };
 }
@@ -313,6 +337,7 @@ function flock(A, kind, q, ctx) {
   const mat = creatureMat({ key: "fly", side: THREE.DoubleSide, uniforms: { uFlap: { value: F.flap }, uAmp: { value: F.amp } }, head: "uniform float uFlap, uAmp; attribute float aWing;",
     vert: `float ph2 = io.x * 5.3 + io.z * 2.1; float fa = sin(uTime * uFlap + ph2) * uAmp * (.6 + .4 * sin(uTime * .5 + ph2)); if (aWing > 0.) { float sx = sign(transformed.x); float r0 = abs(transformed.x); transformed.y += r0 * sin(fa) * .9; transformed.x = sx * r0 * cos(fa * .8); }` }, A.LU);
   const im = new THREE.InstancedMesh(flyerGeo(kind), mat, n); im.frustumCulled = false; im.userData.kind = "air";
+  im.userData.swarm = { kind: "flyer", amp: F.amp, reach: shaderReach(im.geometry, "flyer", F.amp), scale: 1 };
   const pick0 = () => [lerp(box.x0, box.x1, Math.random()), lerp(box.y0, box.y1, Math.random()), lerp(box.z0, box.z1, Math.random())];
   const pick = () => { if (!A.feet) return pick0(); for (let i = 0; i < 12; i++) { const p = pick0(); if (fromMe(A, p[0], p[2]) >= SHY.AIR + 1) return p; } return pick0(); };
   const birds = []; for (let i = 0; i < n; i++) { const p = pick(); birds.push({ p: V3(p[0], p[1], p[2]), h: R() * TAU, pitch: 0, bank: 0, v: F.speed * (0.8 + R() * 0.4), tgt: V3(...pick()), rest: 0 }); }
@@ -333,7 +358,7 @@ function flock(A, kind, q, ctx) {
         b.p.x = clamp(b.p.x, box.x0, box.x1); b.p.z = clamp(b.p.z, box.z0, box.z1); b.p.y = clamp(b.p.y, box.y0, box.y1);
         E.set(b.pitch, b.h, clamp(b.bank, -0.9, 0.9)); Q.setFromEuler(E); M.compose(b.p, Q, S); im.setMatrixAt(i, M);
       });
-      im.instanceMatrix.needsUpdate = true;
+      im.instanceMatrix.needsUpdate = true; swarmBounds(im);
     }
   };
 }
@@ -355,6 +380,7 @@ function insects(A, kind, q) {
   const mat = creatureMat({ key: "bug" + kind, spec: 0.3, shine: 60, side: THREE.DoubleSide, uniforms: { uFlap: { value: bf ? 11 : 40 }, uAmp: { value: bf ? 1.1 : 0.4 } }, head: "uniform float uFlap, uAmp; attribute float aWing;",
     vert: `float ph2 = io.x * 9.3 + io.z * 4.1; float fa = sin(uTime * uFlap + ph2) * uAmp; if (aWing > 0.) { float sx = sign(transformed.x); float r0 = abs(transformed.x); transformed.y += r0 * sin(fa); transformed.x = sx * r0 * cos(fa); }` }, A.LU);
   const im = new THREE.InstancedMesh(geo, mat, n); im.frustumCulled = false; im.userData.kind = "air";
+  const amp = bf ? 1.1 : 0.4; im.userData.swarm = { kind: "insect", amp, reach: shaderReach(geo, "insect", amp), scale: bf ? 2.2 : 1.6 };
   // on the Nile (ch02) the butterflies are all the plain tiger, Danaus chrysippus, the species painted in Nebamun's
   // marsh scene (sources/museum-fauna-pilot.md): its tawny orange only, the black and white wingtips not drawn
   const cc = new THREE.Color(), cols = bf && A.env.ground === "nile" ? [[0.92, 0.52, 0.14], [0.88, 0.47, 0.12], [0.95, 0.58, 0.2]] : [[0.95, 0.55, 0.1], [0.98, 0.9, 0.3], [0.3, 0.5, 0.95], [0.95, 0.95, 0.92], [0.85, 0.3, 0.2]];
@@ -379,7 +405,7 @@ function insects(A, kind, q) {
         }
         E.set(0, b.h, 0); Q.setFromEuler(E); M.compose(b.p, Q, S); im.setMatrixAt(i, M);
       });
-      im.instanceMatrix.needsUpdate = true;
+      im.instanceMatrix.needsUpdate = true; swarmBounds(im);
     }
   };
 }
@@ -391,7 +417,11 @@ function fireflies(A, q) {
     vertexShader: `uniform float uTime; attribute float seed; varying float vA; void main(){ vec3 p = position; p.x += sin(uTime * .3 + seed * 30.) * .25; p.z += cos(uTime * .27 + seed * 17.) * .25; p.y += sin(uTime * .5 + seed * 9.) * .08;
       float blink = pow(max(0., sin(uTime * (.6 + seed * .5) + seed * 40.)), 12.); vA = blink; vec4 mv = modelViewMatrix * vec4(p, 1.); gl_PointSize = 26. / -mv.z; gl_Position = projectionMatrix * mv; }`,
     fragmentShader: `varying float vA; void main(){ float d = length(gl_PointCoord - .5); gl_FragColor = vec4(.75, 1., .35, vA * smoothstep(.5, 0., d)); }` });
-  const p = new THREE.Points(g, m); p.frustumCulled = false; return { obj: p, update() {} };
+  // culled on its points' own sphere, widened by the shader's drift (x and z up to .25, y up to .08) and by 0.1 m for a
+  // sprite whose centre has left the view while its edge is still on screen (26 / depth px across: about 0.07 m across at
+  // a 600 px tall view with a 75° field, whatever the depth, so 0.1 m covers its half-width down to a view about 200 px tall)
+  g.computeBoundingSphere(); g.boundingSphere.radius += Math.hypot(0.25, 0.25, 0.08) + 0.1;
+  const p = new THREE.Points(g, m); p.userData.swarm = { kind: "fireflies", amp: 0, reach: Math.hypot(0.25, 0.25, 0.08) + 0.1, scale: 1 }; return { obj: p, update() {} };
 }
 
 // ---------------------------------------------------------------- the registry

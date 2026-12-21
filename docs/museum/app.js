@@ -25,7 +25,7 @@ import { createInspector } from "./inspect.js?v=12";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
 import { createWorld } from "./world.js?v=17";
-import { makeFauna } from "./fauna.js?v=20";
+import { makeFauna } from "./fauna.js?v=21";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -2102,6 +2102,32 @@ window.__MU = {
       out.push({ kind: sc.kind, n: o.count, r: +bs.radius.toFixed(2), over: +over.toFixed(4), culled: o.frustumCulled }); });
     let culledOff = 0; A.pit.children.forEach((o) => { if (o.isInstancedMesh && !o.frustumCulled) culledOff++; });
     return { scatters: out, culledOff }; },
+  // Culling bounds of one area's swarms (fauna.js swarmBounds; VR-STATUS Next 7): the world is stepped for `secs` at
+  // 1/60 s (as fish() does) and after every step, for every swarm, instance and vertex, the furthest its vertex shader can
+  // carry the vertex (re-derived here from the shader's own formula, not read from the swarm), times that instance's
+  // largest scale, must stay inside the bounding sphere three.js culls it on, in world space. `over` is the worst
+  // overshoot in metres (<= 0 holds); `culledOff` counts swarms still drawn without culling after their first move.
+  swarmBounds: (id, secs) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
+    const sw = A.fauna.group.children.filter((o) => o.userData.swarm), m = new THREE.Matrix4(), w = new THREE.Matrix4(), v = new THREE.Vector3(), c = new THREE.Vector3();
+    const reachOf = (o, k) => { const s = o.userData.swarm, P = o.geometry.attributes.position, W = o.geometry.attributes.aWing;
+      if (s.kind === "fireflies") return Math.hypot(0.25, 0.25, 0.08) + 0.1;
+      if (s.kind === "fish") { const t = Math.max(0, Math.min(1, (P.getZ(k) - 0.35) / (-0.55 - 0.35))); return 0.07 * t * t * (3 - 2 * t); }
+      if (!W || W.getX(k) <= 0) return 0; const r0 = Math.abs(P.getX(k)), fa = s.amp;   // |fa| <= uAmp: the worst displacement over every phase
+      let d = 0; for (let j = 0; j <= 32; j++) { const a = fa * (j / 16 - 1); d = Math.max(d, s.kind === "flyer" ? Math.hypot(r0 * (Math.cos(a * 0.8) - 1), 0.9 * r0 * Math.sin(a)) : Math.hypot(r0 * (Math.cos(a) - 1), r0 * Math.sin(a))); }
+      return d; };
+    const out = sw.map((o) => ({ kind: o.userData.swarm.kind, n: o.isInstancedMesh ? o.count : o.geometry.attributes.position.count, over: -Infinity, r: 0, culled: o.frustumCulled }));
+    const look = () => sw.forEach((o, si) => { const r = out[si], P = o.geometry.attributes.position; o.updateMatrixWorld(true);
+      const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere); if (!bs) { r.over = Infinity; return; }
+      c.copy(bs.center).applyMatrix4(o.matrixWorld); const R = bs.radius * o.matrixWorld.getMaxScaleOnAxis(); r.r = Math.max(r.r, R); r.culled = r.culled && o.frustumCulled;
+      for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) { if (o.isInstancedMesh) { o.getMatrixAt(i, m); w.multiplyMatrices(o.matrixWorld, m); } else w.copy(o.matrixWorld); const ms = w.getMaxScaleOnAxis();
+        for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(w); r.over = Math.max(r.over, v.distanceTo(c) + ms * reachOf(o, k) - R); } } });
+    const dt = 1 / 60, n = Math.max(1, Math.round((secs || 0) / dt));
+    for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
+    S.world.events.length = 0;
+    return { swarms: out.map((r) => ({ kind: r.kind, n: r.n, r: +r.r.toFixed(2), over: +r.over.toFixed(4), culled: r.culled })), culledOff: out.filter((r) => !r.culled).length }; },
+  // checks only (swarm-cull-check.js NEG=1, the negative control): drop one area's swarm reach to 0 (bare spheres)
+  swarmReachZero: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return 0; let n = 0;
+    A.fauna.group.children.forEach((o) => { if (!o.userData.swarm) return; o.userData.swarm.reach = 0; n++; if (o.isPoints) o.geometry.computeBoundingSphere(); else if (o.boundingSphere) o.computeBoundingSphere(); }); return n; },
   // React to you (world.js feel, fauna.js SHY): where the area thinks the visitor is, the plants' lean (x, z,
   // strength), the visitor's two ripple slots, a point over its water, and its creatures (fish or not, y)
   react: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let wet = null;
