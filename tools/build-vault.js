@@ -332,7 +332,7 @@ ${header("../")}
       </p>
       <p class="eyebrow">The Vault &middot; ${esc(cat)}</p>
       <h1>${esc(e.title || item.title)}</h1>
-      <p style="margin-top:0.6rem"><span class="badge ${item.pending ? "is-pending" : "is-published"}">${item.pending ? "Recently added &middot; pending review" : "In the archive"}</span>
+      <p style="margin-top:0.6rem"><span class="badge is-published">In the archive</span>
         <button type="button" class="print-btn" onclick="window.print()" title="Save this entry as a PDF">Save as PDF</button></p>
       <dl class="vault-facts">
         <dt>Held</dt><dd>${esc(item.held)}</dd>
@@ -340,7 +340,7 @@ ${header("../")}
 ${placeFacts(item)}      </dl>
     </div>
     <section class="wrap article">
-${item.pending ? `      <div class="pending-banner"><strong>Recently added &middot; pending full review.</strong> This entry is live but has not yet completed the keeper&rsquo;s review pass. It is sourced to the project&rsquo;s standard, but wording and detail may still change. The tag is removed once the entry is cleared.</div>\n` : ""}${body}
+${body}
       <p class="print-only">From <strong>The Divine Archives</strong> &middot; ${url}</p>
       <div class="chapter-nav"><a href="../vault.html">&larr; The Vault</a><a href="../eras.html">Browse the ages &rarr;</a></div>
     </section>
@@ -426,7 +426,7 @@ function indexPage() {
   const card = (i) =>
     `<a class="vault-card" href="vault/${i.slug}.html" data-cat="${esc(i.category)}"><p class="eyebrow">${esc(i.id.toUpperCase())} &middot; ${esc(V.categories[i.category] || "")}</p><h3>${esc(i.title)}</h3>` +
     `<p class="meta">${esc(i.held)} &middot; ${esc(i.dated)}</p><p>${esc(clip(i.summary, 220))}</p>` +
-    (i.pending ? `<span class="badge is-pending">Recently added &middot; pending review</span>` : "") + `</a>`;
+    `</a>`;
   // one section per era, in the archive's order; objects in date order within it
   const sections = ARCH.eras.map((era) => {
     const list = pub.filter((i) => i.era === era.slug).sort((x, y) => x.year - y.year);
@@ -466,7 +466,7 @@ ${header("")}
       <div class="relic-ctrls vault-filter" role="group" aria-label="Show only">${catBtns}</div>
 ${sections}${unplacedBlock}
 ${queued}
-      <p class="tiny" style="margin-top:2.5rem">See the <a href="methodology.html">methodology</a> for the sourcing standard and the meaning of the pending-review tag.</p>
+      <p class="tiny" style="margin-top:2.5rem">See the <a href="methodology.html">methodology</a> for the sourcing standard and how the archive is reviewed and corrected.</p>
     </section>
   </main>
 
