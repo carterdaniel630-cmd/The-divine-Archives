@@ -11,6 +11,7 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 
 ## Waiting to qualify (not mergeable, and what is still missing)
 
+- **PR #243 VR: fish, birds, insects and fireflies culled on their own bounds** `loop/vr-swarm-cull` **`eaf1f8af`**. **VR, per item** (VR-STATUS Next 7; a performance fix, but a VR piece: per item, as every VR piece). Built VR loop run 23:24 (`replies/vr/2026-12-21-0005-swarm-cull-243.md`). **Stacked on #242**: merges after it, re-synced onto the `main` #242 makes. Local: swarm-cull-check 9 areas pass + negative control fails as it should; xr-entry 230 ok; ground-check 75 ok; baseline 0 errors; 9/0/0 --build, 19/19, 51/51. **Still missing:** the re-sync after #242; GitHub incl. Lighthouse on the re-synced head (6/7 green on `eaf1f8af`, Lighthouse running); independent review by another run; Carter's per-item yes.
 - **PR #239 B127 (now the museum part only, after the split to #241): no public "pending review" labels** `loop/b127-pending-labels` **`474a98cb`**. **Per item** (Carter's yes to clear the tags: `decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md` 5). Independent review run 20:37: 0 substance findings (review-log `210962df`, `reviews/loop/2026-12-20-run-2037-review-239.md`); local 9/0/0, 19/19, 51/51, xr-entry all pass, 13 pages headless 0 errors. **Still missing: Lighthouse green (Museum red 3 times: 68→61, ?, 77→54) → quality brake, Needs Carter (split / hold / accept);** re-sync onto `0dbd71f9` (`app.js` key after v=82).
 
 ## Merged

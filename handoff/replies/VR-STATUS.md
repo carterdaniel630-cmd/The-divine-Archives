@@ -1,7 +1,7 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-20 ~23:35 UTC. Scheduled VR run 22:36: a review batch of one, **#242** (would pass, 0 findings; reply
-`replies/vr/2026-12-20-2236-review-242.md`). Built nothing, merged nothing. VR-LOCK released; chained. History: `replies/vr/`.
+**As of:** 2026-12-21 ~01:25 UTC. Scheduled VR run 23:24 (chained): a build batch of one, **#243** creatures culled on their own
+bounds (Next 7; reply `replies/vr/2026-12-21-0005-swarm-cull-243.md`). D-B picture put to Carter. Merged nothing. VR-LOCK released.
 
 ## Done
 - LIVE on `main` `0dbd71f9` (2026-12-20 ~20:52): **#237** ground at your feet in all nine Age corridors (D-A).
@@ -12,17 +12,19 @@
   the living-ground stack, #166.
 
 ## In progress
-- **#242** `loop/vr-deeper-water` `62fcf0f4` (Next 5, Carter's "b" 12-07): built run 21:11; **independently reviewed run 22:36, 0 findings**
-  (review-log `4a171c4c`); GitHub all green incl. Lighthouse. **Carter's merge yes 12-21 ("a"); the build loop re-syncs onto `main` and merges.** Behind `main` by #240
-  only (no museum file; re-sync before the fast-forward). Holds `app.js?v=84`.
+- **#242** `loop/vr-deeper-water` (Next 5): Carter's merge yes 12-21 00:10 ("a"); **the build loop is re-syncing it onto `main`
+  `fed32751` and merging** (its lock, 00:40). Holds `app.js?v=84`.
+- **#243** `loop/vr-swarm-cull` `eaf1f8af` (Next 7, a performance fix): built run 23:24, **stacked on #242** (both change `fauna.js`).
+  Local checks all pass (swarm-cull-check 9 areas + negative control; xr-entry 230 ok; ground-check 75 ok; baseline 0 errors;
+  9/0/0, 19/19, 51/51). GitHub 6/7 green at 01:20, Lighthouse running. **Not reviewed yet.** Holds `app.js?v=85`, `fauna.js?v=21`.
 
 ## Next (in order)
-1. **Review batch:** none waiting (#242 reviewed 22:36). Next run builds, in value order below (one batch under Bulk mode;
-   the quality brake is not on: the last review batch was clean). Merges-first (12-19 ruling 1) holds new building only while
-   something is listed under MERGEABLE "Mergeable now" (none at 23:35; #242 lacks only Carter's yes, so it does not hold building). Each new item changes `museum.html`/`app.js` keys: take the next free key above the highest
-   open one (#242 holds v=84, #239 v=83).
+1. **Review batch: #243** by a run that wrote none of it (this run wrote it). Once #242 is live, re-sync #243 onto that `main`
+   first (merge commit; its diff then shrinks to this piece), re-run checks 2–3 on the new head, then review
+   `origin/main...head` (REVIEWER.md §3–§4) and file it on `review-log`. Building waits meanwhile: #242 sits under MERGEABLE
+   "Mergeable now" (merges-first, 12-19 ruling 1) until it is live. New items take the next key above v=85.
 2. **D-A:** LIVE (#237).
-3. **D-B rest (build yes, 12-12):** a picture on the relic card. Take-apart only where construction is documented, labelled,
+3. **D-B rest (build yes, 12-12):** a picture on the relic card: **waits for Carter's choice of picture** (Needs Carter). Take-apart only where construction is documented, labelled,
    never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
 4. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
    the reply. A holy site's new VR page is NEEDS CARTER at review.
@@ -30,7 +32,7 @@
    sizes were 27–33 cm, inside its natural 24–36); only if Carter wants them bigger.
 6. Headless 960 px ground-check runs out of memory on `main` too: the JS heap after forced GC creeps ~10 MB a lap; find what is
    retained. Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
-7. Creatures' culling bounds (`fauna.js` swarms; #212/#213 now live, ready). Plant scatters: done in #228.
+7. Creatures' culling bounds: swarms built as **#243**. Left: the walking animals (skinned meshes; bounds need the skeleton).
 8. Cut the Spine's ground into ~10 m pieces; re-measure. With bounds on, the Spine is under the triangle line in 7 of 8 views;
    only looking along it stays over (401k), where everything is in view, so pieces alone may not fix it (fewer far plants would
    be a look question for Carter).
@@ -57,6 +59,12 @@ loop push to it too. No `--amend`, no model names.
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **D-B picture on the relic card: which picture?** None of the six holdable objects has a picture of the real object on the
+  site; their Vault entries say the photographs belong to the museums and photographers, and none offers an image service to load
+  live. (a) a public-domain or openly licensed photograph of each real object, with its credit and licence on the card, checked
+  per image by a run (recommended); (b) the still of the museum's own rendition (already on the chapter pages), labelled as a
+  rendition; (c) no picture, the card points to the scan and the museum's page. Asked 2026-12-21 run 23:24.
+- **#243 (creatures culled out of view):** a performance fix, nothing looks different. Merge yes comes after its review; not asked yet.
 - ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
