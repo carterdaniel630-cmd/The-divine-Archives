@@ -2541,7 +2541,6 @@ window.CHAPTERS = {
 
   /* ------------------------------------------------------------------ ch18 */
   ch18: { html: `
-
     <h2>Down into the cave</h2>
 
     <p>Descend a short stair beneath a Roman house or barracks, into a long, low, vaulted chamber built to feel like a cave. Stone benches run down both sides, where perhaps twenty men recline. At the far end, lit by lamps, is the image toward which everything points: a young man in a Phrygian cap, one knee on the back of a great bull, pulling its head back and plunging a dagger into its neck. A dog and a snake leap to drink the blood; a scorpion grips the bull's genitals; a raven watches; and around the scene run the sun, the moon, and the signs of the zodiac. This is the <strong>tauroctony</strong>, the bull-slaying, and this is a <strong>mithraeum</strong>, a temple of the god <strong>Mithras</strong> — one of hundreds that once stretched from the Syrian desert to the wall in northern Britain.</p>
@@ -2624,7 +2623,6 @@ window.CHAPTERS = {
 
     <p>The Roman mysteries are the heirs of the <strong>Greek mystery cults</strong> of Chapter 8 (Eleusis, Orpheus) and of the <strong>Orphic-Pythagorean</strong> hope of Chapter 15, and they grew within the civic religion of <strong>Rome</strong> (Chapter 13), which had already imported <strong>Magna Mater</strong> and suppressed the <strong>Bacchanalia</strong>. They carry forward the Egyptian religion of <strong>Isis and Osiris</strong> (Chapter 2) and the Persian name of <strong>Mithra</strong> (Chapter 6) into new forms. Above all they are the <strong>rivals and siblings</strong> of the <strong>early Christianity</strong> and <strong>Gnosticism</strong> of Chapters 16 and 17 — fellow seekers, in the same anxious age, of a personal salvation the old gods did not promise. Forward, the mysteries <strong>faded</strong> as Christianity triumphed and the temples closed in the fourth and fifth centuries; but their initiatory, secret, salvation-seeking impulse never wholly died, resurfacing in the <strong>Hermetic</strong> and esoteric currents and, much later, in the initiatory societies of the modern Western esoteric tradition treated in the final chapters of this archive.</p>
 
-
     <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
@@ -2667,11 +2665,17 @@ window.CHAPTERS = {
       <ul>
         <li>Apuleius, <em>The Golden Ass</em> Book XI; on Cybele, Attis, and the taurobolium, <a href="https://www.encyclopedia.com/philosophy-and-religion/ancient-religions/ancient-religion/cybele">Encyclopedia.com: Cybele</a>.</li>
       </ul>
+      <h4>The "dying and rising god" and the parallels debate</h4>
+      <ul>
+        <li>Jonathan Z. Smith, "Dying and Rising Gods," in the <em>Encyclopedia of Religion</em> (1987), <a href="https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/dying-and-rising-gods">on Encyclopedia.com</a>: the category's formulation by James Frazer (<em>The Golden Bough</em>) and the case that it is "largely a misnomer"; on Attis and on Osiris, who became "lord of the dead" rather than returning to life.</li>
+        <li>The other side of the debate: Tryggve N. D. Mettinger, <em>The Riddle of Resurrection: "Dying and Rising Gods" in the Ancient Near East</em> (Stockholm: Almqvist &amp; Wiksell International, 2001), which argues that Dumuzi/Tammuz, Adonis, Baal and Melqart do point to kinds of dying and rising; as summarized and questioned in David Frankfurter's review, <a href="https://bmcr.brynmawr.edu/2002/2002.09.07">Bryn Mawr Classical Review 2002.09.07</a>.</li>
+      </ul>
       <h4>Sol Invictus and the twilight of paganism</h4>
       <ul>
         <li>Aurelian's Sol Invictus (274 CE) and the 25 December festival — <a href="https://www.britannica.com/topic/Sol-Invictus">Britannica: Sol Invictus</a>.</li>
         <li>Julian's revival and the anti-pagan laws — on the end of Eleusis (c. 396 CE), <a href="https://www.worldhistory.org/Eleusis/">World History Encyclopedia: Eleusis</a>.</li>
       </ul>
+      <p class="source-note">Researched from standard reference and scholarly sources (reference encyclopedias, sourced overviews, and the mainstream scholarship of Cumont's critics, Ulansey, Smith, and others they summarize) rather than memory alone, per the project standard. The chapter is careful about the <strong>evidence problem</strong> peculiar to secret cults — flagging that Mithraic doctrine is reconstructed from images alone and that the astronomical theory is unproven — corrects the widespread but overstated claim that <strong>Christianity copied the mysteries</strong> (noting Mithras was no dying-rising god, the adverse chronology, the contested "dying and rising god" category, and the danger of <strong>parallelomania</strong> and bias), distinguishes the Persian <em>name</em> of Mithra from the largely new Roman cult, and cross-references the Greek mysteries (Chapter 8), Rome (Chapter 13), and the era's rival salvation religions (Chapters 16–17). Written to be educational, and to present the mysteries on their own terms as one of antiquity's great answers to the fear of death.</p>
     </div>
   ` },
 

@@ -348,6 +348,7 @@
    "type": "room",
    "label": "Roman Mystery Cults",
    "parent": "wing:05-late-antiquity",
+   "status": "pending",
    "href": "museum.html#ch18",
    "links": [
     "chapter:ch18",
