@@ -15,14 +15,10 @@
   the living-ground stack, #166.
 
 ## In progress
-- **#244** `loop/vr-bulb-cull` **`8613e773`** (Next 9, a performance fix; nothing looks different): built run 03:11; **independently
-  reviewed run 03:36, would pass, 0 open findings** (review-log `4c49ec14`). Local all pass (9/0/0 --build, 19/19, 51/51,
-  xr-portal 25/25, xr-entry 230 ok, flat baseline inside `main`'s own spread). GitHub all green incl. Lighthouse on `e1e41206`;
-  on `8613e773` (only `reviews/REVIEWER.md` added) started ~04:35, read it before merging. **Needs: Carter's per-item yes.**
-  Holds `app.js?v=87`; #239 also changes `museum.html`: whichever merges second re-syncs, key above both.
+- **#244**: LIVE on `main` `8613e773` (2026-12-25 ~04:12).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **#244: Carter's yes**, then the build loop merges it (LOOP.md Merging; read GitHub on `8613e773` first; re-sync if `main` moved).
+1. ~~**#244**~~ LIVE. New items take the next key above v=87.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` file pages fail for the page reader and the shell has
    no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -59,7 +55,7 @@ names (not in commit trailers either).
 ## Needs Carter
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
-- **#244 (lamp bulbs not drawn when out of view, in the headset):** reviewed, 0 findings; nothing looks different. **Put it live? a. yes  b. not yet.**
+- ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
 - ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
