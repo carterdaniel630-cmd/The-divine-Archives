@@ -24,15 +24,15 @@ file still present). Merged nothing. Reply `replies/vr/2026-12-25-1552-review-25
   (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 15:27**, after #250; the build loop merges it.
 
-- **#254** `loop/vr-floor-height` `88c5a6bb` (PR based on `loop/vr-swarm-prime`): D-C (a). Reviewed 14:24 (2 findings, fixed at 88c5a6bb)
-  and 14:48 (fixes correct; **1 new finding F3**, arc rises through an upper floor and lands on top; report review-log `0d42b5cc`,
-  `reviews/loop/2026-12-25-vr-run-1448-review-254.md`). Carter 15:27 "1.a": **fix F3, then a fresh review.** Being fixed in a live
-  session (`handoff/loop/CLAIM-vr-floor-height-f3.md`: leave the branch alone until it is gone); then a run that wrote none of #254's
-  fixes reviews it.
+- **#254** `loop/vr-floor-height` **`938c57fb`** (PR based on `loop/vr-swarm-prime`): D-C (a). Reviewed 14:24 (2 findings, fixed at
+  88c5a6bb) and 14:48 (1 finding F3). Carter 15:27 "1.a": **F3 fixed at `938c57fb`** in the live session (an upper floor is solid from
+  below; 3 new checks, 88c5a6bb's code fails the first; museum path unchanged). Local all pass (below); GitHub running at push.
+  **Needs a fresh independent review at 938c57fb** by a run that wrote none of #254's fixes (not 13:11, 14:24, nor the 14:48/live
+  session). Then MERGEABLE, VR per item; merges after #250 → #253.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. ~~Review #257~~ done 15:52 (would pass, 0 findings). **Review #254** once its claim file is gone (F3 fix; a run that wrote none of
-   #254's fixes). Otherwise **build 7** (one piece alone, museum code), then 8. D-C (b) waits on #254 passing.
+0. ~~Review #257~~ done 15:52 (would pass, 0 findings). **Review #254 at `938c57fb`** (F3 fix; claim gone; a run that wrote none of
+   #254's fixes: check `arcLand`'s solid-from-below test, the 3 new checks, and GitHub green on 938c57fb). Otherwise **build 7** (one piece alone, museum code), then 8. D-C (b) waits on #254 passing.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).

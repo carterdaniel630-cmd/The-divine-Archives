@@ -13,6 +13,11 @@ time and are kept as written. Build sessions still cannot open the live address;
 through its door signs' `LOD` entries (+2.5 MB heap a lap on `main`, flat at ~15 MB with the fix). From `main`, re-synced onto
 `7c5063fb`. Local all pass; waits for an independent review, then Carter's per-item yes. Reply `replies/vr/2026-12-25-1511-heap-creep-257.md`.
 
+## Live VR session: #254 F3 fixed (2026-12-25 ~16:25 UTC)
+Carter 15:27 "1.a 2.a" (`decisions-2026-12-25-carter-1a-2a-254-fix-250-253-yes.md`): **#250 then #253 have his merge yes** (build loop
+merges); **#254** F3 fixed at `938c57fb` (an upper floor is solid from below), local all pass; needs a fresh independent review.
+Reply `replies/vr/2026-12-25-1527-live-254-f3-fix.md`.
+
 ## VR run 14:48: #254 second review, 1 finding, held for Carter (2026-12-25 ~15:15 UTC)
 `main` unchanged (`903436d3`). **#254** reviewed again at `88c5a6bb`: the 14:24 fixes hold, the museum is unchanged, but one new
 fixable finding (an upward aim from under an upper floor lands on top of it; only with a floor function, not on the live site).
