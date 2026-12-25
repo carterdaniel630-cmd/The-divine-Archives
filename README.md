@@ -25,7 +25,7 @@ doesn't, and what is still open.
 | **Symbols and games** | The archive's sacred symbols; eleven of them open a game whose facts all come from chapter text | **11** games |
 | **The Pilgrimage** (beta) | Walkable models of sacred sites, sized from published surveys, reached through the golden portal in the Museum's entrance hall; each holds relic copies linked to the Vault | **11** open (Göbekli Tepe, the Great Pyramid, Delphi, the Library of Alexandria, the Qumran Caves, the Mogao Caves, Chichén Itzá, Persepolis, Angkor Wat, Borobudur, Newgrange), 62 in preparation |
 | **The Museum** (beta) | A walkable 3D building with one room per chapter, and a planetarium | **84** rooms in 10 wings |
-| **Methodology / About** | The sourcing standard and what the "pending review" tag means | — |
+| **Methodology / About** | The sourcing standard, and how content is reviewed and corrected | — |
 
 Chapters per era: Prehistory 5 · Bronze Age 7 · Early Iron Age 7 · Axial Age 9 ·
 Late Antiquity 9 · Early Medieval 10 · High Medieval 12 · Early Modern 8 · Modern 10 ·
@@ -33,9 +33,11 @@ cross-era themes 7.
 
 ### Review status
 
-New chapters go live at once with a visible **"Recently added — pending full
-review"** banner, and the banner comes off only when Carter clears the chapter in
-a batch review. **20 chapters** carry it now: ch01, ch02, ch08, ch11, ch12, ch19,
+New chapters go live once they meet the standard. Since Carter's ruling of
+2026-12-20 (`handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md`
+item 5) the site shows no "pending review" label; review state is internal, and
+an item stays flagged until Carter clears it in a batch review. **20 chapters**
+are flagged now: ch01, ch02, ch08, ch11, ch12, ch19,
 ch20, ch21, ch42, ch44, ch47, ch50, ch51, ch52, ch53, ch60, ch61, ch69, ch74 and
 ch84 (the `pending` flag in `docs/assets/data.js`). Three Vault entries (V88, V89,
 V90) and all eleven open Pilgrimage sites are also pending. The chapter-by-chapter status is on the
@@ -50,9 +52,9 @@ In short:
 1. **Research and draft** one chapter at a time from real, checkable sources, in
    the style of the template chapter [`themes/ch01-the-flood.md`](themes/ch01-the-flood.md).
    Log the sources in [`sources/`](sources/).
-2. **Publish with the pending tag**, straight away.
+2. **Publish** once it meets the standard, with its internal `pending` flag set.
 3. **Batch review**: Carter sends corrections, chapters are revised in place, and
-   the tag comes off when Carter clears them.
+   the flag comes off when Carter clears them.
 
 ## Repository layout
 

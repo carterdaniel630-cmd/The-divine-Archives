@@ -16,7 +16,7 @@
 import * as THREE from "three";
 import { buildReliquary, reliquaryStage } from "./reliquary.js?v=1";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
-import { englishHTML, hasEnglish } from "./english.js?v=2";
+import { englishHTML, hasEnglish } from "./english.js?v=3";
 import { scanEmbed } from "./scans.js?v=1";
 import { RITUAL_VIEWS } from "./ritual-views.js?v=1";
 

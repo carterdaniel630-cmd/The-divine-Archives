@@ -215,8 +215,8 @@ function head(title, desc, url, rel, type, extra, ogKey) {
   <meta name="description" content="${esc(desc)}" />
   <link rel="icon" href="${FAVICON}" />
   <link rel="stylesheet" href="${rel}assets/archive.css" />
-${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=4" />
-  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=20" />
+${SEO.fontTags()}  <link rel="stylesheet" href="${rel}assets/vault/vault.css?v=5" />
+  <link rel="stylesheet" href="${rel}assets/vault/relic.css?v=21" />
   <link rel="canonical" href="${url}" />
   <meta property="og:type" content="${type}" />
   <meta property="og:site_name" content="The Divine Archives" />
@@ -332,7 +332,7 @@ ${header("../")}
       </p>
       <p class="eyebrow">The Vault &middot; ${esc(cat)}</p>
       <h1>${esc(e.title || item.title)}</h1>
-      <p style="margin-top:0.6rem"><span class="badge ${item.pending ? "is-pending" : "is-published"}">${item.pending ? "Recently added &middot; pending review" : "In the archive"}</span>
+      <p style="margin-top:0.6rem"><span class="badge is-published">In the archive</span>
         <button type="button" class="print-btn" onclick="window.print()" title="Save this entry as a PDF">Save as PDF</button></p>
       <dl class="vault-facts">
         <dt>Held</dt><dd>${esc(item.held)}</dd>
@@ -340,7 +340,7 @@ ${header("../")}
 ${placeFacts(item)}      </dl>
     </div>
     <section class="wrap article">
-${item.pending ? `      <div class="pending-banner"><strong>Recently added &middot; pending full review.</strong> This entry is live but has not yet completed the keeper&rsquo;s review pass. It is sourced to the project&rsquo;s standard, but wording and detail may still change. The tag is removed once the entry is cleared.</div>\n` : ""}${body}
+${body}
       <p class="print-only">From <strong>The Divine Archives</strong> &middot; ${url}</p>
       <div class="chapter-nav"><a href="../vault.html">&larr; The Vault</a><a href="../eras.html">Browse the ages &rarr;</a></div>
     </section>
@@ -353,7 +353,7 @@ ${footer("../")}
 <script src="../assets/vault/study.js?v=4" defer></script>
 <script src="../assets/vault/relic.js?v=13" defer></script>
 <script src="../assets/framework/archive-ledger.js?v=2" defer data-entity="relic:${item.id}"></script>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -400,7 +400,7 @@ ${body}
 
 ${footer("../")}
 </div>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -426,7 +426,7 @@ function indexPage() {
   const card = (i) =>
     `<a class="vault-card" href="vault/${i.slug}.html" data-cat="${esc(i.category)}"><p class="eyebrow">${esc(i.id.toUpperCase())} &middot; ${esc(V.categories[i.category] || "")}</p><h3>${esc(i.title)}</h3>` +
     `<p class="meta">${esc(i.held)} &middot; ${esc(i.dated)}</p><p>${esc(clip(i.summary, 220))}</p>` +
-    (i.pending ? `<span class="badge is-pending">Recently added &middot; pending review</span>` : "") + `</a>`;
+    `</a>`;
   // one section per era, in the archive's order; objects in date order within it
   const sections = ARCH.eras.map((era) => {
     const list = pub.filter((i) => i.era === era.slug).sort((x, y) => x.year - y.year);
@@ -442,7 +442,9 @@ function indexPage() {
     Object.keys(V.categories).map((k) => `<button type="button" data-f="${esc(k)}" aria-pressed="false">${esc(V.categories[k])} (${pub.filter((i) => i.category === k).length})</button>`).join("");
   const queued = (V.queue || []).length ? `<section class="vault-era vault-queue"><h2 class="vault-cat">In preparation</h2>\n<p class="tiny">Objects being researched for the next batch. Each will be placed in its era and linked from its chapters when published.</p>\n<div class="vault-grid">\n` +
     V.queue.map((q) => `<div class="vault-card is-queued" data-cat="${esc(q.category)}"><p class="eyebrow">In preparation &middot; ${esc(V.categories[q.category] || "")}</p><h3>${esc(q.title)}</h3><p>${esc(q.note)}</p></div>`).join("\n") + `\n</div></section>` : "";
-  return `${head(title, desc, url, "", "website")}
+  // structured data for the index (room audit 2026-12-10 fix 3, BACKLOG B125)
+  const ld = SEO.pageLd({ type: "CollectionPage", name: title, description: desc, url, crumbs: [["Archive", "/"], ["The Vault", "/vault.html"]] }) + "\n";
+  return `${head(title, desc, url, "", "website", ld)}
 <body>
 <a class="skip-link" href="#maincontent">Skip to content</a>
 <div class="page">
@@ -464,7 +466,7 @@ ${header("")}
       <div class="relic-ctrls vault-filter" role="group" aria-label="Show only">${catBtns}</div>
 ${sections}${unplacedBlock}
 ${queued}
-      <p class="tiny" style="margin-top:2.5rem">See the <a href="methodology.html">methodology</a> for the sourcing standard and the meaning of the pending-review tag.</p>
+      <p class="tiny" style="margin-top:2.5rem">See the <a href="methodology.html">methodology</a> for the sourcing standard and how the archive is reviewed and corrected.</p>
     </section>
   </main>
 
@@ -483,7 +485,7 @@ ${footer("")}
   });
 })();
 </script>
-<script src="assets/ambient.js?v=2" defer></script>
+<script src="assets/ambient.js?v=3" defer></script>
 <script src="site-config.js" defer></script>
 </body>
 </html>

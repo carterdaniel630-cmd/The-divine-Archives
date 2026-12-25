@@ -191,4 +191,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // a humid sky over the Yucatán lowlands; afternoon sun from the west
 const sky = { bg: "#bcd2e2", fog: "#d4dbcf", hemi: "#eef2ea", ground: "#8e9668", sunPos: [-80, 55, 10], sun: 1.55 };
 
-export default { title: "Chichén Itzá", version: 1, stones: ["limestone", "rock", "floor", "turf", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Chichén Itzá", version: 2, stones: ["limestone", "rock", "floor", "turf", "wood"], sky, sections, regions, route, info, about, D, V0 };

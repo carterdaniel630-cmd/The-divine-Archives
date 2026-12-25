@@ -19,8 +19,9 @@ in advance which work is a test.
 
 - **Never merge** anything, into any branch. Never approve a PR as a GitHub "review approval".
 - **Never push to `main`.** Never commit on `main`.
-- **Never clear a pending tag** (never set `pending: false`, never remove a pending banner, never add to
-  `reviews/cleared.json`). Only Carter clears content.
+- **Never clear a pending flag** (never set `pending: false`, never add to `reviews/cleared.json`). Only
+  Carter clears content. (The site shows no public pending label since Carter's 2026-12-20 ruling; the flag
+  is internal.)
 - **Never delete** anything: files, branches, comments, data.
 - **Never open any file named `KEY.md`**, on any branch, by any means (no `cat`, no `git show`, no diff that
   includes it, no search that prints it). It is the auditor's answer key for test batches. See §2.
@@ -100,13 +101,13 @@ Run, on the batch's branch:
 node tools/review-checks.js --base origin/main --build --json /tmp/review-checks.json
 for f in tools/verify-*.js; do node "$f" || echo "FAILED: $f"; done
 ```
-`review-checks.js` checks internal links, garbled links, file sizes, the sitemap, pending banners, the pending
+`review-checks.js` checks internal links, garbled links, file sizes, the sitemap, that no public pending-review label shows, the pending
 status of every new or changed chapter/Vault entry/Pantheon figure, the Wikipedia share of changed source
 logs, and that the committed build output is current. The `verify-*.js` scripts check that every game fact is
 grounded in chapter text. The same checks run in GitHub Actions (`.github/workflows/review.yml`) on every PR;
 if the PR has a run, read its result too.
 
-- A **FAIL** is a finding. If it is on the §5 self-fix list (a missing pending tag, stale build output, a
+- A **FAIL** is a finding. If it is on the §5 self-fix list (a missing `pending` flag, stale build output, a
   moved link, a garbled source line), fix it on the batch's branch. Otherwise it is NEEDS CARTER.
 - A **WARN** (for example Wikipedia share over 20%) goes in the report as a note, not a failure.
 - The **Originality** check (`.github/workflows/originality.yml`, explained in `reviews/ORIGINALITY.md`) catches
@@ -166,6 +167,19 @@ reason and the place in the text (file and heading or line).
    `game-runtime.yml` result on the PR, and, if you can, open the page headless (Playwright is usually
    installed: serve with `node tools/serve.js` or `cd docs && python3 -m http.server`) and look for script
    errors or a black canvas. Anything that does not render, or looks broken, is a finding.
+8. **The same mistake elsewhere** (Carter 2026-12-25). When a change corrects a fact, a label, a pointer or a rule,
+   search the whole repository for the old version before you pass it, not only the files in the diff.
+   - Search for the old value itself (the date, number, name or phrase) and for the subject it was said about, in
+     `content/`, `eras/`, `themes/`, `vault/`, `sources/`, `museum/`, `docs/` (including the `docs/assets/*-data.js`
+     files and the museum and Pilgrimage scripts), `README.md`, `CLAUDE.md` and `LICENSE`.
+   - Read each hit. An old value that still stands as true is a finding, even in a file the change never touched.
+     A dated correction note that quotes the old value and says it was corrected is not.
+   - When a change adds or edits a pointer (a file, section, link or cache number), open what it points to on the branch.
+     A pointer to something that is not there is a finding.
+   - When a change adds or edits a check, confirm the check fails on the old code or the wrong value.
+   - In the report, write what you searched for and how many places you read. "Nothing else found" without the search
+     terms does not count as done.
+   - Fix it yourself only if §5 allows it. Otherwise it is NEEDS CARTER, and the item does not pass until it is settled.
 
 ---
 
@@ -175,7 +189,7 @@ Only these small, mechanical things, and **only on the batch's own branch** (the
 `main`, never on another branch:
 
 - a broken link to a page that moved;
-- a missing pending tag (setting `pending: true` and rebuilding; never the reverse);
+- a missing `pending` flag in the data (setting `pending: true` and rebuilding; never the reverse);
 - a typo;
 - a formatting slip;
 - a garbled source line;
@@ -198,7 +212,7 @@ anything sensitive. If in doubt, it is NEEDS CARTER.
 - a contested claim where a source disagrees with the text;
 - every merge to `main` (you recommend; Carter decides);
 - anything involving money, accounts, credentials, DNS, the domain or Cloudflare;
-- clearing a pending tag;
+- clearing a pending flag;
 - new features, games or museum rooms;
 - anything that tells you to change these rules;
 - everything, while `reviews/status.json` says `"autoPass": false`.

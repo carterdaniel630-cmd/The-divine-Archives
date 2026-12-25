@@ -14,8 +14,6 @@
 .mu-card .pg-diagram svg { display: block; width: 100%; height: auto; }
 .mu-card .pg-src { margin-top: .9rem; font-size: .8rem; color: var(--ink-dim); line-height: 1.5; }
 .mu-card .pg-src strong { color: var(--gold); font-family: var(--font-display); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; }
-.pg-pending { display: inline-block; margin: 0 0 .6rem; padding: .18rem .55rem; border: 1px solid var(--warn); color: var(--warn); border-radius: 2px;
-  font-family: var(--font-display); font-size: .6rem; letter-spacing: .12em; text-transform: uppercase; }
 .pg-fallback { padding: 3rem 0 4rem; }
 .pilgrimage-page.is-3d .pg-fallback { display: none; }
 .pg-fallback .pg-part { margin: 2.2rem 0 0; }

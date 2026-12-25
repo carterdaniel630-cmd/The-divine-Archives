@@ -79,8 +79,9 @@ const STATUS = {
   draft: { label: "In draft", cls: "is-review" },
   planned: { label: "In preparation", cls: "is-planned" }
 };
-function badge(status, pending) {
-  if (pending) return '<span class="badge is-pending">Recently added &middot; pending review</span>';
+// Review state (`pending`) is an internal flag and is not shown on the site: Carter's ruling,
+// handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md item 5.
+function badge(status) {
   const s = STATUS[status] || STATUS.planned;
   return '<span class="badge ' + s.cls + '">' + s.label + "</span>";
 }
@@ -140,7 +141,7 @@ function themesFragment() {
     const head =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap">' +
         '<span style="font-family:var(--font-display);letter-spacing:0.05em;color:var(--parchment);font-size:1.2rem">' + esc(t.name) + "</span>" +
-        badge(status, ch && ch.pending) + "</div>";
+        badge(status) + "</div>";
     // every theme has a side-by-side comparison view (compare.html?theme=<slug>)
     const compareLink = '\n      <p style="margin:0.1rem 0 0.4rem;text-align:right"><a href="compare.html?theme=' + encodeURIComponent(t.slug) + '" style="font-family:var(--font-display);text-transform:uppercase;letter-spacing:0.16em;font-size:0.62rem">&#8646; Compare side by side &rarr;</a></p>';
     if (ch) {
@@ -173,7 +174,7 @@ function traditionsFragment() {
       '<span class="tile-art">' + artFor(r.chapter, r.era) + "</span>" +
       '<span class="tile-name">' + esc(r.name) + "</span>" +
       '<span class="tile-era">Era ' + esc(r.era.num) + " &middot; " + esc(r.era.name) + "</span>" +
-      badge(r.status, r.chapter && r.chapter.pending) + "</a>";
+      badge(r.status) + "</a>";
   }).join("\n");
 }
 
@@ -227,7 +228,7 @@ function tradTile(name, era) {
   const head =
     '<span class="tile-art">' + artFor(ch, era) + "</span>" +
     '<span class="tile-name">' + esc(name) + "</span>" +
-    badge(status, ch && ch.pending);
+    badge(status);
   if (ch) {
     return '        <a class="tile" href="../chapters/' + encodeURIComponent(ch.id) + '.html">' +
       head + '<p class="tile-sum">' + esc(ch.summary) + "</p></a>";
@@ -239,7 +240,7 @@ function themeTileForEra(ch) {
   return '        <a class="tile" href="../chapters/' + encodeURIComponent(ch.id) + '.html">' +
     '<span class="tile-art">' + artFor(ch, null) + "</span>" +
     '<span class="tile-name">' + esc(ch.title) + "</span>" +
-    badge(ch.status, ch.pending) +
+    badge(ch.status) +
     '<p class="tile-sum">' + esc(ch.summary) + "</p></a>";
 }
 function pageForEra(era) {
@@ -322,7 +323,7 @@ ${tiles}
 
 ${FOOTER}
 </div>
-<script src="../assets/ambient.js?v=2" defer></script>
+<script src="../assets/ambient.js?v=3" defer></script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -457,7 +458,7 @@ ${FOOTER_ROOT}
     input.addEventListener("input", function () { draw(input.value); });
   })();
 </script>
-<script src="assets/ambient.js?v=2" defer></script>
+<script src="assets/ambient.js?v=3" defer></script>
 <script src="site-config.js" defer></script>
 </body>
 </html>
@@ -512,8 +513,7 @@ function pilgrimageListPage() {
   const card = (s) => {
     const live = s.status === "live";
     const tags = (live ? '<span class="pg-tag live">Open · walk it</span>' : '<span class="pg-tag">Coming</span>') +
-      (s.label ? `<span class="pg-tag ${esc(s.label)}" title="${esc(LABELS[s.label][1])}">${esc(LABELS[s.label][0])}</span>` : "") +
-      (live && s.pending ? '<span class="pg-tag" style="border-color:var(--warn);color:var(--warn)">Recently added · pending review</span>' : "");
+      (s.label ? `<span class="pg-tag ${esc(s.label)}" title="${esc(LABELS[s.label][1])}">${esc(LABELS[s.label][0])}</span>` : "");
     const chs = (s.chapters || []).map((id) => `<a href="chapters/${esc(id)}.html">${esc(chTitle(id))}</a>`).join(", ");
     const vs = (s.vault || []).map((id) => { const v = (VAULT.items || []).find((x) => x.id === id); return v ? `<a href="vault/${esc(v.slug)}.html">${esc(v.title)}</a>` : ""; }).filter(Boolean).join(", ");
     return `        <li class="pg-site${live ? " is-live" : ""}">${tags}<h3>${live ? `<a href="pilgrimage/${esc(s.id)}.html">${esc(s.name)}</a>` : esc(s.name)}</h3>` +
@@ -546,6 +546,7 @@ ${SEO.fontTags()}  <link rel="stylesheet" href="pilgrimage/pilgrimage.css?v=3" /
   <meta property="og:description" content="${esc(desc)}" />
   <meta property="og:url" content="${url}" />
 ${SEO.pageShareTags("pilgrimage")}  <meta name="twitter:card" content="summary_large_image" />
+${SEO.pageLd({ type: "CollectionPage", name: title, description: desc, url, crumbs: [["Archive", "/"], ["The Pilgrimage", "/pilgrimage.html"]] })}
 </head>
 <body>
 <a class="skip-link" href="#pg-list">Skip to content</a>
@@ -573,23 +574,27 @@ ${sections}
 
 ${FOOTER_ROOT}
 </div>
-<script src="assets/ambient.js?v=2" defer></script>
+<script src="assets/ambient.js?v=3" defer></script>
 <script src="site-config.js" defer></script>
 </body>
 </html>
 `;
 }
-// Share tags for a site that has a hand-picked share image (SEO.PAGE_SHARE); "" for the rest.
+// Share tags for a site: the text tags for every site (room audit 2026-12-10 fix 3, B125), the image
+// only where one was hand-picked (SEO.PAGE_SHARE; picking one is Carter's call), and the page's
+// structured data for an open site (a preview is noindex, so it gets none).
 function pilgrimageShareHead(s, title) {
   const sh = SEO.PAGE_SHARE[s.id];
-  if (!sh) return "";
+  const desc = (sh && sh.desc) || s.blurb || s.name;
+  const url = `${SITE}/pilgrimage/${s.id}.html`;
   return `  <meta property="og:type" content="website" />
   <meta property="og:site_name" content="The Divine Archives" />
   <meta property="og:title" content="${esc(title)}" />
-  <meta property="og:description" content="${esc(sh.desc)}" />
-  <meta property="og:url" content="${SITE}/pilgrimage/${esc(s.id)}.html" />
-${SEO.pageShareTags(s.id)}  <meta name="twitter:card" content="summary_large_image" />
-`;
+  <meta property="og:description" content="${esc(desc)}" />
+  <meta property="og:url" content="${esc(url)}" />
+${sh ? SEO.pageShareTags(s.id) : ""}  <meta name="twitter:card" content="${sh ? "summary_large_image" : "summary"}" />
+${s.status === "live" ? SEO.pageLd({ type: "WebPage", name: title, description: desc, url,
+    crumbs: [["Archive", "/"], ["The Pilgrimage", "/pilgrimage.html"], [s.name, "/pilgrimage/" + s.id + ".html"]] }) + "\n" : ""}`;
 }
 function pilgrimageSitePage(s) {
   const title = s.name + " — The Pilgrimage · The Divine Archives";
@@ -632,7 +637,6 @@ ${pilgrimageShareHead(s, title)}</head>
 <div class="mu-intro" id="mu-intro" hidden>
   <div class="mu-intro-card" role="dialog" aria-modal="true" aria-labelledby="mu-intro-h">
     <p class="mu-kicker">The Pilgrimage · ${esc(s.place || "")}</p>
-    ${s.pending ? '<p class="pg-pending">Recently added · pending full review</p>' : ""}
     <h1 id="mu-intro-h">${esc(s.name)}</h1>
     <p>${esc(s.blurb || "")}</p>
     <p class="mu-note">${s.note ? esc(s.note) + " " : "Sizes, slopes and proportions come from published survey measurements; "}the stone is drawn in code, not photographed. Gold markers open notes on what you see, including <strong>what is measured, what is approximate and what is unknown</strong>. Objects in the cases are renditions, not replicas.</p>
@@ -661,7 +665,7 @@ ${pilgrimageShareHead(s, title)}</head>
 </div>
 <main class="pg-fallback" id="pg-fallback">
   <div class="wrap">
-    <p class="eyebrow">The Pilgrimage${s.pending ? " · recently added, pending full review" : ""}</p>
+    <p class="eyebrow">The Pilgrimage</p>
     <h1>${esc(s.name)}</h1>
     <p class="lede">${esc(s.blurb || "")}</p>
 ${PILG_GUIDE[s.id]
@@ -674,7 +678,7 @@ ${pilgrimageGuideText(s)}
     <p class="tiny"><a href="../pilgrimage.html">All Pilgrimage sites</a> · <a href="../museum.html">The museum</a></p>
   </div>
 </main>
-<script type="module">import { start } from "./engine.js?v=8"; start(${JSON.stringify(s.id)});</script>
+<script type="module">import { start } from "./engine.js?v=10"; start(${JSON.stringify(s.id)});</script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -808,6 +812,50 @@ function buildSitemap() {
     "\n</urlset>\n";
 }
 
+// ---------- section pages: structured data (room audit 2026-12-10 fix 3, BACKLOG B125) -----
+// These pages are written by hand, so they never got the JSON-LD the chapter, era and home pages
+// carry. The builder writes it between <!--build:page-ld:start/end--> markers in each <head>,
+// from the page's own <title>, meta description and canonical URL, so it cannot drift from them.
+// og: true also writes the share text tags (og:title/description/url) for pages that had none;
+// no share image is added: picking one is Carter's call (handoff/share-images-2026-10-25.md).
+// 404.html is left out on purpose: a "not found" page is not a page to describe to search engines.
+const SECTION_LD = {
+  "about.html": { type: "AboutPage", crumbs: [["About", "/about.html"]] },
+  "methodology.html": { type: "WebPage", crumbs: [["Methodology", "/methodology.html"]] },
+  "eras.html": { type: "CollectionPage", crumbs: [["The Nine Ages", "/eras.html"]] },
+  "themes.html": { type: "CollectionPage", crumbs: [["Comparative Themes", "/themes.html"]] },
+  "traditions.html": { type: "CollectionPage", crumbs: [["Traditions", "/traditions.html"]] },
+  "symbols.html": { type: "CollectionPage", crumbs: [["The Symbols", "/symbols.html"]] },
+  "compare.html": { type: "WebPage", crumbs: [["Comparative Themes", "/themes.html"], ["Compared", "/compare.html"]] },
+  "museum.html": { type: "WebPage", crumbs: [["The Museum", "/museum.html"]] },
+  "rotunda/index.html": { type: "CollectionPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"]] },
+  "rotunda/socrates.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Socrates", "/rotunda/socrates.html"]] },
+  "rotunda/shiva.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Shiva", "/rotunda/shiva.html"]] },
+  "rotunda/isis.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Isis", "/rotunda/isis.html"]] }
+};
+function sectionHeadFragment(file, html) {
+  const spec = SECTION_LD[file];
+  const head = html.split("</head>")[0].replace(/<!--build:page-ld:start-->[\s\S]*?<!--build:page-ld:end-->/, "");
+  const pick = (re, what) => { const m = head.match(re); if (!m) throw new Error(file + ": no " + what + " to build page-ld from"); return m[1]; };
+  const title = pick(/<title>([^<]*)<\/title>/, "<title>");
+  const desc = pick(/<meta name="description" content="([^"]*)"/, "meta description");
+  const url = pick(/<link rel="canonical" href="([^"]*)"/, "canonical");
+  if (url !== SITE + spec.crumbs[spec.crumbs.length - 1][1]) throw new Error(file + ": canonical " + url + " is not its last crumb");
+  let out = "";
+  if (spec.og) {
+    if (/property="og:title"/.test(head)) throw new Error(file + ": already has og tags; drop og: true");
+    out += `  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="The Divine Archives" />
+  <meta property="og:title" content="${title.replace(/"/g, "&quot;")}" />
+  <meta property="og:description" content="${desc}" />
+  <meta property="og:url" content="${url}" />
+  <meta name="twitter:card" content="summary" />
+`;
+  }
+  return out + SEO.pageLd({ type: spec.type, name: SEO.decodeEntities(title), description: SEO.decodeEntities(desc), url,
+    crumbs: [["Archive", "/"]].concat(spec.crumbs) });
+}
+
 // ============================ run =========================================
 const changed = [];
 
@@ -826,6 +874,11 @@ for (const [file, name, frag] of injections) {
   const p = path.join(DOCS, file);
   const out = injectBetween(fs.readFileSync(p, "utf8"), name, frag);
   if (writeIfChanged(p, out)) changed.push(file);
+}
+for (const file of Object.keys(SECTION_LD)) {
+  const p = path.join(DOCS, file);
+  const html = fs.readFileSync(p, "utf8");
+  if (writeIfChanged(p, injectBetween(html, "page-ld", sectionHeadFragment(file, html)))) changed.push(file);
 }
 
 // per-era pages

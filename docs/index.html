@@ -259,7 +259,18 @@
     .simple-toggle { position: fixed; left: 14px; bottom: 14px; z-index: 61; background: #241a08; color: var(--fd-gold-hi);
       border: 1px solid var(--fd-gold-dim); border-radius: 999px; padding: 10px 18px; min-height: 44px; font-family: var(--fd-serif);
       font-size: 14.5px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
-    @media (max-width: 640px) { .simple-toggle { left: .6rem; bottom: .6rem; } }
+    /* phones: the pill sits in the empty band above the title instead of over the doors, and tucks away
+       while the reader scrolls down, like the sound button (room audit 2026-12-10: it covered the first door) */
+    @media (max-width: 640px) {
+      .simple-toggle { left: .6rem; top: .6rem; bottom: auto; padding: 8px 14px; font-size: 13.5px;
+        transition: transform .3s ease, opacity .3s ease; }
+      .simple-toggle.is-tucked { transform: translateY(-160%); opacity: 0; pointer-events: none; }
+      /* the not-yet-revealed sections are tilted toward the reader, which widens them past the screen edge
+         by a few pixels and let the page scroll sideways; clip that sideways spill (phones only, where the
+         wrap's edge is the screen's edge, so no shadow is cut on wide screens) */
+      .fd-wrap { overflow-x: clip; }
+    }
+    @media (max-width: 640px) and (prefers-reduced-motion: reduce) { .simple-toggle { transition: none; } }
     body.simple *, body.simple *::before, body.simple *::after { animation: none !important; transition: none !important; }
     body.simple #fd-dust, body.simple .fd-grain, body.simple #fd-thread, body.simple .fd-vignette { display: none; }
     body.simple .fd-ground { background: #1a1209; }
@@ -422,7 +433,7 @@
       </div>
       <div class="cbody" aria-live="polite">
         <p id="fd-ctext">Sixty lines of Old Babylonian cuneiform in which the god Enki tells Atrahasis how to build the boat: round, like a giant coracle. In Irving Finkel&rsquo;s reading, the animals go in two by two.</p>
-        <p class="honest" id="fd-chonest">A drawn sketch, not a photograph &mdash; the tablet&rsquo;s own photographs are in its Vault entry, which is recently added and pending full review.</p>
+        <p class="honest" id="fd-chonest">A drawn sketch, not a photograph &mdash; the tablet&rsquo;s own photographs are in its Vault entry.</p>
         <a class="read" id="fd-cread" href="vault/ark-tablet.html">Read the Vault entry &rarr;</a>
       </div>
       <div class="cnav">
@@ -436,7 +447,7 @@
     <div class="fd-head rv" id="games">
       <div class="rule" aria-hidden="true"></div>
       <h2>The Arcade of the Ages</h2>
-      <p>Ways into the same history you can play. Every fact, fighter, and clue is drawn from a real chapter, some of them still marked &ldquo;pending review&rdquo; &mdash; play on a laptop or on your phone, and follow any thread back to its source.</p>
+      <p>Ways into the same history you can play. Every fact, fighter, and clue is drawn from a real chapter &mdash; play on a laptop or on your phone, and follow any thread back to its source.</p>
     </div>
     <section aria-label="Games">
       <div class="games-grid">
@@ -507,7 +518,7 @@
           <span class="game-card-play">Open the journal &rarr;</span>
         </a>
       </div>
-      <p class="games-more">These eleven games &mdash; from the fighter and the journal expedition to chess and the Excavation &mdash; also wait inside the <a href="symbols.html">Symbols</a>, every fact in them sourced to a chapter (including chapters still pending review).</p>
+      <p class="games-more">These eleven games &mdash; from the fighter and the journal expedition to chess and the Excavation &mdash; also wait inside the <a href="symbols.html">Symbols</a>, every fact in them sourced to a chapter.</p>
     </section>
 
     <!-- THE NINE AGES -->
@@ -697,10 +708,10 @@
     /* from the Vault: three objects, one at a time */
     var copies = [
       { t: "Sixty lines of Old Babylonian cuneiform in which the god Enki tells Atrahasis how to build the boat: round, like a giant coracle. In Irving Finkel’s reading, the animals go in two by two.",
-        h: "A drawn sketch, not a photograph — the tablet’s own photographs are in its Vault entry, which is recently added and pending full review.",
+        h: "A drawn sketch, not a photograph — the tablet’s own photographs are in its Vault entry.",
         href: "vault/ark-tablet.html" },
       { t: "The eleventh tablet of the Epic of Gilgamesh, in which Utnapishtim tells how a god warned him of the flood. This copy was made in the 7th century BCE for Ashurbanipal’s library; in 1872 George Smith read it and recognised a story he knew from Genesis.",
-        h: "A drawn sketch, not a photograph — the tablet’s own photographs are in its Vault entry, which is recently added and pending full review.",
+        h: "A drawn sketch, not a photograph — the tablet’s own photographs are in its Vault entry.",
         href: "vault/flood-tablet.html" },
       { t: "A figure 31 cm tall, carved from mammoth ivory, with a cave lion’s head on an upright body. Found smashed in a German cave a week before the Second World War, it was pieced back together over seventy years.",
         h: "A drawn sketch, not a photograph — the figure’s true, fragmentary surface is documented in its Vault entry.",
@@ -809,10 +820,19 @@
       if (save) { try { window.localStorage.setItem("fd-simple", on ? "1" : "0"); } catch (e) {} }
     }
     toggle.addEventListener("click", function () { setSimple(!body.classList.contains("simple"), true); });
+    /* phones: tuck the pill while scrolling down, bring it back on scrolling up or near the top (CSS limits it to narrow screens) */
+    var lastPY = window.pageYOffset || 0;
+    window.addEventListener("scroll", function () {
+      var y = window.pageYOffset || 0;
+      if (y > lastPY + 4 && y > 120) toggle.classList.add("is-tucked");
+      else if (y < lastPY - 4 || y <= 120) toggle.classList.remove("is-tucked");
+      lastPY = y;
+    }, { passive: true });
+    toggle.addEventListener("focus", function () { toggle.classList.remove("is-tucked"); });
     setSimple(simple, false);
   })();
 </script>
-<script src="assets/ambient.js?v=2" defer></script>
+<script src="assets/ambient.js?v=3" defer></script>
 <script src="site-config.js" defer></script>
 
 </body>

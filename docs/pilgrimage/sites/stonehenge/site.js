@@ -156,4 +156,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
 // the outdoor sky of Salisbury Plain (the engine's default is a desert one)
 const sky = { bg: "#bcc9d3", fog: "#c9d2d6", hemi: "#e4ebf2", ground: "#6f7f4c", sunPos: [60, 55, -70], sun: 1.45 };
 
-export default { title: "Stonehenge", version: 1, stones: ["sarsen", "turf", "core", "wood"], sky, sections, regions, route, info, about, D, V0 };
+export default { title: "Stonehenge", version: 2, stones: ["sarsen", "turf", "core", "wood"], sky, sections, regions, route, info, about, D, V0 };

@@ -21,11 +21,11 @@
    ========================================================================== */
 import * as THREE from "three";
 import { createSky } from "./sky.js?v=2";
-import { createInspector } from "./inspect.js?v=11";
+import { createInspector } from "./inspect.js?v=12";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
-import { createWorld } from "./world.js?v=14";
-import { makeFauna } from "./fauna.js?v=17";
+import { createWorld } from "./world.js?v=17";
+import { makeFauna } from "./fauna.js?v=21";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -569,8 +569,8 @@ function build() {
   lampPoints = glows(bulbList, 1.1, "#ffd9a0");
   if (flameList.length) scene.add(S.style.flames());   // each flame draws its own halo
   const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 8, 6), MAT.flame, bulbList.length);
-  const mtx = new THREE.Matrix4();
-  bulbList.forEach((l, i) => { mtx.makeTranslation(l.p.x, l.p.y, l.p.z); bulbs.setMatrixAt(i, mtx); });
+  S.bulbs = { mesh: bulbs, glow: lampPoints, list: bulbList, key: null, shown: bulbList.length };
+  bulbShow(null);
   scene.add(bulbs);
   buildStatic();
   // the planetarium
@@ -1058,6 +1058,32 @@ function manageZones() {
   }
   // in the headset the planetarium follows the Rotunda's shell in the same check, so it never appears a check late
   if (S.sky && S.cull) S.sky.root.visible = !!(ZONES.rotunda && ZONES.rotunda.group.visible);
+  bulbTick();
+}
+// The lamp bulbs and their glows are one instanced mesh and one Points object for the whole museum (two draw calls). In the
+// headset only, they keep just the bulbs whose cell the doors let the visitor see (S.cull, portals.js), so a wing behind the
+// walls costs no bulb triangles, and the two draw calls stay two. A bulb in no cell (a Rotunda bay) is always kept. On the
+// flat screen S.cull is null and every bulb is shown, exactly as before. VR-STATUS Next 9 ("109", the lamp bulbs).
+function bulbTick() {
+  const B = S.bulbs; if (!B) return;
+  if (S.cull && S.portals) for (const l of B.list) if (l.cell === undefined) { const c = S.portals.cellAt(l.p.x, l.p.z); l.cell = c ? c.id : null; }
+  const keep = S.cull && !B.forceAll ? B.list.filter((l) => !l.cell || cellSeen(l.cell)) : null;
+  const key = keep ? keep.map((l) => l.k).join(",") : "all";
+  if (key !== B.key) bulbShow(keep);
+}
+function bulbShow(keep) {
+  const B = S.bulbs, list = keep || B.list, mtx = new THREE.Matrix4(), pos = B.glow.geometry.attributes.position;
+  list.forEach((l, i) => { mtx.makeTranslation(l.p.x, l.p.y, l.p.z); B.mesh.setMatrixAt(i, mtx); pos.setXYZ(i, l.p.x, l.p.y, l.p.z); });
+  B.mesh.count = list.length; B.mesh.instanceMatrix.needsUpdate = true; B.mesh.visible = list.length > 0;
+  pos.needsUpdate = true; B.glow.geometry.setDrawRange(0, list.length); B.glow.visible = list.length > 0;
+  // bounds from the kept bulbs only (the glow buffer's unused tail still holds old points): widened by the bulb's radius,
+  // and for the glows by half the sprite's size, so neither is culled while any part of it is in view
+  if (list.length) {
+    const sph = new THREE.Sphere().setFromPoints(list.map((l) => l.p));
+    B.mesh.boundingSphere = new THREE.Sphere(sph.center.clone(), sph.radius + 0.09);
+    B.glow.geometry.boundingSphere = new THREE.Sphere(sph.center.clone(), sph.radius + 0.55);
+  }
+  B.key = keep ? keep.map((l) => l.k).join(",") : "all"; B.shown = list.length; S.dirty = true;
 }
 
 // ---------------------------------------------------------------- lights: pooled onto the nearest lamps
@@ -2036,6 +2062,8 @@ async function start() {
 // test hook for automated checks (read-only state + teleport)
 window.__MU = {
   // the headset's portal culling (portals.js): the plan's cells and doors, the walls, and the set seen now (null: none culled)
+  bulbs: () => S.bulbs ? { total: S.bulbs.list.length, shown: S.bulbs.shown, count: S.bulbs.mesh.count, glow: S.bulbs.glow.geometry.drawRange.count, visible: S.bulbs.mesh.visible, all: S.bulbs.key === "all", kept: S.bulbs.list.filter((l) => S.bulbs.key === "all" || S.bulbs.key.split(",").includes(String(l.k))).map((l) => ({ k: l.k, x: l.p.x, z: l.p.z, cell: l.cell === undefined ? null : l.cell })), cells: S.bulbs.list.map((l) => ({ k: l.k, x: l.p.x, z: l.p.z })) } : null,
+  bulbsAll: (on) => { if (S.bulbs) { S.bulbs.forceAll = !!on; bulbTick(); } },   // negative control for the checks: every bulb drawn while on
   portals: () => S.portals ? { cells: S.portals.list(), walls: WALLS.map((w) => w.slice()), cull: S.cull ? [...S.cull].sort() : null } : null,
   // where each drawn thing of each zone stands in plan (zone shell; wing exhibits by room): up to `n` triangle centres
   // (points, for a Points object) per object, world x/z, for the check's containment test
@@ -2088,7 +2116,8 @@ window.__MU = {
     const fauna = []; if (A.fauna) A.fauna.group.children.forEach((o) => { if (o.isInstancedMesh) { const m = new THREE.Matrix4(), v = new THREE.Vector3(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); v.setFromMatrixPosition(m); fauna.push([+v.x.toFixed(2), +v.y.toFixed(3), +v.z.toFixed(2), +A.groundH(v.x, v.z).toFixed(3)]); } } else fauna.push([+o.position.x.toFixed(2), +o.position.y.toFixed(3), +o.position.z.toFixed(2), +A.groundH(o.position.x, o.position.z).toFixed(3)]); });
     return { feet: !!A.feet, glass, lo: +lo.toFixed(3), hi: +hi.toFixed(3), samples: n, waterY: A.waterY, wet: +(wn / n).toFixed(3), plants, fauna, hole: [h.x0, h.x1, h.z0, h.z1] }; },
   // Culling bounds of one area's plant and stone scatters (world.js scatterBounds; VR-STATUS Next 9): for every instance and
-  // vertex, the furthest the vertex shader can carry it (sway at the strongest gust, plus the lean where plants part), times
+  // vertex, the furthest the vertex shader can carry it (sway at the strongest gust, plus the lean where plants part and the
+  // drop that comes with the lean, drop * lean^2), times
   // that instance's own largest scale, must stay inside the mesh's bounding sphere. `over` is the worst overshoot in metres
   // (<= 0 holds); `culledOff` counts scatters still drawn without culling.
   scatterBounds: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const out = [];
@@ -2096,11 +2125,41 @@ window.__MU = {
       const m = new THREE.Matrix4(), v = new THREE.Vector3(); let over = -Infinity;
       for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); const ms = m.getMaxScaleOnAxis();
         for (let k = 0; k < P.count; k++) { const y = P.getY(k), hy = Math.max(y, 0);
-          const d = 1.5 * (1 + sc.gust) * sc.amp * y * y * Math.hypot(2, 0.5) + (sc.lean ? Math.min(hy * hy * 1.6, sc.lean) : 0);
+          const b = sc.lean ? Math.min(hy * hy * 1.6, sc.lean) : 0, d = 1.5 * (1 + sc.gust) * sc.amp * y * y * Math.hypot(2, 0.5) + b + (sc.drop || 0) * b * b;
           v.fromBufferAttribute(P, k).applyMatrix4(m); over = Math.max(over, v.distanceTo(bs.center) + ms * d - bs.radius); } }
       out.push({ kind: sc.kind, n: o.count, r: +bs.radius.toFixed(2), over: +over.toFixed(4), culled: o.frustumCulled }); });
     let culledOff = 0; A.pit.children.forEach((o) => { if (o.isInstancedMesh && !o.frustumCulled) culledOff++; });
     return { scatters: out, culledOff }; },
+  // Culling bounds of one area's swarms (fauna.js swarmBounds; VR-STATUS Next 7): the world is stepped for `secs` at
+  // 1/60 s (as fish() does) and after every step, for every swarm, instance and vertex, the furthest its vertex shader can
+  // carry the vertex (re-derived here from the shader's own formula, not read from the swarm), times that instance's
+  // largest scale, must stay inside the bounding sphere three.js culls it on, in world space. `over` is the worst
+  // overshoot in metres (<= 0 holds); `culledOff` counts swarms still drawn without culling after their first move.
+  swarmBounds: (id, secs) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
+    const sw = A.fauna.group.children.filter((o) => o.userData.swarm), m = new THREE.Matrix4(), w = new THREE.Matrix4(), v = new THREE.Vector3(), c = new THREE.Vector3();
+    const reachOf = (o, k) => { const s = o.userData.swarm, P = o.geometry.attributes.position, W = o.geometry.attributes.aWing;
+      if (s.kind === "fireflies") return Math.hypot(0.25, 0.25, 0.08) + 0.1;
+      if (s.kind === "fish") { const t = Math.max(0, Math.min(1, (P.getZ(k) - 0.35) / (-0.55 - 0.35))); return 0.07 * t * t * (3 - 2 * t); }
+      if (!W || W.getX(k) <= 0) return 0; const r0 = Math.abs(P.getX(k)), fa = s.amp;   // |fa| <= uAmp: the worst displacement over every phase
+      let d = 0; for (let j = 0; j <= 32; j++) { const a = fa * (j / 16 - 1); d = Math.max(d, s.kind === "flyer" ? Math.hypot(r0 * (Math.cos(a * 0.8) - 1), 0.9 * r0 * Math.sin(a)) : Math.hypot(r0 * (Math.cos(a) - 1), r0 * Math.sin(a))); }
+      return d; };
+    const out = sw.map((o) => ({ kind: o.userData.swarm.kind, n: o.isInstancedMesh ? o.count : o.geometry.attributes.position.count, over: -Infinity, r: 0, culled: o.frustumCulled }));
+    const look = () => sw.forEach((o, si) => { const r = out[si], P = o.geometry.attributes.position; o.updateMatrixWorld(true);
+      const bs = (o.isInstancedMesh ? o.boundingSphere : o.geometry.boundingSphere); if (!bs) { r.over = Infinity; return; }
+      c.copy(bs.center).applyMatrix4(o.matrixWorld); const R = bs.radius * o.matrixWorld.getMaxScaleOnAxis(); r.r = Math.max(r.r, R); r.culled = r.culled && o.frustumCulled;
+      for (let i = 0; i < (o.isInstancedMesh ? o.count : 1); i++) { if (o.isInstancedMesh) { o.getMatrixAt(i, m); w.multiplyMatrices(o.matrixWorld, m); } else w.copy(o.matrixWorld); const ms = w.getMaxScaleOnAxis();
+        for (let k = 0; k < P.count; k++) { v.fromBufferAttribute(P, k).applyMatrix4(w); r.over = Math.max(r.over, v.distanceTo(c) + ms * reachOf(o, k) - R); } } });
+    const dt = 1 / 60, n = Math.max(1, Math.round((secs || 0) / dt));
+    for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
+    S.world.events.length = 0;
+    return { swarms: out.map((r) => ({ kind: r.kind, n: r.n, r: +r.r.toFixed(2), over: +r.over.toFixed(4), culled: r.culled })), culledOff: out.filter((r) => !r.culled).length }; },
+  // checks only (xr-entry-check.js section 9, the ray and plaque's cost): show or hide every area's creatures. Since the
+  // swarms are culled on their own bounds (fauna.js swarmBounds), a school swimming into view adds draw calls between two
+  // samples; hiding them for the sample measures what the ray and the plaque cost, not where the fish are.
+  faunaShown: (v) => { let n = 0; if (S.world) S.world.areas.forEach((A) => { if (A.fauna) { A.fauna.group.visible = !!v; n++; } }); S.dirty = true; return n; },
+  // checks only (swarm-cull-check.js NEG=1, the negative control): drop one area's swarm reach to 0 (bare spheres)
+  swarmReachZero: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return 0; let n = 0;
+    A.fauna.group.children.forEach((o) => { if (!o.userData.swarm) return; o.userData.swarm.reach = 0; n++; if (o.isPoints) o.geometry.computeBoundingSphere(); else if (o.boundingSphere) o.computeBoundingSphere(); }); return n; },
   // React to you (world.js feel, fauna.js SHY): where the area thinks the visitor is, the plants' lean (x, z,
   // strength), the visitor's two ripple slots, a point over its water, and its creatures (fish or not, y)
   react: (id) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.pit) return null; const h = A.hole; let wet = null;

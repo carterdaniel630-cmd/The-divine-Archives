@@ -8,7 +8,8 @@
 //  3. containment: every drawn thing of a zone (its shell: floors, walls, fittings; its exhibits, room by room) must
 //     stand in that zone's own cells (a room's exhibits in that room, or the strip of corridor under its door sign),
 //     since culling shows or hides it with them. The two seams this allows are named below, with why each is safe;
-//  4. in the stand-in headset: the set is on and changes as the visitor moves (Rotunda, ch02, ch03, the Wing II corridor).
+//  4. in the stand-in headset: the set is on and changes as the visitor moves (Rotunda, ch02, ch03, the Wing II corridor);
+//     the lamp bulbs drawn are exactly those in cells seen (or in no cell), with a negative control, and all again on leaving.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const { fakeXR } = require("./xr-standin");
@@ -152,17 +153,34 @@ function sweep(G, cells, walls) {
     await xp.evaluate(() => { window.__fx.head = { x: 0, z: 0, yaw: 0 }; document.exitPointerLock && document.exitPointerLock(); });
     await xp.click("#mu-vr-btn", { force: true, timeout: 120000 });
     await xp.waitForFunction(() => window.__MU.xr().presenting, null, { timeout: 20000 }); await frames(6);
-    const r = await xp.evaluate(() => ({ s: window.__MU.state(), cull: window.__MU.portals().cull, sky: window.__MU.sky() }));
+    const r = await xp.evaluate(() => ({ s: window.__MU.state(), cull: window.__MU.portals().cull, sky: window.__MU.sky(), bulbs: window.__MU.bulbs() }));
+    // negative control: every bulb drawn again; the frame's triangles must go up by what the hidden bulbs cost
+    await xp.evaluate(() => window.__MU.bulbsAll(true)); await frames(3);
+    r.allBulbs = await xp.evaluate(() => ({ s: window.__MU.state(), bulbs: window.__MU.bulbs() }));
+    await xp.evaluate(() => window.__MU.bulbsAll(false)); await frames(3);
+    r.again = await xp.evaluate(() => window.__MU.bulbs());
     await xp.evaluate(() => window.__MU.xrExit()); await xp.waitForFunction(() => !window.__MU.xr().presenting, null, { timeout: 15000 }); await xp.waitForTimeout(600);
     r.after = await xp.evaluate(() => window.__MU.portals().cull);
+    r.bulbsAfter = await xp.evaluate(() => window.__MU.bulbs());
     return r;
   };
-  const rot = await at("@rotunda"), c2 = await at("ch02"), c3 = await at("ch03"), cor = await at("@02-bronze-age");
+  const rot = await at("@rotunda"), c2 = await at("ch02"), c3 = await at("ch03"), cor = await at("@02-bronze-age"), hall = await at("@hall");
   check(Array.isArray(rot.cull) && rot.cull.includes("rotunda") && rot.sky && rot.sky.visible, `Rotunda: culling on; the planetarium shown (${rot.cull && rot.cull.length} cells seen)`);
   check(Array.isArray(c2.cull) && c2.cull.includes("ch02") && !c2.cull.includes("rotunda") && c2.sky && !c2.sky.visible, `ch02 doorway: the Rotunda and its planetarium culled (${c2.cull && c2.cull.length} cells seen: ${c2.cull && c2.cull.join(" ")})`);
   check(Array.isArray(c3.cull) && c3.cull.includes("ch03") && !c3.cull.includes("rotunda") && c3.sky && !c3.sky.visible, `ch03 doorway: the Rotunda and its planetarium culled (${c3.cull && c3.cull.length} cells seen: ${c3.cull && c3.cull.join(" ")})`);
   check(Array.isArray(cor.cull) && cor.cull.includes("cor:02-bronze-age"), `Wing II corridor: culling on (${cor.cull && cor.cull.length} cells seen; planetarium ${cor.sky && cor.sky.visible ? "shown" : "culled"})`);
   check([rot, c2, c3, cor].every((r) => r.after === null), "leaving the headset: nothing culled again, each time");
+  // the lamp bulbs (app.js bulbTick): in the headset only the bulbs in cells the doors show are drawn, in the same two draw
+  // calls; a bulb in no cell is kept; on leaving, every bulb is back
+  const cellOf = (x, z) => { const c = cellAt(x, z); return c ? c.id : null; };
+  for (const [name, r] of [["Rotunda", rot], ["ch02 doorway", c2], ["ch03 doorway", c3], ["Wing II corridor", cor], ["Entrance hall", hall]]) {
+    const b = r.bulbs, seen = new Set(r.cull || []), keptK = new Set(b.kept.map((l) => l.k));
+    const wrong = b.cells.filter((l) => { const c = cellOf(l.x, l.z), want = !c || seen.has(c); return want !== keptK.has(l.k); });
+    check(!b.all && b.count === b.shown && b.glow === b.shown && wrong.length === 0, `${name}: ${b.shown} of ${b.total} bulbs drawn, exactly those in cells seen or in no cell (glows ${b.glow})` + (wrong.length ? "; wrong: " + JSON.stringify(wrong.slice(0, 5)) : ""));
+    const dT = r.allBulbs.s.tris - r.s.tris, dC = r.allBulbs.s.calls - r.s.calls, hidden = b.total - b.shown;
+    check(r.allBulbs.bulbs.shown === b.total && (hidden === 0 ? dT >= 0 : dT > 0) && dC <= 0, `${name} negative control (every bulb drawn): +${dT} triangles for ${hidden} hidden bulbs, draw calls ${dC >= 0 ? "+" : ""}${dC}`);
+    check(r.again.shown === b.shown && r.bulbsAfter.all && r.bulbsAfter.shown === b.total, `${name}: control off, the same ${r.again.shown} again; out of the headset, all ${r.bulbsAfter.shown} drawn`);
+  }
   await xctx.close();
 
   check(errors.length === 0, `script errors: ${errors.length}` + (errors.length ? " " + errors.slice(0, 3).join(" | ") : ""));
