@@ -1,9 +1,11 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~03:55 UTC. Scheduled VR run 03:11: built **#244** (lamp bulbs culled in the headset, Next 9); D-B photos
-tried first and blocked (Commons pages unreachable from this session). Merged nothing. Reply `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
+**As of:** 2026-12-25 ~04:40 UTC. Scheduled VR run 03:36: a review batch of one, **#244** reviewed independently (would pass,
+0 open findings), re-synced twice (#243 live, then reviewer rule 8 on `main` `ca86668d`). Merged nothing. Reply
+`replies/vr/2026-12-25-0336-review-244.md`.
 
 ## Done
+- LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
 - LIVE on `main` `41130ed4` (2026-12-21 ~01:00): **#242** brook and pond beds dug deeper, fish at natural sizes (Carter's "b").
 - LIVE on `main` `0dbd71f9` (2026-12-20 ~20:52): **#237** ground at your feet in all nine Age corridors (D-A).
 - LIVE on `main` `d00be46f` (2026-12-20 07:21): **#234** plant culling bound includes the parting drop (audit fix 3, class (b)).
@@ -13,15 +15,14 @@ tried first and blocked (Commons pages unreachable from this session). Merged no
   the living-ground stack, #166.
 
 ## In progress
-- **#243** `loop/vr-swarm-cull` `99e2840b`: **Carter's per-item yes 12-25** (`decisions-2026-12-25-carter-243-yes-kit-form.md`);
-  a live chat is merging it (`handoff/loop/CLAIM-merge-243.md`). Leave `main` and that branch alone while the claim stands.
-- **#244** `loop/vr-bulb-cull` `b8209a20` (Next 9, a performance fix; nothing looks different): built run 03:11, local all pass
-  (9/0/0 --build, 19/19, 51/51, xr-portal all pass, xr-entry 230 ok, baseline identical to `main`). **Needs: independent review by a
-  run that wrote none of it, GitHub green incl. Lighthouse, then Carter's yes.** After #243 is live: re-sync (merge commit; `app.js`
-  hooks and key; keep v=87 or above) and re-run checks 2-3. Holds `app.js?v=87`.
+- **#244** `loop/vr-bulb-cull` **`8613e773`** (Next 9, a performance fix; nothing looks different): built run 03:11; **independently
+  reviewed run 03:36, would pass, 0 open findings** (review-log `4c49ec14`). Local all pass (9/0/0 --build, 19/19, 51/51,
+  xr-portal 25/25, xr-entry 230 ok, flat baseline inside `main`'s own spread). GitHub all green incl. Lighthouse on `e1e41206`;
+  on `8613e773` (only `reviews/REVIEWER.md` added) started ~04:35, read it before merging. **Needs: Carter's per-item yes.**
+  Holds `app.js?v=87`; #239 also changes `museum.html`: whichever merges second re-syncs, key above both.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **Review #244** (review batch: a run that wrote none of it). Re-sync onto `main` first if #243 is live by then.
+1. **#244: Carter's yes**, then the build loop merges it (LOOP.md Merging; read GitHub on `8613e773` first; re-sync if `main` moved).
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` file pages fail for the page reader and the shell has
    no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -31,7 +32,7 @@ tried first and blocked (Commons pages unreachable from this session). Merged no
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
    Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
-6. Creatures' culling bounds, rest: the walking animals (skinned meshes; bounds need the skeleton). After #243 is live (`fauna.js`).
+6. Creatures' culling bounds, rest: the walking animals (skinned meshes; bounds need the skeleton). #243 is live, so buildable now (`fauna.js`).
 7. Cut the Spine's ground into ~10 m pieces; re-measure (looking along the Spine stays over at 401k; fewer far plants would be a look
    question for Carter).
 8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
@@ -57,8 +58,8 @@ names (not in commit trailers either).
 
 ## Needs Carter
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
-- ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); a live chat merges it.
-- **#244 (lamp bulbs culled out of view):** a performance fix, nothing looks different. Not asked yet: it needs its independent review first.
+- ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
+- **#244 (lamp bulbs not drawn when out of view, in the headset):** reviewed, 0 findings; nothing looks different. **Put it live? a. yes  b. not yet.**
 - ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic

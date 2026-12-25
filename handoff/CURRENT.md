@@ -5,9 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
-## Open PR added 2026-12-25 ~03:55 UTC (VR loop run 03:11)
-**#244** `loop/vr-bulb-cull` `b8209a20`: VR lamp bulbs drawn only where the doors show them (performance; nothing looks different). Built, local all pass;
-waits for an independent review, GitHub green, a re-sync after #243, then Carter's per-item yes. `main` unchanged by this run.
+## #244 reviewed (2026-12-25 ~04:40 UTC, VR loop run 03:36)
+**#244** `loop/vr-bulb-cull` now **`8613e773`** (re-synced onto `main` `ca86668d`): independently reviewed, would pass, 0 open findings
+(review-log `4c49ec14`); local all pass; GitHub green on `e1e41206`, re-running on `8613e773`. Waits only for Carter's per-item yes.
+`main` unchanged by this run.
 
 ## Latest: #243 live (2026-12-25 ~03:35 UTC), live chat session
 **`main` = `99e2840b`**: **#243** (VR: swarms culled on their own bounds) merged per item on Carter's yes
