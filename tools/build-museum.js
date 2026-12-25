@@ -195,7 +195,6 @@ function directory() {
     const v = r.homeVault.map((vid) => `<a href="vault/${esc(vaultById[vid].slug)}.html">${esc(vaultById[vid].title)}</a>`);
     const f = r.homeFigs.map((fid) => `<a href="pantheon.html#${esc(fid)}">${esc(figById[fid].n)}</a>`);
     return `<li id="dir-${id}"><a class="dir-room" href="chapters/${id}.html">${esc(c.title)}</a>` +
-      (c.pending ? ` <span class="badge is-pending">pending review</span>` : "") +
       (v.length ? `<p class="dir-ex"><span>Vault:</span> ${v.join(" · ")}</p>` : "") +
       notesFor(id).map((n) => `<p class="dir-ex dir-note">${n}</p>`).join("") +
       (f.length ? `<p class="dir-ex"><span>Pantheon:</span> ${f.join(" · ")}</p>` : "") +
@@ -208,7 +207,7 @@ function directory() {
     `<li><span class="dir-room">The entrance hall</span><p class="dir-ex"><span>Portal:</span> <a href="pilgrimage.html">The Pilgrimage: walk the sacred sites</a></p></li>` +
     `<li><span class="dir-room">The planetarium</span><p class="dir-ex">The star projector at the centre of the Rotunda.</p></li>` +
     // statues stand in their rooms, not in the Rotunda (Carter's change of plans, 2026-11-09; docs/museum/statues.js)
-    `<li><span class="dir-room">Statues in the rooms</span><p class="dir-ex">Recently added and pending review: <a href="rotunda/shiva.html">Shiva</a> in Global Hinduism &amp; the Guru Movements · Zeus, from a scan of a plaster cast of the Artemision bronze, in <a href="chapters/ch15.html">Classical Greece</a>.</p></li>` +
+    `<li><span class="dir-room">Statues in the rooms</span><p class="dir-ex"><a href="rotunda/shiva.html">Shiva</a> in Global Hinduism &amp; the Guru Movements · Zeus, from a scan of a plaster cast of the Artemision bronze, in <a href="chapters/ch15.html">Classical Greece</a>.</p></li>` +
     `<li><span class="dir-room">The Spine gallery</span><p class="dir-ex">A banner for each of <a href="eras.html">the Nine Ages</a>.</p></li>` +
     `</ul></section>`;
   h += `<section class="dir-wing"><h3>The Rotunda · Comparative themes</h3><ul>${(wingRooms.rotunda || []).map(roomLi).join("")}</ul></section>`;

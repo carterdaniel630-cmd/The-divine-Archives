@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>The Keeper (preview) — The Divine Archives</title>
-  <meta name="description" content="The Keeper of the Divine Archives: the museum's own guide figure, a preview of his production build, pending review." />
+  <meta name="description" content="The Keeper of the Divine Archives: the museum's own guide figure, a preview of his production build." />
   <!-- Preview of a figure still in build: not linked from the site, kept out of search. -->
   <meta name="robots" content="noindex, nofollow" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E" />
@@ -14,7 +14,8 @@
   <style>
     html, body { margin: 0; padding: 0; background: #0a0805; }
     .kp-wrap { max-width: 760px; margin: 0 auto; }
-    .kp-wrap .pending-banner { margin: 14px 16px 0; }
+    .kp-wrap .preview-note { max-width: var(--measure); margin: 14px 16px 0; border: 1px solid rgba(217,176,106,0.45); border-left: 3px solid var(--gold); background: rgba(185,143,78,0.10); border-radius: 3px; padding: 1rem 1.3rem; color: var(--ink-dim); font-size: 0.92rem; line-height: 1.6; }
+    .kp-wrap .preview-note strong { color: var(--gold-bright); }
     #stage { position: relative; width: 100%; height: 52vh; min-height: 360px; max-height: 560px; overflow: hidden; background: #0a0805; }
     #scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
     #scene:active { cursor: grabbing; }
@@ -40,7 +41,7 @@
 </head>
 <body>
 <main class="kp-wrap">
-  <div class="pending-banner"><strong>Recently added &middot; pending full review.</strong> This is a preview of the Keeper's production build (pass 1 of 2). It is not yet part of the museum.</div>
+  <div class="preview-note"><strong>Preview.</strong> This is a preview of the Keeper's production build (pass 1 of 2). It is not yet part of the museum.</div>
   <div id="title" class="serif">
     <h1>THE KEEPER</h1>
     <p>Keeper &middot; Student &middot; Teacher of the Divine Archives</p>

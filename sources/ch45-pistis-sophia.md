@@ -27,7 +27,7 @@ Per the project sourcing standard, this citation log records the real, checkable
   of saving mysteries, reincarnation and the cup of forgetfulness (Yaluham), the punishments and the
   dragon of the outer darkness, the Book 4 fire-offering with vine-branches and wine and the vowel
   invocation (iaō, iouō, aōi), and the Peter–Mary Magdalene exchange.
-- [The Gnostic Society Library: Pistis Sophia (Mead), introduction and text](http://www.gnosis.org/library/pistis-sophia/pistis-sophia.htm).
+- [The Gnostic Society Library: Pistis Sophia (Mead), introduction and text](http://gnosis.org/library/pistis-sophia/index.htm).
 
 *Relation to the Books of Jeu / Bruce Codex*
 - Carl Schmidt (ed.) and Violet MacDermot (trans.), *The Books of Jeu and the Untitled Text in the
@@ -64,3 +64,8 @@ events it narrates.
   All three books were confirmed via library catalogue and publisher records in search results;
   the books' own pages could not be opened from this session. ch45 stays pending.
 - 2026-10-11 (review): leaf count corrected to 178 leaves / 356 pages (British Library Add MS 5114, https://searcharchives.bl.uk/catalog/032-002738266 ; Mead); the date is now given as debated (2nd–4th c.), since NASSCAL gives 2nd–3rd and the British Library catalogue is broader; the unsourced "forty-six questions" replaced by NASSCAL's "most of the questions"; two quotations corrected to Mead; the Gutenberg item relabelled as Horner's 1924 translation.
+
+## Link fixes, 2026-12-25 (weekly link check run 51796600266)
+
+Dead links replaced with the same item at its current address. Each new page was opened 2026-12-25 and shows the same title and author. No claim and no other source changed.
+- http://www.gnosis.org/library/pistis-sophia/pistis-sophia.htm → http://gnosis.org/library/pistis-sophia/index.htm: same library, the text's contents page (each chapter has its own page).

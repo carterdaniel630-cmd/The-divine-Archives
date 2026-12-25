@@ -164,5 +164,7 @@ function report(results, where) {
   fs.writeFileSync(OUT, md);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
   console.log(`broken ${by.broken.length} · check ${by.check.length} · ok ${by.ok.length} — report in ${OUT}`);
+  // The dead links also go into the run's log, so a session that cannot download the report artifact can still read them.
+  for (const r of by.broken) console.log(`BROKEN\t${r.url}\t${r.error || r.status}\t${[...where.get(r.url)].sort().join(" ")}`);
   process.exitCode = by.broken.length ? 1 : 0;
 })();
