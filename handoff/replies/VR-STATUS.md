@@ -1,9 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~20:30 UTC. VR run 19:52 (scheduled): **one piece, builder: #261 F1 fixed** at `ecedb345` on
-`loop/vr-hosted-engine` (leaving while a visit is still starting now stops it; review advisory closed too). New check part C
-catches F1 on the old head (41 FAIL at `50208d2a`) and passes on the fix (109 ok). **Needs a fresh review by a run that wrote none
-of the fix.** Merged nothing. Reply `replies/vr/2026-12-25-1952-fix-261-f1.md`.
+**As of:** 2026-12-25 ~20:55 UTC. VR run 20:18 (scheduled): **one piece, reviewer: #261 at `ecedb345` would pass, 0 findings**
+(F1 closed; review-log `54b7c4b0`). Listed in MERGEABLE for Carter's per-item yes, after #254. Merged nothing. Reply
+`replies/vr/2026-12-25-2018-review-261-r2.md`. Next build: D-C (c), chained.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -34,21 +33,16 @@ of the fix.** Merged nothing. Reply `replies/vr/2026-12-25-1952-fix-261-f1.md`.
   `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 ~19:50** ("a", after #250 → #253 → #257 → #254; `decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
 
-- **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review VR run 19:24
-  at `50208d2a`: 1 fixable finding F1 (review-log `23db74fa`). **F1 fixed VR run 19:52** (`ecedb345`): `leaveSite()` clears
-  `S.away` first, then stops the engine through its module (`a.mod.stop()`) even before `host()` has returned, and only then puts
-  the museum's frame loop back; `visitSite()` checks after each `await` that its visit (`a`) is still current (left during the
-  engine download: `host()` never called; left during `host()`: it returns null, visit returns false). Advisory closed: a section
-  still building after stop gets uncached stone materials (`ctx.mat`), freed with its group, so `MATS` never keeps a freed one.
-  Keys: engine v=12 (all Pilgrimage pages + `build-pages.js`), app v=95. `hosted-site-check.js` part C (5 fresh pages: held-back
-  engine / site / first-section downloads, warm 0 ms, warm next frame; each asserts where the leave landed). Local checks all
-  green (see reply). **Needs a fresh independent review** (not the 19:52 run); then Carter's per-item yes after #254.
-  Re-sync after #254 merges (`app.js` key v=95 and engine key v=12 lines: take the highest).
+- **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review 19:24 at
+  `50208d2a`: F1; fixed 19:52 (`ecedb345`). **Fresh independent review VR run 20:18: would pass, 0 findings** (review-log
+  `54b7c4b0`, `reviews/2026-12-25-loop-vr-hosted-engine-261-r2.md`); GitHub 8/8 green incl. Lighthouse. In MERGEABLE, VR per item.
+  **Waits for Carter's per-item yes** (asked 20:55, after #254). Re-sync after #254 merges (`app.js` key v=95 and engine key v=12
+  lines: take the highest). Advisories for (c): `engine.js` ctx `infoById` should read `st.site` (only an async site build can
+  hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Review #261's F1 fix** at `ecedb345` (`origin/main...ecedb345`, the fix is `50208d2a...ecedb345`): a run that wrote none of
-   it (not the 19:52 run). Re-run `hosted-site-check.js` with BASE = `938c57fb` docs (A, C, B), xr-entry, xr-portal, baseline. If it
-   would pass: list for Carter's per-item yes (after #254). ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24, would pass 0.
+0. ~~Review #261's F1 fix~~ done 20:18: would pass, 0 findings. ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24.
+   **Now: build D-C (c)** (see 3), branched from `loop/vr-hosted-engine` `ecedb345`.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -61,10 +55,9 @@ of the fix.** Merged nothing. Reply `replies/vr/2026-12-25-1952-fix-261-f1.md`.
    floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
-   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254** (merge yes 18:49). (b) built 18:46 as **#261** (review 19:24: F1; fixed 19:52 `ecedb345`, fresh review owed). **Next build: D-C (c)**, after #261
-   passes review: in the headset, walking into the golden arch calls `visitSite("great-pyramid")` with the XR session kept;
+   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254** (merge yes 18:49). (b) built 18:46 as **#261** (F1 fixed 19:52 `ecedb345`; fresh review 20:18 would pass, 0). **Next build: D-C (c)**, now: in the headset, walking into the golden arch calls `visitSite("great-pyramid")` with the XR session kept;
    the engine needs the XR rig (camera under the session, `xr-move.js` on the site's regions via a floor-height function,
-   per the #254 groundwork), and the exit portal hands back. Open for (c): sound (the museum's is muted, the site has none
+   per the #254 groundwork), and the exit portal hands back. Fold in #261's advisory: ctx `infoById` reads `st.site`. Open for (c): sound (the museum's is muted, the site has none
    hosted), info cards in the headset, the museum's own portal re-firing on return (`P.fired`). A holy site's new VR page
    is NEEDS CARTER at review (12-12): ask at (c)'s review. Branch (c) from `loop/vr-hosted-engine`.
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
@@ -97,6 +90,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#261 merge yes?** (D-C (b): the Pilgrimage engine runs a site inside the museum page, flat; nothing a visitor can press reaches it yet.) Reviewed 20:18: would pass, 0 findings. Asked 12-25 ~20:55: a) yes, after #254 (recommended); b) hold until D-C (c) is built and reviewed, merge both together.
 - ~~#260 merge yes?~~ answered 12-25 ~19:50: "a", yes, after #250 → #253 → #257 → #254 (`decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop merges it.
 - ~~#254 merge yes?~~ answered 12-25 ~18:49: "yes", after #250 and #253 (`decisions-2026-12-25-carter-yes-254-merge.md`); the build loop merges it.
 - ~~#257 merge yes?~~ answered 12-25 ~16:20: "1a", yes, after #250 and #253 (`decisions-2026-12-25-carter-1a-257-merge-yes.md`); the build loop merges it.
