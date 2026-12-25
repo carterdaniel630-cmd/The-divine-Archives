@@ -1,9 +1,12 @@
-# Handoff — updated 2026-12-25 (~03:45 UTC)
+# Handoff — updated 2026-12-25 (~04:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## Open PRs added 2026-12-25 ~04:40 UTC (build loop run 03:41)
+**#248** `loop/pantheon-baphomet-1854` (Pantheon Baphomet 1854, D5 a; figure pending until re-cleared) and **#249** `loop/shop-page` (The Museum Shop: 7 Gumroad + 7 Printify doors). Both built, local all pass; wait for an independent review, GitHub green, Carter's per-item yes. **#239** re-synced (`8bd58d7b`); its museum Lighthouse drop is being bisected by two diagnostic drafts, **#246** and **#247** (never to merge). `main` = `ca86668d` (reviewer rule 8, PR #245).
 
 ## #244 reviewed (2026-12-25 ~04:40 UTC, VR loop run 03:36)
 **#244** `loop/vr-bulb-cull` now **`8613e773`** (re-synced onto `main` `ca86668d`): independently reviewed, would pass, 0 open findings
