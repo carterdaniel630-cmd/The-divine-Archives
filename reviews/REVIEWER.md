@@ -158,6 +158,19 @@ reason and the place in the text (file and heading or line).
    `game-runtime.yml` result on the PR, and, if you can, open the page headless (Playwright is usually
    installed: serve with `node tools/serve.js` or `cd docs && python3 -m http.server`) and look for script
    errors or a black canvas. Anything that does not render, or looks broken, is a finding.
+8. **The same mistake elsewhere** (Carter 2026-12-25). When a change corrects a fact, a label, a pointer or a rule,
+   search the whole repository for the old version before you pass it, not only the files in the diff.
+   - Search for the old value itself (the date, number, name or phrase) and for the subject it was said about, in
+     `content/`, `eras/`, `themes/`, `vault/`, `sources/`, `museum/`, `docs/` (including the `docs/assets/*-data.js`
+     files and the museum and Pilgrimage scripts), `README.md`, `CLAUDE.md` and `LICENSE`.
+   - Read each hit. An old value that still stands as true is a finding, even in a file the change never touched.
+     A dated correction note that quotes the old value and says it was corrected is not.
+   - When a change adds or edits a pointer (a file, section, link or cache number), open what it points to on the branch.
+     A pointer to something that is not there is a finding.
+   - When a change adds or edits a check, confirm the check fails on the old code or the wrong value.
+   - In the report, write what you searched for and how many places you read. "Nothing else found" without the search
+     terms does not count as done.
+   - Fix it yourself only if §5 allows it. Otherwise it is NEEDS CARTER, and the item does not pass until it is settled.
 
 ---
 
