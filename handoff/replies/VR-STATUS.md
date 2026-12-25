@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~19:55 UTC. VR run 19:24 (chained after 18:46): **review batch of 2.** **#260** at `b8b0f6a3`: **would pass,
-0 findings** (F1 fix checked against its JSON): ready for Carter's per-item yes. **#261** at `50208d2a`: **1 fixable finding F1**
-(leaving while a visit is still starting leaves the engine hosted), not fixed. Merged nothing. Reply `replies/vr/2026-12-25-1924-review-260-261.md`.
+**As of:** 2026-12-25 ~20:30 UTC. VR run 19:52 (scheduled): **one piece, builder: #261 F1 fixed** at `ecedb345` on
+`loop/vr-hosted-engine` (leaving while a visit is still starting now stops it; review advisory closed too). New check part C
+catches F1 on the old head (41 FAIL at `50208d2a`) and passes on the fix (109 ok). **Needs a fresh review by a run that wrote none
+of the fix.** Merged nothing. Reply `replies/vr/2026-12-25-1952-fix-261-f1.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -33,21 +34,21 @@
   `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 ~19:50** ("a", after #250 → #253 → #257 → #254; `decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
 
-- **#261** `loop/vr-hosted-engine` `50208d2a` (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review VR run 19:24:
-  **1 fixable finding F1** (review-log `23db74fa`, `reviews/loop/2026-12-25-vr-run-1924-review-261.md`): `leaveSite()` before
-  `host()` returns never stops the engine (only `S.away.engine`, set after `host()` resolves, is stopped): engine stays hosted
-  (listeners, built section, geometries 31 → 103), renderer keeps exposure 1.15 (museum 1.3), later visits fail ("a site is already
-  hosted"), a leave during the engine's download throws a TypeError. Reproduced at 0 ms warm, 10 ms cold; the check's 30 ms case
-  lands after `host()` returns. GitHub green incl. Lighthouse. **Needs F1 fixed, then a fresh review**; then Carter's per-item yes
-  after #254. Re-sync after #254 merges (`app.js` key v=94 and engine key v=11 lines: take the highest).
+- **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review VR run 19:24
+  at `50208d2a`: 1 fixable finding F1 (review-log `23db74fa`). **F1 fixed VR run 19:52** (`ecedb345`): `leaveSite()` clears
+  `S.away` first, then stops the engine through its module (`a.mod.stop()`) even before `host()` has returned, and only then puts
+  the museum's frame loop back; `visitSite()` checks after each `await` that its visit (`a`) is still current (left during the
+  engine download: `host()` never called; left during `host()`: it returns null, visit returns false). Advisory closed: a section
+  still building after stop gets uncached stone materials (`ctx.mat`), freed with its group, so `MATS` never keeps a freed one.
+  Keys: engine v=12 (all Pilgrimage pages + `build-pages.js`), app v=95. `hosted-site-check.js` part C (5 fresh pages: held-back
+  engine / site / first-section downloads, warm 0 ms, warm next frame; each asserts where the leave landed). Local checks all
+  green (see reply). **Needs a fresh independent review** (not the 19:52 run); then Carter's per-item yes after #254.
+  Re-sync after #254 merges (`app.js` key v=95 and engine key v=12 lines: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Fix #261 F1 (next run, builder; this 19:24 run reviewed it, so a later run reviews the fix):** on `loop/vr-hosted-engine`.
-   `leaveSite()` must stop a visit still starting (e.g. keep the loaded module on `S.away` and call its `stop()`, which `host()`
-   honours through `mine !== S`); `visitSite()` must check after each `await` that its visit is still current; the museum's frame
-   loop goes back only after the engine's `stop()`. Extend `hosted-site-check.js`: leave at 0 ms on a warm and a cold visit, and
-   check look, frame loop, listeners and memory. Close the advisory too (a section build still running at stop adds to `MATS`).
-   Then a fresh review by a run that did not fix it. ~~Review #260~~ done 19:24, would pass 0.
+0. **Review #261's F1 fix** at `ecedb345` (`origin/main...ecedb345`, the fix is `50208d2a...ecedb345`): a run that wrote none of
+   it (not the 19:52 run). Re-run `hosted-site-check.js` with BASE = `938c57fb` docs (A, C, B), xr-entry, xr-portal, baseline. If it
+   would pass: list for Carter's per-item yes (after #254). ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24, would pass 0.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -60,7 +61,7 @@
    floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
-   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254** (merge yes 18:49). (b) built 18:46 as **#261** (review 19:24: F1, fix owed). **Next build: D-C (c)**, after #261
+   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254** (merge yes 18:49). (b) built 18:46 as **#261** (review 19:24: F1; fixed 19:52 `ecedb345`, fresh review owed). **Next build: D-C (c)**, after #261
    passes review: in the headset, walking into the golden arch calls `visitSite("great-pyramid")` with the XR session kept;
    the engine needs the XR rig (camera under the session, `xr-move.js` on the site's regions via a floor-height function,
    per the #254 groundwork), and the exit portal hands back. Open for (c): sound (the museum's is muted, the site has none
