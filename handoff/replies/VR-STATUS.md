@@ -1,7 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~07:40 UTC. Scheduled VR run 06:27: built **swarm-prime, PR #253** (based on #250). Needs an independent review
-by a run that wrote none of it. Merged nothing. Reply `replies/vr/2026-12-25-0627-swarm-prime-253.md`.
+**As of:** 2026-12-25 ~09:10 UTC. Scheduled VR run 08:11: **independent review of #253 (swarm-prime)**, a run that wrote none of it:
+would pass, 0 findings (filed under NEEDS CARTER only because auto-pass is suspended). Listed in MERGEABLE, VR per item. Merged
+nothing. Reply `replies/vr/2026-12-25-0811-review-253.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -16,13 +17,14 @@ by a run that wrote none of it. Merged nothing. Reply `replies/vr/2026-12-25-062
 ## In progress
 - **#250** `loop/vr-walker-cull` `2165bb10`: reviewed twice, **0 findings**, GitHub 7/7 green. In MERGEABLE, VR per item. Waits for
   **Carter's yes**; then the build loop re-syncs it onto `main` and merges it on green.
-- **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): built 06:27, local checks all pass (section 14: 0 swarm
-  uploads in 21 runs; 2 of 21 failed the "a copy is lifted" timing line, see the reply). **Needs its independent review** (Next 1).
+- **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): independent review 08:11 would pass, 0 findings
+  (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
+  Waits for **Carter's yes**; merges after #250 (if #250 is re-synced onto `main` first, #253 is re-synced onto its new head).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **Review #253 (swarm-prime)** by a run that wrote none of it (LOOP.md Merging 1; file on `review-log`). Include: the swarms' first
-   draw (`primeDraw`, fireflies too), section 14 alone 20+ runs, and whether the "a copy is lifted" line's 2-in-21 failures are harness
-   timing or caused by the change (reply `2026-12-25-0627-swarm-prime-253.md`). Merges after #250, on Carter's per-item yes.
+1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
+   read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
+   the phase in the same page call as the frame count (small harness fix, no site change).
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -32,7 +34,8 @@ by a run that wrote none of it. Merged nothing. Reply `replies/vr/2026-12-25-062
    floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
-   VR page is NEEDS CARTER at review.
+   VR page is NEEDS CARTER at review. **Next build: D-C (a)**, branched from `loop/vr-swarm-prime` (it contains #250), PR based on
+   it, so it stacks behind #250 → #253; one piece alone (shared XR code).
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
    Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
@@ -61,8 +64,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#250 merge yes?** (walking animals out of view are not drawn; no visible change). Reviewed twice, now 0 findings, all checks
-  green. a) yes, merge it (recommended); b) wait and merge it together with the flocks' fix (#253, built, review pending).
+- **#250 and #253 merge yes?** (walking animals, and flocks, fish, insects and fireflies, out of view are not drawn, and each is
+  loaded with its room, not mid-walk; no visible change). Both independently reviewed, 0 findings, all checks green. #253 is built on
+  #250. a) yes to both, #250 then #253 (recommended); b) #250 only; c) wait.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
