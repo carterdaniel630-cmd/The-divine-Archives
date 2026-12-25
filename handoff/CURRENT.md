@@ -1,4 +1,4 @@
-# Handoff — updated 2026-12-21 (~01:40 UTC)
+# Handoff — updated 2026-12-25 (~03:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
@@ -9,7 +9,12 @@ time and are kept as written. Build sessions still cannot open the live address;
 **#244** `loop/vr-bulb-cull` `b8209a20`: VR lamp bulbs drawn only where the doors show them (performance; nothing looks different). Built, local all pass;
 waits for an independent review, GitHub green, a re-sync after #243, then Carter's per-item yes. `main` unchanged by this run.
 
-## Latest: #241 and #242 live (2026-12-21 ~01:35 UTC), build loop run 23:41
+## Latest: #243 live (2026-12-25 ~03:35 UTC), live chat session
+**`main` = `99e2840b`**: **#243** (VR: swarms culled on their own bounds) merged per item on Carter's yes
+(`decisions-2026-12-25-carter-243-yes-kit-form.md` 1); deploy green. **#239 and #244 need a re-sync onto it.**
+Work order from here: `decisions-2026-12-25-carter-reorder-staged-work.md`.
+
+## Earlier: #241 and #242 live (2026-12-21 ~01:35 UTC), build loop run 23:41
 **`main` = `41130ed4`**: **#242** (VR: brook and pond beds dug deeper, fish back to natural sizes) merged per item on Carter's "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`) by run 23:41, which wrote none of it; review 0 (VR loop run 22:36); re-synced by merge commit; all checks green incl. Lighthouse; deploy green. **Open PRs:** #239.
 
 Before it, **`main` = `fed32751`**: **#241** (no "pending review" labels on every page except the 3D museum; the internal `pending` flag and its check stay) merged per item on
