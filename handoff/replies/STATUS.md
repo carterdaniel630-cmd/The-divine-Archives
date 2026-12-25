@@ -21,6 +21,7 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
+**Answered 2026-12-25 ~04:20:** #249 Museum Shop merge yes, as previewed with pictures (`decisions-2026-12-25-carter-a-shop-live.md`). Review it first, then merge.
 **Open:** (none to ask yet. Coming once reviewed and green, as one batch: #249 Museum Shop phone preview + merge yes; #248 Baphomet merge yes + re-clear of the figure. Answered 12-25 in live chat: #243 yes, Kit form yes, reorder, Printify link, store prices 1a, #244 yes, reviewer rule 8 yes: the `decisions-2026-12-25-*` files.)
 **Answered 2026-12-20 ~21:20–21:30:** ~~#239 split; podcast link; shop page reads; #240 live~~ "1.a 2. yes send it" and "1.a 2.a 3.a 4.a": `decisions-2026-12-20-carter-1a-2yes-split-239-podcast.md`, `decisions-2026-12-20-carter-1a-2a-3a-4a-240-live-shop-reads.md` (#239 split → #241; podcast link "not ready yet"; B129 page reads in a live chat; #240 live once green).
 **Answered 2026-12-20 ~17:50:** ~~putting #238 live; Cemetery Phase 1 inputs~~ "1a 2a": `decisions-2026-12-20-carter-1a-2a-push-238-cemetery-intake.md` (next run retries the #238 push; B128 builds the questionnaire page without storage once the chat side adds the questionnaire and spec to `handoff/`).
