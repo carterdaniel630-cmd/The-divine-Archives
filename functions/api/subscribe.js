@@ -1,6 +1,7 @@
 /* ==========================================================================
    Cloudflare Pages Function — POST /api/subscribe
-   Backs the homepage email-capture form. Deploys automatically with the site:
+   Backed the homepage email-capture form until 2026-12-25, when the homepage form was
+   wired straight to Kit (form 10223437) instead; kept, not removed. Deploys automatically with the site:
    `wrangler pages deploy docs` (run from the repo root by .github/workflows/
    deploy.yml) compiles Functions from ./functions at the repo root. It used to sit
    in docs/functions/, where Pages never picked it up and the source was served as

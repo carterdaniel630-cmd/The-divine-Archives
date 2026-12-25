@@ -58,6 +58,26 @@
     @keyframes fd-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
     .fd-tagline { color: var(--fd-ink); font-style: italic; font-size: clamp(15px, 3.8vw, 19px); margin: 12px auto 4px; max-width: 580px;
       padding: 0 12px; text-shadow: 0 1px 10px rgba(0,0,0,.85); line-height: 1.5; }
+    /* the pitch and its three buttons: plain words first, then the three ways in */
+    .fd-pitch { color: var(--fd-ink-soft); font-size: clamp(15.5px, 3.9vw, 18px); line-height: 1.55; margin: 10px auto 0; max-width: 600px;
+      padding: 0 8px; text-shadow: 0 1px 10px rgba(0,0,0,.85); }
+    .fd-cta { display: grid; grid-template-columns: 1fr; gap: 10px; width: min(320px, 100%); margin: 18px auto 0; }
+    @media (min-width: 641px) { .fd-cta { display: flex; justify-content: center; gap: 12px; width: auto; } }
+    .fd4 .fd-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 22px; border-radius: 999px;
+      font-family: var(--fd-serif); font-size: 16.5px; letter-spacing: .03em; color: var(--fd-gold-hi); background: rgba(20,13,4,.8);
+      border: 1px solid rgba(240,214,124,.6); box-shadow: 0 8px 24px rgba(0,0,0,.45); transition: border-color .3s ease, color .3s ease, background .3s ease; }
+    .fd4 .fd-btn:hover, .fd4 .fd-btn:focus-visible { border-color: var(--fd-gold-pale); color: var(--fd-gold-pale); background: rgba(34,23,8,.9); }
+    .fd4 a.fd-btn-main { color: #140c02; border-color: rgba(255,238,176,.55); background: linear-gradient(180deg, var(--fd-gold-pale), var(--fd-gold)); }
+    .fd4 a.fd-btn-main:hover, .fd4 a.fd-btn-main:focus-visible { color: #140c02; background: linear-gradient(180deg, #fff6d2, var(--fd-gold-hi)); }
+    .fd-btn:focus-visible { outline: 2px solid var(--fd-gold-hi); outline-offset: 3px; }
+    /* the site menu on the front door: it scrolls away with the page (the inner pages keep it pinned),
+       so the living hero is never covered; on phones the title below is the name, so the bar is the menu row alone */
+    .fd4 .site-header { position: relative; z-index: 3; background: rgba(10,6,2,.74); backdrop-filter: none; }
+    @media (max-width: 640px) {
+      .fd4 .site-header .brand { display: none; }
+      .fd4 .site-header .bar { padding-block: 0; }
+      .fd-hero { padding-top: 62px; }
+    }
     .fd-hero .search { margin: 18px auto 0; max-width: 520px; }
     .fd-plaque { width: min(520px, 92vw); margin: 20px auto 0; background: var(--fd-panel); border: 1px solid var(--fd-line);
       border-radius: 4px; padding: 13px 18px 11px; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
@@ -260,9 +280,10 @@
       border: 1px solid var(--fd-gold-dim); border-radius: 999px; padding: 10px 18px; min-height: 44px; font-family: var(--fd-serif);
       font-size: 14.5px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.5); }
     /* phones: the pill sits in the empty band above the title instead of over the doors, and tucks away
-       while the reader scrolls down, like the sound button (room audit 2026-12-10: it covered the first door) */
+       while the reader scrolls down, like the sound button (room audit 2026-12-10: it covered the first door);
+       it sits just under the 44px menu row, which the hero's top padding leaves room for */
     @media (max-width: 640px) {
-      .simple-toggle { left: .6rem; top: .6rem; bottom: auto; padding: 8px 14px; font-size: 13.5px;
+      .simple-toggle { left: .6rem; top: 52px; bottom: auto; padding: 8px 14px; font-size: 13.5px;
         transition: transform .3s ease, opacity .3s ease; }
       .simple-toggle.is-tucked { transform: translateY(-160%); opacity: 0; pointer-events: none; }
       /* the not-yet-revealed sections are tilted toward the reader, which widens them past the screen edge
@@ -313,12 +334,48 @@
 <div class="fd-ground" aria-hidden="true"></div>
 <div class="fd-grain" aria-hidden="true"></div><div class="fd-vignette" aria-hidden="true"></div><div id="fd-thread" aria-hidden="true"></div>
 <div class="page">
+  <!-- the site menu, the same one every inner page carries (front door and menus, Carter 2026-12-06 item 2) -->
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+          <circle cx="60" cy="60" r="40" stroke="currentColor" stroke-width="1.4" stroke-dasharray="1 5"/>
+          <path d="M60 24 L64 56 L60 60 L56 56 Z" fill="currentColor"/><path d="M60 96 L56 64 L60 60 L64 64 Z" fill="currentColor"/>
+          <path d="M24 60 L56 56 L60 60 L56 64 Z" fill="currentColor"/><path d="M96 60 L64 64 L60 60 L64 56 Z" fill="currentColor"/>
+          <circle cx="60" cy="60" r="3" fill="currentColor"/>
+        </svg>
+        The Divine Archives
+      </a>
+      <nav>
+        <a href="eras.html">Eras</a>
+        <a href="traditions.html">Traditions</a>
+        <a href="themes.html">Themes</a>
+        <a href="symbols.html">Symbols</a>
+        <a href="pantheon.html">Pantheon</a>
+        <a href="vault.html">Vault</a>
+        <a href="pilgrimage.html">Pilgrimage</a>
+        <a href="museum.html">Museum</a>
+        <a href="index.html#games">Arcade</a>
+        <a href="shop.html">Shop</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
   <!-- FRONT DOOR -->
   <header class="fd-hero" id="maincontent" tabindex="-1">
     <canvas id="fd-dust" aria-hidden="true"></canvas>
     <p class="fd-kicker">Est. in the keeping of the record</p>
     <h1 id="fd-title">The Divine Archives</h1>
     <p class="fd-tagline">A free archive of the world&rsquo;s sacred traditions &mdash; told well, and told honestly.</p>
+    <!-- the pitch and three buttons (front door and menus, Carter 2026-12-06 item 2) -->
+    <p class="fd-pitch">A comparative reference to the world&rsquo;s spiritual and religious traditions, ordered by era, with every claim sourced &mdash; and a museum to walk through and an arcade of games drawn from its chapters.</p>
+    <nav class="fd-cta" aria-label="Start here">
+      <a class="fd-btn fd-btn-main" href="eras.html">Explore the map</a>
+      <a class="fd-btn" href="#games">Play the Arcade</a>
+      <a class="fd-btn" href="shop.html">Get the books</a>
+    </nav>
     <div class="search">
       <form data-search role="search" aria-label="Search the archives">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -567,17 +624,20 @@
     <p class="big">The Divine Archives is free to read and independent &mdash; no ads, no paywall, no agenda for sale.</p>
     <p class="small">If the keeping of it is of value to you, you can help keep the candle lit.</p>
     <div class="support"><a href="https://ko-fi.com/divinearchives" target="_blank" rel="noopener">&#9829; Support the Archive</a></div>
-      <!-- email sign-up: hidden until the mailing list (Kit) is set up; remove "hidden" to show it again -->
-      <div class="invite-card" hidden>
+      <!-- email sign-up: Kit form 10223437 (decisions-2026-12-25-carter-243-yes-kit-form.md item 2). The site's own form,
+           sent as a plain form post to Kit with no Kit script on the page, so it works without JavaScript too;
+           Kit's page opens in a new tab to finish the sign-up. -->
+      <div class="invite-card">
         <p class="eyebrow">Follow the work</p>
         <h2>New chapters, as the ink dries</h2>
         <p class="invite-lede">The archive grows one tradition at a time. Leave your email and I&rsquo;ll send word when a new chapter goes up &mdash; no more than that.</p>
-        <form id="sub-form" novalidate>
-          <input type="email" id="sub-email" name="email" required autocomplete="email" placeholder="you@example.com" aria-label="Your email address" />
+        <form id="sub-form" action="https://app.kit.com/forms/10223437/subscriptions" method="post" target="_blank" rel="noopener">
+          <input type="email" id="sub-email" name="email_address" required maxlength="254" autocomplete="email" placeholder="you@example.com" aria-label="Your email address" aria-describedby="sub-msg sub-kit" />
           <input type="text" id="sub-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <button type="submit" id="sub-btn">Join the list</button>
         </form>
         <p id="sub-msg" class="invite-fine" role="status" aria-live="polite">No spam, ever. Unsubscribe in one click.</p>
+        <p id="sub-kit" class="invite-fine">The list is kept by Kit, a mailing-list service; joining opens Kit&rsquo;s page in a new tab to finish.</p>
       </div>
   </section>
   <footer class="site-footer">
@@ -601,31 +661,18 @@
 <button type="button" class="simple-toggle" id="fd-simple" aria-pressed="false">Simple version</button>
 <script src="assets/archive.js"></script>
 <script>
-  /* email capture -> Cloudflare Pages Function at /api/subscribe */
+  /* email sign-up: the form posts itself to Kit (no script needed); this only stops the hidden bot field
+     from being sent, turns a filled one away, and says plainly what happens next. It never claims a
+     sign-up succeeded: the result is on Kit's page, in the new tab. */
   (function () {
     var form = document.getElementById("sub-form");
     if (!form) return;
-    var email = document.getElementById("sub-email");
     var hp = document.getElementById("sub-hp");
-    var btn = document.getElementById("sub-btn");
     var msg = document.getElementById("sub-msg");
-    function say(t) { msg.textContent = t; }
     form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var val = (email.value || "").trim();
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val)) { say("Please enter a valid email address."); email.focus(); return; }
-      btn.disabled = true; say("Adding you…");
-      fetch("/api/subscribe", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: val, website: hp ? hp.value : "" })
-      }).then(function (r) { return r.json().catch(function () { return {}; }); })
-        .then(function (d) {
-          if (d && d.ok) { form.reset(); say("You’re on the list — thank you."); }
-          else if (d && d.reason === "not_configured") { say("The list isn’t open just yet — please check back soon."); btn.disabled = false; }
-          else if (d && d.reason === "invalid") { say("That email didn’t look right — try again."); btn.disabled = false; }
-          else { say("Something went wrong — please try again."); btn.disabled = false; }
-        })
-        .catch(function () { say("Couldn’t reach the server — please try again."); btn.disabled = false; });
+      if (hp && hp.value) { e.preventDefault(); return; }
+      if (hp) { hp.disabled = true; setTimeout(function () { hp.disabled = false; }, 0); }
+      msg.textContent = "Kit\u2019s page has opened in a new tab to finish your sign-up.";
     });
   })();
 </script>
