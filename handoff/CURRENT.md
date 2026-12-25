@@ -10,6 +10,11 @@ time and are kept as written. Build sessions still cannot open the live address;
 ## #248 live (2026-12-25 ~14:30 UTC), live chat session
 **`main` = `903436d3`**: **#248** (Pantheon Baphomet: Lévi's image "first printed in 1854"; figure re-cleared on Carter's 2a, `reviews/cleared.json`) merged per item; all checks green; deploy green. The re-clear commit (`dfa16178`) still needs a review after the fact by a session that wrote none of it. Open PRs need a re-sync onto `903436d3`.
 
+## VR run 14:24: #254 reviewed and fixed (2026-12-25 ~15:20 UTC)
+**#254** reviewed at e59529a3: 2 findings (both only with a floor function, not in the museum), fixed on the branch at `88c5a6bb`,
+GitHub green. Needs a fresh review by another run, then Carter's per-item yes after #250 → #253. `main` unchanged by this run.
+Reply `replies/vr/2026-12-25-1424-review-254.md`.
+
 ## VR run 13:11: #254 opened (2026-12-25 ~14:25 UTC)
 **#254** `loop/vr-floor-height` (VR: teleport and stick walking on floors that slope and stack, D-C (a); the museum passes none, so it is
 unchanged). Based on `loop/vr-swarm-prime` (stacks behind #250 → #253). Local all pass, GitHub 7/7 green; waits for an independent
