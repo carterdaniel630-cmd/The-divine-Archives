@@ -33,6 +33,7 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
+**Answered 2026-12-25 ~21:37:** "1a 2a" (`decisions-2026-12-25-carter-1a-2a-259-fixes-258-yes.md`), a repeat of the 19:10 answer: #259 six fixes (built `1d26d6e8`, reviewed run 20:41 below); #258 merge yes (stacked `48bff267`).
 **Open (sent run 20:41, one batch):** #259 (ch30 Bhakti, ch59 Slavic & Baltic sources) failed its second review: 4 findings (review-log `8ed7e79a`). (1) Fix the three wording/log findings (Saulė "central figure" wording to match the source; ch30's opening no longer "beyond doubt"; source logs brought in step)? (a) yes, build them (recommended); (b) hold. (2) The three Britannica pages can't be opened from any build session, so four claims rest on them unchecked (S9; Chaitanya's dates; Tulsidas 1574 and "Bible of North India"; "the last pagan state in Europe"). (a) soften those four to what the opened sources say (recommended); (b) keep them, citing Britannica unlinked; (c) you check the three pages on your phone.
 **Answered 2026-12-25 ~19:10:** ~~#259 six fixes; #258 live~~ "1a 2a" (`decisions-2026-12-25-carter-1a-2a-259-fixes-258-live.md`): fixes built `1d26d6e8`; #258 merges after the VR three.
 **Answered (run 16:00's open items):** ~~ch59 S9~~ option (a) by atlas under Carter's delegation (`fix-q2-s9-ruling-2026-12-25.md`; applied run 18:43); ~~#258 five prices~~ confirmed (`decisions-2026-12-25-prices-confirmed.md`).
