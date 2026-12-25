@@ -662,7 +662,7 @@ function buildStatic() {
     ped.add(new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.78, 0.08, 40).translate(0, 0.04, 0), MAT.darkstone));
     ped.add(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.64, PEDESTAL_H - 0.12, 40).translate(0, 0.08 + (PEDESTAL_H - 0.12) / 2, 0), MAT.darkstone));
     ped.add(new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.04, 40).translate(0, PEDESTAL_H - 0.02, 0), MAT.bronze));
-    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.24), new THREE.MeshBasicMaterial({ map: textTex([st.name, "recently added · tap to read"], { w: 512, h: 158, size: 52 }) }));
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.78, 0.24), new THREE.MeshBasicMaterial({ map: textTex([st.name, "tap to read"], { w: 512, h: 158, size: 52 }) }));
     plaque.position.set(0, 0.3, 0.655); plaque.rotation.x = -0.12; ped.add(plaque);
     const holder = new THREE.Group(); holder.position.y = PEDESTAL_H; ped.add(holder);
     g.add(ped); addBox(x, z, 0.85);
@@ -1228,7 +1228,6 @@ function cardHTML(d) {
       (v.noImage ? `<span class="mu-flag soft">No image shown</span>` : "") +
       (v.floor ? `<span class="mu-flag soft">Generic mosaic pattern, not the floor itself</span>` : "") +
       (v.rendition || (v.prop && hasRelic(d.id)) ? `<span class="mu-flag soft">A modelled rendition, not a replica</span>` : "") +
-      (v.pending ? `<span class="mu-flag soft">Recently added · pending review</span>` : "") +
       `<p class="mu-meta">${esc(v.dated)}<br>${esc(v.held)}</p><p>${esc(v.summary)}</p>` +
       (v.noImage ? `<p class="mu-contested">${esc(v.noImage)}</p>` : "") +
       `<div class="mu-actions">${btn("vault/" + v.slug + ".html", "Open the Vault entry")}${btn("vault/" + v.slug + ".html#evidence", "The evidence, honestly", true)}` +
@@ -1244,7 +1243,6 @@ function cardHTML(d) {
   } else if (d.type === "room") {
     const R = detailFor(d.id).rooms[d.id];
     h = `<p class="mu-cat">${esc(R.eraLabel)}</p><h2 id="mu-card-h">${esc(R.title)}</h2>` +
-      (R.pending ? `<span class="mu-flag soft">Recently added · pending review</span>` : "") +
       `<p>${esc(R.summary)}</p><div class="mu-actions">${btn("chapters/" + d.id + ".html", "Read the chapter")}` +
       `${btn("chapters/" + d.id + ".html#evidence", "The evidence, honestly", true)}${btn("chapters/" + d.id + ".html#symbology", "Symbology", true)}</div>` +
       `<div class="mu-actions" data-rituals-for="${esc(d.id)}" hidden></div>`;
@@ -1274,7 +1272,7 @@ function cardHTML(d) {
     const P = (window.PILGRIMAGE && window.PILGRIMAGE.sites) || [], live = P.filter((x) => x.status === "live");
     h = `<p class="mu-cat">A portal</p><h2 id="mu-card-h">The Pilgrimage</h2>` +
       `<p>Step through to walk inside the sacred sites themselves, each modelled from the best record that survives and saying on site what is measured, what is estimated and what is reconstructed, with renditions of objects linked to the Vault. Sites open one or two at a time; ${P.length - live.length} more are in preparation.</p>` +
-      (live.length ? `<ul class="mu-list">${live.map((x) => `<li><a href="pilgrimage/${esc(x.id)}.html">${esc(x.name)}</a><small>${esc(x.place || "")}${x.pending ? " · recently added, pending review" : ""}</small></li>`).join("")}</ul>` : "") +
+      (live.length ? `<ul class="mu-list">${live.map((x) => `<li><a href="pilgrimage/${esc(x.id)}.html">${esc(x.name)}</a><small>${esc(x.place || "")}</small></li>`).join("")}</ul>` : "") +
       `<div class="mu-actions">${live.length ? btn("pilgrimage/" + live[0].id + ".html", "Walk the " + live[0].name.replace(/^The /, "")) : ""}${btn("pilgrimage.html", "All sites", true)}</div>`;
   } else if (d.type === "about") {
     h = `<p class="mu-cat">The Museum</p><h2 id="mu-card-h">About this museum</h2>` +
@@ -1282,7 +1280,7 @@ function cardHTML(d) {
       `<p>The objects in the cases are <strong>modelled renditions</strong> built from the descriptions in their Vault entries, never replicas: none is modelled from measurements or scans, and any writing on them is illustrative marks, not the text, and the figures appear as the Pantheon's <strong>interpretive emblems</strong>, never as likenesses. Figures whose tradition does not depict them appear as calligraphy. Objects that the Vault shows without images are marked by plaques.</p>` +
       `<p>The exception is the <strong>statues</strong> that stand in some rooms (Shiva in Global Hinduism, Zeus in Classical Greece): each card says what comes from a real scan of a real statue, what was made for it here, and whose work it rests on; none is presented as a likeness of a person or god.</p>` +
       `<p>Each room has its own <strong>sky</strong> in a skylight and its own <strong>ground</strong> under the glass floor, chosen to suit the room: a storm over the witch trials, a brook for the Buddha. These are <strong>atmosphere</strong>, not reconstructions of any real place. Animals live in them, and each room has its own sound (Sound button to turn it off). "Reduce motion" stills them and turns off the lightning.</p>` +
-      `<p>Every label keeps belief and evidence apart and links to the archive's page, where the sources and the evidence verdict live. Chapters marked "pending review" have new material not yet cleared in the keeper's review.</p>` +
+      `<p>Every label keeps belief and evidence apart and links to the archive's page, where the sources and the evidence verdict live.</p>` +
       `<div class="mu-actions">${btn("methodology.html", "The methodology")}${btn("index.html", "The archive", true)}</div>`;
   } else if (d.type === "trails") {
     h = `<p class="mu-cat">Trails</p><h2 id="mu-card-h">Walk one tradition through the ages</h2><p>The museum is arranged by time, so a single tradition's rooms are spread across the wings. A trail takes you through them in order.</p><ul class="mu-list">` +
@@ -1295,7 +1293,7 @@ function cardHTML(d) {
     const st = STATUES.find((x) => x.id === d.id), s = S.statues && S.statues.find((x) => x.st.id === d.id);
     h = `<p class="mu-cat">${esc(roomTitle(st.room))} · a statue</p><h2 id="mu-card-h">${esc(st.name)}</h2><p class="mu-meta">${esc(st.sub)}</p>` +
       `<p>${esc(st.made)}</p>` + (st.open ? `<p>${esc(st.open)}</p>` : "") +
-      `<p class="mu-meta">Recently added, pending full review.${st.page.startsWith("rotunda/") ? " The full plaque, the credits and licences are on the statue's own page, where you can turn it in 3D." : ""}</p>` +
+      (st.page.startsWith("rotunda/") ? `<p class="mu-meta">The full plaque, the credits and licences are on the statue's own page, where you can turn it in 3D.</p>` : "") +
       (s && s.state === "failed" ? `<p class="mu-meta">This statue could not be loaded here.</p>` : "") +
       `<div class="mu-actions">${btn(st.page, st.pageLabel)}${st.id === "zeus" ? btn("pantheon.html#zeus", "Zeus in the Pantheon", true) : btn("rotunda/index.html", "The Rotunda Circle", true)}</div>`;
   }
@@ -1351,7 +1349,7 @@ let ritualCode = null;
 const ritualJSON = {};
 const getRitualIndex = () => (ritualIndex = ritualIndex || fetch("assets/framework/rituals/index.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null));
 const getRitual = (slug) => (ritualJSON[slug] = ritualJSON[slug] || fetch("assets/framework/rituals/" + slug + ".json", { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error("ritual " + slug); return r.json(); }));
-const getRitualCode = () => (ritualCode = ritualCode || Promise.all([loadScript("assets/framework/sequence-engine.js?v=1"), loadScript("assets/framework/ritual-player.js?v=3")]));
+const getRitualCode = () => (ritualCode = ritualCode || Promise.all([loadScript("assets/framework/sequence-engine.js?v=1"), loadScript("assets/framework/ritual-player.js?v=4")]));
 // for the inspector: a walkthrough tied to a Vault object is launched from its case (data/rituals/*.json, museum_object)
 const RITUALS_FOR_INSPECTOR = {
   forObject: (id) => getRitualIndex().then((idx) => (idx && idx.objects && idx.objects[id]) || null),
@@ -1456,7 +1454,7 @@ function guideRituals(room) {
       slot.innerHTML = list.map((r) => {
         const src = {}; r.sources.forEach((x) => { src[x.id] = x; });
         const obj = idx.rituals[r.id.replace(/^ritual:/, "")].object;
-        return `<h3>Walk through the scene: ${esc(r.title)}</h3>` + (r.review.status !== "cleared" ? `<p class="mu-trail"><strong>Recently added · pending full review</strong></p>` : "") +
+        return `<h3>Walk through the scene: ${esc(r.title)}</h3>` +
           `<p class="mu-trail">${esc(r.intro || "")}</p><ul><li><button type="button" data-ritual-at="${esc(obj)}">Open it at the case<small>the same steps, with the camera turning to each part of the scene</small></button></li></ul><ol class="mu-rit-guide">` +
           r.steps.slice().sort((p, q) => p.sequence_order - q.sequence_order).map((st) => `<li>` + st.text.split("\n").map((line) => /^[\u201c"]/.test(line) ? `<blockquote>${esc(line)}</blockquote>` : `<p>${esc(line)}</p>`).join("") +
             `<p class="mu-rit-src"><strong>Source:</strong> ${st.source_ids.map((id) => src[id] ? `<a href="${esc(src[id].url)}" rel="noopener" target="_blank">${esc(src[id].cite)}</a>` : "").filter(Boolean).join("; ")}</p></li>`).join("") + `</ol>`;
@@ -1854,7 +1852,7 @@ function roomPending(id) {
   return !!(R && R.pending);
 }
 function xrHeld(d) {
-  if (d.type === "statue") return true;   // every statue card says "Recently added, pending full review"
+  if (d.type === "statue") return true;   // every statue is still pending its VR walkthrough (OQ-4)
   if (d.type === "vault") { const v = findVaultItem(d.id); return !!(v && (v.pending || roomPending(v.home))); }
   if (d.type === "fig") { const f = findFig(d.id); return !!(f && roomPending(f.home)); }
   if (["room", "plate", "see", "game", "living"].includes(d.type)) return roomPending(d.id);
@@ -1882,8 +1880,9 @@ function xrReading(ex) {
   const { blocks, links } = S.xrBlocks(h);
   if (xrHeld(d)) {
     const keep = blocks.filter((b) => b.k === "cat" || b.k === "title");
-    keep.push({ k: "flag", t: "Recently added · pending review" });
-    keep.push({ k: "body", t: "Its text stays veiled in VR until its walkthrough, as the archive does with all material pending review. Its card, marked pending, is in the museum on a flat screen." });
+    // no public review label (decisions-2026-12-20-carter-a-x7… item 5); the VR veil itself is OQ-4 and stays
+    keep.push({ k: "flag", t: "Not yet open in VR" });
+    keep.push({ k: "body", t: "Its text stays veiled in VR until its walkthrough. Its card is in the museum on a flat screen." });
     return { blocks: keep, links: false, held: true };
   }
   return { blocks, links, held: false, note: d.type === "vault" ? inspectNote(d.id) : null };
