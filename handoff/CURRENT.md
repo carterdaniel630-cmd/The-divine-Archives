@@ -1,9 +1,12 @@
-# Handoff — updated 2026-12-25 (~14:05 UTC)
+# Handoff — updated 2026-12-25 (~14:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## #248 live (2026-12-25 ~14:30 UTC), live chat session
+**`main` = `903436d3`**: **#248** (Pantheon Baphomet: Lévi's image "first printed in 1854"; figure re-cleared on Carter's 2a, `reviews/cleared.json`) merged per item; all checks green; deploy green. The re-clear commit (`dfa16178`) still needs a review after the fact by a session that wrote none of it. Open PRs need a re-sync onto `903436d3`.
 
 ## VR run 13:11: #254 opened (2026-12-25 ~14:25 UTC)
 **#254** `loop/vr-floor-height` (VR: teleport and stick walking on floors that slope and stack, D-C (a); the museum passes none, so it is
