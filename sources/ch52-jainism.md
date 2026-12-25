@@ -20,6 +20,11 @@ Per the project sourcing standard. A tradition chapter: the emphasis is on the d
 ## 2026-10-10 depth additions (content-gaps batch)
 
 New section **"Paryuṣaṇa and the day of forgiveness"** (see `plans/content-gaps.md`). Sources, each confirmed via search results (catalogue, publisher or institutional records; most full texts could not be opened from this session):
-- Paryuṣaṇa and Daśa Lakṣaṇa; the *Kalpa Sūtra* and *Tattvārtha Sūtra* readings; Saṃvatsarī and *micchāmi dukkaḍaṃ* — JAINA (Federation of Jain Associations in North America), "Paryushan Parv & Das Lakshan." https://www.jaina.org/page/ParyushanParv1 ; Y. K. Malaiya (Colorado State University), "The Paryushana Parva." https://www.cs.colostate.edu/~malaiya/paryushan.html ; Jain eLibrary, *Paryushan and Das Lakshana Parva*. https://www.jainfoundation.in/JAINLIBRARY/books/Paryushan_and_Das_Lakshana_Parva_200016_data.pdf
+- Paryuṣaṇa and Daśa Lakṣaṇa; the *Kalpa Sūtra* and *Tattvārtha Sūtra* readings; Saṃvatsarī and *micchāmi dukkaḍaṃ* — JAINA (Federation of Jain Associations in North America), "Paryushan Parv & Das Lakshan." https://www.jaina.org/page/ParyushanParv1 ; Y. K. Malaiya (Colorado State University), "The Paryushana Parva." https://www.cs.colostate.edu/~malaiya/paryushan.html ; Jain eLibrary, *Paryushan and Das Lakshana Parva*. https://jainqq.org/explore/200016/1
 
 The chapter goes back to pending review because of these additions.
+
+## Link fixes, 2026-12-25 (weekly link check run 51796600266)
+
+Dead links replaced with the same item at its current address. Each new page was opened 2026-12-25 and shows the same title and author. No claim and no other source changed.
+- https://www.jainfoundation.in/JAINLIBRARY/books/Paryushan_and_Das_Lakshana_Parva_200016_data.pdf → https://jainqq.org/explore/200016/1: the same Jain eLibrary item (no. 200016).
