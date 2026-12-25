@@ -10,7 +10,8 @@
 //     the fireflies' drift and sprite), times the instance's largest scale, reaches outside the bounding sphere three.js
 //     culls it on, in world space (the reach is re-derived from the shader's formula by app.js __MU.swarmBounds, not
 //     read from the swarm);
-//  3. 0 script errors.
+//  3. every swarm was drawn once, unculled, when its area first was (so it is uploaded then, not mid-walk);
+//  4. 0 script errors.
 // Areas: the three VR pilot grounds, the Bronze Age corridor between them, and one area for each swarm kind left
 // (hall pool koi, bats in a cave, songbirds and butterflies by a brook, the fireflies and the crane, a pond, a lake).
 const { chromium } = require("playwright");
@@ -49,6 +50,9 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
     await page.evaluate(() => { const e = document.getElementById("mu-enter"); if (e) e.click(); });
     await page.evaluate((t) => window.__MU.teleport(t), target);
     await page.waitForFunction((i) => window.__MU.swarmBounds && !!window.__MU.swarmBounds(i, 0), id, { timeout: 120000 }).catch(() => {});
+    // each swarm's first draw is unculled (it uploads the swarm when its area is first drawn; fauna.js primeDraw)
+    const primed = await page.waitForFunction((i) => { const q = window.__MU.swarmBounds(i, 0); return q && q.unprimed === 0 ? q : false; }, id, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    check(!!primed && primed.swarms.length > 0, `${id}: every swarm was drawn once when its area was, so it is on the graphics card before it can fly or swim into view${primed ? "" : " (still waiting for a first draw after 60 s)"}`);
     if (NEG) await page.evaluate((i) => window.__MU.swarmReachZero(i), id).catch(() => {});
     let r = null; try { r = await page.evaluate(([i, s]) => window.__MU.swarmBounds && window.__MU.swarmBounds(i, s), [id, SECS]); }
     catch (e) { check(false, `${id}: measured (the headless browser failed: ${String(e).split("\n")[0]}; re-run with SWARM_ONLY=${id})`); await b.close().catch(() => {}); continue; }
