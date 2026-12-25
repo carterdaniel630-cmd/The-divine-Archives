@@ -1,9 +1,12 @@
-# Handoff — updated 2026-12-25 (~16:58 UTC)
+# Handoff — updated 2026-12-25 (~18:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## #255 and #256 live (2026-12-25 ~18:45 UTC, live session)
+**`main` = `360ddaf4`**: **#255** (ch18 sources, 16:16) and **#256** (15 dead source links, 18:42), merged per item on Carter's "1a" (`decisions-2026-12-25-carter-1a-2rec-3a-4a-255-256-books.md`); GitHub green incl. Lighthouse; deploys green. Claim released: #250 → #253 → #257 can now re-sync onto `360ddaf4` and merge (Carter's yes on file). Reply `replies/2026-12-25-1842-live-merge-255-256.md`.
 
 ## VR run 16:11: #260 opened, the Spine's ground in ~10 m pieces (2026-12-25 ~16:55 UTC)
 `main` unchanged by this run. **#260** `loop/vr-spine-ground` (from `7c5063fb`; `main` has since moved to `59b9dc54`, re-sync at merge
