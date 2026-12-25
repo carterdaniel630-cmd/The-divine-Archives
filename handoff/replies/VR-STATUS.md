@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~16:15 UTC. VR run 15:52 (chained): **review batch: #257 would pass, 0 findings** (independent; heap probe
-rerun: #257 flat 13.8 → 15.1 MB over 5 laps, `main` +2.5 MB a lap). In MERGEABLE, VR per item: **needs Carter's yes**. #254 skipped (claim
-file still present). Merged nothing. Reply `replies/vr/2026-12-25-1552-review-257.md`.
+**As of:** 2026-12-25 ~16:55 UTC. VR run 16:11 (chained): **built Next 7 as PR #260** (the Spine's ground in ~10 m pieces, one
+draw call; 1,702k triangles fewer over the harness's 56 views, 0 pixels differ). Needs an independent review. #254's claim was
+released at 16:16 while this run built: **#254's fresh review at `938c57fb` is next.** Merged nothing. Reply
+`replies/vr/2026-12-25-1611-spine-ground-260.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -30,9 +31,14 @@ file still present). Merged nothing. Reply `replies/vr/2026-12-25-1552-review-25
   **Needs a fresh independent review at 938c57fb** by a run that wrote none of #254's fixes (not 13:11, 14:24, nor the 14:48/live
   session). Then MERGEABLE, VR per item; merges after #250 → #253.
 
+- **#260** `loop/vr-spine-ground` `2939c456` (from `main` `7c5063fb`): Next 7. Grounds over 15 m (Spine, nine Age corridors) sorted into
+  ~10 m pieces in one mesh; each eye draws first-to-last piece in view. Spine 18k–77k fewer triangles per heading (along it 387k →
+  368k, still over 350k); corridor 705k → 610k. Separate meshes measured +34 calls, rejected. Local all pass; GitHub running at
+  push. **Needs an independent review** (a run that wrote none of it). Cache-key lines only overlap the other VR PRs: take the highest.
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. ~~Review #257~~ done 15:52 (would pass, 0 findings). **Review #254 at `938c57fb`** (F3 fix; claim gone; a run that wrote none of
-   #254's fixes: check `arcLand`'s solid-from-below test, the 3 new checks, and GitHub green on 938c57fb). Otherwise **build 7** (one piece alone, museum code), then 8. D-C (b) waits on #254 passing.
+0. ~~Review #257~~ done 15:52 (would pass, 0 findings). ~~Build 7~~ done 16:11 (#260). **Review #254 at `938c57fb`** (F3 fix; claim gone; a run that wrote none of
+   #254's fixes: check `arcLand`'s solid-from-below test, the 3 new checks, and GitHub green on 938c57fb), and **review #260** (Next 7), as one review batch. Then 8. D-C (b) waits on #254 passing.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -52,8 +58,8 @@ file still present). Merged nothing. Reply `replies/vr/2026-12-25-1552-review-25
    canvas textures seen alive twice after a rebuild" are very likely the same retention (inferred, not re-traced). After #257 merges,
    re-try `ground-check.js` at 960 px in one browser: if it still runs out of memory, the cause is elsewhere (renderer-side).
 6. ~~Walking animals' culling bounds~~ built: #250.
-7. Cut the Spine's ground into ~10 m pieces; re-measure (looking along the Spine stays over at 401k; fewer far plants would be a look
-   question for Carter).
+7. ~~Cut the Spine's ground into ~10 m pieces~~ built: **#260**. **Review #260** (after #254). Looking along the Spine is still
+   over (368k, mostly plants): fewer far plants would be a look question for Carter (not asked yet).
 8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
 9. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
