@@ -31,7 +31,7 @@
 
 - **#260** `loop/vr-spine-ground` `b8b0f6a3`: Next 7. Fresh independent review VR run 19:24: **would pass, 0 findings** (review-log
   `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
-  **Needs Carter's per-item yes**; then the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
+  **Carter's per-item merge yes 12-25 ~19:50** ("a", after #250 → #253 → #257 → #254; `decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
 
 - **#261** `loop/vr-hosted-engine` `50208d2a` (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review VR run 19:24:
   **1 fixable finding F1** (review-log `23db74fa`, `reviews/loop/2026-12-25-vr-run-1924-review-261.md`): `leaveSite()` before
@@ -96,8 +96,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#260 merge yes?** (the Spine's ground drawn in ~10 m pieces: fewer triangles each frame, no visible change; would pass, 0 findings,
-  VR run 19:24). Options: a) yes, the build loop re-syncs and merges it after the approved VR stack; b) not yet. Recommend a.
+- ~~#260 merge yes?~~ answered 12-25 ~19:50: "a", yes, after #250 → #253 → #257 → #254 (`decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop merges it.
 - ~~#254 merge yes?~~ answered 12-25 ~18:49: "yes", after #250 and #253 (`decisions-2026-12-25-carter-yes-254-merge.md`); the build loop merges it.
 - ~~#257 merge yes?~~ answered 12-25 ~16:20: "1a", yes, after #250 and #253 (`decisions-2026-12-25-carter-1a-257-merge-yes.md`); the build loop merges it.
 - ~~#254 fix or pause?~~ answered 12-25 ~15:27: "1.a", fix F3 and re-review (`decisions-2026-12-25-carter-1a-2a-254-fix-250-253-yes.md` 1).
