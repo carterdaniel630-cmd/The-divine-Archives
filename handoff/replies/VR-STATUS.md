@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~16:55 UTC. VR run 16:11 (chained): **built Next 7 as PR #260** (the Spine's ground in ~10 m pieces, one
-draw call; 1,702k triangles fewer over the harness's 56 views, 0 pixels differ). Needs an independent review. #254's claim was
-released at 16:16 while this run built: **#254's fresh review at `938c57fb` is next.** Merged nothing. Reply
-`replies/vr/2026-12-25-1611-spine-ground-260.md`.
+**As of:** 2026-12-25 ~18:55 UTC. VR run 18:13 (scheduled; the 16:41 run's lock was stale, 91 min, and that run left no write-back):
+**review batch.** **#254 at `938c57fb`: would pass, 0 findings** (F3 fixed correctly; museum path unchanged). **#260 at `2939c456`: 1
+fixable finding F1, in its audit report only** (a creature's 18k triangles read as the one-mesh range's cost); the site code would pass.
+Merged nothing. Reply `replies/vr/2026-12-25-1813-review-254-260.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -26,19 +26,23 @@ released at 16:16 while this run built: **#254's fresh review at `938c57fb` is n
   **Carter's per-item merge yes 12-25 15:27**, after #250; the build loop merges it.
 
 - **#254** `loop/vr-floor-height` **`938c57fb`** (PR based on `loop/vr-swarm-prime`): D-C (a). Reviewed 14:24 (2 findings, fixed at
-  88c5a6bb) and 14:48 (1 finding F3). Carter 15:27 "1.a": **F3 fixed at `938c57fb`** in the live session (an upper floor is solid from
-  below; 3 new checks, 88c5a6bb's code fails the first; museum path unchanged). Local all pass (below); GitHub running at push.
-  **Needs a fresh independent review at 938c57fb** by a run that wrote none of #254's fixes (not 13:11, 14:24, nor the 14:48/live
-  session). Then MERGEABLE, VR per item; merges after #250 → #253.
+  88c5a6bb) and 14:48 (F3); F3 fixed at `938c57fb` (live session, Carter's "1.a"). **Fresh independent review VR run 18:13: would pass,
+  0 findings** (review-log `36ed4dfd`, `reviews/loop/2026-12-25-vr-run-1813-review-254.md`; own probe of 6 floor layouts × 42 aims: only
+  aims that rose through a floor changed). GitHub 5 success + guard skipped. In MERGEABLE, VR per item. **Needs Carter's per-item merge
+  yes** (after #250 → #253; re-sync, cache-key lines only: take the highest).
 
-- **#260** `loop/vr-spine-ground` `2939c456` (from `main` `7c5063fb`): Next 7. Grounds over 15 m (Spine, nine Age corridors) sorted into
-  ~10 m pieces in one mesh; each eye draws first-to-last piece in view. Spine 18k–77k fewer triangles per heading (along it 387k →
-  368k, still over 350k); corridor 705k → 610k. Separate meshes measured +34 calls, rejected. Local all pass; GitHub running at
-  push. **Needs an independent review** (a run that wrote none of it). Cache-key lines only overlap the other VR PRs: take the highest.
+- **#260** `loop/vr-spine-ground` `2939c456` (from `main` `7c5063fb`): Next 7, ground in ~10 m pieces, one draw call. **Independent review VR
+  run 18:13: 1 fixable finding F1** (review-log `36ed4dfd`, `reviews/loop/2026-12-25-vr-run-1813-review-260.md`): `audits/vr-frame-budget/
+  2026-12-25-ground-pieces.md` says one mesh draws ~19k more triangles than separate meshes at 180° (138k vs 119k); re-measured, it draws
+  119,382 there, the same as separate meshes (also at 135°, 225°); the 18k was a `MeshPhongMaterial` mesh in the Spine, 2 calls, in the
+  PR's head run only. The head column at 135/180/225/270° carries it too. Site code: would pass (0 pixels differ; per-eye range right;
+  no raycast or shadow pass reads the range). GitHub 6/6 green incl. Lighthouse. Docs-only fix owed, then a fresh review.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. ~~Review #257~~ done 15:52 (would pass, 0 findings). ~~Build 7~~ done 16:11 (#260). **Review #254 at `938c57fb`** (F3 fix; claim gone; a run that wrote none of
-   #254's fixes: check `arcLand`'s solid-from-below test, the 3 new checks, and GitHub green on 938c57fb), and **review #260** (Next 7), as one review batch. Then 8. D-C (b) waits on #254 passing.
+0. ~~Review #254 at 938c57fb and #260~~ done 18:13 (#254 would pass; #260 F1). **Fix #260 F1**: correct the "Why one mesh" sentence
+   and mark the four head figures (135/180/225/270°) as including a 2-call creature mesh, or re-run `vr-draw-ledger.js "@rotunda+30"`
+   on the head and use a run with the same creatures in view; the 18:13 re-run numbers are in its review. `audits/` only (no site
+   file), so a small fix; then a fresh review by a run that did not fix it. Can batch with 3 (D-C (b)): different files.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -51,14 +55,14 @@ released at 16:16 while this run built: **#254's fresh review at `938c57fb` is n
    floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
-   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254**, fixed 14:24. **Next build: D-C (b)** `engine.js` hosted mode, flat first,
-   branched from `loop/vr-floor-height`, after #254 is fixed and passes review (Carter decides first, Needs Carter); one piece alone (shared code).
+   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254**, passed review 18:13. **Next build: D-C (b)** `engine.js` hosted mode, flat first,
+   branched from `loop/vr-floor-height` (Carter 12-25: "D-C (b) builds after #254 passes": it has); the only museum item in its batch (shared code).
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. ~~Heap creep~~ found and fixed 15:11: **#257** (door-sign `LOD` entries kept each dropped wing alive). The "wing title and plate
    canvas textures seen alive twice after a rebuild" are very likely the same retention (inferred, not re-traced). After #257 merges,
    re-try `ground-check.js` at 960 px in one browser: if it still runs out of memory, the cause is elsewhere (renderer-side).
 6. ~~Walking animals' culling bounds~~ built: #250.
-7. ~~Cut the Spine's ground into ~10 m pieces~~ built: **#260**. **Review #260** (after #254). Looking along the Spine is still
+7. ~~Cut the Spine's ground into ~10 m pieces~~ built: **#260**, reviewed 18:13 (F1, see 0). Looking along the Spine is still
    over (368k, mostly plants): fewer far plants would be a look question for Carter (not asked yet).
 8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
 9. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
@@ -83,6 +87,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#254 merge yes?** (floors that slope and stack, the groundwork for the pyramid in the headset; review would pass, 0 findings): a) yes, after #250 and #253; b) wait.
 - ~~#257 merge yes?~~ answered 12-25 ~16:20: "1a", yes, after #250 and #253 (`decisions-2026-12-25-carter-1a-257-merge-yes.md`); the build loop merges it.
 - ~~#254 fix or pause?~~ answered 12-25 ~15:27: "1.a", fix F3 and re-review (`decisions-2026-12-25-carter-1a-2a-254-fix-250-253-yes.md` 1).
 - ~~#250 and #253 merge yes?~~ answered 12-25 ~15:27: "2.a", yes to both, #250 then #253 (same file 2); the build loop merges them.
