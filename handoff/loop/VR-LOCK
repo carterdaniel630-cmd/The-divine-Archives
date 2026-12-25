@@ -1,1 +1,1 @@
-2026-12-25T11:13Z VR loop run 11:11 (scheduled): stale 08:50 lock overwritten (that run pushed nothing); building D-C (a) xr-move floor-height function
+2026-12-25T13:12Z VR loop run 13:11 (scheduled): stale 11:13 lock overwritten (08:50 and 11:11 runs both took it for D-C (a) and pushed nothing); building D-C (a) xr-move floor-height function, pushing progress early
