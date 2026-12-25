@@ -1,8 +1,7 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-21 ~04:00 UTC. Scheduled VR run 03:11: a review batch of one, **#243** reviewed by a run that wrote none of it
-(re-synced onto `main` `41130ed4`; would pass, 0 open findings, 1 comment fixed; reply `replies/vr/2026-12-21-0311-review-243.md`).
-Merged nothing. VR-LOCK released. The 01:11 run's lock was stale and left nothing.
+**As of:** 2026-12-25 ~03:55 UTC. Scheduled VR run 03:11: built **#244** (lamp bulbs culled in the headset, Next 9); D-B photos
+tried first and blocked (Commons pages unreachable from this session). Merged nothing. Reply `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
 
 ## Done
 - LIVE on `main` `41130ed4` (2026-12-21 ~01:00): **#242** brook and pond beds dug deeper, fish at natural sizes (Carter's "b").
@@ -14,43 +13,42 @@ Merged nothing. VR-LOCK released. The 01:11 run's lock was stale and left nothin
   the living-ground stack, #166.
 
 ## In progress
-- **#243** `loop/vr-swarm-cull` `99e2840b` (Next 7, a performance fix; nothing looks different): **reviewed** run 03:11, would pass,
-  0 open findings (review-log `4e8aa33d`). Local all pass on this head; GitHub all 8 green incl. Lighthouse on `7eec3e07`; and on `99e2840b`
-  (comment-only fix; Lighthouse green 04:10). **Waits for Carter's per-item yes.** Holds `app.js?v=85`, `fauna.js?v=21`.
+- **#243** `loop/vr-swarm-cull` `99e2840b`: **Carter's per-item yes 12-25** (`decisions-2026-12-25-carter-243-yes-kit-form.md`);
+  a live chat is merging it (`handoff/loop/CLAIM-merge-243.md`). Leave `main` and that branch alone while the claim stands.
+- **#244** `loop/vr-bulb-cull` `b8209a20` (Next 9, a performance fix; nothing looks different): built run 03:11, local all pass
+  (9/0/0 --build, 19/19, 51/51, xr-portal all pass, xr-entry 230 ok, baseline identical to `main`). **Needs: independent review by a
+  run that wrote none of it, GitHub green incl. Lighthouse, then Carter's yes.** After #243 is live: re-sync (merge commit; `app.js`
+  hooks and key; keep v=87 or above) and re-run checks 2-3. Holds `app.js?v=87`.
 
-## Next (in order)
-1. **#243:** reviewed (03:11). GitHub green on `99e2840b` (04:10). Left: Carter's yes. If #239 merges
-   first, re-sync #243 (key 86) and re-run checks 2–3. Nothing mergeable waits (MERGEABLE "Mergeable now" empty), so building goes on
-   (12-19 ruling 1). New items take the next key above v=85.
-2. **D-A:** LIVE (#237).
-3. **D-B rest (build yes, 12-12):** a picture on the relic card: **Carter's "a" 12-21 01:35: an openly licensed photograph of each real object, credit and licence on the card, checked per image** (`decisions-2026-12-21-carter-a-relic-card-photo.md`). Buildable once merges-first allows. Take-apart only where construction is documented, labelled,
-   never for an object a living tradition treats as sacred; any doubt → Carter. Secret-sacred objects stay unshown.
-4. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
-   the reply. A holy site's new VR page is NEEDS CARTER at review.
-5. **Carter's "b" follow-up:** built as **#242** (above). Left: the bunni in ch03 (deepest 0.27 m, marsh ground, not dug; its
-   sizes were 27–33 cm, inside its natural 24–36); only if Carter wants them bigger.
-6. Headless 960 px ground-check runs out of memory on `main` too: the JS heap after forced GC creeps ~10 MB a lap; find what is
-   retained. Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
-7. Creatures' culling bounds: swarms built as **#243**. Left: the walking animals (skinned meshes; bounds need the skeleton).
-8. Cut the Spine's ground into ~10 m pieces; re-measure. With bounds on, the Spine is under the triangle line in 7 of 8 views;
-   only looking along it stays over (401k), where everything is in view, so pieces alone may not fix it (fewer far plants would
-   be a look question for Carter).
-9. "109" is the lamp bulbs (`app.js:571`, 92 spheres, one mesh for the whole museum, drawn from the Spine though ch06 is not
-   seen; 14.7k triangles both eyes): split per wing or cull with the portal set. "108" (instanced shader quad) still unidentified.
-10. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
+## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
+1. **Review #244** (review batch: a run that wrote none of it). Re-sync onto `main` first if #243 is live by then.
+2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` file pages fail for the page reader and the shell has
+   no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
+   `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
+   (WebP) into the site with credit and licence on the card, logged in each object's source log. Never on search results alone.
+3. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
+   the reply. A holy site's new VR page is NEEDS CARTER at review. Changes `app.js`: not in the same batch as another museum item.
+4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
+5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
+   Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
+6. Creatures' culling bounds, rest: the walking animals (skinned meshes; bounds need the skeleton). After #243 is live (`fauna.js`).
+7. Cut the Spine's ground into ~10 m pieces; re-measure (looking along the Spine stays over at 401k; fewer far plants would be a look
+   question for Carter).
+8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
+9. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
-- `tools/ground-check.js` in one browser runs out of memory at 960 px and partway at 360 px (on `main` too); run it in parts until Next 6 (heap creep) is fixed.
+- `tools/ground-check.js` in one browser runs out of memory at 960 px and partway at 360 px (on `main` too); run it in parts.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
 
 G4 curtain: not needed for ch02 (Carter). Pending elements outside Egypt are veiled under OQ-4.
 
 Notes for runs: the container can restart mid-run (check `uptime`; re-run). Headless Chromium can crash mid-route; a crash is a
-result to report, not to retry away. `xr-entry-check.js` (~9 min, port 8791) and `fish-check.js` (~13 min): start with
-`nohup … > log &` and poll in steps under 2 min. Browser checks one at a time. `museum-baseline.js docs <scratch>/b.json`
-(output outside the repo). Run checks in a worktree of the PR branch (`staging/ready-line`'s `tools/` is older). Commit and
-push as their own short commands (LOOP.md "Fewer refused steps"). Fetch before writing staging: live sessions and the build
-loop push to it too. No `--amend`, no model names.
+result to report, not to retry away. `xr-entry-check.js` (~9 min, port 8791), `xr-portal-check.js` (~4 min, port 8803) and
+`fish-check.js` (~13 min): start with `nohup … > log &` and poll in steps under 2 min. Browser checks one at a time.
+`museum-baseline.js docs <scratch>/b.json` (output outside the repo). Run checks in a worktree of the PR branch. Commit and push as
+their own short commands. Fetch before writing staging: live sessions and the build loop push to it too. No `--amend`, no model
+names (not in commit trailers either).
 
 ## Carter's walks, item by item
 2026-11-22: 1 arches → #201, #202 LIVE. 2 stick walking → #191 LIVE. 3 hallway walls → #209 LIVE. 4 floors → #210 LIVE. 5 sky from VR → #214 LIVE. 6–8 Pilgrimage/relics/characters → D-C, D-B.
@@ -59,7 +57,8 @@ loop push to it too. No `--amend`, no model names.
 
 ## Needs Carter
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
-- **#243 (creatures culled out of view):** a performance fix, nothing looks different. Reviewed 03:11, would pass. **Your yes to put it live?** Asked 12-21 ~04:00.
+- ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); a live chat merges it.
+- **#244 (lamp bulbs culled out of view):** a performance fix, nothing looks different. Not asked yet: it needs its independent review first.
 - ~~#242 merge yes?~~ answered 12-21 ~00:10: "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`); the build loop merges it after a re-sync onto `main`.
 - ~~#237 merge yes?~~ answered 12-20 ~13:40 (live 20:52): "a", merge after the build loop's approved merges (`decisions-2026-12-20-carter-a-237-merge-yes.md`).
 - **#214, #224 (live):** in the headset when convenient: run and stop the sky from the plaque; pick up, turn and zoom a relic
