@@ -172,7 +172,7 @@ window.ARCHIVE = {
 
     { id: "ch18", title: "Roman Mystery Cults", kind: "tradition",
       era: "05-late-antiquity", eraLabel: "Late Antiquity · Roman Mystery Cults",
-      status: "published",
+      status: "published", pending: true,
       source: "eras/05-late-antiquity/ch18-roman-mystery-cults-late-antiquity.md",
       summary: "Secret paths to salvation: the initiatory cults that swept the Roman Empire offering what civic religion did not — a personal savior and a hope beyond death. Mithras and the tauroctony known only from mute images, Isis the compassionate queen of heaven seen through Apuleius, Cybele and Attis and the blood-pit of the taurobolium, the Bacchic mysteries — and an even-handed reckoning with the overstated claim that Christianity simply copied them, the contested 'dying and rising god,' and the meaning the initiates hid so well it was lost." },
 

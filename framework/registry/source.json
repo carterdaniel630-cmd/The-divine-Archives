@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2050,
+ "count": 2052,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -1599,6 +1599,15 @@
    "type": "source",
    "label": "https://bmcr.brynmawr.edu/?p=26464",
    "from": "sources/rotunda-tray1.md"
+  },
+  {
+   "id": "source:bmcr-brynmawr-edu/21289d8c14",
+   "type": "source",
+   "label": "https://bmcr.brynmawr.edu/2002/2002.09.07",
+   "links": [
+    "chapter:ch18"
+   ],
+   "from": "sources/ch18-roman-mystery-cults.md"
   },
   {
    "id": "source:bmcr-brynmawr-edu/23553c8885",
@@ -9010,6 +9019,15 @@
     "chapter:ch13"
    ],
    "from": "sources/ch13-rome.md"
+  },
+  {
+   "id": "source:encyclopedia-com/d24be234f3",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/dying-and-rising-gods",
+   "links": [
+    "chapter:ch18"
+   ],
+   "from": "sources/ch18-roman-mystery-cults.md"
   },
   {
    "id": "source:encyclopedia-com/da0d08af9a",
