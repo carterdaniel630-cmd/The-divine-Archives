@@ -90,6 +90,7 @@ Per the project sourcing standard, this log records the sources behind the Panth
 - **Lilith as Adam's first wife:** the *Alphabet of Ben Sira* (c. 8th–10th century); see also Vault entry V67.
 - **The Horned God and the Murray thesis:** M. Murray, *The Witch-Cult in Western Europe* (Oxford, 1921); Hutton, *Triumph of the Moon* (above).
 - **Baphomet and the Templars:** Barber, *Trial of the Templars* (above).
+- **Baphomet, the date of Lévi's image:** J. Strube, "The 'Baphomet' of Eliphas Lévi: Its Meaning and Historical Context", *Correspondences* 4 (2016) 37–79: first published in 1854, in the first instalments of Lévi's *Dogme de la haute magie*, and the frontispiece of the 1855–56 two-volume *Dogme et rituel*. Re-opened 2026-12-06 for chapter 39 (its source log, Flag 109 and the correction log); not re-opened for this entry. *Correction 2026-12-25:* the figure's text said "drawn … in 1856" (the frontispiece date); it now says "first printed in 1854", matching chapter 39 under Carter's D5 (a), `handoff/decisions-2026-12-06-carter-desk-d1-d15.md`. The figure is marked pending until Carter re-clears it.
 - **Mithras and Mithra:** R. Beck, *The Religion of the Mithras Cult in the Roman Empire* (Oxford University Press, 2006).
 - **Laozi, Parshvanatha, Gilgamesh, Padmasambhava (historicity):** see the source logs of chapters ch12, ch52, ch03 and ch53.
 
