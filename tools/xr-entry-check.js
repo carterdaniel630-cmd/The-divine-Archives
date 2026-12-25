@@ -637,8 +637,12 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     // a. the ray: hidden with the hand lowered, shown raised; it finds the relic
     await page.evaluate(() => { window.__fx.ctrl.y = 0.6; }); await aimAt(target.c); await frames(3);
     check((await R()).rays === 0, "hand lowered below the waist: no ray");
-    const calls = async () => { await frames(4); return page.evaluate(() => window.__MU.state().calls); };
-    const cost = { closed: await calls() };
+    // the creatures are hidden while each sample is taken: they are culled on their own bounds and move at random, so a
+    // school swimming into view between two samples would be counted as the plaque's cost (cost.all: the same frame with them)
+    const calls = async () => { await page.evaluate(() => window.__MU.faunaShown(false)); await frames(4); const c = await page.evaluate(() => window.__MU.state().calls);
+      await page.evaluate(() => window.__MU.faunaShown(true)); await frames(4); cost.all = Math.max(cost.all || 0, await page.evaluate(() => window.__MU.state().calls)); return c; };
+    const cost = {};
+    cost.closed = await calls();
     await page.evaluate(() => { window.__fx.ctrl.y = 1.3; }); await aimAt(target.c); await frames(3);
     let r = await R();
     cost.pointing = await calls();
@@ -658,7 +662,7 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     cost.open = await calls();
     // GPU (Carter's 2026-11-22 order): the ray and the open plaque, in stereo draw calls, against the Quest 2 line of 160
     // expected: ray 2 + bead 2 (stereo) when pointing, plus the hand's own rod coming into view as it is raised; plaque 4
-    check(cost.open - cost.pointing <= 4 && cost.open - cost.closed <= 10 && cost.open <= 160, `GPU: stereo draw calls ${cost.closed} with the hand down, ${cost.pointing} pointing, ${cost.open} with the reading open (+${cost.open - cost.closed} in all; plaque ≤ 4, total ≤ 10, under Quest 2's 160)`);
+    check(cost.open - cost.pointing <= 4 && cost.open - cost.closed <= 10 && cost.all <= 160, `GPU: stereo draw calls without the creatures ${cost.closed} with the hand down, ${cost.pointing} pointing, ${cost.open} with the reading open (+${cost.open - cost.closed} in all; plaque ≤ 4, total ≤ 10); with them at most ${cost.all}, under Quest 2's 160`);
     check(r.open && r.shown && r.title === (tr && tr.t) && r.type === target.type, `tap: the reading opens: "${r.title}" (${r.lines.length} lines on page 1 of ${r.pages})`);
     check(r.dist >= 0.8 && r.dist <= 2.5 && r.minDist >= 0.8 && wallFree, `beside the relic, ${r.dist} m from the eyes (nearest edge ${r.minDist} m; Comfort 0.8–2.5 m), no wall between`);
     check(r.bodyDeg >= 1.3 && r.titleDeg >= 1.8 && !r.overflow, `text at ${1.4} m: body ${r.bodyDeg}°, title ${r.titleDeg}°, every line fits`);
