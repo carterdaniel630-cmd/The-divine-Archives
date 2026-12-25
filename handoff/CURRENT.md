@@ -5,6 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## Open PR added 2026-12-25 ~03:55 UTC (VR loop run 03:11)
+**#244** `loop/vr-bulb-cull` `b8209a20`: VR lamp bulbs drawn only where the doors show them (performance; nothing looks different). Built, local all pass;
+waits for an independent review, GitHub green, a re-sync after #243, then Carter's per-item yes. `main` unchanged by this run.
+
 ## Latest: #241 and #242 live (2026-12-21 ~01:35 UTC), build loop run 23:41
 **`main` = `41130ed4`**: **#242** (VR: brook and pond beds dug deeper, fish back to natural sizes) merged per item on Carter's "a" (`decisions-2026-12-21-carter-a-242-merge-yes.md`) by run 23:41, which wrote none of it; review 0 (VR loop run 22:36); re-synced by merge commit; all checks green incl. Lighthouse; deploy green. **Open PRs:** #239.
 
