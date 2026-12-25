@@ -1,0 +1,1 @@
+2026-12-25T04:53Z live chat session (Carter's "1a 2a 3a"): merging #249 (loop/shop-page) and #248 (loop/pantheon-baphomet-1854, with the Baphomet re-clear) on his per-item yes; then reviewing #245. Leave main, loop/shop-page and loop/pantheon-baphomet-1854 alone until this file is gone.
