@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2052,
+ "count": 2067,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -548,6 +548,15 @@
     "chapter:ch72"
    ],
    "from": "sources/ch72-cathars-medieval-heresy.md"
+  },
+  {
+   "id": "source:api-sci-gov-in/d8fa43be1a",
+   "type": "source",
+   "label": "https://api.sci.gov.in/AMB/mahadsatyagraha.php",
+   "links": [
+    "chapter:ch69"
+   ],
+   "from": "sources/ch69-upanishads-hindu-synthesis.md"
   },
   {
    "id": "source:apnaorg-com/762e2fdd95",
@@ -1712,6 +1721,15 @@
    "id": "source:boydellandbrewer-com/9f860c1d9f",
    "type": "source",
    "label": "https://boydellandbrewer.com/9780851158075",
+   "links": [
+    "chapter:ch72"
+   ],
+   "from": "sources/ch72-cathars-medieval-heresy.md"
+  },
+  {
+   "id": "source:boydellandbrewer-com/d22132f3f6",
+   "type": "source",
+   "label": "https://boydellandbrewer.com/book/the-history-of-the-albigensian-crusade-pb/?v=0b3b97fa6688",
    "links": [
     "chapter:ch72"
    ],
@@ -3333,6 +3351,15 @@
    "from": "sources/ch75-siberian-arctic-shamanism.md"
   },
   {
+   "id": "source:cambridge-org/3a743a036b",
+   "type": "source",
+   "label": "https://www.cambridge.org/core/books/idea-of-idolatry-and-the-emergence-of-islam/3C3931355BB0DC259205F94398382ACA",
+   "links": [
+    "chapter:ch70"
+   ],
+   "from": "sources/ch70-pre-islamic-arabia.md"
+  },
+  {
    "id": "source:cambridge-org/3f8fa5412a",
    "type": "source",
    "label": "https://www.cambridge.org/core/books/abs/hasidism-beyond-modernity/baal-shem-tovs-sacred-epistle-and-contemporary-habad-outreach/74E48706237C3394BACF88D2B35D12A8",
@@ -3385,6 +3412,15 @@
     "chapter:ch66"
    ],
    "from": "sources/ch66-san-rock-art.md"
+  },
+  {
+   "id": "source:cambridge-org/759740eb77",
+   "type": "source",
+   "label": "https://www.cambridge.org/cm/academic/subjects/archaeology/archaeology-asia-sub-saharan-africa-and-pacific/archaeology-korea",
+   "links": [
+    "chapter:ch71"
+   ],
+   "from": "sources/ch71-korea.md"
   },
   {
    "id": "source:cambridge-org/80bf2d13ea",
@@ -9447,6 +9483,24 @@
    "from": "sources/ch81-tengri-mongols.md"
   },
   {
+   "id": "source:giza-digitalhumanities-fas-harvard-edu/26ded481fe",
+   "type": "source",
+   "label": "https://giza.digitalhumanities.fas.harvard.edu/pubdocs/502/full/",
+   "links": [
+    "chapter:ch02"
+   ],
+   "from": "sources/ch02-egypt.md"
+  },
+  {
+   "id": "source:giza-digitalhumanities-fas-harvard-edu/3820b47544",
+   "type": "source",
+   "label": "https://giza.digitalhumanities.fas.harvard.edu/pubdocs/489/full/",
+   "links": [
+    "chapter:ch02"
+   ],
+   "from": "sources/ch02-egypt.md"
+  },
+  {
    "id": "source:giza-digitalhumanities-fas-harvard-edu/904ac246f7",
    "type": "source",
    "label": "https://giza.digitalhumanities.fas.harvard.edu/",
@@ -9523,6 +9577,15 @@
     "chapter:ch72"
    ],
    "from": "sources/ch72-cathars-medieval-heresy.md"
+  },
+  {
+   "id": "source:gnosis-org/5b7aa50141",
+   "type": "source",
+   "label": "http://gnosis.org/library/pistis-sophia/index.htm",
+   "links": [
+    "chapter:ch45"
+   ],
+   "from": "sources/ch45-pistis-sophia.md"
   },
   {
    "id": "source:gnosis-org/a930a6a279",
@@ -10893,6 +10956,15 @@
    "from": "sources/ch80-shiism.md"
   },
   {
+   "id": "source:iranicaonline-org/fc9809d897",
+   "type": "source",
+   "label": "https://iranicaonline.org/articles/eschatology-i",
+   "links": [
+    "chapter:ch50"
+   ],
+   "from": "sources/ch50-apocalypse.md"
+  },
+  {
    "id": "source:iris-unito-it/9241b79998",
    "type": "source",
    "label": "https://iris.unito.it/handle/2318/1715890",
@@ -11046,6 +11118,15 @@
    "from": "sources/ch82-akbar-mughal-synthesis.md"
   },
   {
+   "id": "source:jainqq-org/e0d114dbf7",
+   "type": "source",
+   "label": "https://jainqq.org/explore/200016/1",
+   "links": [
+    "chapter:ch52"
+   ],
+   "from": "sources/ch52-jainism.md"
+  },
+  {
    "id": "source:jainworld-com/57156ffe28",
    "type": "source",
    "label": "https://jainworld.com/education/jain-education-material/jain-symbol/",
@@ -11062,6 +11143,15 @@
     "chapter:ch51"
    ],
    "from": "sources/ch51-sacrifice.md"
+  },
+  {
+   "id": "source:janes-jtsa-edu/f31d32970f",
+   "type": "source",
+   "label": "https://janes.jtsa.edu/volumes/27/1/article-7/",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
   },
   {
    "id": "source:janes-scholasticahq-com/e100226bfc",
@@ -13438,6 +13528,15 @@
    "from": "sources/ch49-sacred-kingship.md"
   },
   {
+   "id": "source:nissan-web-ox-ac-uk/e3ab3ddaae",
+   "type": "source",
+   "label": "https://nissan.web.ox.ac.uk/sites/default/files/nissan/documents/media/nops30_0.pdf",
+   "links": [
+    "chapter:ch49"
+   ],
+   "from": "sources/ch49-sacred-kingship.md"
+  },
+  {
    "id": "source:njop-org/c798ecaa2a",
    "type": "source",
    "label": "https://njop.org/the-aleppo-codex/",
@@ -15719,6 +15818,15 @@
    "from": "sources/ch75-siberian-arctic-shamanism.md"
   },
   {
+   "id": "source:shamanism-org/b54d99453c",
+   "type": "source",
+   "label": "https://shamanism.org/wp-content/uploads/2022/06/BruntonBill-Tuva-Land-Eagles.pdf",
+   "links": [
+    "chapter:ch75"
+   ],
+   "from": "sources/ch75-siberian-arctic-shamanism.md"
+  },
+  {
    "id": "source:shamanism-org/e03663e9e7",
    "type": "source",
    "label": "https://www.shamanism.org/articles/the-history-and-work-of-the-fss/",
@@ -15740,6 +15848,15 @@
    "id": "source:shiablog-wcfia-harvard-edu/d60ecec768",
    "type": "source",
    "label": "https://shiablog.wcfia.harvard.edu/blog/al-ghadir-fountainhead-shi%E2%80%99ism",
+   "links": [
+    "chapter:ch80"
+   ],
+   "from": "sources/ch80-shiism.md"
+  },
+  {
+   "id": "source:shiism-hds-harvard-edu/7275358e83",
+   "type": "source",
+   "label": "https://shiism.hds.harvard.edu/news/2019/08/al-ghadir-fountainhead-shiism",
    "links": [
     "chapter:ch80"
    ],
@@ -16139,6 +16256,15 @@
    "from": "sources/ch50-apocalypse.md"
   },
   {
+   "id": "source:soas-repository-worktribe-com/e3ee101a80",
+   "type": "source",
+   "label": "https://soas-repository.worktribe.com/output/419633/the-bhagavadgita-doctrines-and-contexts",
+   "links": [
+    "chapter:ch69"
+   ],
+   "from": "sources/ch69-upanishads-hindu-synthesis.md"
+  },
+  {
    "id": "source:social-desa-un-org/d719c83485",
    "type": "source",
    "label": "https://social.desa.un.org/issues/sport-for-development-and-peace/international-day-of-yoga",
@@ -16250,6 +16376,15 @@
    "id": "source:stabroeknews-com/3c50ac138e",
    "type": "source",
    "label": "https://stabroeknews.com/?p=239515",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
+   "id": "source:stacks-cdc-gov/c6afe7b8c3",
+   "type": "source",
+   "label": "https://stacks.cdc.gov/view/cdc/155777",
    "links": [
     "chapter:ch83"
    ],
