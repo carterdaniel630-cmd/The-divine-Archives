@@ -1,9 +1,15 @@
-# Handoff — updated 2026-12-25 (~15:55 UTC)
+# Handoff — updated 2026-12-25 (~16:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## Build loop run 16:00: #250/#253 checked, #259 Fix Q2 opened, podcast door on #258 (2026-12-25 ~16:35 UTC)
+`main` = `59b9dc54` (**#255** live 16:16, live session). #250/#253 delta check passed 0 and all GitHub green, but `main` moved, so they
+re-sync after #256 goes live, then merge #250 → #253 → #257. **#259** `loop/fix-q2-ch30-ch59` (ch30 + ch59 re-sourced per the atlas
+note; S9 held for Carter) needs an independent review. **#258** has the podcast door (`f6265626`). Reply
+`replies/2026-12-25-1600-loop-delta-250-253-fixq2-259-podcast.md`.
 
 ## #239 live; the doors built as #258 (2026-12-25 ~15:55 UTC, build loop run 14:28)
 **`main` = `7c5063fb`**: **#239** (no "pending review" labels in the 3D museum) merged per item on the tag-clearing yes; GitHub green incl. Lighthouse; deploy green. #256 reviewed (would pass, 0); #248's re-clear reviewed after the fact (pass, 0). #255/#256 re-synced onto `7c5063fb`. **#258** `loop/doors` built (Books page, footer Books + end tag, front-page and museum doors; podcast door waits for its link). #246/#247 closed. Open PRs: #250, #253, #254, #257 (VR), #255, #256, #258. Reply `replies/2026-12-25-1428-loop-merge-239-review-256-doors-258.md`.
