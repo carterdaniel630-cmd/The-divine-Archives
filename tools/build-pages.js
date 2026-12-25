@@ -794,6 +794,7 @@ function buildSitemap() {
   pub.forEach((c) => urls.push([SITE + "/chapters/" + c.id + ".html", mod(c.id)]));
   // The Museum landing and every open Pilgrimage site (previews stay noindex and out of the map)
   urls.push([SITE + "/museum.html", null]);
+  urls.push([SITE + "/shop.html", null]);
   PILG.sites.filter((x) => x.status === "live").forEach((x) => urls.push([SITE + "/pilgrimage/" + x.id + ".html", null]));
   // The Vault (manuscripts, relics & contested objects) — see tools/build-vault.js
   const VAULT = sandbox.window.VAULT || { items: [] };
@@ -828,6 +829,8 @@ const SECTION_LD = {
   "symbols.html": { type: "CollectionPage", crumbs: [["The Symbols", "/symbols.html"]] },
   "compare.html": { type: "WebPage", crumbs: [["Comparative Themes", "/themes.html"], ["Compared", "/compare.html"]] },
   "museum.html": { type: "WebPage", crumbs: [["The Museum", "/museum.html"]] },
+  // The Museum Shop: doors out to the archive's books and games on Gumroad (decisions-2026-12-25-carter-reorder-staged-work.md 2)
+  "shop.html": { type: "CollectionPage", crumbs: [["The Museum Shop", "/shop.html"]] },
   "rotunda/index.html": { type: "CollectionPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"]] },
   "rotunda/socrates.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Socrates", "/rotunda/socrates.html"]] },
   "rotunda/shiva.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Shiva", "/rotunda/shiva.html"]] },
