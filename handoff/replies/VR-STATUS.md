@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~20:55 UTC. VR run 20:18 (scheduled): **one piece, reviewer: #261 at `ecedb345` would pass, 0 findings**
-(F1 closed; review-log `54b7c4b0`). Listed in MERGEABLE for Carter's per-item yes, after #254. Merged nothing. Reply
-`replies/vr/2026-12-25-2018-review-261-r2.md`. Next build: D-C (c), chained.
+**As of:** 2026-12-25 ~21:40 UTC. VR run 20:50 (scheduled): **one piece, builder: D-C (c) built as #262** (`loop/vr-site-handoff`
+`83f1b198`): in the headset the golden arch opens the Great Pyramid with the session kept, and its exit portal hands back. Merged
+nothing. Reply `replies/vr/2026-12-25-2050-build-dc-c-262.md`. **Next: independent review of #262** (a run that wrote none of it), chained.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -33,6 +33,9 @@
   `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 ~19:50** ("a", after #250 → #253 → #257 → #254; `decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
 
+- **#262** `loop/vr-site-handoff` `83f1b198` (PR based on `loop/vr-hosted-engine` `ecedb345`): **D-C (c)**, built VR run 20:50.
+  **Waits for an independent review** (Next 0a). Not in MERGEABLE until reviewed.
+
 - **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review 19:24 at
   `50208d2a`: F1; fixed 19:52 (`ecedb345`). **Fresh independent review VR run 20:18: would pass, 0 findings** (review-log
   `54b7c4b0`, `reviews/2026-12-25-loop-vr-hosted-engine-261-r2.md`); GitHub 8/8 green incl. Lighthouse. In MERGEABLE, VR per item.
@@ -41,8 +44,13 @@
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
+0a. **Now: review #262** (D-C (c), `loop/vr-site-handoff` `83f1b198`, PR based on `loop/vr-hosted-engine`), by a run that wrote none of it.
+   Run `tools/xr-site-check.js` (~2 min, port 8817) beside the usual set. At its review: a holy site's new VR page is NEEDS CARTER
+   (12-12): ask together with #262's merge yes. Re-sync after #261 merges: cache-key lines only (`app.js` v=96, engine v=13,
+   xr-move v=12): take the highest. Still open after (c): info cards in the headset; sound during a visit; the lowered view in
+   low passages is a comfort question for Carter's headset check.
 0. ~~Review #261's F1 fix~~ done 20:18: would pass, 0 findings. ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24.
-   **Now: build D-C (c)** (see 3), branched from `loop/vr-hosted-engine` `ecedb345`.
+   ~~Build D-C (c)~~ built 20:50 as **#262**.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -55,7 +63,7 @@
    floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
-   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254** (merge yes 18:49). (b) built 18:46 as **#261** (F1 fixed 19:52 `ecedb345`; fresh review 20:18 would pass, 0). **Next build: D-C (c)**, now: in the headset, walking into the golden arch calls `visitSite("great-pyramid")` with the XR session kept;
+   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254** (merge yes 18:49). (b) built 18:46 as **#261** (F1 fixed 19:52 `ecedb345`; fresh review 20:18 would pass, 0). **(c) built 20:50 as #262** (review owed): in the headset, walking into the golden arch calls `visitSite("great-pyramid")` with the XR session kept;
    the engine needs the XR rig (camera under the session, `xr-move.js` on the site's regions via a floor-height function,
    per the #254 groundwork), and the exit portal hands back. Fold in #261's advisory: ctx `infoById` reads `st.site`. Open for (c): sound (the museum's is muted, the site has none
    hosted), info cards in the headset, the museum's own portal re-firing on return (`P.fired`). A holy site's new VR page
