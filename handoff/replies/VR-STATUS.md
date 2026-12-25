@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~04:40 UTC. Scheduled VR run 03:36: a review batch of one, **#244** reviewed independently (would pass,
-0 open findings), re-synced twice (#243 live, then reviewer rule 8 on `main` `ca86668d`). Merged nothing. Reply
-`replies/vr/2026-12-25-0336-review-244.md`.
+**As of:** 2026-12-25 ~05:05 UTC. Scheduled VR run 04:15: a build batch of one, **#250** walking animals culled on bounds
+refitted from their bones (built, local checks all pass; needs its independent review). D-B still blocked (Commons
+unreachable); D-C planned. Merged nothing. Reply `replies/vr/2026-12-25-0415-walker-cull-250.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -15,20 +15,26 @@
   the living-ground stack, #166.
 
 ## In progress
-- **#244**: LIVE on `main` `8613e773` (2026-12-25 ~04:12).
+- **#250** `loop/vr-walker-cull` `9ce35e7a` (Next 6): built, all local checks pass, GitHub checks started on push. Needs an
+  independent review by a run that wrote none of it (next run: a review batch), then Carter's per-item yes. Branches from
+  `main` `8613e773`; keys `app.js?v=88`, `fauna.js?v=22`: new items take v=89 / v=23.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. ~~**#244**~~ LIVE. New items take the next key above v=87.
-2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` file pages fail for the page reader and the shell has
-   no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
+1. **Review #250** (a run that wrote none of it; `tools/walker-cull-check.js`, NEG=1 control).
+2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
+   reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
    (WebP) into the site with credit and licence on the card, logged in each object's source log. Never on search results alone.
-3. **D-C (build yes, 12-12):** one Pilgrimage site walkable in the headset, staying in VR; not an (S)/(R) site; name it and why in
-   the reply. A holy site's new VR page is NEEDS CARTER at review. Changes `app.js`: not in the same batch as another museum item.
+3. **D-C (build yes, 12-12): the Great Pyramid of Khufu** (live, no (S)/(R) label, in ch02 Egypt; plan in
+   `replies/vr/2026-12-25-0415-walker-cull-250.md`). In order, one PR each: (a) `xr-move.js` teleport and stick walking on a
+   floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
+   museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
+   XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
+   VR page is NEEDS CARTER at review.
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
    Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
-6. Creatures' culling bounds, rest: the walking animals (skinned meshes; bounds need the skeleton). #243 is live, so buildable now (`fauna.js`).
+6. ~~Walking animals' culling bounds~~ built: #250.
 7. Cut the Spine's ground into ~10 m pieces; re-measure (looking along the Spine stays over at 401k; fewer far plants would be a look
    question for Carter).
 8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
@@ -53,6 +59,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#250 (walking animals culled):** his per-item yes, once it has passed its independent review and is green. Not asked yet.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
