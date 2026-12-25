@@ -6,7 +6,7 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 ## #252 and #251 live (2026-12-25 ~14:00 UTC, build loop run 13:41)
-**`main` = `52b0306f`**: **#252** (touch size, home Search + Pantheon filters) and **#251** (weekly link check prints broken links) merged per item on Carter's yes (`decisions-2026-12-25-merge-251-252.md`); deploys green. Open PRs: #239, #246, #247 (diagnostic, never merge), #248, #250, #253; each needs a re-sync onto `52b0306f` before its merge. Reply `replies/2026-12-25-1341-loop-merge-251-252.md`.
+**`main` = `52b0306f`**: **#252** (touch size, home Search + Pantheon filters) and **#251** (weekly link check prints broken links) merged per item on Carter's yes (`decisions-2026-12-25-merge-251-252.md`); deploys green. Open PRs: #239, #246, #247 (diagnostic, never merge), #248, #250, #253, #254 (VR), #255 (ch18 flag 21, built run 14:01, awaits review); each needs a re-sync onto `52b0306f` before its merge. Reply `replies/2026-12-25-1341-loop-merge-251-252.md`.
 
 ## VR runs 06:27 and 08:11: #253 opened and reviewed (2026-12-25 ~09:10 UTC)
 **#253** `loop/vr-swarm-prime` (VR: each swarm's first draw unculled, so flocks and fish schools are uploaded with their area; item 8
