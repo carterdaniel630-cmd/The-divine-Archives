@@ -1,9 +1,14 @@
-# Handoff — updated 2026-12-25 (~05:45 UTC)
+# Handoff — updated 2026-12-25 (~07:40 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## VR run 06:27: #253 opened (2026-12-25 ~07:40 UTC)
+**#253** `loop/vr-swarm-prime` (VR: each swarm's first draw unculled, so flocks and fish schools are uploaded with their area; item 8
+of the #250 review). PR based on `loop/vr-walker-cull` (#250). Local checks pass; waits for an independent review, then Carter's
+per-item yes after #250. `main` unchanged. Reply `replies/vr/2026-12-25-0627-swarm-prime-253.md`.
 
 ## #249 Museum Shop live (2026-12-25 ~04:55 UTC)
 **`main` = `e0f64933`**: **#249** merged per item on Carter's yes (by the live chat session's claim); deploy green. Build loop run 04:50: #239 delta review 0 findings; built **#251** (link check prints broken links in its log) and **#252** (touch sizes, home Search + Pantheon filters). Open PRs: #239, #246, #247 (diagnostic, never merge), #248 (being merged by the chat session), #250, #251, #252.

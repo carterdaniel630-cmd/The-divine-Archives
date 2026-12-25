@@ -1,8 +1,7 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~06:35 UTC. Scheduled VR run 05:44: fresh review of #250 after its fix: **passed, 0 open findings**
-(review-log `a619e325`). Item 8 found the same first-view upload in the flocks and fish schools, already on `main` (from #243):
-new piece "swarm-prime", Next 1. Merged nothing. Reply `replies/vr/2026-12-25-0544-review-250.md`.
+**As of:** 2026-12-25 ~07:40 UTC. Scheduled VR run 06:27: built **swarm-prime, PR #253** (based on #250). Needs an independent review
+by a run that wrote none of it. Merged nothing. Reply `replies/vr/2026-12-25-0627-swarm-prime-253.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -15,19 +14,15 @@ new piece "swarm-prime", Next 1. Merged nothing. Reply `replies/vr/2026-12-25-05
   the living-ground stack, #166.
 
 ## In progress
-- **#250** `loop/vr-walker-cull` `2165bb10`: built (04:15), reviewed (04:35, 1 finding), fixed (05:11), **fresh review PASSED 0
-  (05:44)**. GitHub 7/7 green incl. Lighthouse. Listed in MERGEABLE, VR per item. Waits for **Carter's yes**; then the build loop
-  re-syncs it onto `main` (after #248 merges; chat claim still open at 05:44) and merges it on green.
+- **#250** `loop/vr-walker-cull` `2165bb10`: reviewed twice, **0 findings**, GitHub 7/7 green. In MERGEABLE, VR per item. Waits for
+  **Carter's yes**; then the build loop re-syncs it onto `main` and merges it on green.
+- **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): built 06:27, local checks all pass (section 14: 0 swarm
+  uploads in 21 runs; 2 of 21 failed the "a copy is lifted" timing line, see the reply). **Needs its independent review** (Next 1).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **swarm-prime (fix, item 8 of the #250 review; pre-existing on `main`):** since #243, `swarmBounds()` in `docs/museum/fauna.js`
-   turns culling on at a swarm's first move, so a flock or fish school that starts out of view is first uploaded when it flies
-   into view (a small hitch in the headset; `xr-entry-check.js` section 14 red at random: 1 of 15 runs on `main`, 3 of 21 on #250,
-   each time a flock, `flyerGeo`, 4,554 vertices). Fix as #250 did for walkers: each swarm's first draw unculled
-   (`im.frustumCulled = !!s.primed`, `onAfterRender` sets `primed`), the swarm-cull check waits for it. Touches `fauna.js` like
-   #250 (another function): build on `loop/vr-walker-cull` (branch `loop/vr-swarm-prime`, PR based on it) or on `main` after #250
-   merges. Verify: section 14 alone 20+ runs (harness: lines 1-74 of `xr-entry-check.js` + lines 1110-1302), `swarm-cull-check.js`,
-   the full checks. Then a fresh review by a run that wrote none of it.
+1. **Review #253 (swarm-prime)** by a run that wrote none of it (LOOP.md Merging 1; file on `review-log`). Include: the swarms' first
+   draw (`primeDraw`, fireflies too), section 14 alone 20+ runs, and whether the "a copy is lifted" line's 2-in-21 failures are harness
+   timing or caused by the change (reply `2026-12-25-0627-swarm-prime-253.md`). Merges after #250, on Carter's per-item yes.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -67,7 +62,7 @@ names (not in commit trailers either).
 
 ## Needs Carter
 - **#250 merge yes?** (walking animals out of view are not drawn; no visible change). Reviewed twice, now 0 findings, all checks
-  green. a) yes, merge it (recommended); b) wait and merge it together with the flocks' fix (swarm-prime).
+  green. a) yes, merge it (recommended); b) wait and merge it together with the flocks' fix (#253, built, review pending).
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
