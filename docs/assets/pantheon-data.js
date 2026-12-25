@@ -549,7 +549,7 @@
       d: "The Goddess of modern Wicca and Paganism in threefold form, popularised by Robert Graves in The White Goddess (1948).",
       p: "human triplemoon - moon -", v: ["v72"], c: "Ancient triple goddesses existed, but the idea of one universal Triple Goddess is modern." },
     { id: "baphomet", n: "Baphomet", t: "modern", k: "spirit", ch: ["ch37", "ch39"], e: "The goat-headed idol",
-      d: "Named in the 1307–1312 trials of the Knights Templar as an idol they supposedly worshipped. The familiar winged, goat-headed image was drawn by Éliphas Lévi in 1856 and later adopted by modern Satanism.",
+      d: "Named in the 1307–1312 trials of the Knights Templar as an idol they supposedly worshipped. The familiar winged, goat-headed image was drawn by Éliphas Lévi, first printed in 1854, and later adopted by modern Satanism.", pending: true,
       p: "goat - torch stars wings", v: ["v74"], c: "The Templar confessions were extracted under torture, and historians do not accept that they worshipped any such idol." },
     // ---------------------------------------------------------------- the God of Israel and the Hebrew Bible (ch07, ch10, ch19)
     { id: "yhwh", n: "YHWH, the God of Israel", t: "hebrew", k: "deity", ch: ["ch07", "ch10", "ch19"], e: "I am who I am",
