@@ -1,10 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~15:55 UTC. VR run 15:11 (chained): **Next 5 found and fixed: the museum's memory creep.** Each wing left
-behind was kept alive by the door signs' `LOD` entries (heap snapshots: ~250 canvases and ~2.5 MB of JS heap a lap on `main`).
-**#257** `loop/vr-lod-drop` frees them; heap flat at ~15 MB from lap 3 (was +2.5 MB a lap). Local all pass. Waits for an independent
-review. Carter answered 15:27 (#254 fix F3 live, claim; #250 then #253 merge yes, build loop merges). Merged nothing.
-Reply `replies/vr/2026-12-25-1511-heap-creep-257.md`.
+**As of:** 2026-12-25 ~16:15 UTC. VR run 15:52 (chained): **review batch: #257 would pass, 0 findings** (independent; heap probe
+rerun: #257 flat 13.8 → 15.1 MB over 5 laps, `main` +2.5 MB a lap). In MERGEABLE, VR per item: **needs Carter's yes**. #254 skipped (claim
+file still present). Merged nothing. Reply `replies/vr/2026-12-25-1552-review-257.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -17,11 +15,9 @@ Reply `replies/vr/2026-12-25-1511-heap-creep-257.md`.
   the living-ground stack, #166.
 
 ## In progress
-- **#257** `loop/vr-lod-drop` `b11a465a` (from `main`, re-synced onto `7c5063fb` after #239 went live): a dropped wing's door-sign
-  `LOD` entries go with it (Next 5). `app.js?v=93`. Local: build no diff, verify 19/19, tests 51/51, review-checks 9/0/0, baseline
-  0 errors, xr-entry-check all passed (230 ok) at both heads; GitHub 7/7 green incl. Lighthouse at `b11a465a`. **Waits for an independent review** by a
-  run that wrote none of it, then Carter's per-item yes. Touches `dropWing` only; #250/#253 change other parts of `app.js` (re-sync: the
-  `museum.html` version line only, take the highest number).
+- **#257** `loop/vr-lod-drop` `b11a465a`: a dropped wing's door-sign `LOD` entries go with it (Next 5). Independent review VR run 15:52:
+  **would pass, 0 findings** (review-log `5508abeb`, `reviews/2026-12-25-loop-vr-lod-drop-257.md`); GitHub 7/7 green incl. Lighthouse.
+  In MERGEABLE, VR per item. **Needs Carter's per-item yes.** Re-sync after #250/#253: the `museum.html` version line only, take the highest.
 - **#250** `loop/vr-walker-cull` `2165bb10`: reviewed twice, **0 findings**. **Carter's per-item merge yes 12-25 15:27** (2.a); the build
   loop (never this loop) re-syncs onto `main` and merges it on green.
 - **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): independent review 08:11 would pass, 0 findings
@@ -35,8 +31,8 @@ Reply `replies/vr/2026-12-25-1511-heap-creep-257.md`.
   fixes reviews it.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Review #257** (a run that wrote none of it, not session ..01HFWzTkKAvF of 15:11). Then **review #254** once its claim file is gone
-   (F3 fix). Then build 7, 8. D-C (b) waits on #254 passing.
+0. ~~Review #257~~ done 15:52 (would pass, 0 findings). **Review #254** once its claim file is gone (F3 fix; a run that wrote none of
+   #254's fixes). Otherwise **build 7** (one piece alone, museum code), then 8. D-C (b) waits on #254 passing.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -81,6 +77,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#257 merge yes?** (heap creep fix; nothing visible changes; review would pass, 0 findings, all checks green) a) yes, after
+  #250/#253 (recommended) b) wait.
 - ~~#254 fix or pause?~~ answered 12-25 ~15:27: "1.a", fix F3 and re-review (`decisions-2026-12-25-carter-1a-2a-254-fix-250-253-yes.md` 1).
 - ~~#250 and #253 merge yes?~~ answered 12-25 ~15:27: "2.a", yes to both, #250 then #253 (same file 2); the build loop merges them.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
