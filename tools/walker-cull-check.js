@@ -6,6 +6,7 @@
 // scorpions, ravens, the owl, hares and mice used to be drawn at every heading, facing away included. In each area
 // below, the world is stepped for SECS of world time (the same world.update the frame loop calls, without drawing) and
 // after every 1/60 s step:
+//  0. every walker has been drawn once, unculled, when its area was first drawn (it is uploaded then, not mid-walk);
 //  1. every walker is culled on its own bounds (frustumCulled on), none left drawn at every heading;
 //  2. every vertex, skinned by three.js's own getVertexPosition (bones, weights, bindMatrixInverse), lies inside the
 //     sphere three.js culls that walker on (app.js __MU.walkerBounds; the bones' spheres are not used to check);
@@ -50,6 +51,9 @@ const check = (ok, what) => { console.log(`  ${ok ? "ok  " : "FAIL"} ${what}`); 
     await page.evaluate(() => { const e = document.getElementById("mu-enter"); if (e) e.click(); });
     await page.evaluate((t) => window.__MU.teleport(t), target);
     await page.waitForFunction((i) => window.__MU.walkerBounds && !!window.__MU.walkerBounds(i, 0), id, { timeout: 120000 }).catch(() => {});
+    // each walker's first draw is unculled (it uploads the walker when its area is first drawn, review site:pr250/7)
+    const primed = await page.waitForFunction((i) => { const q = window.__MU.walkerBounds(i, 0); return q && q.unprimed === 0 ? q : false; }, id, { timeout: 60000 }).then((h) => h.jsonValue()).catch(() => null);
+    check(!!primed && primed.walkers.length > 0, `${id}: every walker was drawn once when its area was, so it is on the graphics card before it can walk into view${primed ? "" : " (still waiting for a first draw after 60 s)"}`);
     let r = null; try { r = await page.evaluate(([i, s, n]) => window.__MU.walkerBounds && window.__MU.walkerBounds(i, s, n), [id, SECS, NEG]); }
     catch (e) { check(false, `${id}: measured (the headless browser failed: ${String(e).split("\n")[0]}; re-run with WALK_ONLY=${id})`); await b.close().catch(() => {}); continue; }
     if (!r) { check(false, `${id}: its walkers were built and measured`); await b.close(); continue; }

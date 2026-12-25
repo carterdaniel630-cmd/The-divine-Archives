@@ -514,7 +514,7 @@ function walkerBounds(m) {
   }
   const spheres = []; pts.forEach((list, j) => { if (list.length) { const sp = new THREE.Sphere().setFromPoints(list); spheres.push({ j, c: sp.center, r: sp.radius }); } });
   const cs = spheres.map(() => new THREE.Vector3()), rs = new Float32Array(spheres.length);
-  m.userData.walk = { spheres, on: true };
+  m.userData.walk = { spheres, on: true, primed: false };
   m.boundingSphere = new THREE.Sphere();
   const refit = () => {
     const bones = m.skeleton.bones; _wb.makeEmpty();
@@ -526,7 +526,12 @@ function walkerBounds(m) {
   m.updateMatrixWorld = (force) => { own(force); if (m.userData.walk.on) refit(); };   // bones and bindMatrixInverse are current here
   m.computeBoundingSphere = () => { m.updateMatrixWorld(true); return m; };   // three.js calls this only if the sphere were null
   m.updateMatrixWorld(true);
-  m.frustumCulled = true;
+  // The first draw is unculled, wherever the walker is: it puts the mesh and its bone texture on the graphics card when
+  // its area is first drawn, as before culling (every walker was drawn every frame then), so no walker is uploaded
+  // mid-walk the first time it comes into view (a hitch in the headset; xr-entry-check.js section 14 saw it as memory
+  // left behind by a held relic, review site:pr250/7). After that one draw it is culled on the refitted sphere.
+  m.frustumCulled = false;
+  m.onAfterRender = () => { m.frustumCulled = true; m.userData.walk.primed = true; delete m.onAfterRender; };
 }
 // where a land animal may stand in this area (not in water, not against the pit's walls)
 function landAt(A, x, z, m) { const [s, t] = A.toL(x, z), mm = m || 0.25; if (s < mm || s > A.L - mm || Math.abs(t) > A.W / 2 - mm) return false; return A.waterY == null || A.groundH(x, z) > A.waterY + 0.02; }
