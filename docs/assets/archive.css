@@ -257,9 +257,10 @@ img { max-width: 100%; }
 .site-footer nav a { color: var(--ink-dim); }
 .site-footer nav a:hover { color: var(--gold-bright); }
 .site-footer .tiny { margin-top: 1.4rem; font-size: 0.72rem; font-style: italic; }
+/* the doors' end tag: the footer's own italic (already loaded with .tiny), so no page fetches an extra font for it */
 .site-footer .end-tag {
-  margin: 1.1rem 0 0; font-family: var(--font-head); font-style: italic;
-  font-size: 1rem; letter-spacing: 0.02em; color: var(--gold);
+  margin: 1.1rem 0 0; font-style: italic;
+  font-size: 0.95rem; letter-spacing: 0.02em; color: var(--gold);
 }
 
 /* ---------- support (tip-jar) link ---------- */
