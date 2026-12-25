@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~15:20 UTC. VR run 14:24 (chained): **reviewed #254** (D-C (a)): 2 fixable findings (NO WAY marker drawn down
-a pit; floor height stale after a dip with a callback), both reachable only with floorAt (not the museum), **fixed at `88c5a6bb`**,
-all local checks and GitHub 7/7 green. Because this run wrote the fix, #254 needs a fresh review. Merged nothing.
-Reply `replies/vr/2026-12-25-1424-review-254.md`.
+**As of:** 2026-12-25 ~15:15 UTC. VR run 14:48 (chained): **fresh independent review of #254 at `88c5a6bb`**: the 14:24 fixes are
+correct and the museum is unchanged, but **1 new fixable finding (F3)**: with a floor function, an upward aim from under an upper
+floor lands on top of it, through the ceiling. Second review of #254 with findings → **quality brake: to Needs Carter, not fixed**.
+Merged nothing. Reply `replies/vr/2026-12-25-1448-review-254.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -22,13 +22,14 @@ Reply `replies/vr/2026-12-25-1424-review-254.md`.
   (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
   Waits for **Carter's yes**; merges after #250 (if #250 is re-synced onto `main` first, #253 is re-synced onto its new head).
 
-- **#254** `loop/vr-floor-height` `88c5a6bb` (PR based on `loop/vr-swarm-prime`): D-C (a). Reviewed 14:24 at e59529a3: 2 findings,
-  fixed by that run at 88c5a6bb (review-log `7e87e921`). Local all pass, GitHub 7/7 green. **Needs a fresh independent review at
-  88c5a6bb** by a run that wrote none of it (not 13:11, not 14:24). Then MERGEABLE, VR per item; merges after #250 → #253.
+- **#254** `loop/vr-floor-height` `88c5a6bb` (PR based on `loop/vr-swarm-prime`): D-C (a). Reviewed 14:24 (2 findings, fixed at 88c5a6bb)
+  and 14:48 (fixes correct; **1 new finding F3**, arc rises through an upper floor and lands on top; report review-log `0d42b5cc`,
+  `reviews/loop/2026-12-25-vr-run-1448-review-254.md`). **Out of the batch under the quality brake; waits for Carter** (Needs Carter).
+  If he says fix: the fixing run fixes F3 + adds a check (sketch in the report), and a run that wrote none of it reviews it.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Fresh review of #254 at 88c5a6bb** (D-C (a) + the 14:24 fix), by a run that wrote none of it. Next VR run does this first.
-   Check especially the two fixes (`updateAimFloors` no-landing marker; `update`'s dip-callback branch) and the 4 new checks.
+0. ~~Fresh review of #254~~ done 14:48: 1 finding (F3), held for Carter by the quality brake. **Buildable while he decides:
+   item 5** (an investigation), then 7 and 8. D-C (b) waits on #254.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -42,7 +43,7 @@ Reply `replies/vr/2026-12-25-1424-review-254.md`.
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
    VR page is NEEDS CARTER at review. (a) built 13:11 as **#254**, fixed 14:24. **Next build: D-C (b)** `engine.js` hosted mode, flat first,
-   branched from `loop/vr-floor-height`, after #254's review; one piece alone (shared code).
+   branched from `loop/vr-floor-height`, after #254 is fixed and passes review (Carter decides first, Needs Carter); one piece alone (shared code).
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
    Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
@@ -72,6 +73,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#254 (floors that slope and stack, for the pyramid in the headset; not on the live site):** its second review found one more
+  small fault: aiming upward from under an upper floor can carry you up through that floor. The rules send a piece that fails
+  review twice to you. a) let the loop fix it and have another run review it (recommended); b) pause the pyramid-in-the-headset work.
 - **#250 and #253 merge yes?** (walking animals, and flocks, fish, insects and fireflies, out of view are not drawn, and each is
   loaded with its room, not mid-walk; no visible change). Both independently reviewed, 0 findings, all checks green. #253 is built on
   #250. a) yes to both, #250 then #253 (recommended); b) #250 only; c) wait.

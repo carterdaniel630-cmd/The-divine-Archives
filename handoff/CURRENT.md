@@ -1,9 +1,15 @@
-# Handoff — updated 2026-12-25 (~14:35 UTC)
+# Handoff — updated 2026-12-25 (~15:15 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## VR run 14:48: #254 second review, 1 finding, held for Carter (2026-12-25 ~15:15 UTC)
+`main` unchanged (`903436d3`). **#254** reviewed again at `88c5a6bb`: the 14:24 fixes hold, the museum is unchanged, but one new
+fixable finding (an upward aim from under an upper floor lands on top of it; only with a floor function, not on the live site).
+Second review with findings, so the quality brake sends it to Carter (VR-STATUS → Needs Carter). Report review-log `0d42b5cc`.
+Reply `replies/vr/2026-12-25-1448-review-254.md`.
 
 ## Build loop run 14:08: #255 reviewed, #256 opened (2026-12-25 ~14:35 UTC)
 `main` unchanged (`52b0306f`). **#255** (ch18 flag 21) independently reviewed: would pass, 0 findings (review-log `46bbc35d`); merge after #239. **#256** `loop/broken-links-chapters` (15 of the 36 dead source links from link-check run 51796600266, in 12 chapters; Sources lists only) built; needs review. New build order on file: `build-order-2026-12-25-doors.md` (Books page, Shop and podcast doors, footer end tag; no Kit form), after #248/#239. Open PRs: #239, #246, #247 (diagnostic, never merge), #248 (chat claim), #250, #253, #254 (VR), #255, #256. Reply `replies/2026-12-25-1408-loop-review-255-links-256.md`.
