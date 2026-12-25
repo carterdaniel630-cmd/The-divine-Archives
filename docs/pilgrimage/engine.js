@@ -16,6 +16,16 @@
    with W A S D. Info points and relic cases open the museum's label card and
    object inspector, styled by museum.css.
 
+   Hosted mode (VR-STATUS D-C (b)): host(siteId, { renderer, onLeave, keep,
+   reduce }) runs a site inside another page (the museum) on that page's own
+   renderer, with no canvas, page controls or sound of its own: walking (keys,
+   drag, tap the floor), sections loaded and dropped as usual, and the exit
+   portal calls onLeave(href) instead of opening a page. It drives the frames
+   through renderer.setAnimationLoop; stop() hands the renderer back with its
+   settings restored, removes every listener the engine added, and frees the
+   GPU memory of everything the site built (except what `keep`, the host's
+   scene, also uses). Info cards are not opened in hosted mode yet.
+
    Test hook: window.__PG.
    ========================================================================== */
 import * as THREE from "three";
@@ -34,17 +44,34 @@ const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 // speeds, field of view and turning follow the museum (docs/museum/app.js) so walking feels the same in both
 const WALK = 3.0, RUN = 6.0, STEP = 0.5, LOAD_NEAR = 26, DROP_FAR = 60, PX = touch ? 512 : 1024;
 
-const S = {
+// the engine's whole state; hosted mode starts each visit from a fresh one
+const fresh = () => ({
   site: null, regions: [], sections: {}, info: [], hits: [], floors: [], outlines: {},
   pos: new THREE.Vector3(), foot: 0, eye: 1.62, yaw: 0, pitch: 0, lean: 0, region: null,
   keys: new Set(), auto: null, route: [], locked: false, hover: null, dirty: true, started: false,
   reduce: store.get("pg-rm") === "1" || (store.get("pg-rm") == null && mqReduce.matches),
-  lightAnchors: [], anims: [], fps: { n: 0, t: 0, v: 0 }, insp: null, busy: 0
-};
+  lightAnchors: [], anims: [], fps: { n: 0, t: 0, v: 0 }, insp: null, busy: 0,
+  used: new Set(),                   // hosted: every material a section drew with
+  ac: new AbortController()          // every listener the engine adds goes with this, so a hosted visit can remove them all
+});
+let S = fresh();
 let renderer, scene, camera, lamp, pool = [], sun, hemi;
+// hosted mode: { renderer, onLeave, keep, saved } while a site runs inside another page; null on the site's own page
+let HOST = null;
+const ui = () => !HOST;              // the page controls (cards, guide, bar buttons, sound) are the site page's own
+// addEventListener with the engine's signal
+const on = (t, ev, fn, o) => t.addEventListener(ev, fn, Object.assign({}, o || {}, { signal: S.ac.signal }));
 
 // ---------------------------------------------------------------- renderer
 function initRenderer() {
+  if (HOST) {
+    // the host's renderer and canvas: keep its size and pixel ratio, set the site's look, and put the host's back on stop()
+    renderer = HOST.renderer;
+    HOST.saved = { exposure: renderer.toneMappingExposure, toneMapping: renderer.toneMapping, colorSpace: renderer.outputColorSpace };
+    renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+    initScene();
+    return;
+  }
   const canvas = document.createElement("canvas");
   const ctx = canvas.getContext("webgl2", { antialias: !touch, powerPreference: "high-performance" });
   if (!ctx) throw new Error("WebGL2 is not available");
@@ -56,6 +83,9 @@ function initRenderer() {
   canvas.setAttribute("tabindex", "0");
   canvas.setAttribute("aria-label", "The site in 3D. Use the Guide button for an accessible list of its sections and info points.");
   $("mu-stage").appendChild(canvas);
+  initScene();
+}
+function initScene() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color("#050302");
   scene.fog = new THREE.Fog("#050302", 8, 46);
@@ -67,7 +97,7 @@ function initRenderer() {
   for (let i = 0; i < 4; i++) { const l = new THREE.PointLight("#ffc488", 0, 14, 1.25); scene.add(l); pool.push(l); }
   makeMotes();
   sun = new THREE.DirectionalLight("#fff1d6", 0); sun.position.set(-40, 80, -60); scene.add(sun); scene.add(sun.target);
-  resize(); window.addEventListener("resize", resize);
+  resize(); on(window, "resize", resize);
 }
 // dust in the lamplight: a few faint motes drifting round the visitor indoors (atmosphere, drawn sparsely)
 function makeMotes() {
@@ -95,7 +125,8 @@ function makeMotes() {
 }
 function resize() {
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); S.dirty = true;
+  if (!HOST) renderer.setSize(w, h, false);   // hosted: the host sizes its own canvas
+  camera.aspect = w / h; camera.updateProjectionMatrix(); S.dirty = true;
   if (S.insp && S.insp.active) S.insp.resize();
 }
 
@@ -115,23 +146,26 @@ function boxDist(b, p) {
 async function loadSection(sec) {
   if (sec.state) return sec.ready;
   sec.state = "loading"; S.busy++; paintBusy();
+  const st = S;   // a hosted visit stopped while this section was building: its parts are freed, not added
   sec.ready = (async () => {
     const t0 = performance.now();
     const mod = await import(`./sites/${S.site.id}/${sec.module}?v=${S.site.version || 1}`);
     // build on the next frame so the page keeps responding
     await new Promise((r) => requestAnimationFrame(r));
+    if (st !== S) return;
     const group = new THREE.Group(); group.name = sec.id;
-    const ctx = { THREE, mat, group, outline: (id, obj) => { S.outlines[id] = obj; obj.visible = !!S.outlineOn[id]; group.add(obj); }, hit: registerHit, infoById: (id) => S.site.info.find((i) => i.id === id), light: (x, y, z, s, c) => { const a = { p: new THREE.Vector3(x, y, z), s: s == null ? 1 : s, c: c || null, sec: sec.id }; S.lightAnchors.push(a); return a; }, touch,
+    const ctx = { THREE, mat, group, outline: (id, obj) => { st.outlines[id] = obj; obj.visible = !!st.outlineOn[id]; group.add(obj); }, hit: (obj, info) => registerHit(obj, info, st), infoById: (id) => S.site.info.find((i) => i.id === id), light: (x, y, z, s, c) => { const a = { p: new THREE.Vector3(x, y, z), s: s == null ? 1 : s, c: c || null, sec: sec.id }; st.lightAnchors.push(a); return a; }, touch,
       // a section's own animation: fx = { group, update(dt) → true if it changed }, run while the visitor is within 25 m of (x,y,z)
-      anim: (fx, x, y, z) => { S.anims.push({ sec: sec.id, p: new THREE.Vector3(x, y, z), fx }); return fx; },
+      anim: (fx, x, y, z) => { st.anims.push({ sec: sec.id, p: new THREE.Vector3(x, y, z), fx }); return fx; },
       // a golden portal (portal.js), animated by the engine while the visitor is near
-      portal: (o, x, y, z, yaw) => { const fx = portal(o); fx.group.position.set(x, y, z); fx.group.rotation.y = yaw || 0; group.add(fx.group); S.anims.push({ sec: sec.id, p: new THREE.Vector3(x, y + 1.4, z), fx }); return fx; } };
+      portal: (o, x, y, z, yaw) => { const fx = portal(o); fx.group.position.set(x, y, z); fx.group.rotation.y = yaw || 0; group.add(fx.group); st.anims.push({ sec: sec.id, p: new THREE.Vector3(x, y + 1.4, z), fx }); return fx; } };
     const out = (await mod.build(ctx)) || {};
-    group.traverse((o) => { if (o.isMesh && o.userData.floor) S.floors.push(o); });
+    if (st !== S) { freeAll(group, null); if (out.dispose) out.dispose(); return; }
+    group.traverse((o) => { if (o.isMesh && o.userData.floor) S.floors.push(o); if (HOST) matsOf(o).forEach((m) => S.used.add(m)); });   // hosted: stop() frees these even if the section was dropped
     scene.add(group);
     sec.group = group; sec.dispose = out.dispose; sec.state = "built"; sec.ms = Math.round(performance.now() - t0);
     S.busy--; paintBusy(); S.dirty = true;
-  })().catch((e) => { console.error(e); sec.state = null; S.busy--; paintBusy(); });
+  })().catch((e) => { console.error(e); if (st !== S) return; sec.state = null; S.busy--; paintBusy(); });
   return sec.ready;
 }
 function dropSection(sec) {
@@ -310,7 +344,8 @@ function step(dt) {
       S.routeKeep = !!(rs && pr.contains(rs.x, rs.z));
       S.portalT = true; S.auto = null; S.route = []; S.keys.clear(); paintRoute();
       const f = $("mu-fade"); f.classList.add("gold");
-      if (pr.href) { f.classList.add("on"); setTimeout(() => { window.location.href = pr.href; }, S.reduce ? 0 : 650); }   // out of the site (to the museum)
+      if (pr.href && HOST) { f.classList.add("on"); const h = HOST; setTimeout(() => { if (HOST === h) h.onLeave(pr.href); }, S.reduce ? 0 : 650); }   // hosted: back to the host page, which stops the engine
+      else if (pr.href) { f.classList.add("on"); setTimeout(() => { window.location.href = pr.href; }, S.reduce ? 0 : 650); }   // out of the site (to the museum)
       else goTo(pr.portal, () => { f.classList.remove("gold"); setTimeout(() => { S.portalT = false; }, 400); });
     }
   }
@@ -367,7 +402,7 @@ function goTo(id, done) {
 function locate() {
   const r = S.region, sec = r && S.site.sections.find((s) => s.id === r.section);
   const t = sec ? sec.name : "";
-  if (t !== S.where) { S.where = t; $("mu-where").textContent = t; }
+  if (t !== S.where) { S.where = t; if (ui()) $("mu-where").textContent = t; }   // hosted: the host's bar is its own
   // daylight only near the outside
   const out = r && r.outside ? 1 : 0, sky = (S.site && S.site.sky) || {};   // a site may give its own outdoor sky (default: desert)
   sun.intensity = out * (sky.sun || 1.5);
@@ -404,7 +439,7 @@ function floorPoint(cx, cy) {
   return h ? h.point : null;
 }
 // section modules register their clickable things through ctx.hit
-function registerHit(obj, info) { obj.userData.info = info; S.hits.push(obj); }
+function registerHit(obj, info, st) { obj.userData.info = info; (st || S).hits.push(obj); }
 
 function linkBtn(href, label, ghost) { return `<a class="${ghost ? "ghost" : ""}" href="${esc(href)}">${esc(label)}</a>`; }
 // the hover tag belongs to the view: a label or an examined object opening over it takes it down, so it never floats
@@ -471,40 +506,43 @@ function lock() { if (touch || !$("mu-card-wrap").hidden) return; const c = rend
 function unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
 function bindInput() {
   const c = renderer.domElement;
-  document.addEventListener("pointerlockchange", () => { S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
-  document.addEventListener("mousemove", (e) => { if (!S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
+  on(document, "pointerlockchange", () => { S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
+  on(document, "mousemove", (e) => { if (!S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
   let down = null;
-  c.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: S.yaw, pitch: S.pitch, moved: false }; c.setPointerCapture(e.pointerId); c.focus(); });
-  c.addEventListener("pointermove", (e) => {
+  on(c, "pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: S.yaw, pitch: S.pitch, moved: false }; c.setPointerCapture(e.pointerId); c.focus(); });
+  on(c, "pointermove", (e) => {
     if (!down || S.locked) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (Math.hypot(dx, dy) > 6) down.moved = true;
     if (down.moved) { S.yaw = down.yaw - dx * 0.005; S.pitch = Math.max(-1.1, Math.min(1.45, down.pitch - dy * 0.004)); S.dirty = true; }
   });
-  c.addEventListener("pointerup", (e) => {
+  on(c, "pointerup", (e) => {
     if (!down) return;
     const tap = !down.moved && performance.now() - down.t < 450; down = null;
     if (!tap) return;
-    if (S.locked) { const inf = pick(0, 0); if (inf) openCard(inf); return; }
+    if (S.locked) { const inf = ui() && pick(0, 0); if (inf) openCard(inf); return; }
     const r = c.getBoundingClientRect(), cx = ((e.clientX - r.left) / r.width) * 2 - 1, cy = -((e.clientY - r.top) / r.height) * 2 + 1;
-    const inf = pick(cx, cy); if (inf) { openCard(inf); return; }
+    const inf = ui() && pick(cx, cy); if (inf) { openCard(inf); return; }
     if (!touch && e.pointerType === "mouse") { lock(); return; }
     const fp = floorPoint(cx, cy), t = fp && tapTarget(fp);
     if (t) walkTo(alongPassage(t));
   });
-  window.addEventListener("keydown", (e) => {
+  on(window, "keydown", (e) => {
     if (!$("mu-card-wrap").hidden) { if (e.key === "Escape") { e.preventDefault(); closeCard(); } return; }
     if (S.insp && S.insp.active) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName)) return;
     if (e.key === "Escape" && !$("mu-guide").hidden) { toggleGuide(false); return; }
+    if (!ui() && (e.code === "KeyE" || e.code === "KeyG" || e.key === "Enter")) return;   // hosted: no cards or guide yet
     if (e.code === "KeyE" || e.key === "Enter") { const inf = S.hover || pick(0, 0); if (inf) { e.preventDefault(); openCard(inf); } return; }
     if (e.code === "KeyG") { toggleGuide(); return; }
     if (e.code === "KeyN") { walkRoute(1); return; }
     if (e.code === "KeyB") { walkRoute(-1); return; }
     if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight"].includes(e.code)) { if (e.code.startsWith("Arrow")) e.preventDefault(); S.keys.add(e.code); }
   });
-  window.addEventListener("keyup", (e) => S.keys.delete(e.code));
-  window.addEventListener("blur", () => S.keys.clear());
+  on(window, "keyup", (e) => S.keys.delete(e.code));
+  on(window, "blur", () => S.keys.clear());
+  on(document, "visibilitychange", () => { if (!document.hidden) S.dirty = true; });
+  if (!ui()) return;   // hosted: the page's controls belong to the host
   $("mu-card-wrap").addEventListener("click", (e) => { if (performance.now() - (S.cardAt || 0) < 450) { e.preventDefault(); e.stopPropagation(); } }, true);
   $("mu-card-x").addEventListener("click", closeCard);
   $("mu-card-wrap").addEventListener("click", (e) => {
@@ -531,15 +569,14 @@ function bindInput() {
   if (sb) sb.addEventListener("click", () => { S.snd.wake(); S.snd.set(!S.snd.on); paintSound(); });
   paintSound();
   ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, () => S.snd.wake(), { passive: true }));
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) S.dirty = true; });
   window.addEventListener("pageshow", () => { $("mu-fade").classList.remove("gold", "on"); S.portalT = false; });
 }
 function setReduce(v) { S.reduce = v; store.set("pg-rm", v ? "1" : "0"); $("mu-motion-btn").setAttribute("aria-pressed", String(v)); S.dirty = true; }
 
 // ---------------------------------------------------------------- loop
 let last = performance.now(), secT = 0, locT = 0, idle = 0;
+function rafTick(now) { requestAnimationFrame(rafTick); tick(now); }   // the site's own page; hosted, the host's renderer.setAnimationLoop calls tick
 function tick(now) {
-  requestAnimationFrame(tick);
   if (document.hidden) { last = now; return; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   S.fps.n++; S.fps.t += dt; if (S.fps.t > 1) { S.fps.v = S.fps.n / S.fps.t; S.fps.n = 0; S.fps.t = 0; }
@@ -558,7 +595,7 @@ function tick(now) {
   updateLights();
   // markers face the camera and pulse gently
   for (const h of S.hits) if (h.userData.marker) { h.userData.marker.quaternion.copy(camera.quaternion); }
-  const inf = (S.locked || !touch) && $("mu-card-wrap").hidden ? pick(0, 0) : null;
+  const inf = ui() && (S.locked || !touch) && $("mu-card-wrap").hidden ? pick(0, 0) : null;
   if (inf !== S.hover) {
     S.hover = inf; const tag = $("mu-tag");
     if (inf) { tag.innerHTML = `<kbd>${touch ? "tap" : "E"}</kbd>` + esc(inf.title); tag.hidden = false; } else tag.hidden = true;
@@ -593,13 +630,71 @@ export async function start(siteId) {
   const next = () => { if (!warm.length) { if (S.site.sections[1]) loadSection(S.site.sections[1]); return; } mat(warm.shift()); idle(next, { timeout: 600 }); };
   setTimeout(() => idle(next, { timeout: 600 }), 400);
   S.started = true; $("mu-bar").hidden = false; $("pg-nav").hidden = false;
-  requestAnimationFrame(tick);
+  requestAnimationFrame(rafTick);
   $("mu-status").textContent = "";
   $("mu-enter").disabled = false;
   $("mu-enter").addEventListener("click", () => { $("mu-intro").hidden = true; store.set("pg-seen-" + siteId, "1"); renderer.domElement.focus(); if (!touch) lock(); S.dirty = true; });
   if (store.get("pg-seen-" + siteId) === "1") { $("mu-intro").hidden = true; renderer.domElement.focus(); } else $("mu-enter").focus();
 }
 function showFallback() { document.body.classList.remove("is-3d"); $("mu-intro").hidden = true; const d = $("pg-fallback"); if (d) d.hidden = false; }
+
+// ---------------------------------------------------------------- hosted mode (inside another page, on its renderer)
+const matsOf = (o) => (o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []);
+const texOf = (m) => Object.values(m).filter((v) => v && v.isTexture).concat(m.uniforms ? Object.values(m.uniforms).map((u) => u && u.value).filter((v) => v && v.isTexture) : []);
+// free the GPU memory of everything under root: geometries, and the materials and textures that `keep` does not also use
+function freeAll(root, keep) {
+  const done = new Set();
+  const free = (m) => { if (done.has(m) || (keep && keep.has(m))) return; done.add(m); for (const t of texOf(m)) if (!done.has(t) && !(keep && keep.has(t))) { done.add(t); t.dispose(); } m.dispose(); };
+  root.traverse((o) => { if (o.geometry && !done.has(o.geometry)) { done.add(o.geometry); o.geometry.dispose(); } matsOf(o).forEach(free); });
+  return done;
+}
+export async function host(siteId, opts) {
+  if (HOST) throw new Error("a site is already hosted");
+  if (!opts || !opts.renderer) throw new Error("host() needs the host's renderer");
+  HOST = { renderer: opts.renderer, onLeave: opts.onLeave || (() => {}), keep: opts.keep || null, saved: null };
+  S = fresh();
+  if (opts.reduce != null) S.reduce = !!opts.reduce;   // the host's own reduced-motion setting
+  const mine = S;
+  try {
+    initRenderer();
+    const mod = await import(`./sites/${siteId}/site.js?v=1`);
+    if (mine !== S) return null;   // stopped while loading
+    S.site = mod.default; S.site.id = siteId;
+    S.regions = S.site.regions; S.outlineOn = {};
+    S.snd = null;                  // the host keeps its own sound
+    bindInput();
+    const first = S.site.sections[0], st = first.start;
+    place(st.x, st.z, st.yaw, st.y);
+    last = performance.now(); secT = 0; locT = 0; idle = 0;
+    renderer.setAnimationLoop((t) => { try { tick(t); } catch (e) { setTimeout(() => { throw e; }); } });
+    await loadSection(first);
+    if (mine !== S) return null;
+    const warm = (S.site.stones || []).slice(), later = window.requestIdleCallback || ((f) => setTimeout(f, 120));
+    const next = () => { if (mine !== S) return; if (!warm.length) { if (S.site.sections[1]) loadSection(S.site.sections[1]); return; } mat(warm.shift()); later(next, { timeout: 600 }); };
+    setTimeout(() => later(next, { timeout: 600 }), 400);
+    S.started = true; S.dirty = true;
+  } catch (e) { stop(); throw e; }
+  return { stop, state: () => window.__PG.state() };
+}
+// end a hosted visit: the host's renderer back as it was, the engine's listeners gone, the site's GPU memory freed
+export function stop() {
+  if (!HOST) return;
+  const h = HOST, st = S;
+  if (renderer) renderer.setAnimationLoop(null);
+  st.ac.abort(); unlock();
+  if (scene) {
+    // every material and texture the site drew with, while its sections are still in the scene; then drop them
+    const keep = new Set();
+    if (h.keep) h.keep.traverse((o) => matsOf(o).forEach((m) => { keep.add(m); texOf(m).forEach((t) => keep.add(t)); }));
+    const done = freeAll(scene, keep);
+    for (const m of st.used) if (!done.has(m)) freeAll({ traverse: (f) => f({ material: m }) }, keep).forEach((x) => done.add(x));   // sections dropped on the way
+    if (st.site) for (const sec of st.site.sections) { if (sec.state === "built") dropSection(sec); else { sec.state = null; sec.ready = null; sec.group = null; } }
+    for (const m of Object.values(MATS)) if (!done.has(m)) freeAll({ traverse: (f) => f({ material: m }) }, keep).forEach((x) => done.add(x));   // stones warmed but never placed
+  }
+  for (const k of Object.keys(MATS)) delete MATS[k];
+  if (renderer && h.saved) { renderer.toneMappingExposure = h.saved.exposure; renderer.toneMapping = h.saved.toneMapping; renderer.outputColorSpace = h.saved.colorSpace; }
+  HOST = null; S = fresh(); renderer = scene = camera = lamp = sun = hemi = null; pool = [];
+}
 
 window.__PG = {
   state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0 }),

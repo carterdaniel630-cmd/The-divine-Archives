@@ -1579,19 +1579,20 @@ function lock() { if (touch || S.card) return; const c = renderer.domElement; if
 function unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
 function bindInput() {
   const c = renderer.domElement;
-  document.addEventListener("pointerlockchange", () => { S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
-  document.addEventListener("mousemove", (e) => { if (!S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
+  // while a Pilgrimage site is hosted on this page (visitSite), its engine has the canvas and the keys: the museum's input waits
+  document.addEventListener("pointerlockchange", () => { if (S.away) return; S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
+  document.addEventListener("mousemove", (e) => { if (S.away || !S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
   // pointer: drag to look; tap/click to inspect or (touch) walk
   let down = null;
-  c.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: S.yaw, pitch: S.pitch, moved: false }; c.setPointerCapture(e.pointerId); c.focus(); });
+  c.addEventListener("pointerdown", (e) => { if (S.away) return; down = { x: e.clientX, y: e.clientY, t: performance.now(), yaw: S.yaw, pitch: S.pitch, moved: false }; c.setPointerCapture(e.pointerId); c.focus(); });
   c.addEventListener("pointermove", (e) => {
-    if (!down || S.locked) return;
+    if (!down || S.locked || S.away) return;
     const dx = e.clientX - down.x, dy = e.clientY - down.y;
     if (Math.hypot(dx, dy) > 6) down.moved = true;
     if (down.moved) { S.yaw = down.yaw - dx * 0.005; S.pitch = Math.max(-1.1, Math.min(1.45, down.pitch - dy * 0.004)); S.dirty = true; }
   });
   c.addEventListener("pointerup", (e) => {
-    if (!down) return;
+    if (!down || S.away) { down = null; return; }
     const tap = !down.moved && performance.now() - down.t < 450; down = null;
     if (!tap) return;
     if (S.locked) { if (S.secret && S.secret.tap(0, 0)) return; const ex = pick(0, 0) || skyAt(0, 0); if (ex) openCard(ex); return; }
@@ -1611,6 +1612,7 @@ function bindInput() {
     }
   });
   window.addEventListener("keydown", (e) => {
+    if (S.away) return;
     if (!$("mu-card-wrap").hidden) { if (e.key === "Escape") { e.preventDefault(); closeCard(); } return; }
     if (S.insp && S.insp.active) return;
     if (e.target && /^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test(e.target.tagName)) return;
@@ -1717,6 +1719,31 @@ function portalTick(dt, xr) {
   }
   if (P.fired && Math.abs(pLocal.z) > 1.2) P.fired = false;
 }
+// ---------------------------------------------------------------- a Pilgrimage site on this page (VR-STATUS D-C (b))
+// The site's engine (docs/pilgrimage/engine.js, hosted mode) runs on the museum's own renderer, so a headset session
+// can stay open across the visit (D-C (c), not built yet). Flat for now and reached only by __MU.visitSite: nothing a
+// visitor can press opens it. The museum stops drawing, keeps where you stood, mutes its sound, and comes back exactly
+// there when the site's exit portal (or leaveSite) ends the visit.
+async function visitSite(id) {
+  if (S.away || !renderer) return false;
+  S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, engine: null };
+  S.auto = null; S.keys.clear(); unlock(); S.locked = false; $("mu-reticle").hidden = true;
+  S.paused = true; renderer.setAnimationLoop(null);
+  $("mu-bar").hidden = true; if (S.snd) S.snd.duck(0);
+  try {
+    const m = await import("../pilgrimage/engine.js?v=11");
+    S.away.engine = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite() });
+  } catch (e) { console.error(e); leaveSite(); return false; }
+  return true;
+}
+function leaveSite() {
+  const a = S.away; if (!a) return;
+  if (a.engine) a.engine.stop();
+  S.away = null; S.keys.clear(); S.auto = null;
+  $("mu-bar").hidden = a.bar; $("mu-fade").classList.remove("gold", "on");
+  S.paused = a.paused; S.dirty = true; S.where = null; resize(); locate();
+  renderer.setAnimationLoop(museumLoop);
+}
 function stepThroughPortal(href) {
   const live = ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).filter((x) => x.status === "live");
   const to = href || (live.length === 1 ? "pilgrimage/" + live[0].id + ".html" : "pilgrimage.html");
@@ -1727,6 +1754,7 @@ function stepThroughPortal(href) {
 
 // ---------------------------------------------------------------- loop
 let last = performance.now(), idleT = 0, locT = 0, zoneT = 0;
+const museumLoop = (t) => { try { tick(t); } catch (e) { setTimeout(() => { throw e; }); } };
 function tick(now) {
   if (S.paused || document.hidden) { last = now; return; }
   const xr = renderer.xr.isPresenting;   // in a VR headset (xr.js): the head moves the view, and every frame is drawn
@@ -2049,7 +2077,7 @@ async function start() {
   // three.js drives the loop (it must, for a VR session); an error in one frame is reported but does not stop the next
   // the hidden frame-budget overlay (handoff/vr-performance-budget.md §7): only with ?vrfps=1, so no visitor downloads it
   if (/[?&]vrfps=1(?:&|#|$)/.test(location.search)) import("../assets/vr-perf-overlay.js?v=1").then((m) => { S.perf = m.createVRPerf({ renderer, scene, camera, probe: XRProbe, where: () => S.where }); }).catch(() => { /* a debug aid: the museum runs without it */ });
-  renderer.setAnimationLoop((t) => { try { tick(t); } catch (e) { setTimeout(() => { throw e; }); } });
+  renderer.setAnimationLoop(museumLoop);
   status.textContent = "";
   $("mu-enter").disabled = false;
   $("mu-enter").addEventListener("click", () => { $("mu-intro").hidden = true; store.set("mu-seen", "1"); renderer.domElement.focus(); if (!touch) lock(); S.dirty = true; });
@@ -2061,6 +2089,10 @@ async function start() {
 
 // test hook for automated checks (read-only state + teleport)
 window.__MU = {
+  // a Pilgrimage site hosted on this page (D-C (b), flat): open it, end it, and whether one is open
+  visitSite: (id) => visitSite(id),
+  leaveSite: () => leaveSite(),
+  away: () => (S.away ? S.away.id : null),
   // the headset's portal culling (portals.js): the plan's cells and doors, the walls, and the set seen now (null: none culled)
   bulbs: () => S.bulbs ? { total: S.bulbs.list.length, shown: S.bulbs.shown, count: S.bulbs.mesh.count, glow: S.bulbs.glow.geometry.drawRange.count, visible: S.bulbs.mesh.visible, all: S.bulbs.key === "all", kept: S.bulbs.list.filter((l) => S.bulbs.key === "all" || S.bulbs.key.split(",").includes(String(l.k))).map((l) => ({ k: l.k, x: l.p.x, z: l.p.z, cell: l.cell === undefined ? null : l.cell })), cells: S.bulbs.list.map((l) => ({ k: l.k, x: l.p.x, z: l.p.z })) } : null,
   bulbsAll: (on) => { if (S.bulbs) { S.bulbs.forceAll = !!on; bulbTick(); } },   // negative control for the checks: every bulb drawn while on
@@ -2213,7 +2245,7 @@ window.__MU = {
     return Object.assign({}, A.dayNow, { pit: !!A.pit, amb: A.pit ? A.LU.uAmb.value.toArray() : null, sunLight: A.pit ? A.LU.uSun.value.toArray() : null, sunDir: A.skyMat.uniforms.uSunDir.value.toArray(), groundSunDir: A.pit ? A.LU.uSunDir.value.toArray() : null, gustU: A.pit ? A.LU.uGust.value : null, water: A.waterMat ? A.waterMat.uniforms.uSky.value.toArray() : null }); },
   daySkip: (secs) => { S.world.skip(secs); S.world.update(0, S.pos, S.inRoom, false); S.dirty = true; },
   statues: () => (S.statues || []).map((s) => ({ id: s.st.id, state: s.state, tris: s.tris, nearTris: s.nearTris, midTris: s.midTris, farTris: s.farTris, room: s.st.room, shown: s.ped.visible, level: s.holder.children[0] && s.holder.children[0].isLOD ? s.holder.children[0].getCurrentLevel() : null })),
-  state: () => ({ x: S.pos.x, z: S.pos.z, yaw: S.yaw, where: S.where, room: S.room, exhibits: S.exhibits.length, built: Object.values(ZONES).filter((z) => z.built).map((z) => z.id), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0 }),
+  state: () => ({ x: S.pos.x, z: S.pos.z, yaw: S.yaw, where: S.where, room: S.room, exhibits: S.exhibits.length, built: Object.values(ZONES).filter((z) => z.built).map((z) => z.id), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, look3d: renderer ? [renderer.toneMappingExposure, renderer.toneMapping, renderer.outputColorSpace] : null }),
   teleport: (id) => teleport(id, true),
   segsNear: (x, z, r) => { const out = new Set(); for (const arr of GRID.values()) for (const g of arr) { const dx = g[2] - g[0], dz = g[3] - g[1], L2 = dx * dx + dz * dz; let t = L2 ? ((x - g[0]) * dx + (z - g[1]) * dz) / L2 : 0; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - g[0] - t * dx, z - g[1] - t * dz) < r) out.add(g.slice(0, 4).map((v) => +v.toFixed(2)).join(",")); } return [...out]; },
   snd: () => S.snd.probe(),
