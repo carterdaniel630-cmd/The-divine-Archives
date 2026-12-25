@@ -1,0 +1,1 @@
+2026-12-25T16:12Z live session (Carter's 1a): merging #255 then #256. Build loop runs: leave loop/ch18-sf22-dying-rising and loop/broken-links-chapters alone until this file is gone; #250/#253 go ahead (a rejected push to main means re-sync).
