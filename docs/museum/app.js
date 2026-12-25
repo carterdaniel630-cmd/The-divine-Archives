@@ -1726,20 +1726,29 @@ function portalTick(dt, xr) {
 // there when the site's exit portal (or leaveSite) ends the visit.
 async function visitSite(id) {
   if (S.away || !renderer) return false;
-  S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, engine: null };
+  // `a` is this visit: a leave (leaveSite) while it is still starting ends it, so after every wait it checks it is still the
+  // current one before going on, and a leave stops the engine through the module even before host() has returned
+  const a = S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, mod: null, engine: null };
   S.auto = null; S.keys.clear(); unlock(); S.locked = false; $("mu-reticle").hidden = true;
   S.paused = true; renderer.setAnimationLoop(null);
   $("mu-bar").hidden = true; if (S.snd) S.snd.duck(0);
   try {
-    const m = await import("../pilgrimage/engine.js?v=11");
-    S.away.engine = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite() });
-  } catch (e) { console.error(e); leaveSite(); return false; }
+    const m = await import("../pilgrimage/engine.js?v=12");
+    if (S.away !== a) return false;   // left while the engine was downloading: nothing was started
+    a.mod = m;
+    const e = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite() });
+    if (S.away !== a) return false;   // left while the site was starting: leaveSite already stopped it (host() gave null)
+    if (!e) { leaveSite(); return false; }
+    a.engine = e;
+  } catch (e) { console.error(e); if (S.away === a) leaveSite(); return false; }
   return true;
 }
 function leaveSite() {
   const a = S.away; if (!a) return;
-  if (a.engine) a.engine.stop();
   S.away = null; S.keys.clear(); S.auto = null;
+  // stop the engine first (its frame loop, listeners, sections and look), even while host() is still starting it;
+  // only then does the museum's own frame loop go back on the renderer
+  if (a.mod) a.mod.stop();
   $("mu-bar").hidden = a.bar; $("mu-fade").classList.remove("gold", "on");
   S.paused = a.paused; S.dirty = true; S.where = null; resize(); locate();
   renderer.setAnimationLoop(museumLoop);

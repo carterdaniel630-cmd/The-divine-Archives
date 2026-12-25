@@ -7,6 +7,11 @@
 //     its look (renderer settings) and its input; the engine's listeners are gone (keys no longer move it); the GPU
 //     memory the visit used is freed (geometries and textures back to the museum's own count), over two visits and a
 //     visit stopped while still loading; no script errors;
+//  C. leaving while a visit is still starting (desktop, a fresh page each): during the engine's download, during the
+//     site's own download (inside host()), while its first section is loading (the engine's frame loop already on the
+//     renderer), and on a warm visit at 0 ms and on the next frame. Downloads are held back on purpose so each window is wide and
+//     lands the same on any machine. Each time: nothing hosted or built, the museum's look, frame loop (W walks the museum,
+//     not the site), listeners and GPU memory are its own again, a later visit still opens and closes, no script errors;
 //  B. (with BASE) the site's own page: at fixed places and views, the same draw calls and triangles as BASE, and the
 //     same route stops (reduced motion, so each step is a jump): the standalone engine behaves as before.
 const { chromium } = require("playwright");
@@ -97,6 +102,60 @@ async function museum(browser, base, label, ctxOpts, from, slack) {
   await ctx.close();
 }
 
+// C. one fresh page: an optional held-back download (hold: a URL pattern and ms), an optional full visit first (warm), then
+// a visit left after `at` ms
+async function leaveEarly(browser, base, label, hold, warm, at) {
+  console.log(`C. leave while starting: ${label}`);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage(), errs = errorsOf(page);
+  await page.addInitScript(() => { try { localStorage.setItem("mu-seen", "1"); localStorage.setItem("pg-seen-great-pyramid", "1"); } catch (e) { /* */ } });
+  await page.goto(base + "/museum.html#portal", { waitUntil: "load" });
+  await page.waitForFunction(() => window.__MU && window.__MU.state().built.length > 0, null, { timeout: 120000 });
+  await sleep(2500);
+  const m0 = await page.evaluate(() => window.__MU.state());
+  const cdp = await ctx.newCDPSession(page);
+  const listeners = async () => { const out = {}; for (const ex of ["window", "document", "document.querySelector('#mu-stage canvas')"]) { const { result } = await cdp.send("Runtime.evaluate", { expression: ex }); const { listeners: L } = await cdp.send("DOMDebugger.getEventListeners", { objectId: result.objectId }); for (const l of L) { const k = ex.slice(0, 8) + ":" + l.type; out[k] = (out[k] || 0) + 1; } } return out; };
+  const E0 = await listeners();
+  if (warm) {
+    await page.evaluate(() => window.__MU.visitSite("great-pyramid"));
+    await page.waitForFunction(() => window.__PG && window.__PG.state().built.includes("v"), null, { timeout: 60000 });
+    await sleep(600); await page.evaluate(() => window.__MU.leaveSite()); await sleep(1200);
+  }
+  let held = 0;
+  if (hold) await page.route(hold.re, async (r) => { held++; await sleep(hold.ms); await r.continue(); });
+  // where the visit had got to when it was left: no engine yet, the engine waiting for the site, or a section loading
+  // at: ms after visitSite, or "frame" (on the next frame: a warm visit's window is its first section's build)
+  const res = await page.evaluate((ms) => new Promise((done) => {
+    let left = false, opened = null;
+    const finish = () => { if (left && opened !== null) done({ opened, early: window.__early }); };
+    const leave = () => { const g = window.__PG && window.__PG.state(); window.__at = !g ? "no engine" : g.busy ? "section loading" : "engine, no section yet"; window.__early = opened === null; window.__MU.leaveSite(); left = true; finish(); };
+    window.__MU.visitSite("great-pyramid").then((v) => { opened = v; finish(); });
+    if (ms === 0) leave(); else if (ms === "frame") requestAnimationFrame(leave); else setTimeout(leave, ms);
+  }), at);
+  const where = await page.evaluate(() => window.__at);
+  if (hold || at === 0) check(res.early && res.opened === false && (!hold || where === hold.at), `left at: ${where}, before the visit had opened; the visit reports it did not open (${res.opened})`);
+  else check(!res.early || res.opened === false, `left at: ${where}, ${res.early ? "before the visit had opened; it reports it did not open" : "after the visit had opened (an ordinary leave)"} (${res.opened})`);
+  if (hold) check(held > 0, `the held-back download was asked for (${held})`);
+  await sleep(1500 + (hold ? hold.ms : 0));
+  const p = await page.evaluate(() => ({ mu: window.__MU.state(), away: window.__MU.away(), pg: window.__PG ? window.__PG.state() : null }));
+  check(p.away === null && (!p.pg || (p.pg.built.length === 0 && p.pg.calls === 0)), `nothing hosted or built${p.pg ? " (built: " + JSON.stringify(p.pg.built) + ")" : " (engine never ran)"}`);
+  check(JSON.stringify(p.mu.look3d) === JSON.stringify(m0.look3d), `the museum's look (${JSON.stringify(m0.look3d)} → ${JSON.stringify(p.mu.look3d)})`);
+  const E1 = await listeners();
+  check(JSON.stringify(E1) === JSON.stringify(E0), `the museum's listeners only (${Object.values(E0).reduce((a, b) => a + b, 0)} before, ${Object.values(E1).reduce((a, b) => a + b, 0)} after)`);
+  check(p.mu.geometries <= m0.geometries && p.mu.textures <= m0.textures, `GPU memory back: geometries ${m0.geometries} → ${p.mu.geometries}, textures ${m0.textures} → ${p.mu.textures}`);
+  await page.keyboard.down("KeyW"); await sleep(600); await page.keyboard.up("KeyW"); await sleep(300);
+  const q = await page.evaluate(() => ({ mu: window.__MU.state(), pg: window.__PG ? window.__PG.state() : null }));
+  check(Math.hypot(q.mu.x - m0.x, q.mu.z - m0.z) > 0.1 && (!q.pg || (q.pg.x === 0 && q.pg.z === 0)), `the museum's frame loop and keys are back: W walks the museum ${Math.hypot(q.mu.x - m0.x, q.mu.z - m0.z).toFixed(2)} m, not the site`);
+  if (hold) await page.unroute(hold.re);
+  const again = await page.evaluate(() => window.__MU.visitSite("great-pyramid"));
+  const built = await page.waitForFunction(() => window.__PG && window.__PG.state().built.includes("v"), null, { timeout: 60000 }).then(() => true, () => false);
+  check(again === true && built, "a later visit still opens");
+  await page.evaluate(() => window.__MU.leaveSite()); await sleep(1200);
+  const r = await page.evaluate(() => ({ away: window.__MU.away(), look: window.__MU.state().look3d }));
+  check(r.away === null && JSON.stringify(r.look) === JSON.stringify(m0.look3d), "and closes");
+  check(errs.length === 0, `0 script errors${errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""}`);
+  await ctx.close();
+}
+
 async function standalone(browser, base, label) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } }), page = await ctx.newPage(), errs = errorsOf(page);
   await page.addInitScript(() => { try { localStorage.setItem("pg-seen-great-pyramid", "1"); localStorage.setItem("pg-rm", "1"); } catch (e) { /* */ } });
@@ -121,6 +180,12 @@ async function standalone(browser, base, label) {
   try {
     await museum(browser, `http://127.0.0.1:${PORT}`, "desktop 1280x720", { viewport: { width: 1280, height: 720 } }, "portal", 0);
     await museum(browser, `http://127.0.0.1:${PORT}`, "phone 390x844", { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 }, "ch02", 1);
+    const B = `http://127.0.0.1:${PORT}`;
+    await leaveEarly(browser, B, "during the engine's download (held 1.5 s, leave at 200 ms)", { re: /\/pilgrimage\/engine\.js/, ms: 1500, at: "no engine" }, false, 200);
+    await leaveEarly(browser, B, "during the site's download, inside host() (held 1.5 s, leave at 600 ms)", { re: /\/sites\/great-pyramid\/site\.js/, ms: 1500, at: "engine, no section yet" }, false, 600);
+    await leaveEarly(browser, B, "while the first section loads, the engine's loop on (held 1.5 s, leave at 900 ms)", { re: /\/sites\/great-pyramid\/s0-vestibule\.js/, ms: 1500, at: "section loading" }, false, 900);
+    await leaveEarly(browser, B, "warm visit, leave at 0 ms", null, true, 0);
+    await leaveEarly(browser, B, "warm visit, leave on the next frame", null, true, "frame");
     if (BASE) {
       console.log("B. the site's own page, against BASE");
       const a = await standalone(browser, `http://127.0.0.1:${PORT}`, "head"), b = await standalone(browser, `http://127.0.0.1:${PORT + 1}`, "base");

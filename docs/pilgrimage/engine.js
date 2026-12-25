@@ -154,7 +154,9 @@ async function loadSection(sec) {
     await new Promise((r) => requestAnimationFrame(r));
     if (st !== S) return;
     const group = new THREE.Group(); group.name = sec.id;
-    const ctx = { THREE, mat, group, outline: (id, obj) => { st.outlines[id] = obj; obj.visible = !!st.outlineOn[id]; group.add(obj); }, hit: (obj, info) => registerHit(obj, info, st), infoById: (id) => S.site.info.find((i) => i.id === id), light: (x, y, z, s, c) => { const a = { p: new THREE.Vector3(x, y, z), s: s == null ? 1 : s, c: c || null, sec: sec.id }; st.lightAnchors.push(a); return a; }, touch,
+    // a section still building when a hosted visit stops gets uncached materials, which the freeAll(group) below frees, so
+    // the stone cache never keeps a freed material for the next visit
+    const ctx = { THREE, mat: (kind, opts) => (st === S ? mat(kind, opts) : stoneMaterial(kind, PX, opts)), group, outline: (id, obj) => { st.outlines[id] = obj; obj.visible = !!st.outlineOn[id]; group.add(obj); }, hit: (obj, info) => registerHit(obj, info, st), infoById: (id) => S.site.info.find((i) => i.id === id), light: (x, y, z, s, c) => { const a = { p: new THREE.Vector3(x, y, z), s: s == null ? 1 : s, c: c || null, sec: sec.id }; st.lightAnchors.push(a); return a; }, touch,
       // a section's own animation: fx = { group, update(dt) → true if it changed }, run while the visitor is within 25 m of (x,y,z)
       anim: (fx, x, y, z) => { st.anims.push({ sec: sec.id, p: new THREE.Vector3(x, y, z), fx }); return fx; },
       // a golden portal (portal.js), animated by the engine while the visitor is near
