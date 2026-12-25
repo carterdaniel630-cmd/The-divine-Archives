@@ -15,7 +15,7 @@ unreachable); D-C planned. Merged nothing. Reply `replies/vr/2026-12-25-0415-wal
   the living-ground stack, #166.
 
 ## In progress
-- **#250** `loop/vr-walker-cull` `9ce35e7a` (Next 6): built, all local checks pass, GitHub checks started on push. Needs an
+- **#250** `loop/vr-walker-cull` `9ce35e7a` (Next 6): built, all local checks pass, GitHub 7/7 green incl. Lighthouse on `9ce35e7a` (04:49). Needs an
   independent review by a run that wrote none of it (next run: a review batch), then Carter's per-item yes. Branches from
   `main` `8613e773`; keys `app.js?v=88`, `fauna.js?v=22`: new items take v=89 / v=23.
 
