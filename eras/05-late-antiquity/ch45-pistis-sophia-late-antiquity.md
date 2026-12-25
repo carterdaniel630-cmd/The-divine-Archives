@@ -303,7 +303,7 @@ late-antique Egypt and one on the séance-era bookshelf, and that the two must n
 - [Pistis Sophia, trans. G. R. S. Mead (rev. ed. 1921), sacred-texts.com](https://sacred-texts.com/chr/ps/) — the translation the quotations follow (chs. 36 and 72: https://sacred-texts.com/chr/ps/ps040.htm , https://sacred-texts.com/chr/ps/ps077.htm ); Mead's introduction for the codex's 178 leaves and Schmidt's view of Book 4 as the older stratum (https://sacred-texts.com/chr/ps/ps003.htm ).
   — the full English text (the thirteen repentances, the mysteries, the cup of forgetfulness, the
   fire-offering of Book 4, the Peter–Mary exchange).
-- [The Gnostic Society Library: Pistis Sophia (Mead), Introduction and text](http://www.gnosis.org/library/pistis-sophia/pistis-sophia.htm).
+- [The Gnostic Society Library: Pistis Sophia (Mead), Introduction and text](http://gnosis.org/library/pistis-sophia/index.htm).
 - On the Books of Jeu / Bruce Codex and their relation to the Pistis Sophia: Carl Schmidt (ed.) and
   Violet MacDermot (trans.), *The Books of Jeu and the Untitled Text in the Bruce Codex*, Nag Hammadi
   Studies 13 (Leiden: Brill, 1978); and Erin Evans, *The Books of Jeu and the Pistis Sophia as
