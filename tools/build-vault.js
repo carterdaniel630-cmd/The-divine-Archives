@@ -196,10 +196,12 @@ function footer(rel) {
         <a href="${rel}vault.html">The Vault</a>
         <a href="${rel}compare.html">Compare Themes</a>
         <a href="${rel}methodology.html">Methodology</a>
+        <a href="${rel}books.html">Books</a>
         <a href="${rel}about.html">About</a>
         <a href="https://ko-fi.com/divinearchives" target="_blank" rel="noopener">Support the Archive</a>
       </nav>
       <p class="tiny">A comparative library of the sacred</p>
+      <p class="end-tag">The past is still speaking.</p>
     </div>
   </footer>`;
 }

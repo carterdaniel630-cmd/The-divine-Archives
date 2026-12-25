@@ -609,8 +609,8 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     }).flat(), all);
     const opened = all.filter((e) => e.r && !e.r.held), held = all.filter((e) => e.r && e.r.held);
     check(parity.length === 0, `${opened.length} open readings carry every title, flag and contested line of their flat card${parity.length ? " — missing: " + parity.slice(0, 5).join(" | ") : ""}`);
-    const leak = held.filter((e) => e.r.blocks.some((b) => b.k === "body" && !/veiled in VR until its walkthrough/.test(b.t)) || !e.r.blocks.some((b) => b.k === "flag" && /pending review/.test(b.t)));
-    check(held.length > 0 && leak.length === 0 && held.every((e) => e.room !== "ch02"), `${held.length} pending elements outside Egypt are veiled (name and "pending review" only): ${held.map((e) => e.type + ":" + e.id).slice(0, 12).join(", ")}`);
+    const leak = held.filter((e) => e.r.blocks.some((b) => b.k === "body" && !/veiled in VR until its walkthrough/.test(b.t)) || !e.r.blocks.some((b) => b.k === "flag" && /^Not yet open in VR$/.test(b.t)));
+    check(held.length > 0 && leak.length === 0 && held.every((e) => e.room !== "ch02"), `${held.length} pending elements outside Egypt are veiled (name and "Not yet open in VR" only): ${held.map((e) => e.type + ":" + e.id).slice(0, 12).join(", ")}`);
     check(!held.some((e) => e.room === "ch02") && all.some((e) => e.room === "ch02" && e.r && !e.r.held), "Egypt (open in VR by Carter's 2026-11-16 ruling) reads in full");
 
     // a vault relic in Mesopotamia, and a standing spot 1.8–2.8 m from it with nothing between

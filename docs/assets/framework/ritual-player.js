@@ -49,13 +49,12 @@
     ritual.steps.forEach(function (s) { byOrder[s.sequence_order] = s; });
     var srcById = {};
     ritual.sources.forEach(function (s) { srcById[s.id] = s; });
-    var pending = !ritual.review || ritual.review.status !== "cleared";
     var engine = null, closed = false, uiTimer = null;
 
     function anchorHref(a) { var m = /^section:(ch\d+)\/([a-z0-9-]+)$/.exec(a || ""); return m ? chapterBase + m[1] + ".html#" + m[2] : null; }
     function head() {
-      return '<p class="mu-cat">A guided walkthrough · opt-in</p><h2 id="mu-card-h">' + esc(ritual.title) + "</h2>" +
-        (pending ? '<span class="mu-flag soft">Recently added · pending full review</span>' : "");
+      // review state stays internal (ritual.review); no public label: decisions-2026-12-20-carter-a-x7… item 5
+      return '<p class="mu-cat">A guided walkthrough · opt-in</p><h2 id="mu-card-h">' + esc(ritual.title) + "</h2>";
     }
     function sourcesLine(ids) {
       return '<p class="rp-src">Source: ' + ids.map(function (id) { var s = srcById[id]; return s ? '<a href="' + esc(s.url) + '" rel="noopener" target="_blank">' + esc(s.cite.replace(/[.\s]+$/, "")) + "</a>" : ""; }).filter(Boolean).join("; ") + ".</p>";
