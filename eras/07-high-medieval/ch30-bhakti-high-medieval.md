@@ -54,7 +54,7 @@ The historian honors the poetry and withholds judgment on the miracles. The **li
 
 Bhakti's genius was to hide nothing and give everything — yet it, too, encoded the sacred in distinctive ways.
 
-- Its central sacred vehicle is the **vernacular song** — the *pada*, *abhang*, *vachana*, and *doha* — deliberately composed in the mother tongue so that anyone could receive the divine. In doing so the movement became **the single most powerful force in shaping the modern Indian languages**: Tulsidas made a scripture of Awadhi, Surdas of Braj, Tukaram of Marathi, Mirabai of Rajasthani, Chaitanya's followers of Bengali, Narsinh Mehta of Gujarati.
+- Its central sacred vehicle is the **vernacular song** — the *pada*, *abhang*, *vachana*, and *doha* — deliberately composed in the mother tongue so that anyone could receive the divine. In doing so the movement became one of the great forces shaping the modern Indian languages: Tulsidas made a scripture of Awadhi, Surdas of Braj, Tukaram of Marathi, Mirabai of Rajasthani, Chaitanya's followers of Bengali, Narsinh Mehta of Gujarati.
 - The **divine name** (*nama*) is itself sacred and sufficient: to repeat it (*nama-japa*, and the ecstatic public *sankirtan* of Chaitanya) is to hold the deity present in sound — the Indian devotional cousin of the Sufi **dhikr** (Chapter 27), the tantric **mantra** (24), the Kabbalistic divine names (26), and the Shinto **kotodama** (25), all met in one age.
 - **Krishna-lila** is a whole symbolic language of love: the flute that calls the soul, the stolen butter, the *rasa* dance, and Radha's longing all read at once as charming story and as the encoded drama of the soul's love for God.
 - **Kabir**'s riddling **ulatbamsi**, "upside-down language" — deliberately paradoxical verses that turn the world inside out to jolt the hearer awake — is his own version of the coded speech that runs through the esoteric traditions of this book. And the Lingayats' **ishtalinga**, a small symbol of Shiva worn on the body and worshipped anywhere, encodes the whole radical claim of Bhakti in an object: the divine carried in the heart and on the person, not housed in a temple that only some may enter.
@@ -73,9 +73,15 @@ Bhakti grew from the Vedic and epic Hinduism of the earliest eras (Chapters 5, 1
 
 ## Sources
 
-- Bhakti as a devotional movement (6th–17th c.), democratizing religion across caste and gender; saguna vs. nirguna — PW/UPSC, "Bhakti Movement." https://www.pw.live/upsc/exams/bhakti-movement
-- Ramanuja and Vishishtadvaita; Madhva's Dvaita; salvation for shudras and outcastes — Bhakti Movement overviews (theIAShub). https://theiashub.com/upsc/bhakti-movement/
-- Basava and the Lingayat/Virashaiva vachana tradition; Jnaneshwar, Namdev, Tukaram (Varkari, Vithoba); Kabir, Ravidas, and the northern sants — IAS Gyan, "Saints and Teachers of the Bhakti Movement." https://www.iasgyan.in/blogs/a-complete-list-of-saints-and-teachers-of-bhakti-movement
-- Tulsidas's Ramcharitmanas (1574), Surdas, Mirabai, and Vallabha (Pushtimarg) — Bhakti-saints overviews. https://www.iasgyan.in/blogs/a-complete-list-of-saints-and-teachers-of-bhakti-movement
-- Practice (bhajan-kirtan, nama, no intermediary) and Bhakti's shaping of the Indian languages — SocialStudiesHelp, "The Bhakti Movement." https://socialstudieshelp.com/world-history/the-bhakti-movement-devotion-vernacular-culture-and-social-critique/
-- Bhakti–Sufi interaction; Kabir at the meeting point; feeding into Sikhism — GS SCORE, "Bhakti-Sufi Movements." https://iasscore.in/target-pt/bhakti-sufi-movements
+- Encyclopaedia Britannica, "Bhakti." https://www.britannica.com/topic/bhakti
+- Encyclopaedia Britannica, "Chaitanya movement."
+- Encyclopaedia Britannica, "Tulsidas."
+- "Rāmānuja," Internet Encyclopedia of Philosophy. https://iep.utm.edu/ramanuja/
+- Valerie Stoker, "Madhva," Internet Encyclopedia of Philosophy. https://iep.utm.edu/madhva/
+- A. K. Ramanujan (trans.), *Speaking of Siva* (Penguin Classics, 1973).
+- John Stratton Hawley, *A Storm of Songs: India and the Idea of the Bhakti Movement* (Harvard University Press, 2015).
+- John Stratton Hawley, *Three Bhakti Voices: Mirabai, Surdas, and Kabir in Their Time and Ours* (Oxford University Press, 2005).
+- *The Encyclopaedia of Sikhism*, ed. Harbans Singh (Punjabi University, Patiala), entry "Bhagat (Bhakta) Bāṇī."
+- Pashaura Singh, "Scriptural Adaptation in the Adi Granth," *Journal of the American Academy of Religion* 64/2 (1996), pp. 337–357.
+- Philip Lutgendorf, "The View from the Ghats: Traditional Exegesis of a Hindu Epic," *Journal of Asian Studies* (Cambridge University Press).
+- *Bhāgavata Purāṇa*, trans. Ganesh Vasudeo Tagare, 5 vols., Ancient Indian Tradition and Mythology series (Motilal Banarsidass, 1976–78).

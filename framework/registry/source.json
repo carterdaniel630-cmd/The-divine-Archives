@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2061,
+ "count": 2050,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -2626,6 +2626,15 @@
     "chapter:ch20"
    ],
    "from": "sources/ch20-mahayana-buddhism.md"
+  },
+  {
+   "id": "source:britannica-com/975223ce8e",
+   "type": "source",
+   "label": "https://www.britannica.com/topic/bhakti",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:britannica-com/97d8c51140",
@@ -6333,15 +6342,6 @@
    "from": "sources/v27-sacred-tooth-relic.md"
   },
   {
-   "id": "source:en-wikipedia-org/4d98ddcb12",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Chaitanya_Mahaprabhu",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
    "id": "source:en-wikipedia-org/4de015e325",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Sallekhana",
@@ -6994,15 +6994,6 @@
     "chapter:ch24"
    ],
    "from": "sources/ch24-tantra.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/803f186a76",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Alvars",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:en-wikipedia-org/80fc076acb",
@@ -7752,15 +7743,6 @@
     "relic:v63"
    ],
    "from": "sources/v63-kalpa-sutra-manuscripts.md"
-  },
-  {
-   "id": "source:en-wikipedia-org/b67c1efbcf",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Romuva_(religion",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:en-wikipedia-org/b764a1e8f6",
@@ -8655,15 +8637,6 @@
    "from": "sources/v16-james-ossuary.md"
   },
   {
-   "id": "source:en-wikipedia-org/f675309f57",
-   "type": "source",
-   "label": "https://en.wikipedia.org/wiki/Gaudiya_Vaishnavism",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
    "id": "source:en-wikipedia-org/f869c8e181",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/Caodaism",
@@ -9219,15 +9192,6 @@
    "from": "sources/ch73-sabbateans-hasidism.md"
   },
   {
-   "id": "source:euronews-com/432f4f1b86",
-   "type": "source",
-   "label": "https://www.euronews.com/culture/2021/12/12/what-is-romuva-here-s-the-lowdown-on-lithuania-s-latest-state-recognised-religion",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
-  },
-  {
    "id": "source:evangelicalfocus-com/b78f4a3524",
    "type": "source",
    "label": "https://evangelicalfocus.com/life-tech/34596/the-global-south-concentrates-the-growth-of-christianity",
@@ -9660,15 +9624,6 @@
    "from": "sources/ch48-great-goddess.md"
   },
   {
-   "id": "source:grokipedia-com/f8b230ba46",
-   "type": "source",
-   "label": "https://grokipedia.com/page/Perk%C5%ABnas",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
-  },
-  {
    "id": "source:groundup-org-za/5c4df0f9f0",
    "type": "source",
    "label": "https://groundup.org.za/article/san-council-launches-code-ethics-researchers/",
@@ -10041,15 +9996,6 @@
    "from": "sources/v05-holy-lance.md"
   },
   {
-   "id": "source:historycooperative-org/a3f03d2c08",
-   "type": "source",
-   "label": "https://historycooperative.org/slavic-mythology/",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
-  },
-  {
    "id": "source:historyhit-com/0843a7480c",
    "type": "source",
    "label": "https://www.historyhit.com/how-the-phoenician-alphabet-revolutionised-language/",
@@ -10320,24 +10266,6 @@
    "from": "sources/ch70-pre-islamic-arabia.md"
   },
   {
-   "id": "source:iasgyan-in/96e4978a6e",
-   "type": "source",
-   "label": "https://www.iasgyan.in/blogs/a-complete-list-of-saints-and-teachers-of-bhakti-movement",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
-   "id": "source:iasscore-in/de177ccb83",
-   "type": "source",
-   "label": "https://iasscore.in/target-pt/bhakti-sufi-movements",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
    "id": "source:ibnarabisociety-org/34b482e1c1",
    "type": "source",
    "label": "https://ibnarabisociety.org/",
@@ -10491,6 +10419,15 @@
    "from": "sources/ch20-mahayana-buddhism.md"
   },
   {
+   "id": "source:iep-utm-edu/1c3c6a6356",
+   "type": "source",
+   "label": "https://iep.utm.edu/madhva/",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
+  },
+  {
    "id": "source:iep-utm-edu/23ef7a73cb",
    "type": "source",
    "label": "https://iep.utm.edu/xenoph/",
@@ -10561,6 +10498,15 @@
     "chapter:ch15"
    ],
    "from": "sources/ch15-classical-greece.md"
+  },
+  {
+   "id": "source:iep-utm-edu/d8627fb726",
+   "type": "source",
+   "label": "https://iep.utm.edu/ramanuja/",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:iep-utm-edu/de8cd95e90",
@@ -11902,15 +11848,6 @@
    "from": "sources/ch71-korea.md"
   },
   {
-   "id": "source:lidenz-com/b802592a46",
-   "type": "source",
-   "label": "https://lidenz.com/7-slavic-gods-kievan-rus/",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
-  },
-  {
    "id": "source:lindahall-org/702ad27ad8",
    "type": "source",
    "label": "https://www.lindahall.org/about/news/scientist-of-the-day/george-smith/",
@@ -12375,15 +12312,6 @@
     "chapter:ch47"
    ],
    "from": "sources/ch47-underworld.md"
-  },
-  {
-   "id": "source:medium-com/3e291b02cf",
-   "type": "source",
-   "label": "https://medium.com/@adventuresomev/the-last-pagans-of-europe-65dc8068503c",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:meduza-io/146f9235b2",
@@ -12925,15 +12853,6 @@
     "chapter:ch19"
    ],
    "from": "sources/ch19-rabbinic-judaism.md"
-  },
-  {
-   "id": "source:mythologis-com/cdfc8be536",
-   "type": "source",
-   "label": "https://mythologis.com/mythologies/europe/baltic/gods/saule-sun-goddess-celestial-mother-baltic",
-   "links": [
-    "chapter:ch59"
-   ],
-   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:naga-project-com/f0e03d0908",
@@ -14726,15 +14645,6 @@
    "from": "sources/v04-shroud-of-turin.md"
   },
   {
-   "id": "source:pw-live/e52d0a6887",
-   "type": "source",
-   "label": "https://www.pw.live/upsc/exams/bhakti-movement",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
    "id": "source:qub-ac-uk/8712fdd088",
    "type": "source",
    "label": "https://www.qub.ac.uk/News/Allnews/2020/SEOFriendlyURL974912en.html",
@@ -16220,15 +16130,6 @@
    "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
-   "id": "source:socialstudieshelp-com/46227c147e",
-   "type": "source",
-   "label": "https://socialstudieshelp.com/world-history/the-bhakti-movement-devotion-vernacular-culture-and-social-critique/",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
    "id": "source:sociologyandchristianity-org/d600b8f549",
    "type": "source",
    "label": "https://sociologyandchristianity.org/index.php/jsc/article/download/192/185/388",
@@ -16848,15 +16749,6 @@
    "from": "sources/ch62-native-north-american.md"
   },
   {
-   "id": "source:theiashub-com/57c971f963",
-   "type": "source",
-   "label": "https://theiashub.com/upsc/bhakti-movement/",
-   "links": [
-    "chapter:ch30"
-   ],
-   "from": "sources/ch30-bhakti.md"
-  },
-  {
    "id": "source:thejakartapost-com/66d49c7edd",
    "type": "source",
    "label": "https://www.thejakartapost.com/news/2014/08/23/police-alert-over-threat-borobudur.html",
@@ -17287,6 +17179,15 @@
     "relic:v39"
    ],
    "from": "sources/v39-derveni-papyrus.md"
+  },
+  {
+   "id": "source:unesco-org/9b5fa70eb4",
+   "type": "source",
+   "label": "https://www.unesco.org/en/memory-world/dainu-skapis-cabinet-folksongs",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:unesdoc-unesco-org/87a1b61633",
