@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2067,
+ "count": 2077,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -106,6 +106,15 @@
     "chapter:ch70"
    ],
    "from": "sources/ch70-pre-islamic-arabia.md"
+  },
+  {
+   "id": "source:academia-edu/4938d9f6f4",
+   "type": "source",
+   "label": "https://www.academia.edu/71356815",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:academia-edu/5962946b9e",
@@ -8967,6 +8976,15 @@
    "from": "sources/ch47-underworld.md"
   },
   {
+   "id": "source:encyclopedia-com/4c89f5af2f",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/people/philosophy-and-religion/hinduism-biographies/ramanuja",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
+  },
+  {
    "id": "source:encyclopedia-com/5421808baf",
    "type": "source",
    "label": "https://www.encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/sedna",
@@ -9073,6 +9091,15 @@
     "chapter:ch18"
    ],
    "from": "sources/ch18-roman-mystery-cults.md"
+  },
+  {
+   "id": "source:encyclopedia-com/e61b3e7977",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/saule",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:encyclopedia-pub/e17e1fd87c",
@@ -10347,6 +10374,15 @@
    "from": "sources/ch70-pre-islamic-arabia.md"
   },
   {
+   "id": "source:ibiblio-org/c1e682d34c",
+   "type": "source",
+   "label": "https://ibiblio.org/sripedia/ebooks/sbe48/sbe48136.htm",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
+  },
+  {
    "id": "source:ibnarabisociety-org/34b482e1c1",
    "type": "source",
    "label": "https://ibnarabisociety.org/",
@@ -11449,6 +11485,15 @@
    "from": "sources/ch67-minoan-crete.md"
   },
   {
+   "id": "source:journals-vu-lt/9391157286",
+   "type": "source",
+   "label": "https://www.journals.vu.lt/td/article/view/28530",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
+  },
+  {
    "id": "source:jpost-com/de9d217c6b",
    "type": "source",
    "label": "https://www.jpost.com/archaeology/article-860553",
@@ -12009,6 +12054,15 @@
     "chapter:ch53"
    ],
    "from": "sources/ch53-tibetan-vajrayana-buddhism.md"
+  },
+  {
+   "id": "source:lituanus-org/9aa6231dc0",
+   "type": "source",
+   "label": "https://www.lituanus.org/wp-content/uploads/2025/01/3-The-Conversion-of-Lithuania-1387.pdf",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:livehistoryindia-com/459251588d",
@@ -12690,6 +12744,15 @@
     "chapter:ch74"
    ],
    "from": "sources/ch74-secularism-nonreligion.md"
+  },
+  {
+   "id": "source:mitpressbookstore-mit-edu/504e89de2c",
+   "type": "source",
+   "label": "https://mitpressbookstore.mit.edu/book/9781107658769",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:mnhs-org/f8dfe71b5a",
@@ -13751,6 +13814,15 @@
     "chapter:ch71"
    ],
    "from": "sources/ch71-korea.md"
+  },
+  {
+   "id": "source:ojs-zrc-sazu-si/1a97df94dc",
+   "type": "source",
+   "label": "https://ojs.zrc-sazu.si/sms/article/download/1844/1591/4809",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:onlinelibrary-wiley-com/8b06981cbf",
@@ -16256,6 +16328,15 @@
    "from": "sources/ch50-apocalypse.md"
   },
   {
+   "id": "source:soas-repository-worktribe-com/091dd39475",
+   "type": "source",
+   "label": "https://soas-repository.worktribe.com/OutputFile/337794",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
+  },
+  {
    "id": "source:soas-repository-worktribe-com/e3ee101a80",
    "type": "source",
    "label": "https://soas-repository.worktribe.com/output/419633/the-bhagavadgita-doctrines-and-contexts",
@@ -17350,6 +17431,15 @@
     "relic:v29"
    ],
    "from": "sources/v29-sanaa-palimpsest.md"
+  },
+  {
+   "id": "source:universityseminars-columbia-edu/642e3a95f9",
+   "type": "source",
+   "label": "https://universityseminars.columbia.edu/books/a-storm-of-songs-india-and-the-idea-of-the-bhakti-movement",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:unrv-com/c8ce2a292a",
