@@ -245,3 +245,5 @@
 2026-12-25 05:10 UTC reviewer loop #245 need Carter (would pass, 0 findings; auto-pass suspended; after the fact, already live; Carter 3a)
 2026-12-25 05:15 UTC reviewer loop #250 need Carter (would not pass: 1 open finding, xr-entry-check section 14 red at random from first-view walker uploads; back to builder; VR loop run 04:35)
 2026-12-25 05:40 UTC reviewer loop #239 passed (delta of re-sync, 0 findings; build loop run 04:50)
+2026-12-25 05:45 UTC reviewer loop #251 passed (0 findings; build loop run 05:21)
+2026-12-25 05:45 UTC reviewer loop #252 passed (0 findings; Lighthouse still running at review; build loop run 05:21)
