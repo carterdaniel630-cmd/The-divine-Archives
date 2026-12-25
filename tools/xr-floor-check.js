@@ -5,7 +5,8 @@
 // What it proves: (1) with floorAt the arc lands where the ballistic path first meets a floor, on the upper of two stacked
 // floors when it passes over and the lower when it passes under, and the rig follows the floor's height; (2) stick walking
 // climbs a 26° slope and stops at a step higher than MOVE.STEP; (3) with floorAt = () => 0 the new solver lands within
-// 1 cm of the flat-floor code (no clamp in play), and with no floorAt the rig's height never changes (the museum's case).
+// 1 cm of the flat-floor code (no clamp in play), and with no floorAt the rig's height never changes (the museum's case);
+// (4) an upper floor is solid from below: an arc rising into it from under it has nowhere to land.
 // It says nothing about a headset's frame time or comfort; xr-entry-check.js covers the museum's own VR path.
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), url = require("url");
@@ -156,6 +157,22 @@ function rigUp(THREE, createXRMove, opts) {
     s.mv.setWalk(false); s.sources[1].gamepad.axes = [0, 0, 0, 0];
     s.teleport(0, -0.6);
     check("dip callback: next teleport keeps the floor's height", Math.abs(s.rig.position.y) < 1e-9, `rig.y ${s.rig.position.y}`);
+  }
+
+  // the review of PR #254 at 88c5a6bb, Finding 3: an upper floor is solid from below. Standing under one (its top 2.2 m, over
+  // z = -1 … -8), an upward aim that rises into it has nowhere to land (it had landed on top, through the floor); a lower aim
+  // still lands on the floor under it; from beside it, an upward aim passes over its edge and lands on top
+  {
+    const floorAt = (x, z, y) => { if (z <= -1 && z >= -8 && y >= 2.2) return 2.2; return y >= 0 ? 0 : null; };
+    const s = rigUp(THREE, createXRMove, { floorY: 0, floorAt });
+    const d = s.teleport(0, 0.8), h = s.head(), r = Math.hypot(d.marker[0] - h.x, d.marker[1] - h.z);
+    check("under a floor: an upward aim into it has nowhere to land", !d.valid && d.markerY === 0 && r <= MOVE.RANGE + 1e-6 && s.mv.debug.teleports === 0 && s.rig.position.y === 0, `valid ${d.valid}, marker ${JSON.stringify(d.marker)} y ${d.markerY}, rig.y ${s.rig.position.y}`);
+    const d2 = s.teleport(0, 0.2);
+    check("under a floor: a lower aim lands on the floor under it", d2.valid && Math.abs(d2.markerY) < 1e-6 && Math.abs(s.rig.position.y) < 1e-9, `marker ${JSON.stringify(d2.marker)} y ${d2.markerY}`);
+    const b = rigUp(THREE, createXRMove, { floorY: 0, floorAt });
+    b.rig.position.set(0, 0, 2.5); b.scene.updateMatrixWorld(true); b.mv.detach(); b.mv.attach();
+    const d3 = b.teleport(0, 0.9);
+    check("beside a floor: an upward aim passes over its edge and lands on top", d3.valid && Math.abs(d3.markerY - 2.2) < 1e-6 && Math.abs(b.rig.position.y - 2.2) < 1e-6, `marker ${JSON.stringify(d3.marker)} y ${d3.markerY}, rig.y ${b.rig.position.y.toFixed(3)}`);
   }
 
   console.log(fails ? `${fails} FAIL` : "all pass");

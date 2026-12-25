@@ -17,8 +17,8 @@
 // Floors that slope and stack (D-C (a), for a Pilgrimage site hosted in the headset, VR-STATUS Next 3): an optional
 // floorAt(x, z, y) gives the height of the highest floor at (x, z) at or below height y, or null where there is none.
 // With it the aiming arc is followed until it first comes down onto a floor (the upper of two stacked floors when it
-// passes over it, the lower when it passes under), the marker sits on that floor, and the rig is raised or lowered by the
-// floor's change at the dip's darkest moment; stick walking climbs and descends slopes and steps up to STEP and stops,
+// passes over it, the lower when it passes under; an arc that rises into an upper floor from under it has nowhere to land),
+// the marker sits on that floor, and the rig is raised or lowered by the floor's change at the dip's darkest moment; stick walking climbs and descends slopes and steps up to STEP and stops,
 // as at a wall, at a higher step or a drop. Without it (the museum: one flat floor at floorY) every line below runs
 // exactly as before.
 //
@@ -155,13 +155,19 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
   function arcLand(hp) {
     // has the arc come down onto a floor by time t, in the step that began at height y0? (a floor counts from the higher
     // of y0 and the arc's height at t, so a floor passed over in the step is met and a floor passed under is not)
-    let y0 = p0.y;
+    let y0 = p0.y, px = p0.x, pz = p0.z;   // the arc's height and place at the start of the step
     const below = (t) => { arcAt(t, q); const f = floorAt(q.x, q.z, Math.max(y0, q.y) + 1e-6); return f != null && q.y <= f; };
     const far = (t) => { arcAt(t, q); return Math.hypot(q.x - hp.x, q.z - hp.z) > MOVE.RANGE; };
     let t0 = 0;
     for (let t = MOVE.ARC_DT; t <= MOVE.ARC_T + 1e-9; t += MOVE.ARC_DT) {
+      // a floor is solid from below too: rising in this step past a floor that was above the arc where the step began (it
+      // was under that floor) is a hit on its underside, so nowhere to land (the review of PR #254 at 88c5a6bb, Finding 3:
+      // an upward aim from under an upper floor had landed on top of it). Passing over a floor from beside it, or rising
+      // along a slope it is already above, is not this.
+      arcAt(t, q);
+      if (q.y > y0) { const c = floorAt(px, pz, q.y); if (c != null && c > y0 + 1e-6) return null; }
       const hit = below(t), out = !hit && far(t);
-      if (!hit && !out) { t0 = t; y0 = q.y; continue; }
+      if (!hit && !out) { t0 = t; y0 = q.y; px = q.x; pz = q.z; continue; }
       let a = t0, b = t;                          // bisect: at a the arc is above every floor and inside RANGE, at b not
       const test = hit ? below : far;
       for (let k = 0; k < 20; k++) { const m = (a + b) / 2; if (test(m)) b = m; else a = m; }
