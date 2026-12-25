@@ -569,8 +569,8 @@ function build() {
   lampPoints = glows(bulbList, 1.1, "#ffd9a0");
   if (flameList.length) scene.add(S.style.flames());   // each flame draws its own halo
   const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.09, 8, 6), MAT.flame, bulbList.length);
-  const mtx = new THREE.Matrix4();
-  bulbList.forEach((l, i) => { mtx.makeTranslation(l.p.x, l.p.y, l.p.z); bulbs.setMatrixAt(i, mtx); });
+  S.bulbs = { mesh: bulbs, glow: lampPoints, list: bulbList, key: null, shown: bulbList.length };
+  bulbShow(null);
   scene.add(bulbs);
   buildStatic();
   // the planetarium
@@ -1058,6 +1058,32 @@ function manageZones() {
   }
   // in the headset the planetarium follows the Rotunda's shell in the same check, so it never appears a check late
   if (S.sky && S.cull) S.sky.root.visible = !!(ZONES.rotunda && ZONES.rotunda.group.visible);
+  bulbTick();
+}
+// The lamp bulbs and their glows are one instanced mesh and one Points object for the whole museum (two draw calls). In the
+// headset only, they keep just the bulbs whose cell the doors let the visitor see (S.cull, portals.js), so a wing behind the
+// walls costs no bulb triangles, and the two draw calls stay two. A bulb in no cell (a Rotunda bay) is always kept. On the
+// flat screen S.cull is null and every bulb is shown, exactly as before. VR-STATUS Next 9 ("109", the lamp bulbs).
+function bulbTick() {
+  const B = S.bulbs; if (!B) return;
+  if (S.cull && S.portals) for (const l of B.list) if (l.cell === undefined) { const c = S.portals.cellAt(l.p.x, l.p.z); l.cell = c ? c.id : null; }
+  const keep = S.cull && !B.forceAll ? B.list.filter((l) => !l.cell || cellSeen(l.cell)) : null;
+  const key = keep ? keep.map((l) => l.k).join(",") : "all";
+  if (key !== B.key) bulbShow(keep);
+}
+function bulbShow(keep) {
+  const B = S.bulbs, list = keep || B.list, mtx = new THREE.Matrix4(), pos = B.glow.geometry.attributes.position;
+  list.forEach((l, i) => { mtx.makeTranslation(l.p.x, l.p.y, l.p.z); B.mesh.setMatrixAt(i, mtx); pos.setXYZ(i, l.p.x, l.p.y, l.p.z); });
+  B.mesh.count = list.length; B.mesh.instanceMatrix.needsUpdate = true; B.mesh.visible = list.length > 0;
+  pos.needsUpdate = true; B.glow.geometry.setDrawRange(0, list.length); B.glow.visible = list.length > 0;
+  // bounds from the kept bulbs only (the glow buffer's unused tail still holds old points): widened by the bulb's radius,
+  // and for the glows by half the sprite's size, so neither is culled while any part of it is in view
+  if (list.length) {
+    const sph = new THREE.Sphere().setFromPoints(list.map((l) => l.p));
+    B.mesh.boundingSphere = new THREE.Sphere(sph.center.clone(), sph.radius + 0.09);
+    B.glow.geometry.boundingSphere = new THREE.Sphere(sph.center.clone(), sph.radius + 0.55);
+  }
+  B.key = keep ? keep.map((l) => l.k).join(",") : "all"; B.shown = list.length; S.dirty = true;
 }
 
 // ---------------------------------------------------------------- lights: pooled onto the nearest lamps
@@ -2035,6 +2061,8 @@ async function start() {
 // test hook for automated checks (read-only state + teleport)
 window.__MU = {
   // the headset's portal culling (portals.js): the plan's cells and doors, the walls, and the set seen now (null: none culled)
+  bulbs: () => S.bulbs ? { total: S.bulbs.list.length, shown: S.bulbs.shown, count: S.bulbs.mesh.count, glow: S.bulbs.glow.geometry.drawRange.count, visible: S.bulbs.mesh.visible, all: S.bulbs.key === "all", kept: S.bulbs.list.filter((l) => S.bulbs.key === "all" || S.bulbs.key.split(",").includes(String(l.k))).map((l) => ({ k: l.k, x: l.p.x, z: l.p.z, cell: l.cell === undefined ? null : l.cell })), cells: S.bulbs.list.map((l) => ({ k: l.k, x: l.p.x, z: l.p.z })) } : null,
+  bulbsAll: (on) => { if (S.bulbs) { S.bulbs.forceAll = !!on; bulbTick(); } },   // negative control for the checks: every bulb drawn while on
   portals: () => S.portals ? { cells: S.portals.list(), walls: WALLS.map((w) => w.slice()), cull: S.cull ? [...S.cull].sort() : null } : null,
   // where each drawn thing of each zone stands in plan (zone shell; wing exhibits by room): up to `n` triangle centres
   // (points, for a Points object) per object, world x/z, for the check's containment test
