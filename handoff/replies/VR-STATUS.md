@@ -1,9 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~15:15 UTC. VR run 14:48 (chained): **fresh independent review of #254 at `88c5a6bb`**: the 14:24 fixes are
-correct and the museum is unchanged, but **1 new fixable finding (F3)**: with a floor function, an upward aim from under an upper
-floor lands on top of it, through the ceiling. Second review of #254 with findings → **quality brake: to Needs Carter, not fixed**.
-Merged nothing. Reply `replies/vr/2026-12-25-1448-review-254.md`.
+**As of:** 2026-12-25 ~15:55 UTC. VR run 15:11 (chained): **Next 5 found and fixed: the museum's memory creep.** Each wing left
+behind was kept alive by the door signs' `LOD` entries (heap snapshots: ~250 canvases and ~2.5 MB of JS heap a lap on `main`).
+**#257** `loop/vr-lod-drop` frees them; heap flat at ~15 MB from lap 3 (was +2.5 MB a lap). Local all pass. Waits for an independent
+review. Carter answered 15:27 (#254 fix F3 live, claim; #250 then #253 merge yes, build loop merges). Merged nothing.
+Reply `replies/vr/2026-12-25-1511-heap-creep-257.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -16,20 +17,26 @@ Merged nothing. Reply `replies/vr/2026-12-25-1448-review-254.md`.
   the living-ground stack, #166.
 
 ## In progress
-- **#250** `loop/vr-walker-cull` `2165bb10`: reviewed twice, **0 findings**, GitHub 7/7 green. In MERGEABLE, VR per item. Waits for
-  **Carter's yes**; then the build loop re-syncs it onto `main` and merges it on green.
+- **#257** `loop/vr-lod-drop` `b11a465a` (from `main`, re-synced onto `7c5063fb` after #239 went live): a dropped wing's door-sign
+  `LOD` entries go with it (Next 5). `app.js?v=93`. Local: build no diff, verify 19/19, tests 51/51, review-checks 9/0/0, baseline
+  0 errors, xr-entry-check all passed (230 ok) at both heads; GitHub 7/7 green incl. Lighthouse at `b11a465a`. **Waits for an independent review** by a
+  run that wrote none of it, then Carter's per-item yes. Touches `dropWing` only; #250/#253 change other parts of `app.js` (re-sync: the
+  `museum.html` version line only, take the highest number).
+- **#250** `loop/vr-walker-cull` `2165bb10`: reviewed twice, **0 findings**. **Carter's per-item merge yes 12-25 15:27** (2.a); the build
+  loop (never this loop) re-syncs onto `main` and merges it on green.
 - **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): independent review 08:11 would pass, 0 findings
   (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
-  Waits for **Carter's yes**; merges after #250 (if #250 is re-synced onto `main` first, #253 is re-synced onto its new head).
+  **Carter's per-item merge yes 12-25 15:27**, after #250; the build loop merges it.
 
 - **#254** `loop/vr-floor-height` `88c5a6bb` (PR based on `loop/vr-swarm-prime`): D-C (a). Reviewed 14:24 (2 findings, fixed at 88c5a6bb)
   and 14:48 (fixes correct; **1 new finding F3**, arc rises through an upper floor and lands on top; report review-log `0d42b5cc`,
-  `reviews/loop/2026-12-25-vr-run-1448-review-254.md`). **Out of the batch under the quality brake; waits for Carter** (Needs Carter).
-  If he says fix: the fixing run fixes F3 + adds a check (sketch in the report), and a run that wrote none of it reviews it.
+  `reviews/loop/2026-12-25-vr-run-1448-review-254.md`). Carter 15:27 "1.a": **fix F3, then a fresh review.** Being fixed in a live
+  session (`handoff/loop/CLAIM-vr-floor-height-f3.md`: leave the branch alone until it is gone); then a run that wrote none of #254's
+  fixes reviews it.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. ~~Fresh review of #254~~ done 14:48: 1 finding (F3), held for Carter by the quality brake. **Buildable while he decides:
-   item 5** (an investigation), then 7 and 8. D-C (b) waits on #254.
+0. **Review #257** (a run that wrote none of it, not session ..01HFWzTkKAvF of 15:11). Then **review #254** once its claim file is gone
+   (F3 fix). Then build 7, 8. D-C (b) waits on #254 passing.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -45,8 +52,9 @@ Merged nothing. Reply `replies/vr/2026-12-25-1448-review-254.md`.
    VR page is NEEDS CARTER at review. (a) built 13:11 as **#254**, fixed 14:24. **Next build: D-C (b)** `engine.js` hosted mode, flat first,
    branched from `loop/vr-floor-height`, after #254 is fixed and passes review (Carter decides first, Needs Carter); one piece alone (shared code).
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
-5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
-   Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
+5. ~~Heap creep~~ found and fixed 15:11: **#257** (door-sign `LOD` entries kept each dropped wing alive). The "wing title and plate
+   canvas textures seen alive twice after a rebuild" are very likely the same retention (inferred, not re-traced). After #257 merges,
+   re-try `ground-check.js` at 960 px in one browser: if it still runs out of memory, the cause is elsewhere (renderer-side).
 6. ~~Walking animals' culling bounds~~ built: #250.
 7. Cut the Spine's ground into ~10 m pieces; re-measure (looking along the Spine stays over at 401k; fewer far plants would be a look
    question for Carter).

@@ -8,6 +8,11 @@ time and are kept as written. Build sessions still cannot open the live address;
 ## #239 live; the doors built as #258 (2026-12-25 ~15:55 UTC, build loop run 14:28)
 **`main` = `7c5063fb`**: **#239** (no "pending review" labels in the 3D museum) merged per item on the tag-clearing yes; GitHub green incl. Lighthouse; deploy green. #256 reviewed (would pass, 0); #248's re-clear reviewed after the fact (pass, 0). #255/#256 re-synced onto `7c5063fb`. **#258** `loop/doors` built (Books page, footer Books + end tag, front-page and museum doors; podcast door waits for its link). #246/#247 closed. Open PRs: #250, #253, #254, #257 (VR), #255, #256, #258. Reply `replies/2026-12-25-1428-loop-merge-239-review-256-doors-258.md`.
 
+## VR run 15:11: #257 opened, the museum's memory creep fixed (2026-12-25 ~15:55 UTC)
+`main` unchanged by this run (`7c5063fb`, #239 live). **#257** `loop/vr-lod-drop`: each wing the visitor left stayed in memory
+through its door signs' `LOD` entries (+2.5 MB heap a lap on `main`, flat at ~15 MB with the fix). From `main`, re-synced onto
+`7c5063fb`. Local all pass; waits for an independent review, then Carter's per-item yes. Reply `replies/vr/2026-12-25-1511-heap-creep-257.md`.
+
 ## VR run 14:48: #254 second review, 1 finding, held for Carter (2026-12-25 ~15:15 UTC)
 `main` unchanged (`903436d3`). **#254** reviewed again at `88c5a6bb`: the 14:24 fixes hold, the museum is unchanged, but one new
 fixable finding (an upward aim from under an upper floor lands on top of it; only with a floor function, not on the live site).
