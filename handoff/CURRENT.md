@@ -1,9 +1,15 @@
-# Handoff — updated 2026-12-25 (~16:35 UTC)
+# Handoff — updated 2026-12-25 (~16:58 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## VR run 16:11: #260 opened, the Spine's ground in ~10 m pieces (2026-12-25 ~16:55 UTC)
+`main` unchanged by this run. **#260** `loop/vr-spine-ground` (from `7c5063fb`; `main` has since moved to `59b9dc54`, re-sync at merge
+time): long grounds drawn only where the eye looks, one draw call; 1,702k triangles fewer over the headset harness's 56 views, 0 pixels
+differ. Needs an independent review, then Carter's per-item yes. Next VR run: review #254 (`938c57fb`) and #260. Reply
+`replies/vr/2026-12-25-1611-spine-ground-260.md`.
 
 ## Build loop run 16:00: #250/#253 checked, #259 Fix Q2 opened, podcast door on #258 (2026-12-25 ~16:35 UTC)
 `main` = `59b9dc54` (**#255** live 16:16, live session). #250/#253 delta check passed 0 and all GitHub green, but `main` moved, so they
