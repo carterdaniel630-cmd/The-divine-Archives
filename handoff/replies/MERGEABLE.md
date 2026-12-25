@@ -4,7 +4,7 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-25 ~05:45 UTC (build loop run 04:50: #249 live; #239 delta review 0; #251, #252 built). `main` = `e0f64933`.
+**As of:** 2026-12-25 ~05:40 UTC (build loop run 05:21: #251 and #252 reviewed, 0 findings each; #239 still waits for the chat claim). `main` = `e0f64933`.
 
 ## Mergeable now
 - (none at 01:40)
@@ -13,8 +13,8 @@ specific item. Approval is per item, never blanket. Updated at every checkpoint;
 
 - **PR #239 B127 (the museum part only): no public "pending review" labels** `loop/b127-pending-labels` **`75c53878`**. **Per item** (tag-clearing yes: `decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md` 5). Delta review of the re-sync PASSED 0 (run 04:50, review-log `db8a87e3`); GitHub 7/7 green incl. Lighthouse on `75c53878`; #246 re-run green (no drop); local 9/0/0 --build, 19/19, 51/51, museum phone 0 errors. **Still missing:** the chat session's claim on `main` to end; then a re-sync onto `main` after #248, green checks on that head, fast-forward.
 - **PR #248 Pantheon: Baphomet "first printed in 1854"** `loop/pantheon-baphomet-1854` **`57a076b9`** (re-synced run 04:09, site diff unchanged from `76c736f9`). **Per item** (a Pantheon figure; also needs Carter's re-clear of `baphomet`). Independent review run 04:09: would pass, 0 open findings, Strube p. 38 opened (review-log `c79a28c2`, `reviews/2026-12-25-loop-pantheon-baphomet-248.md`). Local 9/0/1 (pre-existing WARN), verify all, 51/51, phone 0 errors. **Still missing:** GitHub green on `57a076b9` incl. Lighthouse; Carter's merge yes and re-clear.
-- **PR #251 Weekly link check prints broken links in the log** `loop/link-check-log` `2b6d33fd`. Class (b)-adjacent: CI fix following the 12-25 audit finding; no site change. **Still missing:** independent review; GitHub checks.
-- **PR #252 Touch size: home Search button and Pantheon filters 44 px** `loop/touch-search-filters` `90eceecf`. Class: fix from the 12-25 audit list (whether Carter approved that list as a list is not on file, so per item unless he says otherwise). **Still missing:** independent review; GitHub checks incl. Lighthouse.
+- **PR #251 Weekly link check prints broken links in the log** `loop/link-check-log` `2b6d33fd`. No site change (tool + workflow comment). Independent review PASSED 0 (run 05:21, review-log `3c417ae2`, `reviews/2026-12-25-loop-review-251-252.md`); GitHub 4/4 green (no page changed, so no Lighthouse run); local 9/0/0 --build, 19/19, 51/51; ran it on a dead host: prints the BROKEN line. **Still missing:** Carter's yes. Class (b) is not clearly on file for a tooling change, so per item (in doubt, per item).
+- **PR #252 Touch size: home Search button and Pantheon filters 44 px** `loop/touch-search-filters` `90eceecf`. Independent review PASSED 0 (run 05:21, same report); local 9/0/0 --build, 19/19, 51/51; phone headless before/after: Search 31 -> 44 px, input 20 -> 44, pills 34 -> 44, Pantheon filter bar and grid 208 controls all >= 44, 0 script errors. Per item (the 12-25 audit list is not on file as approved). **Still missing:** Lighthouse on `90eceecf` (running at 05:40, started 05:18); Carter's yes.
 
 ## Merged
 - **#249 The Museum Shop page** `e0f64933`: merged 2026-12-25 ~04:55 UTC per item (Carter's "a" and "1a", `decisions-2026-12-25-carter-a-shop-live.md`, `decisions-2026-12-25-carter-1a-2a-3a-shop-baphomet-245.md` 1) by the live chat session holding `CLAIM-merge-249-248.md` (inferred: build loop run 04:50's fast-forward found `main` already there); independent review 0 findings (run 04:09); GitHub 6/6 green incl. Lighthouse; local re-check by run 04:50 9/0/0, 19/19, 51/51, phone 0 errors; deploy green 04:57.
