@@ -6,7 +6,7 @@ a bunch of things that you might be able to reorder and pick up to make sense of
 **What this file is:** the order below, set by a chat session under those words, after reading BACKLOG, STATUS, VR-STATUS,
 MERGEABLE, the main 12-06 and 12-20 rulings and Muse's main December packages. It only reorders work that already has a yes on file.
 **What it is not:** a merge approval, a build yes for anything new, or a change to LOOP.md, the locks or the Never list.
-**#243 is still unanswered:** he was asked twice in this chat and has not said yes or no. Do not merge it on this file.
+**#243:** answered yes minutes later and live; see `decisions-2026-12-25-carter-243-yes-kit-form.md`.
 
 ## Build loop: order from here
 
@@ -26,7 +26,7 @@ MERGEABLE, the main 12-06 and 12-20 rulings and Muse's main December packages. I
 
 ## VR loop: order from here
 
-1. #243: hold for his yes.
+1. ~~#243~~ live 12-25.
 2. D-B: openly licensed photo per relic card (12-21 "a").
 3. D-C: one Pilgrimage site walkable in the headset.
 4. The rest of VR-STATUS Next, in its own order.
@@ -63,4 +63,4 @@ product pages were not opened. The Printify doors still wait for his store link.
 - D1-D13 and D15 were answered 12-06, and D14 the same day, so nothing marked needs-Carter for those still waits on him.
 - B127, B128, B129 and B130 were answered 12-20.
 - VR rows B008-B012 are marked orphaned; VR-STATUS lists the archways, floors, walls and sky control as live, and the arch exit as #201. Check, then mark them.
-- **Email list:** the 11-22 order says wire the Kit form; D14.3 (12-06) says hold. The newer ruling stands: hold. Put to Carter again in chat.
+- **Email list:** ruled 12-25: build the Kit form with the front door (`decisions-2026-12-25-carter-243-yes-kit-form.md` 2).
