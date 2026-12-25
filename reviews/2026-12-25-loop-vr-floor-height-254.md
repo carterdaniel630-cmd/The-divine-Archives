@@ -20,3 +20,27 @@ Accuracy spot-checks
 
 Needs your decision
   - none yet: #254 waits for a fresh independent review at 88c5a6bb, then your merge yes (after #250 and #253).
+
+---
+Batch: VR, #254 fresh independent review after the 14:24 fixes (VR run 14:48)
+Reviewed: 2026-12-25
+Auto-pass: SUSPENDED (unchanged)
+Covers: loop/vr-floor-height@88c5a6bb
+Summary: 0 passed, 0 fixed, 1 needs you (1 fixable finding F3, not fixed: second review of #254 with findings, so the quality brake sends it to Carter).
+
+Automatic checks: pass (review-checks 9/0/0 with --build, no diff; verify all pass; framework 51/51; xr-floor-check 20/20; xr-entry-check 230 ok 0 fail; xr-portal-check pass; museum-baseline 0 errors, 37/67/57; GitHub 6 success + guard skipped on 88c5a6bb)
+
+PASSED   (0)
+
+FIXED    (0)
+
+NEEDS CARTER (1)
+  - site:pr254: loop/vr-floor-height@88c5a6bb, 1 finding. F3 an upward aim from under an upper floor rises through it and lands on its top (probe: upper floor top 2.2 m, pitch 0.8 → lands y 2.2, rig raised 2.2 m). Fixable; held by the quality brake (2nd review with findings). The 14:24 fixes F1, F2 checked correct; museum path unchanged. Report reviews/loop/2026-12-25-vr-run-1448-review-254.md
+
+Accuracy spot-checks
+  - site:pr254 | the arc lands on the lower floor when it passes under an upper one | probe, upper top 2.2 m, pitch 0.8 | contradicts
+  - site:pr254 | NO WAY in a pit sits on the visitor's floor within RANGE (14:24 fix) | xr-floor-check + probe | supports
+  - site:pr254 | the museum's flat path is unchanged | diff read line by line; xr-entry-check 230 ok | supports
+
+Needs your decision
+  - #254: let the loop fix F3 and review it again (recommended), or pause the pyramid-in-the-headset work.
