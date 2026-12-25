@@ -134,6 +134,30 @@ function rigUp(THREE, createXRMove, opts) {
     check("pit: no landing, release cancels", !d.valid && s.mv.debug.teleports === 0 && s.mv.debug.cancelled === 1, `valid ${d.valid}, cancelled ${s.mv.debug.cancelled}`);
   }
 
+  // the review of PR #254, Finding 1: with nowhere to land, NO WAY shows on the visitor's own floor within RANGE (as on the
+  // flat floor), not tens of metres down in the pit
+  {
+    const floorAt = (x, z, y) => (z < -1 && z > -12 ? null : (y >= 0 ? 0 : null));
+    const s = rigUp(THREE, createXRMove, { floorY: 0, floorAt });
+    const d = s.teleport(0, -0.5), h = s.head(), r = Math.hypot(d.marker[0] - h.x, d.marker[1] - h.z);
+    check("pit: NO WAY on the visitor's floor, within RANGE", !d.valid && d.markerY === 0 && r <= MOVE.RANGE + 1e-6, `marker ${JSON.stringify(d.marker)} y ${d.markerY}, ${r.toFixed(2)} m off`);
+  }
+
+  // the review of PR #254, Finding 2: a dip whose callback moves the rig (a hand-over) leaves the visitor on the floor now
+  // under the head, so walking and the next teleport start from it
+  {
+    const floorAt = (x, z, y) => { const top = z <= -3 && z >= -6 ? 1.5 : 0; return top <= y ? top : (0 <= y ? 0 : null); };
+    const s = rigUp(THREE, createXRMove, { floorY: 0, floorAt });
+    s.teleport(0, 0.5);                                        // up onto the platform
+    s.mv.dip(() => { s.rig.position.set(0, 0, 10); s.scene.updateMatrixWorld(true); }); s.frames(40);
+    check("dip callback: floor taken from under the head", Math.abs(s.mv.floor) < 1e-9, `floor ${s.mv.floor}`);
+    s.mv.setWalk(true); s.sources[1].gamepad.axes = [0, 0, 0, -1]; s.frames(72);
+    check("dip callback: walking goes on, rig height kept", s.mv.debug.walked > 0.5 && Math.abs(s.rig.position.y) < 1e-9, `walked ${s.mv.debug.walked.toFixed(2)} m, rig.y ${s.rig.position.y}`);
+    s.mv.setWalk(false); s.sources[1].gamepad.axes = [0, 0, 0, 0];
+    s.teleport(0, -0.6);
+    check("dip callback: next teleport keeps the floor's height", Math.abs(s.rig.position.y) < 1e-9, `rig.y ${s.rig.position.y}`);
+  }
+
   console.log(fails ? `${fails} FAIL` : "all pass");
   process.exit(fails ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(1); });

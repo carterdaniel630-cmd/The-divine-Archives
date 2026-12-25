@@ -231,7 +231,13 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
     dbg.floorReach = Number.isFinite(floorReach) ? +floorReach.toFixed(2) : null;
     let d = arcLand(hp);
     valid = d != null && !!canStand(target.x, target.z, hp.x, hp.z, target.y);
-    if (d == null) { arcAt(MOVE.ARC_T, target); d = Math.hypot(target.x - hp.x, target.z - hp.z); }
+    // nowhere to land (a pit, a drop beyond RANGE): show NO WAY where the arc comes back down to the visitor's own floor,
+    // held to RANGE, as the flat floor would, not where the arc has fallen to after ARC_T (the review of PR #254, Finding 1)
+    if (d == null) {
+      const vy = dir.y * MOVE.SPEED, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * (p0.y - standY)))) / 9.8;
+      arcAt(tt, target); target.y = standY; d = Math.hypot(target.x - hp.x, target.z - hp.z);
+      if (d > MOVE.RANGE) { target.set(hp.x + (target.x - hp.x) / d * MOVE.RANGE, standY, hp.z + (target.z - hp.z) / d * MOVE.RANGE); d = MOVE.RANGE; }
+    }
     dbg.arcLand = valid ? +d.toFixed(2) : null;
     let ar = pickArch && !(floorReach <= MOVE.RANGE) ? pickArch(p0, dir) : null;
     if (ar && Number.isFinite(floorReach) && valid && Math.hypot(ar.x - hp.x, ar.z - hp.z) <= d) ar = null;
@@ -319,7 +325,12 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
     // the dip-to-dark of a teleport
     if (fade) {
       fade.t += dt;
-      if (!fade.moved && fade.t >= MOVE.FADE_OUT && fade.cb) { fade.moved = true; fade.cb(); }
+      if (!fade.moved && fade.t >= MOVE.FADE_OUT && fade.cb) {
+        fade.moved = true; fade.cb();
+        // the callback may have moved the rig (a posture change, a hand-over): stand on the floor now under the head
+        // (the review of PR #254, Finding 2: a stale floor had blocked all walking and mis-set the next teleport's height)
+        if (floorAt) { const hp = headPos(), f = floorAt(hp.x, hp.z, hp.y); standY = f == null ? standY : f; dbg.floor = +standY.toFixed(3); }
+      }
       else if (!fade.moved && fade.t >= MOVE.FADE_OUT) {
         const hp = headPos();
         rig.position.x += fade.to.x - hp.x; rig.position.z += fade.to.z - hp.z;
