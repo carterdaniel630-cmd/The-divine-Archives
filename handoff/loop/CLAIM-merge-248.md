@@ -1,0 +1,1 @@
+2026-12-25T13:53Z live chat session (Carter's "2a", decisions-2026-12-25-carter-1a-2a-3a-shop-baphomet-245.md 2): fast-forwarding main to #248 dfa16178 (Baphomet 1854 + re-clear; all checks green). Leave main and loop/pantheon-baphomet-1854 alone until this file is gone.
