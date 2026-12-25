@@ -970,13 +970,18 @@ function buildBay(g, zoneId, id, r, f, d) {
 function dropWing(zoneId) {
   const Z = ZONES[zoneId]; if (!Z || !Z.built) return;
   if (S.xrGrab) S.xrGrab.release(Z.exGroup);   // a relic's copy in the hand shares this wing's buffers: put it away before they are freed
+  const gone = new Set();
   Z.exGroup.traverse((o) => {
+    gone.add(o);
     if (o.geometry) o.geometry.dispose();
     // dispose only materials this wing made: not the museum's shared ones nor the inspector's (a mesh may carry an array)
     const shared = (m) => m === MAT.hit || m.userData.shared || Object.values(MAT).includes(m) || (S.insp && Object.values(S.insp.materials).includes(m));
     [].concat(o.material || []).forEach((m) => { if (shared(m)) return; ["map", "normalMap", "roughnessMap"].forEach((k) => { if (m[k] && m[k].isTexture) m[k].dispose(); }); m.dispose(); });
   });
   scene.remove(Z.exGroup); Z.exGroup = null; Z.built = false;
+  // its door signs' entries in LOD go with it: manageZones drops only an entry whose sign has no parent, and a sign stays in its
+  // detached room group, so the entry kept the whole dropped wing (meshes, canvases) alive, one more copy each visit
+  for (let i = LOD.length - 1; i >= 0; i--) if (gone.has(LOD[i].obj)) LOD.splice(i, 1);
   removeSegs(Z.segs);
   S.exhibits = S.exhibits.filter((e) => e.zone !== zoneId);
 }
