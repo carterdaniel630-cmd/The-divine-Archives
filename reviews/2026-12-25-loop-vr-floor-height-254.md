@@ -1,0 +1,22 @@
+Batch: VR, teleport and stick walking on floors that slope and stack (PR #254, floor-height, D-C a)
+Reviewed: 2026-12-25
+Auto-pass: SUSPENDED (audit 2026-12-20: 17 of 20 agreed (85%); rolling accuracy over the last 3 counted runs 39/49 = 80%, below 90%)
+Covers: loop/vr-floor-height@e59529a3
+Summary: 0 passed, 1 fixed, 0 need you (2 fixable findings, fixed on the branch at 88c5a6bb by the reviewing run; a fresh review by another run is owed).
+
+Automatic checks: pass (review-checks 9/0/0 with --build; build no diff; verify all pass; framework 51/51; GitHub 7/7 green incl. Lighthouse on e59529a3). Headless on 88c5a6bb: xr-floor-check 20/20; xr-entry-check 230 ok, 0 fail; xr-portal-check pass; museum-baseline 0 errors, 35/67/59 draw calls
+
+PASSED   (0)
+
+FIXED    (1)
+  - site:pr254: loop/vr-floor-height@e59529a3, 2 findings, fixed at 88c5a6bb. F1 with floorAt and nowhere to land, NO WAY drawn at the arc's 3 s point (probe: y -52.9, 18.6 m off, beyond RANGE); now on the visitor's floor within RANGE. F2 a dip with a callback left the floor height stale (probe: all walking blocked, next teleport rig.y -1.5); now re-read under the head. Museum path (no floorAt) unchanged. Negative control 4 FAIL without the fix. Report reviews/loop/2026-12-25-vr-run-1424-review-254.md
+
+NEEDS CARTER (0)
+
+Accuracy spot-checks
+  - site:pr254 | with floorAt = 0 the new solver lands where the flat code does | tools/xr-floor-check.js (15 aims, worst 0.00 mm) | supports
+  - site:pr254 | the invalid marker shows where the visitor can see it | probe of a pit, marker y -52.9 at e59529a3 | contradicts (fixed)
+  - site:pr254 | the rig follows the floor's change on every move | probe of dip(cb) then walk and teleport at e59529a3 | contradicts (fixed)
+
+Needs your decision
+  - none yet: #254 waits for a fresh independent review at 88c5a6bb, then your merge yes (after #250 and #253).
