@@ -44,3 +44,27 @@ Accuracy spot-checks
 
 Needs your decision
   - #254: let the loop fix F3 and review it again (recommended), or pause the pyramid-in-the-headset work.
+
+---
+Batch: VR, #254 fresh independent review of the F3 fix (VR run 18:13)
+Reviewed: 2026-12-25
+Auto-pass: SUSPENDED (audit 2026-12-20: 17 of 20 agreed (85%); rolling accuracy 39/49 = 80%, below 90%)
+Covers: loop/vr-floor-height@938c57fb
+Summary: 0 passed, 0 fixed, 1 needs you (would pass, 0 findings; auto-pass suspended).
+
+Automatic checks: pass (review-checks 9/0/0 with --build, no diff; verify 19/19; framework 51/51; xr-floor-check 23/23; xr-entry-check 230 ok, 0 fail; xr-portal-check pass; museum-baseline 0 errors, 35/69/60; flat 360/390 px 0 script errors, Enter VR hidden; GitHub 5 success + guard skipped on 938c57fb)
+
+PASSED   (0)
+
+FIXED    (0)
+
+NEEDS CARTER (1)
+  - site:pr254: loop/vr-floor-height@938c57fb, would pass, 0 findings. F3 fixed: an arc that rises through an upper floor from under it now has nowhere to land (NO WAY). Probe of 6 floor layouts x 42 aims vs 88c5a6bb: only aims that rose through a floor changed; no aim with no floor overhead changed; museum path unchanged. Report reviews/loop/2026-12-25-vr-run-1813-review-254.md
+
+Accuracy spot-checks
+  - site:pr254 | an upward aim from under an upper floor no longer lands on top of it | probe, 3 overhead layouts incl. a sloping one, 42 aims each | supports
+  - site:pr254 | the first new check fails on 88c5a6bb's code | probe with 88c5a6bb's xr-move.js, same geometry: lands y 2.2 at pitch 0.7-0.9 | supports
+  - site:pr254 | the museum's flat path is unchanged | diff read; new lines only under floorAt; xr-entry-check 230 ok | supports
+
+Needs your decision
+  - Merge #254 (floors that slope and stack, for the pyramid in the headset) after #250 and #253? yes / wait.
