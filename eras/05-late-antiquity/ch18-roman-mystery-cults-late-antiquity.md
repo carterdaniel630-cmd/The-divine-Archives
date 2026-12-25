@@ -311,6 +311,15 @@ modern Western esoteric tradition treated in the final chapters of this archive.
 - Apuleius, *The
   Golden Ass* Book XI; on Cybele, Attis, and the taurobolium, [Encyclopedia.com: Cybele](https://www.encyclopedia.com/philosophy-and-religion/ancient-religions/ancient-religion/cybele).
 
+*The "dying and rising god" and the parallels debate*
+- Jonathan Z. Smith, "Dying and Rising Gods," in the *Encyclopedia of Religion* (1987), [on Encyclopedia.com](https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/dying-and-rising-gods):
+  the category's formulation by James Frazer (*The Golden Bough*) and the case that it is "largely a misnomer"; on Attis
+  and on Osiris, who became "lord of the dead" rather than returning to life.
+- The other side of the debate: Tryggve N. D. Mettinger, *The Riddle of Resurrection: "Dying and Rising Gods" in the Ancient
+  Near East* (Stockholm: Almqvist & Wiksell International, 2001), which argues that Dumuzi/Tammuz, Adonis, Baal and Melqart
+  do point to kinds of dying and rising; as summarized and questioned in David Frankfurter's review,
+  [Bryn Mawr Classical Review 2002.09.07](https://bmcr.brynmawr.edu/2002/2002.09.07).
+
 *Sol Invictus and the twilight of paganism*
 - Aurelian's Sol Invictus (274 CE) and the 25 December festival — [Britannica: Sol Invictus](https://www.britannica.com/topic/Sol-Invictus).
 - Julian's revival and the anti-pagan laws —
