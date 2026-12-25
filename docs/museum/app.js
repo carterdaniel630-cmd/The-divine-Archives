@@ -25,7 +25,7 @@ import { createInspector } from "./inspect.js?v=12";
 import { buildRelic, hasRelic } from "./relics.js?v=3";
 import { buildReliquary } from "./reliquary.js?v=1";
 import { createWorld } from "./world.js?v=17";
-import { makeFauna } from "./fauna.js?v=21";
+import { makeFauna } from "./fauna.js?v=24";
 import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
@@ -2138,7 +2138,9 @@ window.__MU = {
   // 1/60 s (as fish() does) and after every step, for every swarm, instance and vertex, the furthest its vertex shader can
   // carry the vertex (re-derived here from the shader's own formula, not read from the swarm), times that instance's
   // largest scale, must stay inside the bounding sphere three.js culls it on, in world space. `over` is the worst
-  // overshoot in metres (<= 0 holds); `culledOff` counts swarms still drawn without culling after their first move.
+  // overshoot in metres (<= 0 holds); `culledOff` counts swarms still drawn without culling after their first move;
+  // `unprimed` counts swarms not yet drawn once (their first draw is unculled, to upload them; fauna.js primeDraw).
+  // secs = 0 steps the world once, so a check can poll it while it waits for the first draw.
   swarmBounds: (id, secs) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
     const sw = A.fauna.group.children.filter((o) => o.userData.swarm), m = new THREE.Matrix4(), w = new THREE.Matrix4(), v = new THREE.Vector3(), c = new THREE.Vector3();
     const reachOf = (o, k) => { const s = o.userData.swarm, P = o.geometry.attributes.position, W = o.geometry.attributes.aWing;
@@ -2156,7 +2158,30 @@ window.__MU = {
     const dt = 1 / 60, n = Math.max(1, Math.round((secs || 0) / dt));
     for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
     S.world.events.length = 0;
-    return { swarms: out.map((r) => ({ kind: r.kind, n: r.n, r: +r.r.toFixed(2), over: +r.over.toFixed(4), culled: r.culled })), culledOff: out.filter((r) => !r.culled).length }; },
+    return { swarms: out.map((r) => ({ kind: r.kind, n: r.n, r: +r.r.toFixed(2), over: +r.over.toFixed(4), culled: r.culled })), culledOff: out.filter((r) => !r.culled).length,
+      unprimed: sw.filter((o) => !o.userData.swarm.primed).length }; },
+  // Culling bounds of one area's walkers (fauna.js walkerBounds; VR-STATUS Next 6): the world is stepped for `secs` at
+  // 1/60 s and after every step, for every skinned creature, each vertex is skinned here by three.js's own
+  // getVertexPosition (bones, weights, bindMatrixInverse: the shader's sum, on the CPU), never from the bones' spheres,
+  // and must lie inside the sphere the mesh is culled on, in the mesh's space. `over` is the worst overshoot in metres
+  // (<= 0 holds, scaled to world size); `culledOff` counts walkers drawn without culling; `wsum` the worst |Σw - 1|;
+  // `unprimed` counts walkers not yet drawn once (their first draw is unculled, to upload them; fauna.js walkerBounds).
+  // secs = 0 steps the world once, so a check can poll it while it waits for the first draw.
+  // neg = true is the negative control: the refit is switched off and the sphere left at the bare rest pose, so the
+  // check must see a bone carry a vertex outside it.
+  walkerBounds: (id, secs, neg) => { const A = S.world && S.world.areas.find((a) => a.id === id); if (!A || !A.fauna) return null;
+    const ws = []; A.fauna.group.traverse((o) => { if (o.isSkinnedMesh && o.userData.walk) ws.push(o); });
+    if (neg) ws.forEach((o) => { o.userData.walk.on = false; o.geometry.computeBoundingSphere(); o.boundingSphere.copy(o.geometry.boundingSphere); });
+    const v = new THREE.Vector3(), out = ws.map((o) => ({ name: o.material.customProgramCacheKey ? o.material.customProgramCacheKey().slice(2) : "walker", n: o.geometry.attributes.position.count, over: -Infinity, culled: o.frustumCulled, r: 0 }));
+    let wsum = 0; ws.forEach((o) => { const W = o.geometry.attributes.skinWeight; for (let k = 0; k < W.count; k++) wsum = Math.max(wsum, Math.abs(W.getX(k) + W.getY(k) + W.getZ(k) + W.getW(k) - 1)); });
+    const look = () => ws.forEach((o, i) => { const r = out[i], bs = o.boundingSphere, P = o.geometry.attributes.position; o.updateMatrixWorld(true);
+      const sc = o.matrixWorld.getMaxScaleOnAxis(); r.r = Math.max(r.r, bs.radius * sc); r.culled = r.culled && o.frustumCulled;
+      for (let k = 0; k < P.count; k++) { o.getVertexPosition(k, v); r.over = Math.max(r.over, (v.distanceTo(bs.center) - bs.radius) * sc); } });
+    const dt = 1 / 60, n = Math.max(1, Math.round((secs || 0) / dt));
+    for (let i = 1; i <= n; i++) { S.world.update(dt, S.pos, S.inRoom, false); look(); }
+    S.world.events.length = 0;
+    return { walkers: out.map((r) => ({ name: r.name, n: r.n, r: +r.r.toFixed(3), over: +r.over.toFixed(5), culled: r.culled })), culledOff: out.filter((r) => !r.culled).length, wsum: +wsum.toFixed(6),
+      unprimed: ws.filter((o) => !o.userData.walk.primed).length }; },
   // checks only (xr-entry-check.js section 9, the ray and plaque's cost): show or hide every area's creatures. Since the
   // swarms are culled on their own bounds (fauna.js swarmBounds), a school swimming into view adds draw calls between two
   // samples; hiding them for the sample measures what the ray and the plaque cost, not where the fish are.
