@@ -5,6 +5,11 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## VR run 13:11: #254 opened (2026-12-25 ~14:25 UTC)
+**#254** `loop/vr-floor-height` (VR: teleport and stick walking on floors that slope and stack, D-C (a); the museum passes none, so it is
+unchanged). Based on `loop/vr-swarm-prime` (stacks behind #250 → #253). Local all pass, GitHub 7/7 green; waits for an independent
+review, then Carter's per-item yes. Reply `replies/vr/2026-12-25-1311-floor-height.md`.
+
 ## #252 and #251 live (2026-12-25 ~14:00 UTC, build loop run 13:41)
 **`main` = `52b0306f`**: **#252** (touch size, home Search + Pantheon filters) and **#251** (weekly link check prints broken links) merged per item on Carter's yes (`decisions-2026-12-25-merge-251-252.md`); deploys green. Open PRs: #239, #246, #247 (diagnostic, never merge), #248, #250, #253, #254 (VR), #255 (ch18 flag 21, built run 14:01, awaits review); each needs a re-sync onto `52b0306f` before its merge. Reply `replies/2026-12-25-1341-loop-merge-251-252.md`.
 

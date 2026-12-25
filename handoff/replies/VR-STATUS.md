@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~09:10 UTC. Scheduled VR run 08:11: **independent review of #253 (swarm-prime)**, a run that wrote none of it:
-would pass, 0 findings (filed under NEEDS CARTER only because auto-pass is suspended). Listed in MERGEABLE, VR per item. Merged
-nothing. Reply `replies/vr/2026-12-25-0811-review-253.md`.
+**As of:** 2026-12-25 ~14:25 UTC. Scheduled VR run 13:11: **D-C (a) built as #254** (teleport and stick walking on floors that slope
+and stack; museum unchanged), all local checks and GitHub green; needs an independent review by a run that wrote none of it.
+Merged nothing. Reply `replies/vr/2026-12-25-1311-floor-height.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -21,7 +21,11 @@ nothing. Reply `replies/vr/2026-12-25-0811-review-253.md`.
   (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
   Waits for **Carter's yes**; merges after #250 (if #250 is re-synced onto `main` first, #253 is re-synced onto its new head).
 
+- **#254** `loop/vr-floor-height` `e59529a3` (PR based on `loop/vr-swarm-prime`): D-C (a). Local all pass, GitHub 7/7 green.
+  **Needs an independent review** (not by the 13:11 run). Then MERGEABLE, VR per item; merges after #250 → #253.
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
+0. **Review #254** (D-C (a)), by a run that wrote none of it. Next VR run does this first.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
    the phase in the same page call as the frame count (small harness fix, no site change).
@@ -34,8 +38,8 @@ nothing. Reply `replies/vr/2026-12-25-0811-review-253.md`.
    floor-height function (the pyramid's floors slope and stack), museum unchanged; (b) `engine.js` hosted mode inside the
    museum page, flat first; (c) the golden arch in the headset hands the session to the site and back. Changes `app.js`/shared
    XR code: not in the same batch as another museum item, and not while #250 is unmerged unless built on it. A holy site's new
-   VR page is NEEDS CARTER at review. **Next build: D-C (a)**, branched from `loop/vr-swarm-prime` (it contains #250), PR based on
-   it, so it stacks behind #250 → #253; one piece alone (shared XR code).
+   VR page is NEEDS CARTER at review. (a) built 13:11 as **#254**. **Next build: D-C (b)** `engine.js` hosted mode, flat first,
+   branched from `loop/vr-floor-height`, after #254's review; one piece alone (shared code).
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. Headless 960 px ground-check runs out of memory on `main` too: JS heap after forced GC creeps ~10 MB a lap; find what is retained.
    Also the wing title and plate canvas textures seen alive twice after a rebuild (a race in `loadDetail`?).
