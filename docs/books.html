@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Books — The Divine Archives</title>
+  <meta name="description" content="Every book of The Divine Archives with its own page on Gumroad: the nine era volumes, the three Ages sets, The Doorway, The Vault Sourcebook and The Complete Library. The archive itself stays free to read." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/archive.css" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" />
+  <link rel="canonical" href="https://www.getconexto.com/books.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="The Divine Archives" />
+  <meta property="og:title" content="The Books — The Divine Archives" />
+  <meta property="og:description" content="Every book of The Divine Archives with its own page on Gumroad: the nine era volumes, the three Ages sets, The Doorway, The Vault Sourcebook and The Complete Library. The archive itself stays free to read." />
+  <meta property="og:url" content="https://www.getconexto.com/books.html" />
+  <meta name="twitter:card" content="summary" />
+  <!--build:page-ld:start-->
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"The Books — The Divine Archives","description":"Every book of The Divine Archives with its own page on Gumroad: the nine era volumes, the three Ages sets, The Doorway, The Vault Sourcebook and The Complete Library. The archive itself stays free to read.","url":"https://www.getconexto.com/books.html","isPartOf":{"@type":"WebSite","name":"The Divine Archives","url":"https://www.getconexto.com/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Archive","item":"https://www.getconexto.com/"},{"@type":"ListItem","position":2,"name":"The Books","item":"https://www.getconexto.com/books.html"}]}]}</script>
+      <!--build:page-ld:end-->
+  <style>
+    /* The Books (handoff/build-order-2026-12-25-doors.md 1); the Museum Shop's card styles, kept in step with shop.html */
+    .sh-covenant { max-width: var(--measure); width: calc(100% - 2.4rem); box-sizing: border-box; margin: 2.2rem auto 0; border: 1px solid var(--line); border-left: 3px solid var(--gold);
+      background: linear-gradient(180deg, var(--panel), var(--ground-2)); border-radius: 3px; padding: 1.2rem 1.4rem; }
+    .sh-covenant h2 { font-family: var(--font-display); font-weight: 400; color: var(--gold-bright); font-size: 0.9rem;
+      text-transform: uppercase; letter-spacing: 0.22em; margin: 0 0 0.6rem; }
+    .sh-covenant ul { margin: 0; padding-left: 1.1rem; }
+    .sh-covenant li { margin: 0.25rem 0; }
+    .sh-shelf { max-width: var(--page); margin: 2.6rem auto 0; padding: 0 1.2rem; }
+    .sh-shelf h2 { font-family: var(--font-display); font-weight: 400; color: var(--parchment); letter-spacing: 0.06em;
+      font-size: 1.35rem; text-align: center; margin: 0 0 1.2rem; }
+    .sh-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+    .sh-door { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none;
+      border: 1px solid var(--line-soft); border-radius: 3px; background: linear-gradient(180deg, var(--ground-2), var(--ground));
+      transition: border-color 0.3s ease, transform 0.3s ease; }
+    .sh-door:hover, .sh-door:focus-visible { border-color: var(--gold); transform: translateY(-2px); }
+    .sh-cover { display: flex; align-items: center; justify-content: center; margin: 0.7rem 0.7rem 0; border-radius: 2px; overflow: hidden;
+      border: 1px solid rgba(199,154,84,0.45); background: radial-gradient(ellipse at 50% 35%, rgba(199,154,84,0.16), transparent 70%), var(--panel-2); }
+    .sh-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .sh-bk { aspect-ratio: 884 / 1236; }
+    .sh-tr { aspect-ratio: 3 / 2; padding: 0.5rem; box-sizing: border-box; }
+    .sh-gm { aspect-ratio: 990 / 555; }
+    .sh-wr { aspect-ratio: 1 / 1; background: #fff; }
+    .sh-cap { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 1rem 1rem; flex: 1; }
+    .sh-kind { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.62rem; color: var(--ink-faint); }
+    .sh-title { font-family: var(--font-head); font-size: 1.25rem; color: var(--parchment); line-height: 1.2; }
+    .sh-sub { font-size: 0.92rem; color: var(--ink-dim); line-height: 1.4; }
+    .sh-price { margin-top: 0.35rem; color: var(--ink); }
+    .sh-go { margin-top: auto; padding-top: 0.6rem; min-height: 48px; display: flex; align-items: flex-end;
+      font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.68rem; color: var(--gold); }
+    .sh-door:hover .sh-go { color: var(--gold-bright); }
+    @media (min-width: 46rem) { .sh-list { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 15.5rem)); justify-content: center; } .sh-lead { grid-column: 1 / -1; } .sh-lead .sh-door { flex-direction: row; } .sh-lead .sh-cover { flex: 0 0 21rem; margin: 0.7rem; } .sh-lead .sh-cap { justify-content: center; } .sh-lead .sh-go { margin-top: 0.6rem; } }
+    .sh-intro { max-width: var(--measure); margin: -0.4rem auto 1.3rem; text-align: center; color: var(--ink-dim); }
+    .sh-note { max-width: var(--measure); margin: 2.4rem auto 0; padding: 0 1.2rem; color: var(--ink-faint); font-size: 0.9rem; text-align: center; }
+    .sh-plain .sh-cap { padding-top: 1.1rem; }
+    .sh-doors { max-width: var(--measure); margin: 2.4rem auto 0; padding: 0 1.2rem; text-align: center; }
+    .sh-doors a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 0.4rem; }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#maincontent">Skip to content</a>
+<div class="page">
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="2" opacity="0.5"/>
+          <circle cx="60" cy="60" r="40" stroke="currentColor" stroke-width="1.4" stroke-dasharray="1 5"/>
+          <path d="M60 24 L64 56 L60 60 L56 56 Z" fill="currentColor"/><path d="M60 96 L56 64 L60 60 L64 64 Z" fill="currentColor"/>
+          <path d="M24 60 L56 56 L60 60 L56 64 Z" fill="currentColor"/><path d="M96 60 L64 64 L60 60 L64 56 Z" fill="currentColor"/>
+          <circle cx="60" cy="60" r="3" fill="currentColor"/>
+        </svg>
+        The Divine Archives
+      </a>
+      <nav>
+        <a href="eras.html">Eras</a>
+        <a href="traditions.html">Traditions</a>
+        <a href="themes.html">Themes</a>
+        <a href="symbols.html">Symbols</a>
+        <a href="pantheon.html">Pantheon</a>
+        <a href="vault.html">Vault</a>
+        <a href="pilgrimage.html">Pilgrimage</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="page-head">
+    <p class="eyebrow">The Books</p>
+    <h1>The archive, bound</h1>
+    <p class="lede">The Divine Archives as books to keep: nine era volumes, The Vault Sourcebook and The Pantheon. Each door opens the book&rsquo;s own page on Gumroad.</p>
+  </div>
+
+  <main id="maincontent" tabindex="-1">
+    <section class="sh-covenant" aria-labelledby="sh-cov-h">
+      <h2 id="sh-cov-h">The archive stays free</h2>
+      <ul>
+        <li>Every chapter, the Vault, the Pantheon, the museum and the games stay free to read here, now and later.</li>
+        <li>This site carries no advertisements and takes no payment. Each door below opens the book&rsquo;s own page on Gumroad, in a new tab; buying, if you choose to, happens there.</li>
+      </ul>
+    </section>
+
+    <section class="sh-shelf" aria-labelledby="sh-sets-h">
+      <h2 id="sh-sets-h">The library and the sets</h2>
+      <ul class="sh-list">
+      <li class="sh-item sh-lead"><a class="sh-door" href="https://clipyield.gumroad.com/l/cilvdt" target="_blank" rel="noopener">
+        <span class="sh-cover sh-bk"><img src="assets/shop/complete-library.webp" width="884" height="1236" alt="The covers of all eleven books: nine era volumes, The Vault Sourcebook and The Pantheon" decoding="async" /></span>
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Complete Library</span><span class="sh-sub">All eleven books</span><span class="sh-price">$49</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/ubvpc" target="_blank" rel="noopener">
+        <span class="sh-cover sh-tr"><img src="assets/shop/first-ages.webp" width="630" height="303" alt="Covers of Prehistory, The Bronze Age and The Early Iron Age" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The First Ages</span><span class="sh-sub">Vols. I–III: Prehistory · The Bronze Age · The Early Iron Age</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/yyjsod" target="_blank" rel="noopener">
+        <span class="sh-cover sh-tr"><img src="assets/shop/turning-ages.webp" width="630" height="303" alt="Covers of The Axial Age, Late Antiquity and The Early Medieval" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Turning Ages</span><span class="sh-sub">Vols. IV–VI: The Axial Age · Late Antiquity · The Early Medieval</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/wzbjpz" target="_blank" rel="noopener">
+        <span class="sh-cover sh-tr"><img src="assets/shop/later-ages.webp" width="630" height="303" alt="Covers of The High Medieval, The Early Modern and The Modern Age" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Later Ages</span><span class="sh-sub">Vols. VII–IX: The High Medieval · The Early Modern · The Modern Age</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item sh-plain"><a class="sh-door" href="https://clipyield.gumroad.com/l/lidsch" target="_blank" rel="noopener">
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Doorway</span><span class="sh-sub">Vol. I · The Vault Sourcebook · The Pantheon</span><span class="sh-price">$12.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      </ul>
+    </section>
+
+    <section class="sh-shelf" aria-labelledby="sh-one-h">
+      <h2 id="sh-one-h">Single books</h2>
+      <ul class="sh-list">
+      <li class="sh-item sh-plain"><a class="sh-door" href="https://clipyield.gumroad.com/l/vcckrh" target="_blank" rel="noopener">
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Early Medieval</span><span class="sh-sub">The Divine Archives, Vol. VI</span><span class="sh-price">$9.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item sh-plain"><a class="sh-door" href="https://clipyield.gumroad.com/l/rdbdby" target="_blank" rel="noopener">
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The High Medieval</span><span class="sh-sub">The Divine Archives, Vol. VII</span><span class="sh-price">$9.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item sh-plain"><a class="sh-door" href="https://clipyield.gumroad.com/l/yrudlz" target="_blank" rel="noopener">
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Early Modern</span><span class="sh-sub">The Divine Archives, Vol. VIII</span><span class="sh-price">$9.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item sh-plain"><a class="sh-door" href="https://clipyield.gumroad.com/l/rcklbx" target="_blank" rel="noopener">
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Modern Age</span><span class="sh-sub">The Divine Archives, Vol. IX</span><span class="sh-price">$9.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/dfdvio" target="_blank" rel="noopener">
+        <span class="sh-cover sh-tr"><img src="assets/shop/vault-sourcebook.webp" width="459" height="675" alt="Cover of The Vault Sourcebook: shelves of relics around a lit stone table" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Book</span><span class="sh-title">The Vault Sourcebook</span><span class="sh-price">$9.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+      </a></li>
+      </ul>
+      <p class="sh-intro">Vols. I to V are not sold one by one: they come in The First Ages and The Turning Ages, and Vol. I also in The Doorway.</p>
+    </section>
+
+    <p class="sh-doors">The archive&rsquo;s games and printed clothing are in <a href="shop.html">the Museum Shop &rarr;</a></p>
+    <p class="sh-doors">The archive also has a podcast, The Divine Archives: <a href="https://open.spotify.com/show/0W4gMbGavSqViBIvWQSgZu" target="_blank" rel="noopener">listen on Spotify &rarr;</a></p>
+
+    <p class="sh-note">Prices are as shown on each book&rsquo;s own Gumroad page when it was checked on 25 December 2026; that page is the final word.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="mark">The Divine Archives</p>
+      <nav>
+        <a href="eras.html">Browse by Era</a>
+        <a href="traditions.html">Browse by Tradition</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="books.html">Books</a>
+        <a href="about.html">About</a>
+        <a href="https://ko-fi.com/divinearchives" target="_blank" rel="noopener">Support the Archive</a>
+      </nav>
+      <p class="tiny">A comparative library of the sacred</p>
+      <p class="end-tag">The past is still speaking.</p>
+    </div>
+  </footer>
+</div>
+<script src="assets/ambient.js?v=3" defer></script>
+<script src="site-config.js" defer></script>
+</body>
+</html>
