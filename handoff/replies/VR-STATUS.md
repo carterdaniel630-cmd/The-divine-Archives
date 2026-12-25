@@ -17,7 +17,7 @@ file still present). Merged nothing. Reply `replies/vr/2026-12-25-1552-review-25
 ## In progress
 - **#257** `loop/vr-lod-drop` `b11a465a`: a dropped wing's door-sign `LOD` entries go with it (Next 5). Independent review VR run 15:52:
   **would pass, 0 findings** (review-log `5508abeb`, `reviews/2026-12-25-loop-vr-lod-drop-257.md`); GitHub 7/7 green incl. Lighthouse.
-  In MERGEABLE, VR per item. **Needs Carter's per-item yes.** Re-sync after #250/#253: the `museum.html` version line only, take the highest.
+  In MERGEABLE, VR per item. **Carter's per-item merge yes 12-25 ~16:20** (after #250, #253); the build loop merges it. Re-sync after #250/#253: the `museum.html` version line only, take the highest.
 - **#250** `loop/vr-walker-cull` `2165bb10`: reviewed twice, **0 findings**. **Carter's per-item merge yes 12-25 15:27** (2.a); the build
   loop (never this loop) re-syncs onto `main` and merges it on green.
 - **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): independent review 08:11 would pass, 0 findings
@@ -77,8 +77,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#257 merge yes?** (heap creep fix; nothing visible changes; review would pass, 0 findings, all checks green) a) yes, after
-  #250/#253 (recommended) b) wait.
+- ~~#257 merge yes?~~ answered 12-25 ~16:20: "1a", yes, after #250 and #253 (`decisions-2026-12-25-carter-1a-257-merge-yes.md`); the build loop merges it.
 - ~~#254 fix or pause?~~ answered 12-25 ~15:27: "1.a", fix F3 and re-review (`decisions-2026-12-25-carter-1a-2a-254-fix-250-253-yes.md` 1).
 - ~~#250 and #253 merge yes?~~ answered 12-25 ~15:27: "2.a", yes to both, #250 then #253 (same file 2); the build loop merges them.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
