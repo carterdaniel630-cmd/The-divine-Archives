@@ -35,12 +35,13 @@
       border: 1px solid var(--line-soft); border-radius: 3px; background: linear-gradient(180deg, var(--ground-2), var(--ground));
       transition: border-color 0.3s ease, transform 0.3s ease; }
     .sh-door:hover, .sh-door:focus-visible { border-color: var(--gold); transform: translateY(-2px); }
-    .sh-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.7rem;
-      aspect-ratio: 3 / 2; margin: 0.7rem 0.7rem 0; padding: 1rem; text-align: center; border-radius: 2px;
-      border: 1px solid rgba(199,154,84,0.45); box-shadow: inset 0 0 0 4px var(--ground), inset 0 0 0 5px rgba(199,154,84,0.25);
-      background: radial-gradient(ellipse at 50% 35%, rgba(199,154,84,0.16), transparent 70%), var(--panel-2); }
-    .sh-orn { color: var(--gold); font-size: 1.2rem; line-height: 1; }
-    .sh-ctitle { font-family: var(--font-display); color: var(--gold-bright); font-size: 1.05rem; letter-spacing: 0.08em; line-height: 1.3; }
+    .sh-cover { display: flex; align-items: center; justify-content: center; margin: 0.7rem 0.7rem 0; border-radius: 2px; overflow: hidden;
+      border: 1px solid rgba(199,154,84,0.45); background: radial-gradient(ellipse at 50% 35%, rgba(199,154,84,0.16), transparent 70%), var(--panel-2); }
+    .sh-cover img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    .sh-bk { aspect-ratio: 884 / 1236; }
+    .sh-tr { aspect-ratio: 3 / 2; padding: 0.5rem; box-sizing: border-box; }
+    .sh-gm { aspect-ratio: 990 / 555; }
+    .sh-wr { aspect-ratio: 1 / 1; background: #fff; }
     .sh-cap { display: flex; flex-direction: column; gap: 0.2rem; padding: 0.9rem 1rem 1rem; flex: 1; }
     .sh-kind { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.2em; font-size: 0.62rem; color: var(--ink-faint); }
     .sh-title { font-family: var(--font-head); font-size: 1.25rem; color: var(--parchment); line-height: 1.2; }
@@ -49,7 +50,7 @@
     .sh-go { margin-top: auto; padding-top: 0.6rem; min-height: 48px; display: flex; align-items: flex-end;
       font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.16em; font-size: 0.68rem; color: var(--gold); }
     .sh-door:hover .sh-go { color: var(--gold-bright); }
-    @media (min-width: 46rem) { .sh-list { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 15.5rem)); justify-content: center; } .sh-lead { grid-column: 1 / -1; } .sh-lead .sh-door { flex-direction: row; } .sh-lead .sh-cover { flex: 0 0 46%; aspect-ratio: 3 / 1.6; margin: 0.7rem; } .sh-lead .sh-cap { justify-content: center; } .sh-lead .sh-go { margin-top: 0.6rem; } }
+    @media (min-width: 46rem) { .sh-list { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 15.5rem)); justify-content: center; } .sh-lead { grid-column: 1 / -1; } .sh-lead .sh-door { flex-direction: row; } .sh-lead .sh-cover { flex: 0 0 21rem; margin: 0.7rem; } .sh-lead .sh-cap { justify-content: center; } .sh-lead .sh-go { margin-top: 0.6rem; } }
     .sh-intro { max-width: var(--measure); margin: -0.4rem auto 1.3rem; text-align: center; color: var(--ink-dim); }
     .sh-note { max-width: var(--measure); margin: 2.4rem auto 0; padding: 0 1.2rem; color: var(--ink-faint); font-size: 0.9rem; text-align: center; }
   </style>
@@ -103,23 +104,23 @@
       <h2 id="sh-books-h">The books</h2>
       <ul class="sh-list">
       <li class="sh-item sh-lead"><a class="sh-door" href="https://clipyield.gumroad.com/l/cilvdt" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Complete Library</span></span>
+        <span class="sh-cover sh-bk"><img src="assets/shop/complete-library.webp" width="884" height="1236" alt="The covers of all eleven books: nine era volumes, The Vault Sourcebook and The Pantheon" decoding="async" /></span>
         <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The Complete Library</span><span class="sh-sub">All eleven books</span><span class="sh-price">$49</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/ubvpc" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The First Ages</span></span>
-        <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The First Ages</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+        <span class="sh-cover sh-tr"><img src="assets/shop/first-ages.webp" width="630" height="303" alt="Covers of Prehistory, The Bronze Age and The Early Iron Age" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The First Ages</span><span class="sh-sub">Three books: Prehistory · The Bronze Age · The Early Iron Age</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/yyjsod" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Turning Ages</span></span>
-        <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The Turning Ages</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+        <span class="sh-cover sh-tr"><img src="assets/shop/turning-ages.webp" width="630" height="303" alt="Covers of The Axial Age, Late Antiquity and The Early Medieval" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The Turning Ages</span><span class="sh-sub">Three books: The Axial Age · Late Antiquity · The Early Medieval</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/wzbjpz" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Later Ages</span></span>
-        <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The Later Ages</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
+        <span class="sh-cover sh-tr"><img src="assets/shop/later-ages.webp" width="630" height="303" alt="Covers of The High Medieval, The Early Modern and The Modern Age" decoding="async" loading="lazy" /></span>
+        <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The Later Ages</span><span class="sh-sub">Three books: The High Medieval · The Early Modern · The Modern Age</span><span class="sh-price">$14.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/dfdvio" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Vault Sourcebook</span></span>
+        <span class="sh-cover sh-tr"><img src="assets/shop/vault-sourcebook.webp" width="459" height="675" alt="Cover of The Vault Sourcebook: shelves of relics around a lit stone table" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">Books</span><span class="sh-title">The Vault Sourcebook</span><span class="sh-price">$9.99</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       </ul>
@@ -129,11 +130,11 @@
       <h2 id="sh-games-h">The games</h2>
       <ul class="sh-list">
       <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/ffxbrs" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">Games of the Ancients</span></span>
+        <span class="sh-cover sh-gm"><img src="assets/shop/games-pack-one.webp" width="990" height="555" alt="Screens from the Royal Game of Ur, Hnefatafl and Mancala" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">Games</span><span class="sh-title">Games of the Ancients</span><span class="sh-sub">Pack One: Hnefatafl · Mancala · the Royal Game of Ur</span><span class="sh-price">$15</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://clipyield.gumroad.com/l/fomgmj" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">Games of the Ancients</span></span>
+        <span class="sh-cover sh-gm"><img src="assets/shop/games-pack-two.webp" width="990" height="555" alt="Screens from Bagh-Chal, Fanorona and Pachisi" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">Games</span><span class="sh-title">Games of the Ancients</span><span class="sh-sub">Pack Two: Bagh-Chal · Fanorona · Pachisi</span><span class="sh-price">$15</span><span class="sh-go">On Gumroad &rarr;</span></span>
       </a></li>
       </ul>
@@ -144,31 +145,31 @@
       <p class="sh-intro">Printed clothing and a cap, made to order and sold through the collection&rsquo;s own <a href="https://the-archives-collection.printify.me/" target="_blank" rel="noopener">Printify store</a>. Larger sizes can cost more; the store shows the price for each size.</p>
       <ul class="sh-list">
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34865347" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Keeper</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/keeper-hoodie.webp" width="470" height="470" alt="Back of a dark grey hoodie: a cloaked figure under a lit stone arch" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">The Keeper</span><span class="sh-sub">Hoodie</span><span class="sh-price">From $49.99</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34865716" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">Thermal</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/thermal.webp" width="470" height="470" alt="Back of a black long-sleeve tee: a cloaked figure under a lit stone arch, gold marks down the sleeves" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">Thermal</span><span class="sh-sub">Long-sleeve tee</span><span class="sh-price">From $41.66</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34865844" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Golden Mask</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/golden-mask.webp" width="470" height="470" alt="Dark grey tee with a golden Egyptian mask in a round frame" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">The Golden Mask</span><span class="sh-sub">Tee</span><span class="sh-price">From $29.99</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34865938" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">Stonehenge Solstice</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/stonehenge-solstice.webp" width="470" height="470" alt="Dark grey tee with the sun rising behind Stonehenge in a round frame" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">Stonehenge Solstice</span><span class="sh-sub">Tee</span><span class="sh-price">From $29.99</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34866043" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Winged Scarab</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/winged-scarab.webp" width="470" height="470" alt="Dark grey tee with a winged scarab over a wide landscape in a round frame" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">The Winged Scarab</span><span class="sh-sub">Tee</span><span class="sh-price">From $29.99</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34866143" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">Cerberus at the Gate</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/cerberus.webp" width="470" height="470" alt="Dark grey tee with three-headed Cerberus before a gate in a round frame" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">Cerberus at the Gate</span><span class="sh-sub">Tee</span><span class="sh-price">From $29.99</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       <li class="sh-item"><a class="sh-door" href="https://the-archives-collection.printify.me/product/34866283" target="_blank" rel="noopener">
-        <span class="sh-cover" aria-hidden="true"><span class="sh-orn">&#10086;</span><span class="sh-ctitle">The Nebra Sky Disc</span></span>
+        <span class="sh-cover sh-wr"><img src="assets/shop/nebra-cap.webp" width="470" height="470" alt="Black cap embroidered in gold with a full disc, a crescent, stars and two arcs" decoding="async" loading="lazy" /></span>
         <span class="sh-cap"><span class="sh-kind">The Archives Collection</span><span class="sh-title">The Nebra Sky Disc</span><span class="sh-sub">Cap</span><span class="sh-price">From $29.99</span><span class="sh-go">On Printify &rarr;</span></span>
       </a></li>
       </ul>
