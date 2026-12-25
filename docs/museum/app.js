@@ -30,7 +30,7 @@ import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
 import { createXR, probeXR, XRProbe } from "./xr.js?v=1";
-import { createXRMove } from "./xr-move.js?v=11";
+import { createXRMove } from "./xr-move.js?v=12";
 import { createArches, ARCH } from "./xr-arches.js?v=1";
 import { createXRHeight } from "./xr-height.js?v=2";
 import { createXRWalk } from "./xr-walk.js?v=3";
@@ -1712,31 +1712,54 @@ function portalTick(dt, xr) {
   pLocal.set(S.pos.x - P.pos.x, 0, S.pos.z - P.pos.z).applyQuaternion(P.inv);
   if (!P.fired && Math.abs(pLocal.x) < 0.62 && Math.abs(pLocal.z) < 0.22) {
     if (!xr) { P.fired = true; stepThroughPortal(); }
-    // in a VR headset (Carter's (a), 2026-11-28): the Pilgrimage has no VR, so stepping into the arch, on foot or by a
-    // teleport landing in it, dips the view to dark, ends the VR session and opens the site on the flat page, as the
-    // flat step-through does. A dip is refused while a teleport's own dip is still clearing: the next frame tries again.
-    else if (S.xrMove && S.xrMove.dip(() => { Promise.resolve(S.xr.exit()).catch(() => { /* ended already */ }).then(() => stepThroughPortal()); })) P.fired = true;
+    // in a VR headset: stepping into the arch, on foot or by a teleport landing in it, dips the view to dark. The Great
+    // Pyramid, the one site walkable in the headset (VR-STATUS D-C), then opens on this page with the session kept
+    // (visitSite), dark until its first section is built. Were it not open, the arch does as before (Carter's (a),
+    // 2026-11-28): the session ends and the site list opens flat. A dip is refused while a teleport's own dip is still
+    // clearing: the next frame tries again.
+    else if (S.xrMove) {
+      const vr = ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).some((x) => x.id === XR_SITE && x.status === "live");
+      if (vr ? S.xrMove.dip(() => { visitSite(XR_SITE); }, true) : S.xrMove.dip(() => { Promise.resolve(S.xr.exit()).catch(() => { /* ended already */ }).then(() => stepThroughPortal()); })) P.fired = true;
+    }
   }
   if (P.fired && Math.abs(pLocal.z) > 1.2) P.fired = false;
 }
-// ---------------------------------------------------------------- a Pilgrimage site on this page (VR-STATUS D-C (b))
+// ---------------------------------------------------------------- a Pilgrimage site on this page (VR-STATUS D-C (b), (c))
 // The site's engine (docs/pilgrimage/engine.js, hosted mode) runs on the museum's own renderer, so a headset session
-// can stay open across the visit (D-C (c), not built yet). Flat for now and reached only by __MU.visitSite: nothing a
-// visitor can press opens it. The museum stops drawing, keeps where you stood, mutes its sound, and comes back exactly
-// there when the site's exit portal (or leaveSite) ends the visit.
+// stays open across the visit. Flat, it is reached only by __MU.visitSite: nothing a visitor can press opens it; the
+// museum stops drawing, keeps where you stood, mutes its sound, and comes back exactly there when the site's exit portal
+// (or leaveSite) ends the visit. In the headset the golden arch opens it (portalTick): the museum keeps drawing, held
+// dark, while the engine downloads; then the engine takes the frames, the controllers and the view (dark until its first
+// section is built). Back through the site's exit portal, the museum takes them again, dark, and opens the view with
+// the visitor a step in front of the arch, facing the hall. If the session ends during the visit, the visit ends too and
+// the flat museum opens at that same spot.
+const XR_SITE = "great-pyramid";
 async function visitSite(id) {
   if (S.away || !renderer) return false;
+  const xr = renderer.xr.isPresenting;
   // `a` is this visit: a leave (leaveSite) while it is still starting ends it, so after every wait it checks it is still the
   // current one before going on, and a leave stops the engine through the module even before host() has returned
-  const a = S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, mod: null, engine: null };
+  const a = S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, mod: null, engine: null, xr, back: xr ? archFront() : null, walk: false };
   S.auto = null; S.keys.clear(); unlock(); S.locked = false; $("mu-reticle").hidden = true;
-  S.paused = true; renderer.setAnimationLoop(null);
+  if (!xr) { S.paused = true; renderer.setAnimationLoop(null); }   // in the headset the museum draws (dark) until the engine takes over
   $("mu-bar").hidden = true; if (S.snd) S.snd.duck(0);
   try {
-    const m = await import("../pilgrimage/engine.js?v=12");
+    const m = await import("../pilgrimage/engine.js?v=13");
     if (S.away !== a) return false;   // left while the engine was downloading: nothing was started
     a.mod = m;
-    const e = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite() });
+    let xo = null;
+    if (xr) {
+      if (!renderer.xr.isPresenting) { leaveSite(); return false; }   // the session ended while the engine downloaded
+      // the museum lets go of the controllers (its trigger, its reading rays, its held copies) and stops drawing; host()
+      // puts the engine's frame loop on the renderer before it waits for anything, so no headset frame goes undrawn
+      a.walk = S.xrMove.walk; S.xrMove.detach();
+      if (S.xrRead) S.xrRead.detach();
+      if (S.xrGrab) S.xrGrab.detach();
+      S.paused = true;
+      camera.getWorldPosition(xrTmp);
+      xo = { createMove: createXRMove, sources: S.xrMove.sources, rigY: S.xr.rig.position.y, eye: xrTmp.y, walk: a.walk, pose: { p: camera.position.clone(), q: camera.quaternion.clone() } };
+    }
+    const e = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite(), xr: xo });
     if (S.away !== a) return false;   // left while the site was starting: leaveSite already stopped it (host() gave null)
     if (!e) { leaveSite(); return false; }
     a.engine = e;
@@ -1750,8 +1773,38 @@ function leaveSite() {
   // only then does the museum's own frame loop go back on the renderer
   if (a.mod) a.mod.stop();
   $("mu-bar").hidden = a.bar; $("mu-fade").classList.remove("gold", "on");
-  S.paused = a.paused; S.dirty = true; S.where = null; resize(); locate();
+  S.paused = a.paused; S.dirty = true; S.where = null;
+  if (a.xr && renderer.xr.isPresenting) {
+    // still in the headset: the controllers back in the museum's rig, the head a step in front of the arch facing the
+    // hall, the view dark and then opening (the site's exit portal took it dark)
+    S.xrMove.attach(); S.xrMove.setWalk(a.walk); S.xrMove.darken();
+    if (S.xrRead) S.xrRead.attach(S.xrMove.all);
+    if (S.xrGrab) S.xrGrab.attach();
+    xrPutHead(a.back.x, a.back.z, a.back.yaw);
+    last = performance.now();   // the museum's next frame steps from now, not from before the visit
+    if (S.portalFx) S.portalFx.fired = true;   // standing clear of the arch; it fires again once walked into
+    S.xrMove.release();
+    manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); if (S.xrGrab) S.xrGrab.moved();
+  } else if (a.xr) {
+    // the session ended during the visit: the flat museum, at that same spot
+    S.pos.set(a.back.x, EYE, a.back.z); S.yaw = a.back.yaw; S.pitch = 0;
+    if (S.portalFx) S.portalFx.fired = true;
+    resize(); manageZones(); locate();
+  } else { resize(); locate(); }
   renderer.setAnimationLoop(museumLoop);
+}
+// a step (1.9 m) in front of the golden arch, facing away from it into the hall: where a visit from the headset comes back
+function archFront() { const P = portalPose(), ox = Math.sin(P.ry) * 1.9, oz = Math.cos(P.ry) * 1.9; return { x: P.px + ox, z: P.pz + oz, yaw: Math.atan2(-ox, -oz) }; }
+// in the headset: turn and move the rig so the head stands at (x, z) facing yaw
+function xrPutHead(x, z, yaw) {
+  // the head's latest pose in the rig: the headset's own camera has it (the museum's camera was not drawn with during a visit)
+  renderer.xr.getCamera().matrix.decompose(camera.position, camera.quaternion, xrScl);
+  const r = S.xr.rig; r.updateMatrixWorld(true);
+  camera.getWorldDirection(xrDir); let d = yaw - Math.atan2(-xrDir.x, -xrDir.z);
+  while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+  r.rotation.y += d; r.updateMatrixWorld(true);
+  camera.getWorldPosition(xrTmp); r.position.x += x - xrTmp.x; r.position.z += z - xrTmp.z; r.updateMatrixWorld(true);
+  xrFollow(); S.dirty = true;
 }
 function stepThroughPortal(href) {
   const live = ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).filter((x) => x.status === "live");
@@ -1815,7 +1868,7 @@ function tick(now) {
 // ---------------------------------------------------------------- VR (xr.js; handoff/vr-architecture.md)
 // The "Enter VR" button exists only where the browser offers an immersive VR session; everywhere else the museum is
 // exactly the flat museum. Leaving VR puts the visitor down where they stood in the headset.
-const xrTmp = new THREE.Vector3(), xrDir = new THREE.Vector3();
+const xrTmp = new THREE.Vector3(), xrDir = new THREE.Vector3(), xrScl = new THREE.Vector3();
 function xrFollow() {
   // the world (rooms shown, sound, the room name) follows the visitor's head
   camera.getWorldPosition(xrTmp); S.pos.x = xrTmp.x; S.pos.z = xrTmp.z;
@@ -1959,6 +2012,9 @@ function initXR() {
       S.snd.wake(); S.dirty = true;
     },
     onEnd: (at) => {
+      // a site visited in the headset ends with the session (leaveSite puts the flat museum in front of the arch)
+      const back = S.away && S.away.xr ? S.away.back : null;
+      if (S.away) leaveSite();
       document.body.classList.remove("is-xr");
       lightRig(null);
       S.xrMove.detach();
@@ -1967,7 +2023,8 @@ function initXR() {
       if (S.xrSky) S.xrSky.detach();
       if (S.xrRead) S.xrRead.detach();
       if (S.xrGrab) S.xrGrab.detach();
-      if (at) { S.pos.set(at.x, EYE, at.z); S.yaw = at.yaw; }
+      if (back) { S.pos.set(back.x, EYE, back.z); S.yaw = back.yaw; }
+      else if (at) { S.pos.set(at.x, EYE, at.z); S.yaw = at.yaw; }
       S.pitch = 0; S.keys.clear(); S.auto = null;
       resize(); manageZones(); locate(); savePos();
       if (said) xrNote(said);   // the posture and eye height the visitor had in the headset (Carter: "too low")
@@ -2126,7 +2183,7 @@ window.__MU = {
   xr: () => Object.assign({}, XRProbe, { presenting: !!(renderer && renderer.xr.isPresenting), button: !!$("mu-vr-btn") && !$("mu-vr-btn").hidden, rigShown: !!(S.xr && S.xr.rig.visible), cameraParent: camera && camera.parent ? camera.parent.name || camera.parent.type : null, eyeY: camera ? camera.getWorldPosition(new THREE.Vector3()).y : null, cameraChildren: camera ? camera.children.length : null }),
   xrExit: () => S.xr && S.xr.exit(),
   lights: () => { const on = []; scene.traverseVisible((o) => { if (o.isLight) on.push(o.type); }); return { on, pooled: lit.length, merged: hemiMerged, flashOn: flashLight.visible, hemi: [hemi.color.r * hemi.intensity, hemi.color.g * hemi.intensity, hemi.color.b * hemi.intensity], hemiGround: [hemi.groundColor.r * hemi.intensity, hemi.groundColor.g * hemi.intensity, hemi.groundColor.b * hemi.intensity], flash: flashLight.intensity }; },   // the light rig (VR loop: light rig per tier)
-  xrMove: () => S.xrMove ? Object.assign({}, S.xrMove.debug) : null,
+  xrMove: () => S.xrMove ? Object.assign({}, S.xrMove.debug, { held: S.xrMove.held, walkOn: S.xrMove.walk, ctrlInRig: S.xrMove.all.filter((c) => c.parent === S.xr.rig).length }) : null,
   xrHeight: () => S.xrHeight ? Object.assign({}, S.xrHeight.debug, { posture: S.xrHeight.posture, plaqueShown: S.xrHeight.plaque.visible, rigY: S.xr.rig.position.y, rig: [S.xr.rig.position.x, S.xr.rig.position.y, S.xr.rig.position.z, S.xr.rig.rotation.y], plaquePos: S.xrHeight.plaque.position.toArray() }) : null,
   xrClear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz),
   xrPlaqueImage: () => S.xrHeight && S.xrHeight.image(),

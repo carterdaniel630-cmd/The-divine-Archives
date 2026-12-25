@@ -26,6 +26,17 @@
    GPU memory of everything the site built (except what `keep`, the host's
    scene, also uses). Info cards are not opened in hosted mode yet.
 
+   In the headset (D-C (c)): when the host's renderer is presenting and it passes
+   opts.xr = { createMove, sources, rigY, eye, walk, pose }, the site's camera
+   stands in a rig of its own and the visitor moves with the museum's headset
+   controls (createMove: docs/museum/xr-move.js, a second instance on that rig):
+   teleport and stick walking on the site's floors (floorAt), which slope and
+   stack, with no teleport through stone. The view arrives dark and opens once the
+   first section is built; low passages lower the view to their eye height, as
+   stooping does on the flat screen. The site's own golden portals dip to dark and
+   move you (the Vestibule's), or hand you back to the museum (the exit). The
+   session itself is the host's: it is never ended or restarted here.
+
    Test hook: window.__PG.
    ========================================================================== */
 import * as THREE from "three";
@@ -58,6 +69,8 @@ let S = fresh();
 let renderer, scene, camera, lamp, pool = [], sun, hemi;
 // hosted mode: { renderer, onLeave, keep, saved } while a site runs inside another page; null on the site's own page
 let HOST = null;
+// in the headset (hosted, presenting): { move, rig, rigY, eye } — see the head of this file; null otherwise
+let XRM = null;
 const ui = () => !HOST;              // the page controls (cards, guide, bar buttons, sound) are the site page's own
 // addEventListener with the engine's signal
 const on = (t, ev, fn, o) => t.addEventListener(ev, fn, Object.assign({}, o || {}, { signal: S.ac.signal }));
@@ -70,6 +83,7 @@ function initRenderer() {
     HOST.saved = { exposure: renderer.toneMappingExposure, toneMapping: renderer.toneMapping, colorSpace: renderer.outputColorSpace };
     renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
     initScene();
+    if (HOST.xr && renderer.xr.isPresenting) initXR(HOST.xr);
     return;
   }
   const canvas = document.createElement("canvas");
@@ -151,12 +165,12 @@ async function loadSection(sec) {
     const t0 = performance.now();
     const mod = await import(`./sites/${S.site.id}/${sec.module}?v=${S.site.version || 1}`);
     // build on the next frame so the page keeps responding
-    await new Promise((r) => requestAnimationFrame(r));
+    await new Promise((r) => nextFrame(r));
     if (st !== S) return;
     const group = new THREE.Group(); group.name = sec.id;
     // a section still building when a hosted visit stops gets uncached materials, which the freeAll(group) below frees, so
     // the stone cache never keeps a freed material for the next visit
-    const ctx = { THREE, mat: (kind, opts) => (st === S ? mat(kind, opts) : stoneMaterial(kind, PX, opts)), group, outline: (id, obj) => { st.outlines[id] = obj; obj.visible = !!st.outlineOn[id]; group.add(obj); }, hit: (obj, info) => registerHit(obj, info, st), infoById: (id) => S.site.info.find((i) => i.id === id), light: (x, y, z, s, c) => { const a = { p: new THREE.Vector3(x, y, z), s: s == null ? 1 : s, c: c || null, sec: sec.id }; st.lightAnchors.push(a); return a; }, touch,
+    const ctx = { THREE, mat: (kind, opts) => (st === S ? mat(kind, opts) : stoneMaterial(kind, PX, opts)), group, outline: (id, obj) => { st.outlines[id] = obj; obj.visible = !!st.outlineOn[id]; group.add(obj); }, hit: (obj, info) => registerHit(obj, info, st), infoById: (id) => st.site.info.find((i) => i.id === id), light: (x, y, z, s, c) => { const a = { p: new THREE.Vector3(x, y, z), s: s == null ? 1 : s, c: c || null, sec: sec.id }; st.lightAnchors.push(a); return a; }, touch,
       // a section's own animation: fx = { group, update(dt) → true if it changed }, run while the visitor is within 25 m of (x,y,z)
       anim: (fx, x, y, z) => { st.anims.push({ sec: sec.id, p: new THREE.Vector3(x, y, z), fx }); return fx; },
       // a golden portal (portal.js), animated by the engine while the visitor is near
@@ -583,20 +597,29 @@ function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   S.fps.n++; S.fps.t += dt; if (S.fps.t > 1) { S.fps.v = S.fps.n / S.fps.t; S.fps.n = 0; S.fps.t = 0; }
   if (S.insp && S.insp.active) { S.insp.render(dt); return; }
-  if ($("mu-card-wrap").hidden && $("mu-intro").hidden) step(dt);
+  if (XRM) {   // the headset (hosted): its own moving, every frame drawn
+    if (!renderer.xr.isPresenting) return;
+    if (!xrStep(dt)) return;
+    if (!S.site) { renderer.render(scene, camera); return; }   // the site still downloading: the dark view, drawn
+  }
+  else if ($("mu-card-wrap").hidden && $("mu-intro").hidden) step(dt);
   secT += dt; if (secT > 0.3) { secT = 0; manageSections(); }
   locT += dt; if (locT > 0.25) { locT = 0; locate(); }
   idle += dt;
   if (S.motes) S.motes.update(dt, S.pos, !(S.region && S.region.outside) && !(S.region && S.region.section === "v"));
   if (S.snd) S.snd.update(dt, { outside: !!(S.region && S.region.outside), fan: (S.region && S.region.fan) || 0 });
   for (const a of S.anims) if (a.p.distanceTo(S.pos) < 25 && a.fx.group.parent && a.fx.group.parent.visible !== false) { if (a.fx.update(S.reduce ? 0 : dt)) S.dirty = true; }
+  if (XRM) S.dirty = true;   // a headset needs a fresh frame every time; a skipped one reads as a freeze
   if (!S.dirty && (S.reduce || idle < 0.12)) return;   // like the museum: a fresh frame at least every 0.12 s
   idle = 0; S.dirty = false;
-  camera.position.copy(S.pos);
-  camera.rotation.set(Math.max(-1.3, Math.min(1.5, S.pitch + S.lean)), S.yaw, 0, "YXZ");
+  if (!XRM) {   // in the headset the head poses the camera, inside its rig
+    camera.position.copy(S.pos);
+    camera.rotation.set(Math.max(-1.3, Math.min(1.5, S.pitch + S.lean)), S.yaw, 0, "YXZ");
+  }
   updateLights();
   // markers face the camera and pulse gently
-  for (const h of S.hits) if (h.userData.marker) { h.userData.marker.quaternion.copy(camera.quaternion); }
+  const cq = XRM ? camera.getWorldQuaternion(xrQ) : camera.quaternion;
+  for (const h of S.hits) if (h.userData.marker) { h.userData.marker.quaternion.copy(cq); }
   const inf = ui() && (S.locked || !touch) && $("mu-card-wrap").hidden ? pick(0, 0) : null;
   if (inf !== S.hover) {
     S.hover = inf; const tag = $("mu-tag");
@@ -653,12 +676,14 @@ function freeAll(root, keep) {
 export async function host(siteId, opts) {
   if (HOST) throw new Error("a site is already hosted");
   if (!opts || !opts.renderer) throw new Error("host() needs the host's renderer");
-  HOST = { renderer: opts.renderer, onLeave: opts.onLeave || (() => {}), keep: opts.keep || null, saved: null };
+  HOST = { renderer: opts.renderer, onLeave: opts.onLeave || (() => {}), keep: opts.keep || null, saved: null, xr: opts.xr || null };
   S = fresh();
   if (opts.reduce != null) S.reduce = !!opts.reduce;   // the host's own reduced-motion setting
   const mine = S;
   try {
     initRenderer();
+    // in the headset the frames must never stop: the engine draws (dark) from here on, while the site downloads
+    if (XRM) { last = performance.now(); renderer.setAnimationLoop(loopFn); }
     const mod = await import(`./sites/${siteId}/site.js?v=1`);
     if (mine !== S) return null;   // stopped while loading
     S.site = mod.default; S.site.id = siteId;
@@ -667,10 +692,12 @@ export async function host(siteId, opts) {
     bindInput();
     const first = S.site.sections[0], st = first.start;
     place(st.x, st.z, st.yaw, st.y);
-    last = performance.now(); secT = 0; locT = 0; idle = 0;
-    renderer.setAnimationLoop((t) => { try { tick(t); } catch (e) { setTimeout(() => { throw e; }); } });
+    if (XRM) xrPlace(st.x, st.z, st.yaw);
+    else { last = performance.now(); renderer.setAnimationLoop(loopFn); }
+    secT = 0; locT = 0; idle = 0;
     await loadSection(first);
     if (mine !== S) return null;
+    if (XRM) XRM.move.release();   // the first section is built: the view opens
     const warm = (S.site.stones || []).slice(), later = window.requestIdleCallback || ((f) => setTimeout(f, 120));
     const next = () => { if (mine !== S) return; if (!warm.length) { if (S.site.sections[1]) loadSection(S.site.sections[1]); return; } mat(warm.shift()); later(next, { timeout: 600 }); };
     setTimeout(() => later(next, { timeout: 600 }), 400);
@@ -684,6 +711,8 @@ export function stop() {
   const h = HOST, st = S;
   if (renderer) renderer.setAnimationLoop(null);
   st.ac.abort(); unlock();
+  // the headset: the controllers out of the site's rig (the host takes them back), the site's own move instance gone
+  if (XRM) { XRM.move.dispose(); XRM.rig.removeFromParent(); XRM = null; }
   if (scene) {
     // every material and texture the site drew with, while its sections are still in the scene; then drop them
     const keep = new Set();
@@ -698,8 +727,97 @@ export function stop() {
   HOST = null; S = fresh(); renderer = scene = camera = lamp = sun = hemi = null; pool = [];
 }
 
+// ---------------------------------------------------------------- the headset, hosted (D-C (c))
+const loopFn = (t) => { try { tick(t); } catch (e) { setTimeout(() => { throw e; }); } };
+// the next moment to build on: a frame on the page, or (in a headset, where the page's own frames may stop) a timer
+const nextFrame = (r) => (renderer && renderer.xr && renderer.xr.isPresenting ? setTimeout(r, 0) : requestAnimationFrame(r));
+const xrQ = new THREE.Quaternion(), xrV = new THREE.Vector3(), xrD = new THREE.Vector3(), xrRay = new THREE.Raycaster();
+// the highest floor at (x, z) at or below height y, over every walkable region (portals included: they are floor too)
+function xrFloorAt(x, z, y) {
+  let best = null;
+  for (const r of S.regions) { if (!r.contains(x, z)) continue; const f = r.floorAt(x, z); if (f <= y + 1e-6 && (best == null || f > best)) best = f; }
+  return best;
+}
+// may the visitor stand at (x, z) on the floor at y, coming from (fx, fz)? On a region's floor; and a teleport (more than a
+// stride) only where the stone does not stand between: a straight look from the head to a point over the landing is clear
+function xrCanStand(x, z, fx, fz, y) {
+  if (y == null || !S.regions.some((r) => r.contains(x, z) && Math.abs(r.floorAt(x, z) - y) < 0.05)) return false;
+  if (Math.hypot(x - fx, z - fz) < 0.6) return true;
+  camera.getWorldPosition(xrV);
+  xrD.set(x, y + 0.5, z).sub(xrV); const len = xrD.length(); if (len < 1e-3) return true; xrD.divideScalar(len);
+  xrRay.set(xrV, xrD); xrRay.far = len;
+  const hit = xrRay.intersectObjects(S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m)), false)[0];
+  return !(hit && hit.distance < len - 0.15);
+}
+function initXR(o) {
+  const rig = new THREE.Group(); rig.name = "pg-xr-rig"; scene.add(rig);
+  rig.add(camera);   // the head pose lands relative to the rig (docs/museum/xr.js); the lamp, a child of the camera, follows the head
+  if (o.pose) { camera.position.copy(o.pose.p); camera.quaternion.copy(o.pose.q); }   // the head where it is now, until the next frame poses it
+  rig.updateMatrixWorld(true);
+  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, inPortal: false };
+  XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved });
+  XRM.move.attach(); XRM.move.setWalk(!!o.walk);
+  XRM.move.darken();   // dark until the first section is built
+}
+// put the head at (x, z) on the floor there, facing yaw
+function xrPlace(x, z, yaw) {
+  const r = XRM.rig;
+  r.updateMatrixWorld(true); camera.getWorldDirection(xrD);
+  r.rotation.y += angDiff(yaw, Math.atan2(-xrD.x, -xrD.z)); r.updateMatrixWorld(true);
+  camera.getWorldPosition(xrV);
+  r.position.x += x - xrV.x; r.position.z += z - xrV.z;
+  XRM.duck = xrDuckWant();
+  r.position.y = S.foot + XRM.rigY + XRM.duck; r.updateMatrixWorld(true);
+  XRM.move.attach();   // the floor under the head, from here
+  xrFollow();
+}
+// in a low passage the view comes down to its eye height (the flat screen's stooping); never up
+function xrDuckWant() { return S.region ? Math.min(0, S.region.eye - XRM.eye) : 0; }
+// where the head is: the visitor's place, floor and region follow it
+function xrFollow() {
+  camera.getWorldPosition(xrV); camera.getWorldDirection(xrD);
+  S.pos.copy(xrV); S.foot = XRM.move.floor;
+  if (Math.hypot(xrD.x, xrD.z) > 0.1) S.yaw = Math.atan2(-xrD.x, -xrD.z);
+  const r = regionAt(S.pos.x, S.pos.z, S.foot); if (r) { S.region = r; S.eye = r.eye; }
+}
+// a teleport or a snap turn, at the dip's darkest moment: the view at the new place's height at once
+function xrMoved() {
+  xrFollow();
+  const d = xrDuckWant(); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.rig.updateMatrixWorld(true);
+  manageSections(); locate();
+}
+// one headset frame: the controls, then the visitor follows the head; false once the visit has ended here
+function xrStep(dt) {
+  const h = HOST;
+  XRM.move.update(dt);
+  if (HOST !== h || !XRM) return false;
+  xrFollow();
+  const want = xrDuckWant();
+  if (Math.abs(want - XRM.duck) > 1e-4) { const d = (want - XRM.duck) * Math.min(1, dt * 2.5); XRM.rig.position.y += d; XRM.duck += d; XRM.rig.updateMatrixWorld(true); }
+  // the site's golden portals: standing in one (on its floor) dips to dark and goes through; refused while a teleport's own
+  // dip is clearing, so the next frame tries again; once through, nothing fires until the head has left every portal
+  const pr = S.regions.find((r) => r.portal && r.contains(S.pos.x, S.pos.z) && Math.abs(r.floorAt(S.pos.x, S.pos.z) - S.foot) < STEP);
+  if (!pr) XRM.inPortal = false;
+  else if (!XRM.inPortal) {
+    if (pr.href) { if (XRM.move.dip(() => { setTimeout(() => { if (HOST === h) h.onLeave(pr.href); }, 0); }, true)) XRM.inPortal = true; }   // back to the host, dark until it has the view
+    else if (XRM.move.dip(() => xrGoTo(pr.portal), true)) XRM.inPortal = true;
+  }
+  return true;
+}
+// through one of the site's own portals: to that section's start, dark until it is built
+function xrGoTo(id) {
+  const sec = S.site.sections.find((s) => s.id === id) || S.site.sections[0], st = sec.start, mine = S;
+  place(st.x, st.z, st.yaw, st.y); xrPlace(st.x, st.z, st.yaw);
+  XRM.inPortal = false;   // the start is clear of every portal
+  loadSection(sec).then(() => { if (mine === S && XRM) XRM.move.release(); });
+}
+
 window.__PG = {
-  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0 }),
+  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
+  // the headset (hosted): put the head at (x, z) facing yaw, through the same path as the site's portals; the floors and the stand rule
+  xrPlace: (x, z, yaw, foot) => { if (!XRM) return false; place(x, z, yaw, foot); xrPlace(x, z, yaw); manageSections(); return true; },
+  floorAt: (x, z, y) => xrFloorAt(x, z, y),
+  canStand: (x, z, fx, fz, y) => (XRM ? xrCanStand(x, z, fx, fz, y) : null),
   go: (id) => new Promise((res) => goTo(id, res)),
   place: (x, z, yaw, foot, pitch) => { place(x, z, yaw, foot); if (pitch != null) S.pitch = pitch; S.dirty = true; },
   look: (yaw, pitch) => { S.yaw = yaw; S.pitch = pitch; S.dirty = true; },
