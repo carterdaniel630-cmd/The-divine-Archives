@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~05:05 UTC. Scheduled VR run 04:15: a build batch of one, **#250** walking animals culled on bounds
-refitted from their bones (built, local checks all pass; needs its independent review). D-B still blocked (Commons
-unreachable); D-C planned. Merged nothing. Reply `replies/vr/2026-12-25-0415-walker-cull-250.md`.
+**As of:** 2026-12-25 ~05:20 UTC. Scheduled VR run 04:35: a review batch of one, **#250** (walking animals culled): does
+**not** pass yet, 1 open finding (its culling makes `xr-entry-check.js` section 14 red at random). Back to a build run. Merged
+nothing. Reply `replies/vr/2026-12-25-0435-review-250.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -15,12 +15,21 @@ unreachable); D-C planned. Merged nothing. Reply `replies/vr/2026-12-25-0415-wal
   the living-ground stack, #166.
 
 ## In progress
-- **#250** `loop/vr-walker-cull` `9ce35e7a` (Next 6): built, all local checks pass, GitHub 7/7 green incl. Lighthouse on `9ce35e7a` (04:49). Needs an
-  independent review by a run that wrote none of it (next run: a review batch), then Carter's per-item yes. Branches from
-  `main` `8613e773`; keys `app.js?v=88`, `fauna.js?v=22`: new items take v=89 / v=23.
+- **#250** `loop/vr-walker-cull` `9ce35e7a` (Next 6): built; GitHub 7/7 green; reviewed run 04:35: **1 open finding**
+  (site:pr250/7). Walkers out of view are no longer drawn, so one is first sent to the graphics card when it walks into view;
+  the relic-hold check (section 14) counts that as memory the copy left behind: FAIL in 3 of 7 runs on `9ce35e7a`, 0 of 4 on
+  `main`. Caught uploads: a lizard's mesh (8,652 vertices) and its 8 x 8 bone texture. Not a leak; the check is red at random.
+  Needs the fix (Next 1), then a fresh review by a run that wrote none of it, then Carter's per-item yes. Branches from
+  `main` `8613e773` (`main` will move when the live chat's #249/#248 merges land: re-sync in the same run); keys
+  `app.js?v=88`, `fauna.js?v=22`: the fix takes v=89 / v=23.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **Review #250** (a run that wrote none of it; `tools/walker-cull-check.js`, NEG=1 control).
+1. **Fix #250's finding** (a build run; the reviewing run 04:35 left code alone, per `reviews/REVIEWER.md` §5): recommended, upload each walker
+   when its area is built (one unculled draw of the area's creatures, or `renderer.initTexture` for each bone texture plus a
+   draw for the geometry), so no first-view upload in the headset and section 14 stays strict; or, simpler, hide the
+   creatures for section 14's memory samples (`__MU.faunaShown(false)`, as section 9 does). Re-run section 14 several times
+   (it failed about 2 runs in 5), not once. Then **a fresh review** (a run that wrote none of #250 or the fix). Detail:
+   `replies/vr/2026-12-25-0435-review-250.md`.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -59,7 +68,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#250 (walking animals culled):** his per-item yes, once it has passed its independent review and is green. Not asked yet.
+- **#250 (walking animals culled):** nothing to ask yet: 1 open review finding goes back to a build run; his per-item yes comes
+  after the fix, a fresh review and green checks.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
