@@ -1442,6 +1442,9 @@ function renderGuide() {
   }
   h += `<h3>Go to a room</h3><ul><li><button type="button" data-go="@hall">The entrance hall</button></li><li><button type="button" data-go="@rotunda">The Rotunda · themes</button></li>` +
     S.manifest.eras.map((e) => `<li><button type="button" data-go="@${e.slug}">Wing ${esc(e.num)} · ${esc(e.name)}</button></li>`).join("") + `</ul>`;
+  // the Shop door (handoff/build-order-2026-12-25-doors.md 2): pages, not rooms, so links rather than walk buttons
+  h += `<h3>Beyond the halls</h3><ul><li><a href="shop.html">The Museum Shop<small>copies to own, sold one step away</small></a></li>` +
+    `<li><a href="books.html">The books<small>the archive as books, on Gumroad</small></a></li></ul>`;
   body.innerHTML = h;
   if (S.room) guideRituals(S.room);
 }

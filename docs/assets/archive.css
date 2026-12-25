@@ -257,6 +257,10 @@ img { max-width: 100%; }
 .site-footer nav a { color: var(--ink-dim); }
 .site-footer nav a:hover { color: var(--gold-bright); }
 .site-footer .tiny { margin-top: 1.4rem; font-size: 0.72rem; font-style: italic; }
+.site-footer .end-tag {
+  margin: 1.1rem 0 0; font-family: var(--font-head); font-style: italic;
+  font-size: 1rem; letter-spacing: 0.02em; color: var(--gold);
+}
 
 /* ---------- support (tip-jar) link ---------- */
 .support a {
