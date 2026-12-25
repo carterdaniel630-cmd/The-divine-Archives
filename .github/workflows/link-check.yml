@@ -5,7 +5,8 @@ name: Weekly external link check
 # The run fails (and GitHub notifies) only when a link is dead: 404/410 or a host
 # that no longer exists. Links that refuse automated checks (403/429), time out or
 # return 5xx are listed under "check by hand" and do not fail the run.
-# The report is in the run's summary and in the `link-report` artifact.
+# The report is in the run's summary and in the `link-report` artifact; the broken links are also
+# printed in the log, one "BROKEN" line each (link, result, pages).
 
 on:
   schedule:
