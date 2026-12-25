@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~05:20 UTC. Scheduled VR run 04:35: a review batch of one, **#250** (walking animals culled): does
-**not** pass yet, 1 open finding (its culling makes `xr-entry-check.js` section 14 red at random). Back to a build run. Merged
-nothing. Reply `replies/vr/2026-12-25-0435-review-250.md`.
+**As of:** 2026-12-25 ~05:50 UTC. Scheduled VR run 05:11: fixed #250's review finding (each walker's first draw unculled, so
+it is uploaded with its area; section 14 passes 6 of 6). Needs a fresh review next. Merged nothing. Reply
+`replies/vr/2026-12-25-0511-fix-250.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -15,21 +15,16 @@ nothing. Reply `replies/vr/2026-12-25-0435-review-250.md`.
   the living-ground stack, #166.
 
 ## In progress
-- **#250** `loop/vr-walker-cull` `9ce35e7a` (Next 6): built; GitHub 7/7 green; reviewed run 04:35: **1 open finding**
-  (site:pr250/7). Walkers out of view are no longer drawn, so one is first sent to the graphics card when it walks into view;
-  the relic-hold check (section 14) counts that as memory the copy left behind: FAIL in 3 of 7 runs on `9ce35e7a`, 0 of 4 on
-  `main`. Caught uploads: a lizard's mesh (8,652 vertices) and its 8 x 8 bone texture. Not a leak; the check is red at random.
-  Needs the fix (Next 1), then a fresh review by a run that wrote none of it, then Carter's per-item yes. Branches from
-  `main` `8613e773` (`main` will move when the live chat's #249/#248 merges land: re-sync in the same run); keys
-  `app.js?v=88`, `fauna.js?v=22`: the fix takes v=89 / v=23.
+- **#250** `loop/vr-walker-cull` `2165bb10` (Next 6): built; review 04:35 found 1 (site:pr250/7, section 14 red at random);
+  **fixed run 05:11** (first draw unculled: every walker uploaded when its area is first drawn). On `2165bb10`: section 14
+  6/6, full xr-entry 230/0, portal 25/0, walker-cull 55/0, baseline 0 errors, build no diff, 9/0/0, 19/19, 51/51. Re-synced
+  with `main` `e0f64933`; `main` moves again when #248 merges (chat claim open): re-sync then. Keys `app.js?v=89`, `fauna.js?v=23`.
+  Needs **a fresh review** (a run that wrote none of #250 or the fix: not run 04:15 or 05:11), green GitHub checks, then Carter's yes.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **Fix #250's finding** (a build run; the reviewing run 04:35 left code alone, per `reviews/REVIEWER.md` §5): recommended, upload each walker
-   when its area is built (one unculled draw of the area's creatures, or `renderer.initTexture` for each bone texture plus a
-   draw for the geometry), so no first-view upload in the headset and section 14 stays strict; or, simpler, hide the
-   creatures for section 14's memory samples (`__MU.faunaShown(false)`, as section 9 does). Re-run section 14 several times
-   (it failed about 2 runs in 5), not once. Then **a fresh review** (a run that wrote none of #250 or the fix). Detail:
-   `replies/vr/2026-12-25-0435-review-250.md`.
+1. **Review #250 again** (a review batch; by a run that wrote none of it, not runs 04:15 or 05:11): the fix commit
+   `2165bb10` plus the whole diff, REVIEWER.md §3-§4 incl. item 8; re-run section 14 several times. Detail:
+   `replies/vr/2026-12-25-0511-fix-250.md`, `replies/vr/2026-12-25-0435-review-250.md`.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -68,8 +63,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#250 (walking animals culled):** nothing to ask yet: 1 open review finding goes back to a build run; his per-item yes comes
-  after the fix, a fresh review and green checks.
+- **#250 (walking animals culled):** nothing to ask yet: fixed, waiting for a fresh review; his per-item yes comes after it.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
