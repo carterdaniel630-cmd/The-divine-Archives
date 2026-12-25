@@ -15,6 +15,7 @@ Kept by the auditor (`reviews/AUDITOR.md` §4). One row per audit run; earlier r
 | 2026-11-28 | 3 (#189, #190, #191) | 3 | 0 (no batch this run; the loop does not plant or score) | — | 100% |
 | 2026-12-13 | 26 (one per reviewer report, 2026-11-29 → 2026-12-13; +3 coverage re-reviews not counted) | 19 | 0 (no batch this run; a live session does not plant or score) | — | 73% |
 | 2026-12-20 | 20 (one per reviewer report, 2026-12-13 → 2026-12-20; +1 coverage re-review not counted) | 17 | 0 (no batch this run; the loop does not plant or score) | — | 85% |
+| 2026-12-25 | 18 counted of 19 drawn (one per reviewer report after the 2026-12-20 audit; review-238-blocked gave no verdict) | 18 | 0 (no batch this run; the loop does not plant or score) | — | 100% |
 
 ## Caught by error type (planted-error test batches)
 
