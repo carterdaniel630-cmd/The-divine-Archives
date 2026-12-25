@@ -1745,7 +1745,8 @@ async function visitSite(id) {
   const xr = renderer.xr.isPresenting;
   // `a` is this visit: a leave (leaveSite) while it is still starting ends it, so after every wait it checks it is still the
   // current one before going on, and a leave stops the engine through the module even before host() has returned
-  const a = S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, mod: null, engine: null, xr, back: xr ? archFront() : null, walk: false };
+  const a = S.away = { id, paused: S.paused, bar: $("mu-bar").hidden, mod: null, engine: null, xr, back: xr ? archFront() : null,
+    walk: xr && S.xrMove ? S.xrMove.walk : false };   // read now, so a leave before the engine downloads puts back what was set
   S.auto = null; S.keys.clear(); unlock(); S.locked = false; $("mu-reticle").hidden = true;
   if (!xr) { S.paused = true; renderer.setAnimationLoop(null); }   // in the headset the museum draws (dark) until the engine takes over
   $("mu-bar").hidden = true; if (S.snd) S.snd.duck(0);

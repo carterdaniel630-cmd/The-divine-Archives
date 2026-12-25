@@ -12,7 +12,9 @@
 //  3. back: the Vestibule's exit portal hands the visitor to the museum, in the headset, a step in front of the arch
 //     facing the hall, dark then open; the controllers are the museum's again (its teleport aims); the GPU memory of the
 //     visit is freed; walking into the arch again opens a second visit, and ending the session during it puts the flat
-//     museum at that same spot; 0 script errors throughout.
+//     museum at that same spot; 0 script errors throughout;
+//  5. on a fresh page with the engine's download refused: walking into the arch hands straight back to the museum, in the
+//     headset, controllers and view the museum's, stick walking still on as its setting says.
 // It says nothing about a real headset's frame time or comfort: those need Carter in a headset.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -242,6 +244,39 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     check(Math.hypot(e.s.x - BACK.x, e.s.z - BACK.z) < 0.05 && angd(e.s.yaw, BACK.yaw) < 0.05 && /museum\.html$/.test(e.u), `standing a step in front of the arch, facing the hall (${e.s.x.toFixed(2)}, ${e.s.z.toFixed(2)})`);
   }
   check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.slice(0, 4).join(" | ") : ""}`);
+
+  console.log("5. the engine fails to download in the headset (a dropped connection): back in the museum with nothing lost");
+  {
+    // a fresh page (its own module map, so the engine has never been loaded), the engine's request refused
+    const p5 = await ctx.newPage();
+    const err5 = []; p5.on("pageerror", (e) => err5.push(String(e)));
+    await p5.addInitScript(() => { try { localStorage.setItem("mu-seen", "1"); localStorage.setItem("mu-vr-walk", "on"); localStorage.setItem("pg-seen-great-pyramid", "1"); } catch (e) { /* */ } });
+    await p5.addInitScript(fakeXR, { controller: true, left: true });
+    await p5.route(/\/pilgrimage\/engine\.js/, (r) => r.abort());
+    await p5.goto(`http://localhost:${PORT}/museum.html`, { waitUntil: "load" });
+    await p5.waitForFunction(() => window.__MU && window.__MU.state().built.length > 0, null, { timeout: 120000 });
+    await p5.waitForFunction(() => window.__MU.exhibits().some((e) => e.type === "pilgrimage"), null, { timeout: 60000 });
+    await sleep(1500);
+    await p5.evaluate(([x, z]) => { window.__MU.place(x, z, 0, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; }, [AX, AZ + 2.4]);
+    await p5.click("#mu-vr-btn", { force: true });
+    await p5.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 2, null, { timeout: 30000 });
+    const w0 = await p5.evaluate(() => window.__MU.xrMove().walkOn);
+    let tried = false;
+    for (let k = 0; k < 30; k++) {
+      await p5.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; }, k);
+      await p5.waitForTimeout(50);
+      if (await p5.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) { tried = true; break; }
+    }
+    await p5.waitForFunction(() => window.__MU.away() === null && window.__MU.xrMove().fade === 0, null, { timeout: 30000 }).catch(() => {});
+    await sleep(500);
+    const f = await p5.evaluate(() => ({ x: window.__MU.xr(), m: window.__MU.xrMove(), away: window.__MU.away(), u: location.pathname, sessions: window.__fx.sessions, set: (() => { try { return localStorage.getItem("mu-vr-walk"); } catch (e) { return null; } })() }));
+    check(w0 === true && tried, `test setup: walking on (${w0}), the arch walked into (${tried})`);
+    check(f.x.presenting && f.sessions === 1 && f.away === null && /museum\.html$/.test(f.u), "back in the museum, still in VR, the same session and page");
+    check(f.m.ctrlInRig === 2 && f.m.fade === 0, `the controllers are the museum's (${f.m.ctrlInRig}) and the view is open (${f.m.fade})`);
+    check(f.m.walkOn === true && f.set === "on", `stick walking is still on (${f.m.walkOn}), as the walking setting says (${f.set})`);
+    check(err5.length === 0, `no uncaught script errors (the refused download is caught and logged)${err5.length ? " — " + err5.slice(0, 3).join(" | ") : ""}`);
+    await p5.close();
+  }
   await b.close(); srv.close();
   console.log(failed ? `${failed} FAILED` : "all passed");
   process.exit(failed ? 1 : 0);
