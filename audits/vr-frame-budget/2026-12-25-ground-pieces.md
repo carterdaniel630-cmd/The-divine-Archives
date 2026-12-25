@@ -14,8 +14,12 @@ entrance hall (8 m) are not cut.
 The first build made each piece its own mesh. At the Spine (`tools/vr-draw-ledger.js`, "@rotunda+30") that cost **34 more
 draw calls looking along the Spine (134 → 168, over the 160 line)** and up to 34 more at 45° and 315°, because every piece in
 view is a draw per eye. JSON kept: `audits/vr-draw-ledger/2026-12-25-spine-separate-meshes-tried.json`. The one-mesh build
-keeps the calls where they were; it draws a little more ground than separate meshes would at some headings (the range runs
-from the first to the last piece in view, gaps included): at 180°, 138k triangles against 119k.
+keeps the calls where they were. Its range runs from the first to the last piece in view, gaps included, so it could in
+principle draw a little more ground than separate meshes; measured again, it does not here: at 135°, 180° and 225° the
+one-mesh head draws exactly what the separate-mesh build drew (161,664, 119,382 and 117,954 triangles). An earlier version of
+this report said "at 180°, 138k triangles against 119k"; that 18k was a creature mesh in view in this PR's first head run,
+not the ground (correction from the review of #260, VR run 2026-12-25 18:13, `reviews/loop/2026-12-25-vr-run-1813-review-260.md`
+on `review-log`).
 
 ## `tools/vr-draw-ledger.js` at the Spine ("@rotunda+30")
 | Heading | base calls / triangles | head calls / triangles |
@@ -23,17 +27,25 @@ from the first to the last piece in view, gaps included): at 180°, 138k triangl
 | 0° (along the Spine) | 134 / 386,712 | 134 / 368,188 |
 | 45° | 102 / 297,368 | 102 / 236,488 |
 | 90° | 92 / 279,116 | 94 / 208,772 |
-| 135° | 146 / 256,628 | 148 / 179,880 |
-| 180° (back) | 234 / 202,422 | 236 / 137,598 |
-| 225° | 188 / 200,994 | 190 / 136,170 |
-| 270° | 82 / 299,228 | 84 / 222,460 |
+| 135° | 146 / 256,628 | 148 / 179,880 \* (146 / 161,664) |
+| 180° (back) | 234 / 202,422 | 236 / 137,598 \* (234 / 119,382) |
+| 225° | 188 / 200,994 | 190 / 136,170 \* (188 / 117,954) |
+| 270° | 82 / 299,228 | 84 / 222,460 \* (82 / 204,244) |
 | 315° | 92 / 317,480 | 92 / 256,600 |
 
-Every heading draws 18k–77k fewer triangles. **Still over:** looking along the Spine, 368k (line 350k): with the whole Spine
+\* The head column at these four headings includes a `MeshPhongMaterial` mesh in the Spine, 18,216 triangles in 2 calls (one
+per eye), that was in view in this PR's head run only (it is in `audits/vr-draw-ledger/2026-12-25-spine-ground-pieces.json`;
+the ground is `MeshBasicMaterial`). In brackets: the same heading re-measured on the same head (`2939c456`) by the review's
+run (VR run 2026-12-25 18:13), without that mesh: 2 calls and 18,216 triangles fewer, the calls equal to the base. The review
+lists 135°, 180° and 225° in full and gives all four headings as 2 calls and 18,216 triangles fewer than this table; the
+bracketed 270° figure is computed from that.
+
+Every heading draws 18k–77k fewer triangles (with the re-measured figures, 83k–95k fewer at the four starred headings). **Still over:** looking along the Spine, 368k (line 350k): with the whole Spine
 in view, the ground cannot be culled; what is left there is mostly plants (a look question for Carter, Next 7's note).
-Calls: +2 at four headings are creature noise (a swarm or a splash ring in view or not; ±2 calls between runs is the known
-noise level, `2026-12-21-swarm-cull.md`); the ground itself is still one call per eye. 180°/225° stay over 160 calls (234/236,
-188/190): those are not the ground.
+Calls: +2 calls at 90° and at the four starred headings are creature noise (a creature in view in one run and not the
+other; ±2 calls between runs is the known noise level, `2026-12-21-swarm-cull.md`); at the starred four it is the mesh
+above, and re-measured the calls equal the base. The ground itself is still one call per eye. 180°/225° stay over 160 calls (234 and 188, as
+in the base): those are not the ground.
 
 ## `tools/vr-frame-budget.js` (JSON: `2026-12-25-base-7c5063fb.json`, `2026-12-25-ground-pieces.json`)
 Saved per heading (calls / k triangles), headings 0°…315°:
