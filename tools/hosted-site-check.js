@@ -26,12 +26,14 @@ const errorsOf = (page) => { const errs = []; page.on("pageerror", (e) => errs.p
 // drawn, so nothing. Later visits must free everything.
 async function museum(browser, base, label, ctxOpts, from, slack) {
   console.log(`A. museum, ${label}, from #${from}`);
-  const ctx = await browser.newContext(ctxOpts), page = await ctx.newPage(), errs = errorsOf(page);
+  const ctx = await browser.newContext(ctxOpts), page = await ctx.newPage(), errs = errorsOf(page), asked = [];
+  page.on("request", (r) => asked.push(r.url()));
   await page.addInitScript(() => { try { localStorage.setItem("mu-seen", "1"); localStorage.setItem("pg-seen-great-pyramid", "1"); } catch (e) { /* */ } });
   await page.goto(base + "/museum.html#" + from, { waitUntil: "load" });
   await page.waitForFunction(() => window.__MU && window.__MU.state().built.length > 0, null, { timeout: 120000 });
   await sleep(2500);
   const m0 = await page.evaluate(() => window.__MU.state());
+  check(!asked.some((u) => /\/pilgrimage\/(engine\.js|stone\.js|sound\.js|sites\/)/.test(u)), "the museum alone downloads none of the engine or the sites (only portal.js, which its own arch uses)");
   // mean brightness of the page as shown (the screenshot decoded in the page itself)
   const lum = async () => { const b64 = (await page.screenshot()).toString("base64"); return page.evaluate(async (d) => { const im = new Image(); im.src = "data:image/png;base64," + d; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const g = c.getContext("2d"); g.drawImage(im, 0, 0); const p = g.getImageData(0, 0, c.width, c.height).data; let s = 0; for (let i = 0; i < p.length; i += 4) s += p[i] * 0.2126 + p[i + 1] * 0.7152 + p[i + 2] * 0.0722; return s / (p.length / 4); }, b64); };
   const L0 = await lum();
