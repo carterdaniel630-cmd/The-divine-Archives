@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~05:50 UTC. Scheduled VR run 05:11: fixed #250's review finding (each walker's first draw unculled, so
-it is uploaded with its area; section 14 passes 6 of 6). Needs a fresh review next. Merged nothing. Reply
-`replies/vr/2026-12-25-0511-fix-250.md`.
+**As of:** 2026-12-25 ~06:35 UTC. Scheduled VR run 05:44: fresh review of #250 after its fix: **passed, 0 open findings**
+(review-log `a619e325`). Item 8 found the same first-view upload in the flocks and fish schools, already on `main` (from #243):
+new piece "swarm-prime", Next 1. Merged nothing. Reply `replies/vr/2026-12-25-0544-review-250.md`.
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -15,16 +15,19 @@ it is uploaded with its area; section 14 passes 6 of 6). Needs a fresh review ne
   the living-ground stack, #166.
 
 ## In progress
-- **#250** `loop/vr-walker-cull` `2165bb10` (Next 6): built; review 04:35 found 1 (site:pr250/7, section 14 red at random);
-  **fixed run 05:11** (first draw unculled: every walker uploaded when its area is first drawn). On `2165bb10`: section 14
-  6/6, full xr-entry 230/0, portal 25/0, walker-cull 55/0, baseline 0 errors, build no diff, 9/0/0, 19/19, 51/51. Re-synced
-  with `main` `e0f64933`; `main` moves again when #248 merges (chat claim open): re-sync then. Keys `app.js?v=89`, `fauna.js?v=23`.
-  Needs **a fresh review** (a run that wrote none of #250 or the fix: not run 04:15 or 05:11), green GitHub checks, then Carter's yes.
+- **#250** `loop/vr-walker-cull` `2165bb10`: built (04:15), reviewed (04:35, 1 finding), fixed (05:11), **fresh review PASSED 0
+  (05:44)**. GitHub 7/7 green incl. Lighthouse. Listed in MERGEABLE, VR per item. Waits for **Carter's yes**; then the build loop
+  re-syncs it onto `main` (after #248 merges; chat claim still open at 05:44) and merges it on green.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-1. **Review #250 again** (a review batch; by a run that wrote none of it, not runs 04:15 or 05:11): the fix commit
-   `2165bb10` plus the whole diff, REVIEWER.md §3-§4 incl. item 8; re-run section 14 several times. Detail:
-   `replies/vr/2026-12-25-0511-fix-250.md`, `replies/vr/2026-12-25-0435-review-250.md`.
+1. **swarm-prime (fix, item 8 of the #250 review; pre-existing on `main`):** since #243, `swarmBounds()` in `docs/museum/fauna.js`
+   turns culling on at a swarm's first move, so a flock or fish school that starts out of view is first uploaded when it flies
+   into view (a small hitch in the headset; `xr-entry-check.js` section 14 red at random: 1 of 15 runs on `main`, 3 of 21 on #250,
+   each time a flock, `flyerGeo`, 4,554 vertices). Fix as #250 did for walkers: each swarm's first draw unculled
+   (`im.frustumCulled = !!s.primed`, `onAfterRender` sets `primed`), the swarm-cull check waits for it. Touches `fauna.js` like
+   #250 (another function): build on `loop/vr-walker-cull` (branch `loop/vr-swarm-prime`, PR based on it) or on `main` after #250
+   merges. Verify: section 14 alone 20+ runs (harness: lines 1-74 of `xr-entry-check.js` + lines 1110-1302), `swarm-cull-check.js`,
+   the full checks. Then a fresh review by a run that wrote none of it.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -63,7 +66,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#250 (walking animals culled):** nothing to ask yet: fixed, waiting for a fresh review; his per-item yes comes after it.
+- **#250 merge yes?** (walking animals out of view are not drawn; no visible change). Reviewed twice, now 0 findings, all checks
+  green. a) yes, merge it (recommended); b) wait and merge it together with the flocks' fix (swarm-prime).
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
