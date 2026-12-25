@@ -73,12 +73,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#254 (floors that slope and stack, for the pyramid in the headset; not on the live site):** its second review found one more
-  small fault: aiming upward from under an upper floor can carry you up through that floor. The rules send a piece that fails
-  review twice to you. a) let the loop fix it and have another run review it (recommended); b) pause the pyramid-in-the-headset work.
-- **#250 and #253 merge yes?** (walking animals, and flocks, fish, insects and fireflies, out of view are not drawn, and each is
-  loaded with its room, not mid-walk; no visible change). Both independently reviewed, 0 findings, all checks green. #253 is built on
-  #250. a) yes to both, #250 then #253 (recommended); b) #250 only; c) wait.
+- ~~#254 fix or pause?~~ answered 12-25 ~15:27: "1.a", fix F3 and re-review (`decisions-2026-12-25-carter-1a-2a-254-fix-250-253-yes.md` 1).
+- ~~#250 and #253 merge yes?~~ answered 12-25 ~15:27: "2.a", yes to both, #250 then #253 (same file 2); the build loop merges them.
 - ~~D-B picture: which picture?~~ answered 12-21 ~01:35: "a", openly licensed photo per object (`decisions-2026-12-21-carter-a-relic-card-photo.md`).
 - ~~#243 yes?~~ answered 12-25 ~03:30: "yes" (`decisions-2026-12-25-carter-243-yes-kit-form.md`); live 12-25 `99e2840b`.
 - ~~#244 yes?~~ answered 12-25 ~04:04: "2a", live (`decisions-2026-12-25-carter-1a-2a-prices-244.md` 2).
