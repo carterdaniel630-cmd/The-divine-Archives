@@ -477,9 +477,56 @@ function skinGeo(parts, rig) {
 }
 function skinned(parts, rig, mat) {
   const m = new THREE.SkinnedMesh(skinGeo(parts, rig), mat);
-  m.add(rig.root); rig.root.updateMatrixWorld(true); m.bind(new THREE.Skeleton(rig.list)); m.frustumCulled = false;
+  m.add(rig.root); rig.root.updateMatrixWorld(true); m.bind(new THREE.Skeleton(rig.list));
   rig.rest = {}; rig.list.forEach((b) => { rig.rest[b.name] = b.position.clone(); });
+  walkerBounds(m);
   return m;
+}
+
+// ---------------------------------------------------------------- culling bounds for the walkers (VR-STATUS Next 6)
+// The walkers (cats, lizards, waders, crabs, frogs, turtles, scorpions, ravens, the owl, hares, mice) were drawn at every
+// heading (frustumCulled = false), facing away included, because a skinned mesh's vertices move with its bones and
+// the geometry's own sphere is only the rest pose. Now each is culled on a sphere refitted every frame from its bones:
+// - once, at bind: for every bone j, the sphere (c_j, r_j) round every vertex weighted to j, in that bone's bind space
+//   (p = boneInverse_j × bindMatrix × v, the point three.js's skinning starts from);
+// - every frame, inside the mesh's own updateMatrixWorld (which the renderer calls before it culls, after the bones are
+//   posed): each bone's sphere is carried into the mesh's space by rel_j = bindMatrixInverse × bone_j.matrixWorld, its
+//   radius times an upper bound of how far rel_j can stretch a distance (bound(), below; bones may scale, the frog's
+//   throat and the owl's lid do), and the mesh's sphere is fitted round all of them.
+// Why it always holds: a skinned vertex is Σ w_j · rel_j · p_j with the weights summing to 1 (skinGeo: 1, or 1 - t and t),
+// so it lies in the convex hull of the bones' carried spheres, which the fitted sphere contains. The creatures' material
+// adds no vertex motion of its own. A walker is never culled while any of it could be on screen.
+// userData.walk is read by tools/walker-cull-check.js (window.__MU.walkerBounds), which skins every vertex itself.
+const _wm = new THREE.Matrix4(), _wv = new THREE.Vector3(), _wb = new THREE.Box3();
+// an upper bound on the spectral norm of a matrix's 3×3 part: √(largest Gershgorin row sum of MᵀM); exact when its
+// columns are orthogonal (no shear), never below the true stretch when they are not
+function bound(me) {
+  const e = me.elements, c = [[e[0], e[1], e[2]], [e[4], e[5], e[6]], [e[8], e[9], e[10]]];
+  let mx = 0; for (let i = 0; i < 3; i++) { let s = 0; for (let j = 0; j < 3; j++) s += Math.abs(c[i][0] * c[j][0] + c[i][1] * c[j][1] + c[i][2] * c[j][2]); mx = Math.max(mx, s); }
+  return Math.sqrt(mx);
+}
+function walkerBounds(m) {
+  const G = m.geometry, P = G.attributes.position, SI = G.attributes.skinIndex, SW = G.attributes.skinWeight, inv = m.skeleton.boneInverses, nb = inv.length;
+  const pts = Array.from({ length: nb }, () => []), v = new THREE.Vector3();
+  for (let k = 0; k < P.count; k++) for (let s = 0; s < 4; s++) {
+    if (SW.getComponent(k, s) <= 0) continue; const j = SI.getComponent(k, s);
+    v.fromBufferAttribute(P, k).applyMatrix4(m.bindMatrix).applyMatrix4(inv[j]); pts[j].push(v.clone());
+  }
+  const spheres = []; pts.forEach((list, j) => { if (list.length) { const sp = new THREE.Sphere().setFromPoints(list); spheres.push({ j, c: sp.center, r: sp.radius }); } });
+  const cs = spheres.map(() => new THREE.Vector3()), rs = new Float32Array(spheres.length);
+  m.userData.walk = { spheres, on: true };
+  m.boundingSphere = new THREE.Sphere();
+  const refit = () => {
+    const bones = m.skeleton.bones; _wb.makeEmpty();
+    spheres.forEach((s, i) => { _wm.multiplyMatrices(m.bindMatrixInverse, bones[s.j].matrixWorld); cs[i].copy(s.c).applyMatrix4(_wm); rs[i] = s.r * bound(_wm);
+      _wb.expandByPoint(_wv.copy(cs[i]).addScalar(rs[i])); _wb.expandByPoint(_wv.copy(cs[i]).addScalar(-rs[i])); });
+    const bs = m.boundingSphere; _wb.getCenter(bs.center); let r = 0; spheres.forEach((s, i) => { r = Math.max(r, bs.center.distanceTo(cs[i]) + rs[i]); }); bs.radius = r;
+  };
+  const own = m.updateMatrixWorld.bind(m);
+  m.updateMatrixWorld = (force) => { own(force); if (m.userData.walk.on) refit(); };   // bones and bindMatrixInverse are current here
+  m.computeBoundingSphere = () => { m.updateMatrixWorld(true); return m; };   // three.js calls this only if the sphere were null
+  m.updateMatrixWorld(true);
+  m.frustumCulled = true;
 }
 // where a land animal may stand in this area (not in water, not against the pit's walls)
 function landAt(A, x, z, m) { const [s, t] = A.toL(x, z), mm = m || 0.25; if (s < mm || s > A.L - mm || Math.abs(t) > A.W / 2 - mm) return false; return A.waterY == null || A.groundH(x, z) > A.waterY + 0.02; }
