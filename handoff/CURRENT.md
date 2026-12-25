@@ -1,9 +1,12 @@
-# Handoff — updated 2026-12-25 (~05:10 UTC)
+# Handoff — updated 2026-12-25 (~05:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## #249 Museum Shop live (2026-12-25 ~04:55 UTC)
+**`main` = `e0f64933`**: **#249** merged per item on Carter's yes (by the live chat session's claim); deploy green. Build loop run 04:50: #239 delta review 0 findings; built **#251** (link check prints broken links in its log) and **#252** (touch sizes, home Search + Pantheon filters). Open PRs: #239, #246, #247 (diagnostic, never merge), #248 (being merged by the chat session), #250, #251, #252.
 
 ## Reviews and re-syncs (2026-12-25 ~05:10 UTC, build loop run 04:09)
 **#248** reviewed 0 findings, re-synced `57a076b9`; **#249** reviewed 0 findings at `e0f64933`; **#239** re-synced `75c53878` (app.js `v=88`). Weekly audit 18/18 (`reviews/2026-12-25-audit.md`). `main` unchanged (`8613e773`). Open PRs: #239, #246, #247 (diagnostic, never merge), #248, #249, #250.
