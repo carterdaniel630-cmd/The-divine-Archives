@@ -8,6 +8,9 @@ time and are kept as written. Build sessions still cannot open the live address;
 ## #244 live (2026-12-25 ~04:12 UTC), live chat session
 **`main` = `8613e773`**: **#244** merged per item on Carter's yes; deploy green. Every open PR needs a re-sync onto it.
 
+## Open PR added 2026-12-25 ~05:05 UTC (VR loop run 04:15)
+**#250** `loop/vr-walker-cull` (VR: walking animals culled on bounds refitted from their bones; VR-STATUS Next 6). Built on `main` `8613e773`, local all pass; waits for an independent review, GitHub green, Carter's per-item yes.
+
 ## Open PRs added 2026-12-25 ~04:40 UTC (build loop run 03:41)
 **#248** `loop/pantheon-baphomet-1854` (Pantheon Baphomet 1854, D5 a; figure pending until re-cleared) and **#249** `loop/shop-page` (The Museum Shop: 7 Gumroad + 7 Printify doors). Both built, local all pass; wait for an independent review, GitHub green, Carter's per-item yes. **#239** re-synced (`8bd58d7b`); its museum Lighthouse drop is being bisected by two diagnostic drafts, **#246** and **#247** (never to merge). `main` = `ca86668d` (reviewer rule 8, PR #245).
 
