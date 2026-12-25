@@ -36,7 +36,7 @@
 - **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review 19:24 at
   `50208d2a`: F1; fixed 19:52 (`ecedb345`). **Fresh independent review VR run 20:18: would pass, 0 findings** (review-log
   `54b7c4b0`, `reviews/2026-12-25-loop-vr-hosted-engine-261-r2.md`); GitHub 8/8 green incl. Lighthouse. In MERGEABLE, VR per item.
-  **Waits for Carter's per-item yes** (asked 20:55, after #254). Re-sync after #254 merges (`app.js` key v=95 and engine key v=12
+  **Carter's per-item merge yes 12-25 ~21:00** ("a", after #254; `decisions-2026-12-25-carter-a-261-merge-yes.md`); the build loop merges it. Re-sync after #254 merges (`app.js` key v=95 and engine key v=12
   lines: take the highest). Advisories for (c): `engine.js` ctx `infoById` should read `st.site` (only an async site build can
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
@@ -90,7 +90,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#261 merge yes?** (D-C (b): the Pilgrimage engine runs a site inside the museum page, flat; nothing a visitor can press reaches it yet.) Reviewed 20:18: would pass, 0 findings. Asked 12-25 ~20:55: a) yes, after #254 (recommended); b) hold until D-C (c) is built and reviewed, merge both together.
+- ~~#261 merge yes?~~ answered 12-25 ~21:00: "a", yes, after #254 (`decisions-2026-12-25-carter-a-261-merge-yes.md`); the build loop merges it.
 - ~~#260 merge yes?~~ answered 12-25 ~19:50: "a", yes, after #250 → #253 → #257 → #254 (`decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop merges it.
 - ~~#254 merge yes?~~ answered 12-25 ~18:49: "yes", after #250 and #253 (`decisions-2026-12-25-carter-yes-254-merge.md`); the build loop merges it.
 - ~~#257 merge yes?~~ answered 12-25 ~16:20: "1a", yes, after #250 and #253 (`decisions-2026-12-25-carter-1a-257-merge-yes.md`); the build loop merges it.
