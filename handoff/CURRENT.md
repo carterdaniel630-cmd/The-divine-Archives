@@ -1,10 +1,12 @@
-# Handoff — updated 2026-12-25 (~21:40 UTC)
+# Handoff — updated 2026-12-25 (~21:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## #250, #253, #257 live; the next four stacked (2026-12-25 ~21:45 UTC, build loop runs 19:08 and 20:41)
+**`main` = `d43985f2`**: **#250** (19:40) and **#253** (19:41), merged per item by run 19:08 (which left no write-back), then **#257** (21:00, run 20:41, after its delta check); every deploy green. Open and stacked for the next merges, all with Carter's per-item yes: **#254** `cc61294e` → **#260** `c537fce9` → **#258** (the doors) `48bff267` → **#261** `15f6bad9`, re-synced by run 20:41, so a later run delta-checks them, waits for GitHub green, and fast-forwards in that order. **#259** (ch30/ch59 sources) failed its second review (4 findings) and waits on Carter. Reply `replies/2026-12-25-2041-loop-257-live-stack-259-review.md`.
 ## VR run 20:50: #262 opened, the golden arch in the headset opens the Great Pyramid (2026-12-25 ~21:40 UTC)
 `main` unchanged by this run. **#262** `loop/vr-site-handoff` `83f1b198` (PR based on #261 `loop/vr-hosted-engine`): D-C (c). In the
 headset, the arch keeps the VR session and opens the Great Pyramid on the museum's page; its exit portal hands back. Flat unchanged.
