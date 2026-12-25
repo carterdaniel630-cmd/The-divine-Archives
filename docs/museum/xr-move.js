@@ -16,6 +16,16 @@
 //
 // Everything moves the RIG (xr.js), never the camera: the headset owns the camera's pose inside the rig.
 // One hand is enough (Comfort §d.16): either controller's trigger aims and either stick turns.
+//
+// Floors at their true heights (VR-STATUS D-C (a); vr-architecture.md §4.2 "collide(vec3) handles Y"; free-locomotion
+// order 2026-12-09 item 5). The museum stands on one flat floor (floorY) and passes nothing more, so it moves exactly as
+// before: the closed-form arc below is its arc, and a walk or teleport changes the rig's height by nothing. A host with
+// sloping or stacked floors (the Great Pyramid's ascending passage runs over its descending one) passes floorAt(x, z, foot):
+// the height of the floor at (x, z) that a visitor whose feet are at `foot` steps onto there, or null where there is none
+// (the host decides what a step is: the Pilgrimage engine's regionAt takes a floor within 0.5 m). Then the arc is flown
+// through the air in short steps and lands on the first floor it comes down onto (an upper floor before the one under it),
+// stick walking follows the floor up and down a slope and stops where floorAt has none (a ledge, a wall's foot), and the
+// rig is raised or lowered by the change in floor height, so seated or standing the eye stays the same height above it.
 import * as THREE from "three";
 
 export const MOVE = {
@@ -50,8 +60,15 @@ function canvasTexture(w, h, draw) {
 // pickArch(origin, dir): while aiming, does the controller's straight ray point at an archway (xr-arches.js)? Returns where
 // to land, just inside it ({ x, z, id }), or null for the ordinary arc. The archway's own reach replaces RANGE. It is not
 // asked while the straight ray meets the floor within RANGE of the hand (that is an aim at the floor).
-export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap, onPanel, pickArch }) {
-  const dbg = { arch: null, floorReach: null, arcLand: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
+// floorAt(x, z, foot): optional, for hosts whose floors are not one flat floorY (see the head of this file). With it,
+// canStand is also given the heights: canStand(x, z, fromX, fromZ, y, fromY), so a host can refuse a landing it cannot
+// see; the museum's canStand ignores them. setFloor(y) tells the module the floor the rig stands on after the host has
+// placed the rig itself (floorY until then).
+export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMoved, onTap, onPanel, pickArch, floorAt }) {
+  // the floor the visitor stands on now; with no floorAt it is floorY for good
+  let floorNow = floorY;
+  const floorOf = floorAt ? (x, z, foot) => { const y = floorAt(x, z, foot); return y == null || !Number.isFinite(y) ? null : y; } : () => floorY;
+  const dbg = { floor: floorY, rises: 0, arch: null, floorReach: null, arcLand: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
 
   // ---- controllers: target-ray and grip spaces live in the rig, so they move with it
   const hands = [0, 1].map((i) => {
@@ -140,15 +157,23 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     // The archway is only for aiming beyond the ordinary teleport: a straight ray that meets the floor within RANGE of the
     // hand is aimed at the floor, so it keeps the ordinary arc even when it crosses a near archway's opening on the way
     // down (the review of PR #202, Finding 1: aiming a few metres past a near arch had always landed 1.2 m inside)
-    const floorReach = dir.y < -1e-6 ? (p0.y - floorY) / -dir.y * Math.hypot(dir.x, dir.z) : Infinity;
+    const floorReach = dir.y < -1e-6 ? (p0.y - floorNow) / -dir.y * Math.hypot(dir.x, dir.z) : Infinity;
     dbg.floorReach = Number.isFinite(floorReach) ? +floorReach.toFixed(2) : null;
     // the ordinary arc's landing, always worked out first
-    const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
-    target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
-    const hp = headPos(), dx = target.x - hp.x, dz = target.z - hp.z;
-    let d = Math.hypot(dx, dz);
-    if (d > MOVE.RANGE) { target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE); d = MOVE.RANGE; }
-    valid = !!canStand(target.x, target.z, hp.x, hp.z);
+    const hp = headPos();
+    let d;
+    if (!floorAt) {
+      const vy = dir.y * MOVE.SPEED, y0 = p0.y - floorY, tt = (vy + Math.sqrt(Math.max(0, vy * vy + 2 * 9.8 * y0))) / 9.8;
+      target.set(p0.x + dir.x * MOVE.SPEED * tt, floorY, p0.z + dir.z * MOVE.SPEED * tt);
+      const dx = target.x - hp.x, dz = target.z - hp.z;
+      d = Math.hypot(dx, dz);
+      if (d > MOVE.RANGE) { target.set(hp.x + dx / d * MOVE.RANGE, floorY, hp.z + dz / d * MOVE.RANGE); d = MOVE.RANGE; }
+      valid = !!canStand(target.x, target.z, hp.x, hp.z);
+    } else {
+      const land = flyArc(p0, dir, hp);
+      if (land) { target.copy(land); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = !!canStand(target.x, target.z, hp.x, hp.z, target.y, floorNow); }
+      else { target.copy(arcEnd); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = false; }
+    }
     dbg.arcLand = valid ? +d.toFixed(2) : null;
     // A floor aim beyond RANGE through an archway is still an aim at the floor: the archway is taken only when it carries
     // the visitor farther than the ordinary arc would, or the arc has nowhere to land (the delta review of PR #202, Finding 1:
@@ -157,7 +182,7 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     let ar = pickArch && !(floorReach <= MOVE.RANGE) ? pickArch(p0, dir) : null;
     if (ar && Number.isFinite(floorReach) && valid && Math.hypot(ar.x - hp.x, ar.z - hp.z) <= d) ar = null;
     dbg.arch = ar ? ar.id : null;
-    if (ar) { target.set(ar.x, floorY, ar.z); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = true; }
+    if (ar) { const fy = floorOf(ar.x, ar.z, floorNow); target.set(ar.x, fy == null ? floorNow : fy, ar.z); d = Math.hypot(target.x - hp.x, target.z - hp.z); valid = true; }
     ctl.copy(p0).addScaledVector(dir, Math.max(0.3, p0.distanceTo(target) * 0.5));
     bez.v0.copy(p0); bez.v1.copy(ctl); bez.v2.copy(target);
     const a = arcGeo.attributes.position;
@@ -168,8 +193,57 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     marker.position.copy(target); marker.visible = true; arc.visible = true;
     chevHolder.visible = valid; no.visible = !valid;
     chevHolder.rotation.y = headYaw();            // the chevron points the way the visitor will face on arrival
-    if (!valid) { no.lookAt(hp.x, floorY + 0.75, hp.z); const s = Math.max(1, d / 3); no.scale.setScalar(s); no.position.y = 0.45 + 0.3 * s; }
+    if (!valid) { no.lookAt(hp.x, target.y + 0.75, hp.z); const s = Math.max(1, d / 3); no.scale.setScalar(s); no.position.y = 0.45 + 0.3 * s; }
     dbg.aiming = true; dbg.valid = valid; dbg.marker = [+target.x.toFixed(3), +target.z.toFixed(3)];
+  }
+
+  // the arc flown through the air, for a host with floorAt: the stone's path from the hand in steps that never fall more
+  // than 0.2 m (so no floor is passed between two looks at it), landing where it first comes down onto a floor. If it
+  // crosses RANGE of the head first, it lands on the floor straight below that crossing (as the flat arc is held to RANGE).
+  // Returns the landing, or null (then arcEnd is where the arc gave up, to show the NO WAY marker there).
+  const arcEnd = new THREE.Vector3(), landAt = new THREE.Vector3(), FLY_T = 4, DROP_MAX = 60;
+  function flyArc(o, d, hp) {
+    const ux = d.x * MOVE.SPEED, uy = d.y * MOVE.SPEED, uz = d.z * MOVE.SPEED;
+    const at = (t, v) => v.set(o.x + ux * t, o.y + uy * t - 4.9 * t * t, o.z + uz * t);
+    const landed = (v) => { const f = floorOf(v.x, v.z, v.y); return f != null && v.y <= f ? f : null; };
+    const far = (v) => Math.hypot(v.x - hp.x, v.z - hp.z) > MOVE.RANGE;
+    const prev = new THREE.Vector3();
+    let t = 0;
+    while (t < FLY_T) {
+      const t1 = t + Math.min(0.02, 0.2 / Math.max(Math.abs(uy - 9.8 * t), 1e-3));
+      at(t, prev); at(t1, tmp);
+      const out = far(tmp);
+      let f = out ? null : landed(tmp);
+      // it comes DOWN onto a floor: one step earlier it was above that same floor. A stone rising through an upper floor
+      // from beneath (the ascending passage seen from the descending one) does not land on it, nor does one that comes in
+      // past a floor's edge already below its top (where there was no floor one step back, that floor's own height counts).
+      if (f != null) { const g = floorOf(prev.x, prev.z, f); if (prev.y <= (g == null ? f : g)) f = null; }
+      if (out || f != null) {
+        // narrow it down between t (still in the air, within RANGE) and t1
+        let a = t, b = t1;
+        for (let k = 0; k < 14; k++) { const m = (a + b) / 2; at(m, tmp); if (far(tmp) || (!out && landed(tmp) != null)) b = m; else a = m; }
+        at(out ? a : b, tmp);
+        if (!out) { const fy = landed(tmp); return landAt.set(tmp.x, fy == null ? f : fy, tmp.z); }
+        // beyond RANGE: the first floor below the crossing, looked for downward in steps under any host's step window
+        for (let y = tmp.y; y > floorNow - DROP_MAX; y -= 0.2) { const fy = floorOf(tmp.x, tmp.z, y); if (fy != null && fy <= tmp.y) return landAt.set(tmp.x, fy, tmp.z); }
+        arcEnd.copy(tmp); return null;
+      }
+      t = t1;
+    }
+    arcEnd.copy(at(FLY_T, tmp)); return null;
+  }
+
+  // one step of stick walking for a host with floorAt: the floor the visitor steps onto at (x, z), or null where there is
+  // none (then it is a wall, as canStand's no is); with no floorAt it is floorY, so the museum's walk is unchanged
+  function stepFloor(x, z, hp) {
+    const fy = floorOf(x, z, floorNow);
+    if (fy == null) return null;
+    return canStand(x, z, hp.x, hp.z, fy, floorNow) ? fy : null;
+  }
+  // stand the rig on a new floor height: raised or lowered by the change, so the eye keeps its height above the floor
+  function standOn(fy) {
+    if (fy === floorNow) return;
+    rig.position.y += fy - floorNow; floorNow = fy; dbg.floor = +fy.toFixed(3); dbg.rises++;
   }
 
   function snap(sign) {
@@ -217,14 +291,21 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
     if (sp < 1e-3) { vx = vz = 0; dbg.speed = 0; return false; }
     const hp = headPos(), mx = vx * dt, mz = vz * dt;
     // straight on, else slide along the wall (one axis at a time), else stop
-    let ok = [mx, mz];
-    if (!canStand(hp.x + mx, hp.z + mz, hp.x, hp.z)) {
-      if (Math.abs(mx) > 1e-6 && canStand(hp.x + mx, hp.z, hp.x, hp.z)) { ok = [mx, 0]; vz = 0; }
-      else if (Math.abs(mz) > 1e-6 && canStand(hp.x, hp.z + mz, hp.x, hp.z)) { ok = [0, mz]; vx = 0; }
+    let ok = [mx, mz], fy = null;
+    if (!floorAt) {
+      if (!canStand(hp.x + mx, hp.z + mz, hp.x, hp.z)) {
+        if (Math.abs(mx) > 1e-6 && canStand(hp.x + mx, hp.z, hp.x, hp.z)) { ok = [mx, 0]; vz = 0; }
+        else if (Math.abs(mz) > 1e-6 && canStand(hp.x, hp.z + mz, hp.x, hp.z)) { ok = [0, mz]; vx = 0; }
+        else { ok = null; vx = vz = 0; }
+        dbg.blocked++;
+      }
+    } else if ((fy = stepFloor(hp.x + mx, hp.z + mz, hp)) == null) {
+      if (Math.abs(mx) > 1e-6 && (fy = stepFloor(hp.x + mx, hp.z, hp)) != null) { ok = [mx, 0]; vz = 0; }
+      else if (Math.abs(mz) > 1e-6 && (fy = stepFloor(hp.x, hp.z + mz, hp)) != null) { ok = [0, mz]; vx = 0; }
       else { ok = null; vx = vz = 0; }
       dbg.blocked++;
     }
-    if (ok) { rig.position.x += ok[0]; rig.position.z += ok[1]; rig.updateMatrixWorld(true); dbg.walked += Math.hypot(ok[0], ok[1]); }
+    if (ok) { rig.position.x += ok[0]; rig.position.z += ok[1]; if (fy != null) standOn(fy); rig.updateMatrixWorld(true); dbg.walked += Math.hypot(ok[0], ok[1]); }
     sp = Math.hypot(vx, vz); dbg.speed = +sp.toFixed(3); dbg.speedPeak = Math.max(dbg.speedPeak, dbg.speed);
     return !!ok;
   }
@@ -237,7 +318,7 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
       if (!fade.moved && fade.t >= MOVE.FADE_OUT && fade.cb) { fade.moved = true; fade.cb(); }
       else if (!fade.moved && fade.t >= MOVE.FADE_OUT) {
         const hp = headPos();
-        rig.position.x += fade.to.x - hp.x; rig.position.z += fade.to.z - hp.z; rig.updateMatrixWorld(true);
+        rig.position.x += fade.to.x - hp.x; rig.position.z += fade.to.z - hp.z; if (floorAt) standOn(fade.to.y); rig.updateMatrixWorld(true);
         fade.moved = true; dbg.teleports++; if (fade.arch) dbg.archJumps++;
         if (onMoved) onMoved();
       }
@@ -269,6 +350,8 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, canStand, onMo
 
   // stick walking on or off (xr-walk.js decides, after the visitor's confirmations)
   function setWalk(on) { walkOn = !!on; dbg.walk = walkOn; if (!walkOn) { vx = vz = 0; dbg.speed = 0; } }
+  // the host placed the rig itself (a hand-off between scenes): the floor it now stands on
+  function setFloor(y) { if (Number.isFinite(y)) { floorNow = y; dbg.floor = +y.toFixed(3); } }
 
-  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
+  return { update, attach, detach, dip, setWalk, setFloor, get floor() { return floorNow; }, debug: dbg, get walk() { return walkOn; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
 }
