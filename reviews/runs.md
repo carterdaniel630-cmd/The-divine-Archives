@@ -254,3 +254,4 @@
 2026-12-25 15:10 UTC reviewer loop #248 re-clear dfa16178 passed (after the fact, 0 findings; build run 14:28)
 2026-12-25 15:05 UTC reviewer loop #254 fixed (2 findings fixed at 88c5a6bb by the reviewing run; fresh review owed; VR run 14:24)
 2026-12-25 15:08 UTC reviewer loop #254 need Carter (1 fixable finding F3, not fixed; 2nd review with findings, quality brake; VR run 14:48)
+2026-12-25 15:58 UTC reviewer loop #258 need Carter (1 open finding: 5 Gumroad prices unconfirmed; build run 15:34)
