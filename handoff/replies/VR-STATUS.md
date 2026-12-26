@@ -98,11 +98,8 @@ names (not in commit trailers either).
 
 ## Needs Carter
 - **#281 merge yes?** asked once it is reviewed (not yet).
-- **#278 merge yes?** (the two info points nobody could point at in the headset, the North Face Corridor and the granite
-  leaf, now have their markers where they can be seen.) Reviewed 17:31, would pass, 0 findings, green. Merges after #277.
-  a) yes  b) not now. Recommend a.
-- **#277 merge yes?** (tools only: the headset checks no longer fail on a slow machine and say why a point is missed.)
-  Reviewed 16:52, would pass, 0 findings, green. Merges after #275. a) yes  b) not now. Recommend a.
+- ~~#278 merge yes?~~ answered 12-26 ~18:15: "1a", yes, in order after #275 (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); the build loop merges it.
+- ~~#277 merge yes?~~ answered 12-26 ~18:15: "1a", yes, in order after #275 (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); the build loop merges it.
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
