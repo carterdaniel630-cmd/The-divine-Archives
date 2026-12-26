@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2083,
+ "count": 2084,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -15501,6 +15501,15 @@
     "chapter:ch50"
    ],
    "from": "sources/ch50-apocalypse.md"
+  },
+  {
+   "id": "source:sacred-texts-com/b03ff0f9d5",
+   "type": "source",
+   "label": "https://sacred-texts.com/book/the-kojiki-2/section-vii-retirement-of-her-augustness-the-princess-who-invites",
+   "links": [
+    "chapter:ch25"
+   ],
+   "from": "sources/ch25-shinto.md"
   },
   {
    "id": "source:sacred-texts-com/c451e1b44c",
