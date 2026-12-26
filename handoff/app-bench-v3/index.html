@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Divine Archives — The Archives App (Bench)</title>
+<meta name="description" content="The Divine Archives, formatted for the app: the Museum, the pilgrimage lands, and the Arcade up front — the website's own page, the website's own art.">
+<meta name="theme-color" content="#060302">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="bench-banner" role="note">
+  <strong>BENCH</strong> — a working model of The Archives app, built on Carter's Chromebook. Not the live park.
+</div>
+
+<!-- ============ THE KEEPER'S WELCOME (the app's gate — app-only, above the mirror) ============ -->
+<section class="keeper-welcome" aria-label="The Keeper's welcome">
+  <p class="keeper-eyebrow">The Archives app welcomes you</p>
+  <div class="keeper-card">
+    <div class="keeper-figure" aria-hidden="true">
+      <svg viewBox="0 0 120 168" focusable="false">
+        <defs>
+          <radialGradient id="keeperHalo" cx="50%" cy="40%" r="55%">
+            <stop offset="0%" stop-color="#f0d67c" stop-opacity="0.26"/>
+            <stop offset="100%" stop-color="#f0d67c" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffeeb0" stop-opacity="0.95"/>
+            <stop offset="55%" stop-color="#f0d67c" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#f0d67c" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <ellipse cx="60" cy="72" rx="57" ry="64" fill="url(#keeperHalo)"/>
+        <path d="M60 14c-11 0-19 9-19 21 0 5 1 9 3 12-8 5-13 13-15 24l-6 55c-.6 6 3 10 9 10h56c6 0 10-4 9-10l-6-55c-2-11-7-19-15-24 2-3 3-7 3-12 0-12-8-21-19-21z" fill="#0b0603" stroke="#c9a227" stroke-width="1.6"/>
+        <ellipse cx="60" cy="37" rx="10.5" ry="13" fill="#000000"/>
+        <circle cx="93" cy="100" r="16" fill="url(#lanternGlow)"/>
+        <path d="M88 93h10l2 13H86z" fill="#171204" stroke="#f0d67c" stroke-width="1.4"/>
+        <rect x="91.5" y="89" width="3" height="4" fill="#f0d67c"/>
+        <circle cx="93" cy="100" r="2.6" fill="#ffeeb0"/>
+        <path d="M16 142h88" stroke="#8a6f1f" stroke-width="1.4" stroke-linecap="round" opacity="0.7"/>
+      </svg>
+    </div>
+    <p class="keeper-greeting">Welcome to The Archives. I am the Keeper. I keep the record of what humanity has believed, built, and buried &mdash; and I teach from it. This app is a whole park in itself; every door in it opens into the wider world of the website. Walk with me. Where the record is certain, I will say so. Where it is silent, I will say that too.</p>
+  </div>
+  <p class="keeper-start">Where shall we start?</p>
+  <nav class="keeper-chips" aria-label="Where shall we start?">
+    <a href="#museum">The Museum</a>
+    <a href="#pilgrimage">A pilgrimage land</a>
+    <a href="#eras">The Library</a>
+    <a href="#games">The Arcade</a>
+  </nav>
+</section>
+
+<!-- ============ THE FRONT DOOR (mirrors the site's home page) ============ -->
+<header class="hero" id="top">
+  <p class="kicker">Est. in the keeping of the record</p>
+  <h1 class="site-name">The Divine Archives</h1>
+  <p class="tagline">A free archive of the world&rsquo;s sacred traditions &mdash; told well, and told honestly.</p>
+  <p class="hero-motto">Told Well &middot; And Told Honestly</p>
+  <p class="hero-stats">Eighty-four chapters, eighty-nine objects in the Vault, one hundred ninety-nine figures in the Pantheon &mdash; and a building to walk them in. The doors are below.</p>
+  <nav class="hero-links" aria-label="The site's doors">
+    <a href="https://getconexto.com/eras.html" target="_blank" rel="noopener">The Nine Ages</a>
+    <a href="https://getconexto.com/vault.html" target="_blank" rel="noopener">The Vault</a>
+    <a href="https://getconexto.com/museum.html" target="_blank" rel="noopener">The Museum</a>
+    <a href="#games">Play</a>
+    <a href="https://getconexto.com/random.html" target="_blank" rel="noopener">&#10022; A chapter at random</a>
+  </nav>
+</header>
+
+<!-- ============ THE FRONT DOORS (the app's privilege: walk and play first) ============ -->
+<section class="front-doors" aria-label="Walk and play">
+  <a class="front-tile" href="https://getconexto.com/museum.html" target="_blank" rel="noopener">
+    <img src="assets/museum-hall.jpg" alt="The museum hall: stone columns, hanging lanterns, and light falling from the dome" width="1150" height="766">
+    <span class="front-tile-label"><span class="front-tile-name">The Museum</span><span class="front-tile-sub">Walk the building &rarr;</span></span>
+  </a>
+  <a class="front-tile" href="https://getconexto.com/pilgrimage.html" target="_blank" rel="noopener">
+    <img src="assets/museum-door.jpg" alt="An ancient stone doorway standing open, lantern light within" width="1000" height="2000">
+    <span class="front-tile-label"><span class="front-tile-name">Pilgrimages</span><span class="front-tile-sub">Walk the lands &rarr;</span></span>
+  </a>
+  <a class="front-tile" href="#games">
+    <img src="assets/vault-stage.jpg" alt="A dark stage lit by a single shaft of golden light" width="1000" height="666">
+    <span class="front-tile-label"><span class="front-tile-name">Play</span><span class="front-tile-sub">The Arcade of the Ages &rarr;</span></span>
+  </a>
+</section>
+
+<main>
+
+  <!-- ============ EIGHT DOORS (the site's own doors, in its order) ============ -->
+  <section class="doors" id="doors" aria-label="Eight doors">
+    <h2>Eight Doors Into the Same House</h2>
+    <p class="section-intro">Every one of them opens.</p>
+    <div class="door-list">
+      <a class="door-card" href="https://getconexto.com/eras.html" target="_blank" rel="noopener">
+        <span class="door-num">I</span>
+        <span class="door-body"><span class="door-name">Browse by Era</span>
+        <span class="door-desc">Walk the timeline from the first ritual fires to the movements of the present day.</span>
+        <span class="door-cta">Walk the timeline &rarr;</span></span>
+      </a>
+      <a class="door-card" href="https://getconexto.com/traditions.html" target="_blank" rel="noopener">
+        <span class="door-num">II</span>
+        <span class="door-body"><span class="door-name">Browse by Tradition</span>
+        <span class="door-desc">Follow a single faith or current &mdash; Egyptian, Vedic, Norse, Gnostic &mdash; across the centuries.</span>
+        <span class="door-cta">Follow a tradition &rarr;</span></span>
+      </a>
+      <a class="door-card" href="https://getconexto.com/themes.html" target="_blank" rel="noopener">
+        <span class="door-num">III</span>
+        <span class="door-body"><span class="door-name">Compare Themes</span>
+        <span class="door-desc">Trace the great recurring motifs: the flood, creation, the underworld, the returning god.</span>
+        <span class="door-cta">Trace a theme &rarr;</span></span>
+      </a>
+      <a class="door-card" href="https://getconexto.com/symbols.html" target="_blank" rel="noopener">
+        <span class="door-num">IV</span>
+        <span class="door-body"><span class="door-name">The Symbols</span>
+        <span class="door-desc">Every sacred sign the archive draws, gathered in one place &mdash; and a few of them answer to a touch.</span>
+        <span class="door-cta">See the symbols &rarr;</span></span>
+      </a>
+      <a class="door-card" href="https://getconexto.com/vault.html" target="_blank" rel="noopener">
+        <span class="door-num">V</span>
+        <span class="door-body"><span class="door-name">The Vault</span>
+        <span class="door-desc">Manuscripts, relics and contested objects &mdash; the Voynich Manuscript, the Dead Sea Scrolls, the Emerald Tablet &mdash; studied page by page from the holders&rsquo; own scans.</span>
+        <span class="door-cta">Enter the Vault &rarr;</span></span>
+      </a>
+      <a class="door-card" href="https://getconexto.com/pantheon.html" target="_blank" rel="noopener">
+        <span class="door-num">VI</span>
+        <span class="door-body"><span class="door-name">The Pantheon</span>
+        <span class="door-desc">Gods, spirits, heroes and tricksters from every tradition in the archive &mdash; search them all, and follow each back to its chapters.</span>
+        <span class="door-cta">Meet the figures &rarr;</span></span>
+      </a>
+      <a class="door-card" href="https://getconexto.com/museum.html" target="_blank" rel="noopener">
+        <span class="door-num">VII</span>
+        <span class="door-body"><span class="door-name">The Museum (beta)</span>
+        <span class="door-desc">Walk the archive as a building: a wing for each of the Nine Ages, a room for every chapter, with its Vault objects, its figures and its symbol.</span>
+        <span class="door-cta">Walk the building &rarr;</span></span>
+      </a>
+      <a class="door-card" href="#games">
+        <span class="door-num">VIII</span>
+        <span class="door-body"><span class="door-name">The Arcade</span>
+        <span class="door-desc">Play the archive &mdash; duels of the gods, riddles, serpents and temples, each drawn from real chapters.</span>
+        <span class="door-cta">Play the archive &rarr;</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ THE MUSEUM ============ -->
+  <section class="museum" id="museum" aria-label="The Museum">
+    <p class="kicker">The Building at the Heart of the House</p>
+    <h2>The Museum (beta)</h2>
+    <p class="section-intro">The Museum stands behind these doors &mdash; touch them and step inside.</p>
+    <figure class="museum-art">
+      <img src="assets/museum-hall.jpg" alt="Inside the museum: a hall of stone columns and hanging lanterns under a dome of light" width="1150" height="766">
+      <figcaption>Open the museum doors</figcaption>
+    </figure>
+    <a class="big-door" href="https://getconexto.com/museum.html" target="_blank" rel="noopener">Enter the Museum &rarr;</a>
+    <div class="sub-tiles">
+      <a class="sub-tile" href="https://getconexto.com/vault.html" target="_blank" rel="noopener"><span class="sub-tile-name">The Vault</span><span class="sub-tile-sub">Manuscripts, relics and contested objects &rarr;</span></a>
+      <a class="sub-tile" href="https://getconexto.com/pantheon.html" target="_blank" rel="noopener"><span class="sub-tile-name">The Pantheon</span><span class="sub-tile-sub">Gods, spirits, heroes and tricksters &rarr;</span></a>
+      <a class="sub-tile" href="https://getconexto.com/rotunda/index.html" target="_blank" rel="noopener"><span class="sub-tile-name">The Rotunda</span><span class="sub-tile-sub">The museum&rsquo;s round room &rarr;</span></a>
+    </div>
+  </section>
+
+  <!-- ============ PILGRIMAGES ============ -->
+  <section class="pilgrimages" id="pilgrimage" aria-label="Pilgrimages">
+    <p class="kicker">The Lands Around the Museum</p>
+    <h2>Pilgrimages</h2>
+    <p class="section-intro">Each land is a walk through the real places of one tradition. Where a land&rsquo;s walk is still being built, its chapter stands open instead.</p>
+    <a class="big-door" href="https://getconexto.com/pilgrimage.html" target="_blank" rel="noopener">See all the lands &rarr;</a>
+    <div class="land-tiles">
+      <a class="land-tile" href="https://getconexto.com/pilgrimage/great-pyramid.html" target="_blank" rel="noopener">
+        <span class="land-tile-name">Egypt</span>
+        <span class="land-tile-sub">The walk opens at the Great Pyramid &rarr;</span>
+      </a>
+      <a class="land-tile" href="https://getconexto.com/pilgrimage/delphi.html" target="_blank" rel="noopener">
+        <span class="land-tile-name">Greece</span>
+        <span class="land-tile-sub">The walk opens at Delphi &rarr;</span>
+      </a>
+      <a class="land-tile" href="https://getconexto.com/chapters/ch03.html" target="_blank" rel="noopener">
+        <span class="land-tile-name">Mesopotamia</span>
+        <span class="land-tile-sub">The walk is still being built &mdash; open the chapter &rarr;</span>
+      </a>
+      <a class="land-tile" href="https://getconexto.com/chapters/ch13.html" target="_blank" rel="noopener">
+        <span class="land-tile-name">Rome</span>
+        <span class="land-tile-sub">The walk is still being built &mdash; open the chapter &rarr;</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ FROM THE VAULT ============ -->
+  <section class="vault" id="vault" aria-label="From the Vault">
+    <h2>From the Vault</h2>
+    <p class="section-intro">Some things here answer to a touch. Take hold of each one, turn it in the light, and pass to the next.</p>
+    <article class="vault-card vault-feature">
+      <p class="vault-num">Vault &middot; V90</p>
+      <h3>The Ark Tablet</h3>
+      <p>Sixty lines of Old Babylonian cuneiform in which the god Enki tells Atrahasis how to build the boat: round, like a giant coracle. In Irving Finkel&rsquo;s reading, the animals go in two by two.</p>
+      <p class="vault-note">A drawn sketch, not a photograph &mdash; the tablet&rsquo;s own photographs are in its Vault entry, which is recently added and pending full review.</p>
+      <a class="door-link" href="https://getconexto.com/vault/ark-tablet.html" target="_blank" rel="noopener">Read the Vault entry &rarr;</a>
+    </article>
+    <div class="vault-row">
+      <article class="vault-card">
+        <p class="vault-num">Vault &middot; V89</p>
+        <h3>The Flood Tablet</h3>
+        <a class="door-link" href="https://getconexto.com/vault.html" target="_blank" rel="noopener">Find it in the Vault &rarr;</a>
+      </article>
+      <article class="vault-card">
+        <p class="vault-num">Vault &middot; V58</p>
+        <h3>The Lion Man of Hohlenstein-Stadel</h3>
+        <a class="door-link" href="https://getconexto.com/vault.html" target="_blank" rel="noopener">Find it in the Vault &rarr;</a>
+      </article>
+    </div>
+    <a class="big-door" href="https://getconexto.com/vault.html" target="_blank" rel="noopener">Enter the Vault &rarr;</a>
+  </section>
+
+  <!-- ============ THE ARCADE OF THE AGES (the games shelf) ============ -->
+  <section class="arcade" id="games" aria-label="The Arcade of the Ages">
+    <h2>The Arcade of the Ages</h2>
+    <p class="section-intro">Ways into the same history you can play. Every fact, fighter, and clue is drawn from a real chapter, some of them still marked &ldquo;pending review&rdquo; &mdash; play on a laptop or on your phone, and follow any thread back to its source.</p>
+    <div class="game-grid">
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=fighter" target="_blank" rel="noopener">
+        <span class="game-name">Divine Casualties &mdash; War of the Gods</span>
+        <span class="game-desc">A one-on-one fighting game: Zeus, Poseidon, Athena and Hades duel with the weapons myth gives them, three specials each &mdash; land a god&rsquo;s super on a weakened foe for a finish.</span>
+        <span class="door-cta">Enter the arena &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=chess" target="_blank" rel="noopener">
+        <span class="game-name">Archive Chess</span>
+        <span class="game-desc">A board of gods &mdash; Egyptian, Greek, or Norse &mdash; against an AI or a friend; facts fall with each capture.</span>
+        <span class="door-cta">Set the board &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=ouroboros" target="_blank" rel="noopener">
+        <span class="game-name">Ouroboros</span>
+        <span class="game-desc">The serpent that devours its own tail &mdash; a game of Snake; each symbol swallowed unlocks a fact.</span>
+        <span class="door-cta">Rouse the serpent &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=ziggurat" target="_blank" rel="noopener">
+        <span class="game-name">Ziggurat Builder</span>
+        <span class="game-desc">Raise the temple-mountain course by course &mdash; a game of falling blocks; cleared rows tell its myth.</span>
+        <span class="door-cta">Lay the first course &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=reliquary" target="_blank" rel="noopener">
+        <span class="game-name">The Reliquary</span>
+        <span class="game-desc">A trivia game drawn entirely from the archive&rsquo;s own chapters &mdash; filter by era, tradition, or theme.</span>
+        <span class="door-cta">Open the reliquary &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=seeker" target="_blank" rel="noopener">
+        <span class="game-name">The Seeker&rsquo;s Path</span>
+        <span class="game-desc">A chain of riddles solved by reading the chapters they point to &mdash; each answer opens the next door.</span>
+        <span class="door-cta">Take the first clue &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=antithesis" target="_blank" rel="noopener">
+        <span class="game-name">Antithesis &mdash; The Eternal Contest</span>
+        <span class="game-desc">A two-paddle volley game as cosmic dualism: order and the Lie, yang and yin volley the orb &mdash; each point uncovers the opposition behind it.</span>
+        <span class="door-cta">Cast the orb &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=excavation" target="_blank" rel="noopener">
+        <span class="game-name">The Excavation</span>
+        <span class="game-desc">A grid-deduction puzzle as an archaeological dig &mdash; clear the site without striking a hazard; every mark you deduce turns up a real find.</span>
+        <span class="door-cta">Break ground &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=labyrinth" target="_blank" rel="noopener">
+        <span class="game-name">The Labyrinth</span>
+        <span class="game-desc">A maze-chase game as the soul&rsquo;s passage through the maze of the dead &mdash; gather the offerings, light the lamps, outrun the shades.</span>
+        <span class="door-cta">Enter the maze &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=dominion" target="_blank" rel="noopener">
+        <span class="game-name">Dominion of the Ancients</span>
+        <span class="game-desc">A board game of territorial conquest across the ancient world &mdash; reinforce, attack with dice, fortify; every kingdom you take reveals its gods.</span>
+        <span class="door-cta">Take the field &rarr;</span>
+      </a>
+      <a class="game-tile" href="https://getconexto.com/symbols.html#play=treasure" target="_blank" rel="noopener">
+        <span class="game-name">The Unfinished Journal</span>
+        <span class="game-desc">A side-scrolling expedition through Egypt, Sumer, the Indus and the road east, following the field journal of travellers who never came home &mdash; cross the traps, solve the old doors and fill in the journal.</span>
+        <span class="door-cta">Open the journal &rarr;</span>
+      </a>
+    </div>
+    <p class="arcade-note">These eleven games &mdash; from the fighter and the journal expedition to chess and the Excavation &mdash; also wait inside the Symbols, every fact in them sourced to a chapter (including chapters still pending review).</p>
+    <a class="big-door" href="https://getconexto.com/symbols.html" target="_blank" rel="noopener">Open the Symbols &rarr;</a>
+  </section>
+
+  <!-- ============ AN ARCHIVE ORDERED BY TIME ============ -->
+  <section class="eras" id="eras" aria-label="An Archive Ordered by Time">
+    <h2>An Archive Ordered by Time</h2>
+    <p class="section-intro">Not by region, nor by creed &mdash; but chronologically, so the traditions of any age may be read beside one another. Choose an age to enter.</p>
+    <div class="era-list">
+      <a class="era-row" href="https://getconexto.com/eras/01-prehistory.html" target="_blank" rel="noopener"><span class="era-num">Era I</span><span class="era-name">Prehistory</span><span class="era-dates">before c. 3500 BCE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/02-bronze-age.html" target="_blank" rel="noopener"><span class="era-num">Era II</span><span class="era-name">The Bronze Age</span><span class="era-dates">c. 3300 &ndash; 1200 BCE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/03-early-iron-age.html" target="_blank" rel="noopener"><span class="era-num">Era III</span><span class="era-name">The Early Iron Age</span><span class="era-dates">c. 1200 &ndash; 550 BCE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/04-axial-age.html" target="_blank" rel="noopener"><span class="era-num">Era IV</span><span class="era-name">The Axial Age</span><span class="era-dates">c. 800 BCE &ndash; 200 CE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/05-late-antiquity.html" target="_blank" rel="noopener"><span class="era-num">Era V</span><span class="era-name">Late Antiquity</span><span class="era-dates">c. 200 &ndash; 800 CE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/06-early-medieval.html" target="_blank" rel="noopener"><span class="era-num">Era VI</span><span class="era-name">The Early Medieval</span><span class="era-dates">c. 800 &ndash; 1100 CE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/07-high-medieval.html" target="_blank" rel="noopener"><span class="era-num">Era VII</span><span class="era-name">The High Medieval</span><span class="era-dates">c. 1100 &ndash; 1500 CE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/08-early-modern.html" target="_blank" rel="noopener"><span class="era-num">Era VIII</span><span class="era-name">The Early Modern</span><span class="era-dates">c. 1500 &ndash; 1800 CE</span></a>
+      <a class="era-row" href="https://getconexto.com/eras/09-modern.html" target="_blank" rel="noopener"><span class="era-num">Era IX</span><span class="era-name">The Modern Age</span><span class="era-dates">c. 1800 &ndash; present</span></a>
+    </div>
+    <div class="era-doors">
+      <a class="big-door" href="https://getconexto.com/eras.html" target="_blank" rel="noopener">See all nine ages &rarr;</a>
+      <a class="big-door big-door-quiet" href="https://getconexto.com/random.html" target="_blank" rel="noopener">&#10022; Open a chapter at random</a>
+    </div>
+  </section>
+
+  <!-- ============ TOLD WELL, AND TOLD HONESTLY ============ -->
+  <section class="method" id="method" aria-label="Told Well, and Told Honestly">
+    <h2>Told Well, and Told Honestly</h2>
+    <p class="section-intro">Every account here is drawn from real texts and the present state of scholarship. Where the record is firm, it is set down plainly; where scholars still contend, the dispute is named rather than settled; where the evidence falls silent, we say so.</p>
+    <div class="principle-list">
+      <article class="principle">
+        <h3>Real sources, always</h3>
+        <p>Every specific claim is checked against primary texts and current scholarship &mdash; never memory, never invented citations.</p>
+      </article>
+      <article class="principle">
+        <h3>Disputes named, not settled</h3>
+        <p>Where scholars contend, we lay the debate out and let it stand &mdash; we do not resolve open questions by quietly picking a side.</p>
+      </article>
+      <article class="principle">
+        <h3>Gaps admitted</h3>
+        <p>Where the evidence runs out, the chapter says so. Each one closes with what is supported, what is not, and what is genuinely unknown.</p>
+      </article>
+    </div>
+    <p class="method-close">A claim being sacred to believers and a claim being historically verified are different statements &mdash; and we never blur them into one.</p>
+    <a class="door-link" href="https://getconexto.com/methodology.html" target="_blank" rel="noopener">Read the full method &rarr;</a>
+    <p class="free-line">The Divine Archives is free to read and independent &mdash; no ads, no paywall, no agenda for sale.</p>
+    <p class="candle-line">If the keeping of it is of value to you, you can help keep the candle lit.</p>
+    <a class="big-door" href="https://ko-fi.com/divinearchives" target="_blank" rel="noopener">&#9829; Support the Archive</a>
+  </section>
+
+  <!-- ============ NEW CHAPTERS ============ -->
+  <section class="join" id="join" aria-label="New chapters, as the ink dries">
+    <p class="kicker">Follow the work</p>
+    <h2>New chapters, as the ink dries</h2>
+    <p class="section-intro">The archive grows one tradition at a time. Leave your email and I&rsquo;ll send word when a new chapter goes up &mdash; no more than that.</p>
+    <a class="big-door" href="https://www.getconexto.com/" target="_blank" rel="noopener">Join the list on the website &rarr;</a>
+    <p class="join-note">No spam, ever. Unsubscribe in one click.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p class="footer-name">The Divine Archives</p>
+  <p class="footer-tag">A comparative library of the sacred</p>
+  <nav class="footer-links" aria-label="Footer">
+    <a href="https://getconexto.com/eras.html" target="_blank" rel="noopener">Browse by Era</a>
+    <a href="https://getconexto.com/traditions.html" target="_blank" rel="noopener">Browse by Tradition</a>
+    <a href="https://getconexto.com/compare.html" target="_blank" rel="noopener">Compare Themes</a>
+    <a href="https://getconexto.com/vault.html" target="_blank" rel="noopener">The Vault</a>
+    <a href="https://getconexto.com/pantheon.html" target="_blank" rel="noopener">The Pantheon</a>
+    <a href="https://getconexto.com/random.html" target="_blank" rel="noopener">Random Chapter</a>
+    <a href="https://getconexto.com/methodology.html" target="_blank" rel="noopener">Methodology</a>
+    <a href="https://getconexto.com/about.html" target="_blank" rel="noopener">About</a>
+    <a href="https://ko-fi.com/divinearchives" target="_blank" rel="noopener">Support the Archive</a>
+  </nav>
+  <p class="footer-credit">The Divine Archives &middot; by Daniel Carter, independent researcher. The past is still speaking.</p>
+  <p class="footer-bench"><strong>BENCH build</strong> &mdash; The Archives app, working model, served from Carter&rsquo;s Chromebook (Penguin). This page mirrors the home page of getconexto.com &mdash; its words, its art, its doors &mdash; formatted for the app. Doors lead to the live website or the real support page.</p>
+</footer>
+
+<!-- ============ THE QUICK BAR ============ -->
+<nav class="quick-bar" aria-label="Quick doors">
+  <a class="quick-item" href="https://getconexto.com/museum.html" target="_blank" rel="noopener"><span class="quick-glyph" aria-hidden="true">&#9820;</span>Museum</a>
+  <a class="quick-item" href="https://getconexto.com/pilgrimage.html" target="_blank" rel="noopener"><span class="quick-glyph" aria-hidden="true">&#9873;</span>Pilgrimages</a>
+  <a class="quick-item" href="#games"><span class="quick-glyph" aria-hidden="true">&#9823;</span>Play</a>
+</nav>
+
+<script src="app.js"></script>
+</body>
+</html>
