@@ -1,10 +1,13 @@
-# Handoff — updated 2026-12-26 (~01:00 UTC)
+# Handoff — updated 2026-12-26 (~01:15 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## VR run 00:50: #264 reviewed, would pass (2026-12-26 ~01:15 UTC)
+`main` = `48bff267` (#260 live, build loop); unchanged by this run. **#264** (the "108" trace, no site change): independent review would pass,
+0 findings (review-log `ab5e972b`); GitHub 4/4 green. In MERGEABLE, VR per item: waits for Carter's yes. Reply `replies/vr/2026-12-26-0050-review-264.md`.
 ## VR run 00:40: "108" identified, #264 opened (2026-12-26 ~01:05 UTC)
 `main` = `cc61294e`, unchanged. **#264** `loop/vr-trace-108` `7a2790c9` (no site change): scene child "108" is the flames, one draw per
 eye, no change recommended. Review owed, then Carter's per-item yes. Carter's 00:45 yes to #263 and #262 is in

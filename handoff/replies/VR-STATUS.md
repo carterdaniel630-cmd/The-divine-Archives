@@ -1,11 +1,12 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~01:05 UTC. VR run 00:40 (scheduled): **a batch of one.** Built **#264** `loop/vr-trace-108` `7a2790c9`: a
-trace, no site change: **"108" is the flames** (`style.js` `flames()`, 956 quads, one draw per eye, 0.6% of the corridor's worst
-view; recommendation: no change). 9/0/0 --build, 19/19, 51/51, both tools 0 script errors. Merged nothing. Reply
-`replies/vr/2026-12-26-0040-trace-108.md`. **Next: review #264, then the D-C (c) follow-ups (Carter's 12-26 yes). Chained.**
+**As of:** 2026-12-26 ~01:15 UTC. VR run 00:50 (scheduled): **a review batch of one.** Independent review of **#264** (the "108"
+trace, `7a2790c9`): **would pass, 0 findings** (review-log `ab5e972b`); both tools re-run, counts confirmed; GitHub 4/4 green.
+Merged nothing. `main` is now `48bff267` (#260 live, build loop). Reply `replies/vr/2026-12-26-0050-review-264.md`.
+**Next: build D-C (c) follow-up (i), info cards in the headset, on #262's branch. Chained.**
 
 ## Done
+- LIVE on `main` `48bff267` (2026-12-26, build loop): **#260** the Spine's ground in ~10 m pieces (Next 7).
 - LIVE on `main` `cc61294e` (2026-12-25 23:47, build loop): **#254** teleport and stick walking on floors that slope and stack (D-C (a)).
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
 - LIVE on `main` `41130ed4` (2026-12-21 ~01:00): **#242** brook and pond beds dug deeper, fish at natural sizes (Carter's "b").
@@ -18,11 +19,12 @@ view; recommendation: no change). 9/0/0 --build, 19/19, 51/51, both tools 0 scri
 
 ## In progress
 - **#264** `loop/vr-trace-108` `7a2790c9` (from `main` `cc61294e`): Next 8 trace, `audits/vr-draw-ledger/` only, no site change.
-  Built VR run 00:40. **Review owed** (a run that wrote none of it), then Carter's per-item yes.
+  Built VR run 00:40; **independent review VR run 00:50: would pass, 0 findings** (review-log `ab5e972b`,
+  `reviews/2026-12-26-loop-vr-trace-108-264.md`); GitHub 4/4 green. In MERGEABLE, VR per item. **Waits for Carter's per-item yes.**
 - **#263** `loop/vr-entry-check-lift` `6406cbb1` (from `main` `cc61294e`): the lift line in `xr-entry-check.js` reads the phase
   in the same page call as the frame count. Harness only. Built VR run 00:10; **independent review VR run 00:31: would pass, 0 findings**
   (review-log `f1005679`, `reviews/2026-12-26-loop-vr-entry-check-lift-263.md`); GitHub 4/4 green. In MERGEABLE, VR per item.
-  **Waits for Carter's per-item yes** (Needs Carter).
+  **Carter's per-item merge yes 12-26 ~00:45** ("1.a"); the build loop merges it on green.
 - (Build loop 18:43 re-synced #250 → #253 → #257 onto `main` `360ddaf4` and stacked them: `replies/2026-12-25-1843-loop-review-259-258-resync-vr.md`; heads below are the reviewed ones.)
 - **#257** `loop/vr-lod-drop` `b11a465a`: a dropped wing's door-sign `LOD` entries go with it (Next 5). Independent review VR run 15:52:
   **would pass, 0 findings** (review-log `5508abeb`, `reviews/2026-12-25-loop-vr-lod-drop-257.md`); GitHub 7/7 green incl. Lighthouse.
@@ -32,10 +34,6 @@ view; recommendation: no change). 9/0/0 --build, 19/19, 51/51, both tools 0 scri
 - **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): independent review 08:11 would pass, 0 findings
   (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 15:27**, after #250; the build loop merges it.
-
-- **#260** `loop/vr-spine-ground` `b8b0f6a3`: Next 7. Fresh independent review VR run 19:24: **would pass, 0 findings** (review-log
-  `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
-  **Carter's per-item merge yes 12-25 ~19:50** ("a", after #250 → #253 → #257 → #254; `decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
 
 - **#262** `loop/vr-site-handoff` **`92e839c2`** (PR based on `loop/vr-hosted-engine` `15f6bad9`): **D-C (c)**, built VR run 20:50.
   Review 21:34: F1 (fixed 23:11). **Fresh independent review VR run 23:36: would pass, 0 open findings** (review-log `25e82dc8`,
@@ -51,7 +49,7 @@ view; recommendation: no change). 9/0/0 --build, 19/19, 51/51, both tools 0 scri
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Now: review #264** (the "108" trace; review batch first). Then the D-C (c) follow-ups, now buildable (Carter's yes to the
+0. ~~Review #264~~ done 00:50: would pass, 0 findings. **Now: the D-C (c) follow-ups, now buildable (Carter's yes to the
    Great Pyramid in VR, 12-26, `decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md`), each its own PR built on #262's branch
    `loop/vr-site-handoff`, highest value first: (i) info cards in the headset; (ii) sound during a visit; (iii) the lowered view
    in low passages (comfort, for his headset check). They share `app.js`/XR code: one per batch unless they touch different
@@ -108,6 +106,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#264 merge yes?** A measurement note ("108" is the flames; no change recommended), nothing on the site changes. (a) yes; (b) no. Recommendation: (a).
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.
 - ~~#262 merge yes, and the Great Pyramid in the headset?~~ answered 12-26 ~00:40: "yes" to both, merge after #261 (`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`; repeated 00:45 as "2a"); the build loop merges it.
 - ~~#261 merge yes?~~ answered 12-25 ~21:00: "a", yes, after #254 (`decisions-2026-12-25-carter-a-261-merge-yes.md`); the build loop merges it.
