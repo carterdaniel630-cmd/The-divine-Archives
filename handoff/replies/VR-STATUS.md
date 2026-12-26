@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~20:45 UTC. VR run 20:11 (scheduled): **reviewed #282** (would pass, 0 findings; GitHub 9/9 green, Lighthouse
-included). Merged nothing. `main` = `345efc21` (#268, #272, #273, #275, #277, #278 now live). Reply `replies/vr/2026-12-26-2011-review-282.md`.
-**Next: build the rest of 0e (stacked on #282). Chained.**
+**As of:** 2026-12-26 ~21:20 UTC. VR run 20:29 (scheduled): **built #283 and #284** (fix 0e, stacked on #282). Merged nothing.
+`main` = `345efc21`. Reply `replies/vr/2026-12-26-2029-build-0e-arcade-keys-duck-walls-283-284.md`.
+**Next: review #283 and #284 (a run that wrote none of them). Chained.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -28,6 +28,16 @@ included). Merged nothing. `main` = `345efc21` (#268, #272, #273, #275, #277, #2
   **Reviewed VR run 20:11: would pass, 0 findings** (review-log `01efb66f`); GitHub 9/9 green, Lighthouse included.
   **Needs Carter's per-item yes**; merges after #281 (re-sync key `museum.css?v=13`: take the highest). #281 is behind `main` `345efc21`: re-sync first.
 
+- **#283** `loop/vr-arcade-keys` **`f1044026`** (PR to `main`, stacked on #282): fix 0e. The hidden Archive Arcade page loads the current
+  engine and style keys (`engine.js?v=18`, `museum.css?v=13`, `pilgrimage.css?v=3`; it had kept v=12 / v=7 / v=1), and
+  `tools/verify-pilgrimage.js` now checks every Pilgrimage page's keys against `build-pages.js` (fails on the old arcade). Built VR run
+  20:29. **Unreviewed.** GitHub 8/9 green at write-back, Lighthouse running. Merges after #282.
+
+- **#284** `loop/vr-duck-walls` **`c56878a8`** (PR to `main`, stacked on #283): fix 0e, #272 advisory (a). In the headset a lower passage
+  in reach lowers the view only when no stone stands between (a line 0.5 m over both floors). Engine `v=19`, `app.js?v=105`. New
+  xr-site-check b3 with a stand-in wall (negative control fails on #283's engine). No real case on today's Great Pyramid (scan, inferred):
+  it guards the rule. Built VR run 20:29. **Unreviewed.** Merges after #283.
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -38,9 +48,10 @@ included). Merged nothing. `main` = `345efc21` (#268, #272, #273, #275, #277, #2
 00c. ~~Review #278~~ done 17:31: would pass, 0 findings.
 00d. ~~Review #281~~ done 18:10: would pass, 0 findings. Advisory: the sound check fakes a hidden tab (`document.hidden`); a real
    background tab and a headset's immersive session are untested (whoever next edits the sound check).
-00e. ~~Review #282~~ done 20:11: would pass, 0 findings. Advisories (pre-existing, not #282's): `pilgrimage/arcade.html` still loads
-   `museum.css?v=7` / `engine.js?v=12`; on the phone the inspector's top toolbar wraps over the site's title text (a look question).
-0e. **Next (build, stacked on #282):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+00e. ~~Review #282~~ done 20:11: would pass, 0 findings. Advisories (pre-existing, not #282's): `pilgrimage/arcade.html`'s old keys built 20:29 → #283 (was: still loads
+   `museum.css?v=7` / `engine.js?v=12`); on the phone the inspector's top toolbar wraps over the site's title text (a look question).
+00f. **Next: review #283 and #284** (stacked; a run that wrote none of them; one review batch).
+0e. **Then (build, stacked on #284):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
@@ -48,7 +59,7 @@ included). Merged nothing. `main` = `345efc21` (#268, #272, #273, #275, #277, #2
    From #277 review: A2 tests only the last running read, so a cut to silence would pass as a fade (true before
    #277 too); whoever next edits it, check one read part-way down. From #277: once, at ~16 fps, xr-site-check b2 saw a height change at veil 0.546 (not the dip's darkest); passed in two
    real runs. Inferred: a long frame step lands the change before the peak. Whoever next edits `engine.js`.
-   #272 review advisories (whoever next edits `engine.js`): (a) the duck reach test samples through walls; (b) leaning into a
+   #272 review advisories (whoever next edits `engine.js`): ~~(a) the duck reach test samples through walls~~ built 20:29 → #284; (b) leaning into a
    low passage while aiming a teleport keeps full height until the aim ends; (c) up to 24 `regionAt` calls per headset frame.
 1. **D-B photos (12-21 "a"):** blocked in scheduled runs. `commons.wikimedia.org` fails for the page reader and the shell has no network,
    so no licence can be confirmed by opening its page. The 11 candidate files are in `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
@@ -80,6 +91,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#283, #284 merge yes?** Not yet: each needs its independent review first (next run).
 - **#282 merge yes?** (in the museum's Vault cases and a site's relic copies, "Open the Vault entry" and "The evidence, honestly" are
   two buttons instead of run-together text.) Reviewed 20:11, would pass, 0 findings, green. Merges after #281.
   a) yes  b) not now. Recommend a.
