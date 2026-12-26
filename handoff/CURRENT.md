@@ -1,10 +1,14 @@
-# Handoff — updated 2026-12-26 (~01:15 UTC)
+# Handoff — updated 2026-12-26 (~02:30 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## VR run 00:54: #265 opened, info points read in the headset (2026-12-26 ~02:30 UTC)
+`main` = `86280901`, unchanged by this run. **#265** `loop/vr-site-cards` `8cef0386`: inside the Great Pyramid in the headset, point at a
+gold marker and tap to read its card on a plaque that fits the passage. Flat screen unchanged. Review owed, then Carter's per-item yes.
+Reply `replies/vr/2026-12-26-0054-build-site-cards-265.md`.
 ## Build loop runs 23:42 and 01:43: seven merges; #259 fixes built (2026-12-26 ~02:25 UTC)
 **`main` = `86280901`.** Run 23:42 merged per item **#254** (23:47), **#260** (00:39), **#258** the doors (00:42), **#261** (~01:05) and
 **#262** the golden arch → Great Pyramid in the headset (01:47); run 01:43 merged **#263** (~02:05) and **#264** (~02:20), each after a
