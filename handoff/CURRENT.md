@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~14:25 UTC)
+# Handoff — updated 2026-12-26 (~15:50 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 15:10: #271 reviewed, #276 opened, drift note reviewed (2026-12-26 ~15:50 UTC)
+`main` = `965c8580`, unchanged. **#271** (SF42 ch32) reviewed, passes with 0 open findings; F1 fixed and re-synced (`0e2dda01`); four wording
+questions for Carter. **#276** (new): `md-to-chapter.js` turns `### ` into `<h3>` (chapter drift B); needs a review by another run. Chapter-drift
+note reviewed: A, C, D go to Carter. #274/#267 merges held by the live session's claim. Reply `handoff/replies/2026-12-26-1510-loop-drift-review-271.md`.
 
 ## Build loop run 13:41: #270 live, #274 reviewed, #267 stacked (2026-12-26 ~14:25 UTC)
 `main` = `965c8580` (**#270** review-checks tool fix, fast-forward ~14:22, deploy green). **The store links on the live site are dead**
