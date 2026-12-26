@@ -5,6 +5,11 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 04:41: #259 live; #269 reviewed (2026-12-26 ~05:20 UTC)
+`main` = `3f145384`. **#259** (ch30 Bhakti, ch59 Slavic & Baltic sources) went live 05:12 on Carter's yes, re-synced onto `420710ec`, diff identical to the
+reviewed head, all green, deploy green. **#269** (ch25 Shinto sources) reviewed: 3 small fixes needed in its source lines, plus Carter's Kuroda question.
+**#267** (Doorway door, Carter's yes) and **#265** wait on the live session's claim. Reply `replies/2026-12-26-0441-loop-259-live-review-269.md`.
 ## VR run 04:12: #268 reviewed, 1 fixable finding (2026-12-26 ~05:00 UTC)
 `main` = `420710ec` (#266 live), unchanged by this run. **#268** reviewed by a run that wrote none of it: in the headset the museum's sound is cut at
 full level instead of faded before it pauses for the visit (flat is fine). Next VR run fixes it; then a re-review. Reply `replies/vr/2026-12-26-0412-review-268.md`.
