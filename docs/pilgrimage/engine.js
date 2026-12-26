@@ -18,7 +18,7 @@
 
    Hosted mode (VR-STATUS D-C (b)): host(siteId, { renderer, onLeave, keep,
    reduce }) runs a site inside another page (the museum) on that page's own
-   renderer, with no canvas, page controls or sound of its own: walking (keys,
+   renderer, with no canvas or page controls of its own: walking (keys,
    drag, tap the floor), sections loaded and dropped as usual, and the exit
    portal calls onLeave(href) instead of opening a page. It drives the frames
    through renderer.setAnimationLoop; stop() hands the renderer back with its
@@ -45,12 +45,20 @@
    paged, with every honesty flag and its sources; what only the flat card can do
    (an outline to show, objects to turn over, a drawing) is said in a note.
 
+   Sound during a visit (D-C (c) follow-up (ii)): when the host passes
+   opts.sound = { on }, the site plays its own soundscape (sound.js: the stone
+   hush, desert wind outside, the fans), on or off as the host's sound is, with
+   footsteps when walking (on the flat screen as on the site's page; in the
+   headset when stick walking, never for a teleport or the head's own steps). It
+   wakes at once if the page may play sound, else on the next tap, key or trigger,
+   pauses while the page is hidden, and is closed by stop(). The host mutes its own.
+
    Test hook: window.__PG.
    ========================================================================== */
 import * as THREE from "three";
 import { stoneMaterial } from "./stone.js?v=1";
 import { portal } from "./portal.js?v=1";
-import { createSound } from "./sound.js?v=2";
+import { createSound } from "./sound.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -82,6 +90,8 @@ let XRM = null;
 const ui = () => !HOST;              // the page controls (cards, guide, bar buttons, sound) are the site page's own
 // addEventListener with the engine's signal
 const on = (t, ev, fn, o) => t.addEventListener(ev, fn, Object.assign({}, o || {}, { signal: S.ac.signal }));
+// hosted: the site's sound, if the host gave it one and it is on, woken (browsers start sound only after a gesture)
+const wakeSnd = () => { if (S.snd && S.snd.on) S.snd.wake(); };
 
 // ---------------------------------------------------------------- renderer
 function initRenderer() {
@@ -538,6 +548,11 @@ function lock() { if (touch || !$("mu-card-wrap").hidden) return; const c = rend
 function unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
 function bindInput() {
   const c = renderer.domElement;
+  if (HOST && S.snd) {
+    // hosted, the page's own controls are the host's: the site's sound wakes on any tap or key, and pauses while hidden
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => on(document, ev, wakeSnd, { passive: true }));
+    on(document, "visibilitychange", () => { if (S.snd) S.snd.pause(document.hidden); });
+  }
   on(document, "pointerlockchange", () => { S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
   on(document, "mousemove", (e) => { if (!S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
   let down = null;
@@ -695,6 +710,8 @@ export async function host(siteId, opts) {
   HOST = { renderer: opts.renderer, onLeave: opts.onLeave || (() => {}), keep: opts.keep || null, saved: null, xr: opts.xr || null };
   S = fresh();
   if (opts.reduce != null) S.reduce = !!opts.reduce;   // the host's own reduced-motion setting
+  // the site's own soundscape, on or off as the host's sound is (follow-up (ii)); a host that passes none keeps its own
+  if (opts.sound) { S.snd = createSound({ on: !!opts.sound.on }); if (!document.hidden) wakeSnd(); }
   const mine = S;
   try {
     initRenderer();
@@ -704,7 +721,6 @@ export async function host(siteId, opts) {
     if (mine !== S) return null;   // stopped while loading
     S.site = mod.default; S.site.id = siteId;
     S.regions = S.site.regions; S.outlineOn = {};
-    S.snd = null;                  // the host keeps its own sound
     bindInput();
     const first = S.site.sections[0], st = first.start;
     place(st.x, st.z, st.yaw, st.y);
@@ -727,6 +743,7 @@ export function stop() {
   const h = HOST, st = S;
   if (renderer) renderer.setAnimationLoop(null);
   st.ac.abort(); unlock();
+  if (st.snd) st.snd.close();   // the site's sound ends with the visit
   // the headset: the controllers out of the site's rig (the host takes them back), the site's own move instance gone
   if (XRM) { if (XRM.read) XRM.read.dispose(); XRM.move.dispose(); XRM.rig.removeFromParent(); XRM = null; }
   if (scene) {
@@ -827,6 +844,10 @@ function initXR(o) {
   XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved,
     onTap: (c) => !!(XRM && XRM.read && XRM.read.tap(c)), onPanel: (c) => !!(XRM && XRM.read && XRM.read.onPanel(c)) });
   XRM.move.attach(); XRM.move.setWalk(!!o.walk);
+  XRM.walked = XRM.move.debug.walked || 0;   // stick walking's distance so far: footsteps count from here
+  // the site's sound also wakes on a trigger or grip (a headset's gestures are its controllers)
+  const ses = renderer.xr.getSession && renderer.xr.getSession();
+  if (ses && S.snd) for (const ev of ["selectstart", "squeezestart"]) on(ses, ev, wakeSnd);
   // the info points' readings (the museum's reading plaque, its own instance in this scene), when the host offers it
   if (o.read && o.read.create && o.read.blocks) {
     XRM.blocks = o.read.blocks;
@@ -871,6 +892,10 @@ function xrStep(dt) {
   XRM.move.update(dt);
   if (HOST !== h || !XRM) return false;
   xrFollow();
+  // footsteps while stick walking, a step every 0.7 m as on the flat screen; a teleport or the head's own movement is silent
+  const w = XRM.move.debug.walked || 0; if (!(w >= XRM.walked)) XRM.walked = w;
+  S.stepDist = (S.stepDist || 0) + (w - XRM.walked); XRM.walked = w;
+  if (S.stepDist > 0.7) { S.stepDist = 0; if (S.snd) S.snd.step((S.region && S.region.surface) || "stone"); }
   XRM.stone = null;   // this frame's stone, gathered once if a ray needs it
   if (XRM.read) XRM.read.update(dt, XRM.move.inputs);
   const want = xrDuckWant();
@@ -903,6 +928,8 @@ window.__PG = {
   // the headset's reading plaque (follow-up (i)): its state, where it stands, its picture; the info points' own positions
   xrRead: () => (XRM && XRM.read ? Object.assign({}, XRM.read.debug, { shown: XRM.read.panel.visible, pos: XRM.read.panel.position.toArray(), rot: [XRM.read.panel.rotation.x, XRM.read.panel.rotation.y], scale: XRM.read.panel.scale.x, rayCount: XRM.read.rays.length, raysOn: XRM.read.rays.filter((r) => r.line.parent).length }) : null),
   xrReadImage: () => (XRM && XRM.read ? XRM.read.image() : null),
+  // the site's sound (follow-up (ii)): null when it has none (hosted without opts.sound)
+  sound: () => (S.snd && S.snd.probe ? S.snd.probe() : null),
   // what a straight line from o towards p meets first: markers and stone, nearest first (the checks' own look from the eyes)
   xrPickDbg: (o, p) => { const a = new THREE.Vector3(...o), d = new THREE.Vector3(...p).sub(a).normalize(); xrPickRay.set(a, d); xrPickRay.far = 8; xrPickRay.camera = camera; const hs = xrPickRay.intersectObjects(S.hits.filter((m) => m.visible && m.parent && sectionVisible(m)), false); const ws = xrPickRay.intersectObjects(xrStone(), false); return { hits: hs.slice(0, 3).map((h) => [h.object.userData.info.id, +h.distance.toFixed(2)]), walls: ws.slice(0, 3).map((h) => [h.object.name, +h.distance.toFixed(2)]) }; },
   inPortal: (x, z, y) => S.regions.some((r) => r.portal && r.contains(x, z) && Math.abs(r.floorAt(x, z) - y) < STEP),
