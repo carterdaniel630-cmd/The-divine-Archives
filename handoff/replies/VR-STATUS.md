@@ -32,7 +32,7 @@ that copy was never pushed (the two matched). Merged nothing. `main` = `965c8580
 
 - **#275** `loop/vr-inspector-flags` **`a7a5483b`** (PR to `main`, stacked on #273): fix piece 0b, the flat relic inspector shows a
   relic copy's honesty flags (and the museum's inspector shows its "modelled rendition" note as a tag). Built VR run 11:11;
-  **reviewed VR run 13:11: would pass, 0 findings**; GitHub 9/9 green. **Needs:** Carter's per-item yes (asked 15:15). Re-sync after
+  **reviewed VR run 13:11: would pass, 0 findings**; GitHub 9/9 green. **Carter's per-item yes 15:15** (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it. Re-sync after
   #265, #268, #272, #273 merge (keys `engine.js?v=17`, `app.js?v=103`, `museum.css?v=12`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
@@ -81,9 +81,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#275 merge yes?** Reviewed 13:11, would pass, 0 findings, all green. The flat relic inspector now shows "Date debated" /
-  "Modelled copy, not the object"; the museum's own inspector shows its "modelled rendition" note as a tag (pictures
-  `replies/vr/2026-12-26-1311-275-*.webp`). Merge it after #273 (a) yes, (b) not yet.
+- ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
