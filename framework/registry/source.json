@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2077,
+ "count": 2082,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -8904,6 +8904,15 @@
    "from": "sources/ch74-secularism-nonreligion.md"
   },
   {
+   "id": "source:encyclopedia-com/1be7c53bfa",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/caitanya",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
+  },
+  {
    "id": "source:encyclopedia-com/1c3c8a6a2b",
    "type": "source",
    "label": "https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/scythian-religion",
@@ -9030,6 +9039,15 @@
    "from": "sources/ch58-canaanite-phoenician.md"
   },
   {
+   "id": "source:encyclopedia-com/8a3d992a0f",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/baltic-sanctuaries",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
+  },
+  {
    "id": "source:encyclopedia-com/93653c4d3d",
    "type": "source",
    "label": "https://www.encyclopedia.com/history/united-states-and-canada/north-american-indigenous-peoples/ghost-dance",
@@ -9046,6 +9064,15 @@
     "chapter:ch15"
    ],
    "from": "sources/ch15-classical-greece.md"
+  },
+  {
+   "id": "source:encyclopedia-com/a8369257de",
+   "type": "source",
+   "label": "https://encyclopedia.com/people/philosophy-and-religion/hinduism-biographies/chaitanya",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:encyclopedia-com/c601c93d89",
@@ -9091,6 +9118,15 @@
     "chapter:ch18"
    ],
    "from": "sources/ch18-roman-mystery-cults.md"
+  },
+  {
+   "id": "source:encyclopedia-com/df1f8c4710",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/tulsidas",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:encyclopedia-com/e61b3e7977",
@@ -9409,6 +9445,15 @@
     "chapter:ch50"
    ],
    "from": "sources/ch50-apocalypse.md"
+  },
+  {
+   "id": "source:folklore-ee/e15132c31d",
+   "type": "source",
+   "label": "https://www.folklore.ee/Folklore/vol42/vaitkevicius.pdf",
+   "links": [
+    "chapter:ch59"
+   ],
+   "from": "sources/ch59-slavic-baltic-paganism.md"
   },
   {
    "id": "source:forward-com/9c66924cb9",
