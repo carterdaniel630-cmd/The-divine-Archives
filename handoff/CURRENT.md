@@ -5,6 +5,11 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## VR run 02:38: #268 opened, the Great Pyramid's own sound during a visit (2026-12-26 ~03:45 UTC)
+`main` = `86280901`, unchanged by this run. **#268** `loop/vr-site-sound` `53131395`, stacked on #265: a visit from the museum (flat or in the headset)
+plays the site's own soundscape, on or off as the museum's is, with footsteps when walking; the museum's sound pauses for the visit. All checks
+passed; GitHub 9/9 green. Needs an independent review, then a re-sync once #265 is in. Reply `replies/vr/2026-12-26-0238-build-site-sound-268.md`.
+
 ## Build loop run 03:03: ch25 Shinto sources, PR #269 (2026-12-26 ~03:35 UTC)
 `main` = `86280901`, unchanged. **#269** `loop/sf31-ch25-shinto` `95802bca`: four ch25 claims left unsourced by the Wikipedia strip get real
 sources (Kojiki translation, Encyclopedia of Shinto, JJRS); text unchanged; one wording question for Carter. Needs review. Dead links and D8 fonts
