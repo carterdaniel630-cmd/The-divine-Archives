@@ -1833,7 +1833,9 @@ function tick(now) {
   if (S.paused || document.hidden) { last = now; return; }
   const xr = renderer.xr.isPresenting;   // in a VR headset (xr.js): the head moves the view, and every frame is drawn
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (S.snd) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
+  // not during a visit: in the headset the museum still draws (held dark) until the engine takes the frames, and this
+  // would undo visitSite's fade (duck 0) so its pause cut the sound at full level; leaveSite's next frame brings it back up
+  if (S.snd && !S.away) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
   if (S.relicQ.length && !(S.insp && S.insp.active)) buildQueuedRelic();
   if (S.insp && S.insp.active && !xr) { S.insp.render(dt); return; }
   if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); if (S.xrGrab) S.xrGrab.update(dt); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check

@@ -5,7 +5,8 @@
 // "running" are the browser's own states, not the modules' word for them.
 //  A. in the stand-in headset (Quest 2 user agent, two controllers, stick walking on), after a real click on Enter VR:
 //     1. before the arch: the museum's sound runs; there is no site sound;
-//     2. through the arch: the site's sound runs, on; the museum's context is paused (suspended) once faded;
+//     2. through the arch: the site's sound runs, on; the museum's level falls (under 15% of before the arch) before its
+//        context is paused (suspended): faded, not cut, though it keeps drawing (held dark) while the engine downloads;
 //     3. in the Vestibule the stone hush plays and no wind; on the ledge outside the wind and no hush; in the King's
 //        Chamber the fans; a trigger tap, a teleport and the head's own steps play no footstep; stick walking does;
 //     4. back through the exit portal: the site's context is closed, the museum's runs again, one context left running;
@@ -83,12 +84,22 @@ const running = (a) => a.filter((s) => s === "running").length;
     const a0 = await page.evaluate(() => ({ acs: window.__acs(), mu: window.__MU.snd(), pg: window.__PG ? window.__PG.sound() : "no engine" }));
     check(a0.acs.length === 1 && a0.acs[0] === "running" && a0.mu.ctx === "running", `1. before the arch the museum's sound runs (contexts ${JSON.stringify(a0.acs)})`);
     check(a0.pg === "no engine", "1. no site sound (the engine is not loaded)");
+    // the museum's level, read every 40 ms from before the arch until its context is paused: it must fade before the pause
+    // (in the headset the museum keeps drawing, held dark, while the engine downloads; its frames must not undo the fade)
+    await page.evaluate(() => { const s = window.__muLv = []; const t0 = performance.now(); const id = setInterval(() => { const p = window.__MU.snd(); s.push({ t: Math.round(performance.now() - t0), away: window.__MU.away() !== null, ctx: p.ctx, rms: p.rms }); if (p.ctx !== "running" || s.length > 1500) clearInterval(id); }, 40); });
     await visit();
     await sleep(1500);   // the museum's fade (0.3 s), then its pause (0.9 s)
-    const a1 = await page.evaluate(() => ({ acs: window.__acs(), mu: window.__MU.snd(), pg: window.__PG.sound(), away: window.__MU.away() }));
+    const a1 = await page.evaluate(() => ({ acs: window.__acs(), mu: window.__MU.snd(), pg: window.__PG.sound(), away: window.__MU.away(), lv: window.__muLv }));
     check(a1.away === "great-pyramid", "test setup: the Great Pyramid is open in the headset");
     check(a1.pg && a1.pg.on === true && a1.pg.ctx === "running", `2. the site's sound runs, on (${JSON.stringify(a1.pg)})`);
     check(a1.acs.length === 2 && a1.acs[0] === "suspended" && a1.acs[1] === "running", `2. the museum's context is paused, the site's runs (${JSON.stringify(a1.acs)})`);
+    {
+      const pre = a1.lv.filter((s) => !s.away && s.ctx === "running"), during = a1.lv.filter((s) => s.away && s.ctx === "running");
+      const before = pre.length ? pre.reduce((n, s) => n + s.rms, 0) / pre.length : 0, lastOn = during.length ? during[during.length - 1] : null;
+      // tau 0.3 s for 0.9 s leaves about 5% of the level; under 15% is faded, a frame's duck(1) leaves it near full
+      check(pre.length >= 3 && before > 0.001 && lastOn && during.length >= 5 && lastOn.rms < 0.15 * before,
+        `2. the museum's sound fades before its pause (level ${before.toFixed(4)} before the arch, ${lastOn ? lastOn.rms.toFixed(4) : "?"} at its last running read, ${during.length} reads in the 0.9 s)`);
+    }
     const site = await page.evaluate(() => import("./pilgrimage/sites/great-pyramid/site.js?v=1").then((m) => { const r = (id) => { const q = m.default.regions.find((x) => x.id === id); return { x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2, y: q.y }; }; return { V0: { x: m.default.V0.x, z: m.default.V0.z }, ledge: r("ledge"), kc: r("kc"), D: { entZ: m.default.D.entZ, entY: m.default.D.entY } }; }));
     // 3. where you are: the Vestibule (inside), the ledge (outside), the King's Chamber (fans)
     await sleep(2500);
