@@ -20,7 +20,7 @@ Merged nothing. `main` is now `48bff267` (#260 live, build loop). Reply `replies
 ## In progress
 - **#264** `loop/vr-trace-108` `7a2790c9` (from `main` `cc61294e`): Next 8 trace, `audits/vr-draw-ledger/` only, no site change.
   Built VR run 00:40; **independent review VR run 00:50: would pass, 0 findings** (review-log `ab5e972b`,
-  `reviews/2026-12-26-loop-vr-trace-108-264.md`); GitHub 4/4 green. In MERGEABLE, VR per item. **Waits for Carter's per-item yes.**
+  `reviews/2026-12-26-loop-vr-trace-108-264.md`); GitHub 4/4 green. In MERGEABLE, VR per item. **Carter's per-item merge yes 12-26 ~01:20** ("a"); the build loop merges it on green.
 - **#263** `loop/vr-entry-check-lift` `6406cbb1` (from `main` `cc61294e`): the lift line in `xr-entry-check.js` reads the phase
   in the same page call as the frame count. Harness only. Built VR run 00:10; **independent review VR run 00:31: would pass, 0 findings**
   (review-log `f1005679`, `reviews/2026-12-26-loop-vr-entry-check-lift-263.md`); GitHub 4/4 green. In MERGEABLE, VR per item.
@@ -106,7 +106,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#264 merge yes?** A measurement note ("108" is the flames; no change recommended), nothing on the site changes. (a) yes; (b) no. Recommendation: (a).
+- ~~#264 merge yes?~~ answered 12-26 ~01:20: "a", yes (`decisions-2026-12-26-carter-a-264-merge-yes.md`); the build loop merges it.
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.
 - ~~#262 merge yes, and the Great Pyramid in the headset?~~ answered 12-26 ~00:40: "yes" to both, merge after #261 (`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`; repeated 00:45 as "2a"); the build loop merges it.
 - ~~#261 merge yes?~~ answered 12-25 ~21:00: "a", yes, after #254 (`decisions-2026-12-25-carter-a-261-merge-yes.md`); the build loop merges it.
