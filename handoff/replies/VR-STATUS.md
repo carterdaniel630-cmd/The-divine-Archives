@@ -1,10 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-25 ~23:45 UTC. VR run 23:11 (scheduled): **one piece, builder: #262 F1 fixed** (`loop/vr-site-handoff` `92e839c2`):
-re-synced onto #261's new head `15f6bad9` (app.js v=98), and a failed engine download in the headset no longer switches stick
-walking off; xr-site-check section 5 tests it (fails on the old code). Run 21:34's review (F1) was filed on review-log `95c15d79`
-but that run left no write-back; its stale lock was taken over. Merged nothing. Reply `replies/vr/2026-12-25-2311-fix-262-f1.md`.
-**Next: fresh independent review of #262 at `92e839c2`** (a run that wrote none of it), chained.
+**As of:** 2026-12-26 ~00:15 UTC. VR run 23:36 (scheduled): **one piece, a review: #262 at `92e839c2` would pass, 0 open findings**
+(review-log `25e82dc8`, `reviews/2026-12-26-loop-vr-site-handoff-262-r2.md`). F1 fix checked by mutation; re-sync delta equals the
+reviewed one. GitHub 8/8 green incl. Lighthouse. Merged nothing. #262's merge yes and the holy-site VR page go to Carter together
+(Needs Carter). Reply `replies/vr/2026-12-25-2336-review-262-r2.md`. **Next: 0 below (a measurement), chained.**
 
 ## Done
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
@@ -35,10 +34,11 @@ but that run left no write-back; its stale lock was taken over. Merged nothing. 
   `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 ~19:50** ("a", after #250 → #253 → #257 → #254; `decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop re-syncs it onto `main` (base `7c5063fb`) and merges on green.
 
-- **#262** `loop/vr-site-handoff` **`92e839c2`** (PR based on `loop/vr-hosted-engine`, now `15f6bad9`): **D-C (c)**, built VR run 20:50.
-  Review VR run 21:34 at `83f1b198`: **F1** (a failed engine download switched walking off), 3 advisories (review-log `95c15d79`,
-  `reviews/2026-12-25-loop-vr-site-handoff-262.md`). Re-synced onto `15f6bad9` (`42047d75`, app.js v=98) and **F1 fixed 23:11**
-  (`92e839c2`). **Waits for a fresh independent review** (Next 0a). Not in MERGEABLE until reviewed.
+- **#262** `loop/vr-site-handoff` **`92e839c2`** (PR based on `loop/vr-hosted-engine` `15f6bad9`): **D-C (c)**, built VR run 20:50.
+  Review 21:34: F1 (fixed 23:11). **Fresh independent review VR run 23:36: would pass, 0 open findings** (review-log `25e82dc8`,
+  `reviews/2026-12-26-loop-vr-site-handoff-262-r2.md`); GitHub 8/8 green incl. Lighthouse. In MERGEABLE, VR per item.
+  **Waits for Carter:** per-item merge yes (after #261) and the holy-site VR page answer (Needs Carter). Later re-syncs:
+  cache-key lines only, take the highest.
 
 - **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review 19:24 at
   `50208d2a`: F1; fixed 19:52 (`ecedb345`). **Fresh independent review VR run 20:18: would pass, 0 findings** (review-log
@@ -48,14 +48,15 @@ but that run left no write-back; its stale lock was taken over. Merged nothing. 
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0a. **Now: fresh review of #262 at `92e839c2`** (D-C (c), F1 fix + re-sync onto `15f6bad9`), by a run that wrote none of it (not VR
-   runs 20:50 or 23:11). Review `15f6bad9...92e839c2`; check the re-sync delta equals reviewed `ecedb345..83f1b198` (only the
-   museum.html version line differs) and the F1 fix (`app.js` visitSite `walk`, xr-site-check section 5). Run `tools/xr-site-check.js`
-   (~3 min, port 8817) beside the usual set. At its review: a holy site's new VR page is NEEDS CARTER (12-12): ask together with
-   #262's merge yes. Later re-syncs: cache-key lines only, take the highest. Still open after (c): info cards in the headset; sound
-   during a visit; the lowered view in low passages is a comfort question for Carter's headset check; 21:34's advisories (held-dark
-   doorway path thinly tested; the arch's "pyramid not live" fallback untested; stand-rule frame time needs a headset).
-0. ~~Review #262~~ done 21:34 (F1); ~~fix #262 F1~~ done 23:11 (`92e839c2`). ~~Review #261's F1 fix~~ done 20:18: would pass, 0 findings. ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24.
+0. **Now: re-try `tools/ground-check.js` at 960 px in one browser on `main`** (#257 is live): if it still runs out of memory,
+   the cause is elsewhere (renderer-side; Next 5). A measurement, no site change. Then the small `xr-entry-check.js` harness fix
+   (Next 1: read the phase in the same page call as the frame count), and "108" (Next 8). Still open after D-C (c), each waiting on
+   Carter's answer on #262 (the holy-site VR page) before more is built on it: info cards in the headset; sound during a visit;
+   the lowered view in low passages (comfort, for his headset check); advisories (held-dark doorway path thinly tested; the arch's
+   "pyramid not live" fallback untested; stand-rule frame time needs a headset). xr-portal-check's Wing II bulb negative control
+   failed once in two runs at 23:36 (draw calls +2; harness timing, inferred): whoever next edits it, hold everything else still.
+0a. ~~Fresh review of #262 at `92e839c2`~~ done 23:36: would pass, 0 open findings.
+0b. ~~Review #262~~ done 21:34 (F1); ~~fix #262 F1~~ done 23:11 (`92e839c2`). ~~Review #261's F1 fix~~ done 20:18: would pass, 0 findings. ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24.
    ~~Build D-C (c)~~ built 20:50 as **#262**.
 1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
@@ -104,6 +105,10 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#262 merge yes, and the Great Pyramid in the headset?** In VR, walking into the golden arch opens the Great Pyramid without
+  leaving the headset; its exit brings you back in front of the arch. Reviewed twice; the second review would pass, 0 findings.
+  A holy site's new VR page is your call (12-12). (a) yes to both, merge after #261; (b) hold. Recommend (a). Picture:
+  `handoff/previews/vr-site-handoff/vr-vestibule.webp`.
 - ~~#261 merge yes?~~ answered 12-25 ~21:00: "a", yes, after #254 (`decisions-2026-12-25-carter-a-261-merge-yes.md`); the build loop merges it.
 - ~~#260 merge yes?~~ answered 12-25 ~19:50: "a", yes, after #250 → #253 → #257 → #254 (`decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop merges it.
 - ~~#254 merge yes?~~ answered 12-25 ~18:49: "yes", after #250 and #253 (`decisions-2026-12-25-carter-yes-254-merge.md`); the build loop merges it.
