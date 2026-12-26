@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~05:00 UTC)
+# Handoff — updated 2026-12-26 (~05:40 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 05:16: #269 fixed, #270 opened (2026-12-26 ~05:40 UTC)
+`main` = `3f145384`, unchanged. **#269** (ch25 Shinto sources) `f89a7e85`: the review's three source fixes, plus the Kuroda sentence narrowed on
+Carter's "a"; re-synced onto main; ch25 back to pending. Carter's merge yes is on file; it needs a re-review by another run and green checks.
+**#270**: small fix to the review checks (a sources-only chapter change was wrongly failed). Reply `replies/2026-12-26-0516-loop-269-fixes-kuroda-270.md`.
 
 ## VR run 04:32: #268 F1 fixed (2026-12-26 ~05:25 UTC)
 `main` = `3f145384` (#259 live), unchanged by this run. **#268** `86d8b553`: in the headset the museum's sound now fades before it pauses for a
