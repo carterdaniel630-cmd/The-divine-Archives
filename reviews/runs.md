@@ -286,4 +286,4 @@
 2026-12-26 15:45 UTC reviewer loop #271 fixed (F1 fixed in source log; 4 wording questions to Carter; run 15:10)
 2026-12-26 15:45 UTC reviewer loop chapter-drift-note need Carter (1 finding: group A is a content choice; run 15:10)
 2026-12-26 15:40 UTC reviewer loop #276 passed (0 findings; run 15:24)
-2026-12-26 17:20 UTC reviewer loop #277 need Carter (would pass, 0 findings; per-item merge yes; VR run 16:52)
+2026-12-26 17:04 UTC reviewer loop #277 need Carter (would pass, 0 findings; per-item merge yes; VR run 16:52)
