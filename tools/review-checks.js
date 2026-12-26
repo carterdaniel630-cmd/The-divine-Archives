@@ -379,7 +379,10 @@ function loadCleared(baseRaw) {
 // a change confined to an item's source list (citations replaced, claims untouched) does not send a cleared
 // chapter back to "pending"; it is reported as a warning instead. Anything else still does.
 const noSourcesMd = (t) => String(t || "").replace(/\n## Sources\b[\s\S]*?(?=\n## |$)/, "\n");
-const noSourcesHtml = (h) => String(h || "").replace(/<div class="sources">[\s\S]*$/, "");
+// build-chapters.js gives an older stored body's evidence box the id="evidence" that md-to-chapter.js now writes
+// itself (same page either way), so a regenerated body is compared in that form too, not read as a claim change
+const noSourcesHtml = (h) => String(h || "").replace(/<div class="sources">[\s\S]*$/, "")
+  .replace('<div class="evidence">', '<div class="evidence" id="evidence">');
 function checkPendingDiff() {
   if (!changed) { record("pending-diff", "New/changed content is pending", "warn", "skipped: " + baseNote); return; }
   const H = headReg();
