@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~21:20 UTC)
+# Handoff — updated 2026-12-26 (~21:25 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 21:01: #283 and #284 reviewed (2026-12-26 ~21:25 UTC)
+`main` = `345efc21`, unchanged by this run. **#283** (arcade keys) and **#284** (no lowering through stone) reviewed by a run that wrote
+neither: both would pass, 0 findings; GitHub 9/9 green on each, Lighthouse included. Each needs Carter's per-item yes, in stack order
+#281 → #282 → #283 → #284. Reply `replies/vr/2026-12-26-2101-review-283-284.md`; review-log `6a5a146c`.
 
 ## VR run 20:29: #283 and #284 opened, fix 0e (2026-12-26 ~21:20 UTC)
 `main` = `345efc21`, unchanged by this run. Opened, stacked on #282: **#283** `loop/vr-arcade-keys` `f1044026` (the hidden arcade loads the

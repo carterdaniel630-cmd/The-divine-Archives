@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~21:20 UTC. VR run 20:29 (scheduled): **built #283 and #284** (fix 0e, stacked on #282). Merged nothing.
-`main` = `345efc21`. Reply `replies/vr/2026-12-26-2029-build-0e-arcade-keys-duck-walls-283-284.md`.
-**Next: review #283 and #284 (a run that wrote none of them). Chained.**
+**As of:** 2026-12-26 ~21:25 UTC. VR run 21:01 (scheduled): **reviewed #283 and #284** (a run that wrote neither): both would pass,
+0 findings; GitHub 9/9 green on each, Lighthouse included. Merged nothing. `main` = `345efc21`. Reply `replies/vr/2026-12-26-2101-review-283-284.md`;
+review-log `6a5a146c`. **Next: 0e build (stacked on #284): the next small fix from the 0e list. Chained.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -30,13 +30,14 @@
 
 - **#283** `loop/vr-arcade-keys` **`f1044026`** (PR to `main`, stacked on #282): fix 0e. The hidden Archive Arcade page loads the current
   engine and style keys (`engine.js?v=18`, `museum.css?v=13`, `pilgrimage.css?v=3`; it had kept v=12 / v=7 / v=1), and
-  `tools/verify-pilgrimage.js` now checks every Pilgrimage page's keys against `build-pages.js` (fails on the old arcade). Built VR run
-  20:29. **Unreviewed.** GitHub 8/9 green at write-back, Lighthouse running. Merges after #282.
+  `tools/verify-pilgrimage.js` now checks every Pilgrimage page's keys against `build-pages.js`. Built VR run 20:29.
+  **Reviewed VR run 21:01: would pass, 0 findings** (review-log `6a5a146c`); GitHub 9/9 green, Lighthouse included.
+  **Needs Carter's per-item yes**; merges after #282.
 
 - **#284** `loop/vr-duck-walls` **`c56878a8`** (PR to `main`, stacked on #283): fix 0e, #272 advisory (a). In the headset a lower passage
-  in reach lowers the view only when no stone stands between (a line 0.5 m over both floors). Engine `v=19`, `app.js?v=105`. New
-  xr-site-check b3 with a stand-in wall (negative control fails on #283's engine). No real case on today's Great Pyramid (scan, inferred):
-  it guards the rule. Built VR run 20:29. **Unreviewed.** Merges after #283.
+  in reach lowers the view only when no stone stands between (a line 0.5 m over both floors). Engine `v=19`, `app.js?v=105`. Built VR
+  run 20:29. **Reviewed VR run 21:01: would pass, 0 findings** (same review); GitHub 9/9 green, Lighthouse included. No real case on
+  today's Great Pyramid (inferred): it guards the rule. **Needs Carter's per-item yes**; merges after #283 (re-sync keys: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
@@ -50,8 +51,10 @@
    background tab and a headset's immersive session are untested (whoever next edits the sound check).
 00e. ~~Review #282~~ done 20:11: would pass, 0 findings. Advisories (pre-existing, not #282's): `pilgrimage/arcade.html`'s old keys built 20:29 → #283 (was: still loads
    `museum.css?v=7` / `engine.js?v=12`); on the phone the inspector's top toolbar wraps over the site's title text (a look question).
-00f. **Next: review #283 and #284** (stacked; a run that wrote none of them; one review batch).
-0e. **Then (build, stacked on #284):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+00f. ~~Review #283 and #284~~ done 21:01: both would pass, 0 findings. Advisories: verify-pilgrimage does not check the hand-written keys in
+   `museum.html` / `pilgrimage.html` (both match today); #284's clear-line test could take a low passage up a step for walled if the
+   line clips the riser (0 on the Great Pyramid, b2) — check that in any later room with a raised low passage.
+0e. **Next (build, stacked on #284):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
@@ -91,7 +94,10 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#283, #284 merge yes?** Not yet: each needs its independent review first (next run).
+- **#283 merge yes?** (the hidden Archive Arcade page loads the newest engine and style files instead of old copies; a check now catches
+  any page that falls behind.) Reviewed 21:01, would pass, 0 findings, green. Merges after #282. a) yes  b) not now. Recommend a.
+- **#284 merge yes?** (in the headset, a low passage on the other side of a wall no longer makes the view drop; only one you can walk
+  into does.) Reviewed 21:01, would pass, 0 findings, green. Merges after #283. a) yes  b) not now. Recommend a.
 - **#282 merge yes?** (in the museum's Vault cases and a site's relic copies, "Open the Vault entry" and "The evidence, honestly" are
   two buttons instead of run-together text.) Reviewed 20:11, would pass, 0 findings, green. Merges after #281.
   a) yes  b) not now. Recommend a.
