@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~18:45 UTC. VR run 18:10 (scheduled): **reviewed #281** (fix 0e: a site's own page pauses its sound while
-hidden): would pass, 0 findings; GitHub 9/9 green. Merged nothing. `main` = `741982a8`. Reply `replies/vr/2026-12-26-1810-review-hidden-sound-281.md`.
-**Next: 0e, the rest of the small fixes (build, stacked on #281). Chained.**
+**As of:** 2026-12-26 ~18:50 UTC. VR run 18:32 (scheduled): **built #282** (fix 0e, second item: the relic inspector's links are
+buttons, as on the room card; before, "Open the Vault entryThe evidence, honestly" ran together). Merged nothing. `main` = `741982a8`.
+Reply `replies/vr/2026-12-26-1832-build-0e-inspector-links-282.md`.
+**Next: review #282 (a run that wrote none of it). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -48,6 +49,11 @@ hidden): would pass, 0 findings; GitHub 9/9 green. Merged nothing. `main` = `741
   `v=18`, `app.js?v=104`. Built VR run 17:47. **Reviewed VR run 18:10: would pass, 0 findings** (review-log `77654fa5`); GitHub 9/9
   green, Lighthouse included. **Needs Carter's per-item yes**; merges after #278 (re-sync keys `engine.js?v=18`, `app.js?v=104`: take the highest).
 
+- **#282** `loop/vr-inspector-links` **`f9ede779`** (PR to `main`, stacked on #281): fix 0e, second item. The inspector panel's link row
+  (museum Vault cases and a site's relic copies) is buttons, as on the room card; the style was scoped to walkthroughs only. CSS only,
+  key `museum.css?v=13`. Built VR run 18:32; own check `tools/inspector-links-check.js` all ok (26 inspectors × 2 sizes), fails on #281.
+  **Needs an independent review**, then Carter's per-item yes; merges after #281 (re-sync key `museum.css?v=13`: take the highest).
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -58,12 +64,12 @@ hidden): would pass, 0 findings; GitHub 9/9 green. Merged nothing. `main` = `741
 00c. ~~Review #278~~ done 17:31: would pass, 0 findings.
 00d. ~~Review #281~~ done 18:10: would pass, 0 findings. Advisory: the sound check fakes a hidden tab (`document.hidden`); a real
    background tab and a headset's immersive session are untested (whoever next edits the sound check).
-0e. **Next (build, stacked on #281):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+00e. **Review #282 (next):** a run that wrote none of it; check Lighthouse finished green on `f9ede779`.
+0e. **Then (build, stacked on #282):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
-   From #275 review: in both inspectors the two Vault links run together as plain text ("Open the Vault entryThe evidence,
-   honestly"): no `.mu-actions` button style outside a walkthrough (polish, whoever next edits museum.css).
+   ~~From #275 review: in both inspectors the two Vault links run together as plain text~~ built 18:32 → #282.
    From #277 review: A2 tests only the last running read, so a cut to silence would pass as a fade (true before
    #277 too); whoever next edits it, check one read part-way down. From #277: once, at ~16 fps, xr-site-check b2 saw a height change at veil 0.546 (not the dip's darkest); passed in two
    real runs. Inferred: a long frame step lands the change before the peak. Whoever next edits `engine.js`.
