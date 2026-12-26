@@ -79,6 +79,18 @@ for (const s of P.sites) {
   }
   const app = fs.readFileSync(path.join(DOCS, "museum", "app.js"), "utf8");
   for (const m of app.matchAll(/pilgrimage\/engine\.js\?v=(\d+)/g)) if (m[1] !== want.engine) errors.push(`museum/app.js: engine key v=${m[1]}, tools/build-pages.js writes v=${want.engine}`);
+  // the two top-level pages: museum.html is hand-written (its museum.css key is typed in, not built), and the Pilgrimage
+  // index docs/pilgrimage.html is built from its own template literal in build-pages.js, separate from the site pages'
+  // one; both must carry the same keys as the site pages, or a bump to one stylesheet would leave a page on the old copy
+  const top = [["museum.html", "museumCss", /museum\/museum\.css\?v=(\d+)/g], ["pilgrimage.html", "pgCss", /pilgrimage\/pilgrimage\.css\?v=(\d+)/g]];
+  for (const [f, k, re] of top) {
+    const h = fs.readFileSync(path.join(DOCS, f), "utf8");
+    const got = [...h.matchAll(re)].map((m) => m[1]);
+    if (!got.length) errors.push(`${f}: no ${k} key`);
+    for (const g of got) if (g !== want[k]) errors.push(`${f}: ${k} key v=${g}, tools/build-pages.js writes v=${want[k]} for the site pages`);
+    checked++;
+  }
+  for (const m of bp.matchAll(/pilgrimage\/pilgrimage\.css\?v=(\d+)/g)) if (m[1] !== want.pgCss) errors.push(`tools/build-pages.js: the Pilgrimage index template loads pilgrimage.css?v=${m[1]}, the site pages v=${want.pgCss}`);
 }
 if (errors.length) { console.error("verify-pilgrimage: " + errors.length + " problem(s)\n  " + errors.join("\n  ")); process.exit(1); }
 console.log(`verify-pilgrimage: ${P.sites.length} sites, ${P.sites.filter((s) => s.status === "live").length} live, ${P.sites.filter((s) => s.status === "preview").length} preview; ${checked} links, relics and info points checked: OK`);
