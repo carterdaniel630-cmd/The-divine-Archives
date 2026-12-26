@@ -20,4 +20,6 @@ after #265 and #268? (a) yes, (b) not yet. I recommend (a)."
 - Carter's headset comfort check of #272 (the blink in low passages) stays open in VR-STATUS; it does not hold the merge.
 - The VR run that next writes VR-STATUS folds this in (strike "#272 merge yes?" and "#273 merge yes?" in Needs Carter, answered), and
   MERGEABLE's two lines get "Carter's per-item yes 14:08 (this file)".
-- Not recorded in VR-STATUS by this session: VR run 13:11 held `VR-LOCK` at the time.
+- The same minute Carter also said "yes" to #272 alone in the VR run 06:19 session (`decisions-2026-12-26-carter-yes-272-merge.md`);
+  the two agree. This file is the yes for **#273**, which that one leaves open. VR-STATUS and MERGEABLE's #273 lines updated here
+  (VR run 13:11 held `VR-LOCK`; only those two lines touched).

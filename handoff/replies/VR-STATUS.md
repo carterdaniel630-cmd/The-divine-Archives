@@ -78,8 +78,7 @@ names (not in commit trailers either).
 
 ## Needs Carter
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
-- **#273 merge yes?** Reviewed 07:08, would pass, 0 findings, all green (fix: the museum's view no longer dips a second time after a
-  Pyramid visit). Merge it after #272 (a) yes, (b) not yet. Asked with #272 as one batch.
+- ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
   0.9 m on). If that feels like too many, or a glide felt better, say so.
