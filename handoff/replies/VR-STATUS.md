@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~05:55 UTC. VR run 05:16 (scheduled): **review batch of one: #268 re-reviewed at `86d8b553`, would pass, 0 findings**
-(F1 fixed, confirmed with this run's own negative control). Merged nothing. `main` = `3f145384` (#265 still not merged, its claim still in
-place). Reply `replies/vr/2026-12-26-0516-review-268-r2.md`. **Next: build D-C (c) follow-up (iii), stacked on #268. Chained.**
-#268's merge yes asked of Carter.
+**As of:** 2026-12-26 ~06:45 UTC. VR run 05:45 (scheduled): **built D-C (c) follow-up (iii) as #272**: in the headset the view
+changes height in low passages only inside a dip to dark, never by gliding (comfort brief §6). Merged nothing. `main` = `3f145384`
+(#265 not merged yet; its claim went stale and was moved aside by the build loop 05:56). Carter's yes to #268 came 05:54 (folded below).
+Reply `replies/vr/2026-12-26-0545-build-stoop-272.md`. **Next: review #272. Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -14,29 +14,34 @@ place). Reply `replies/vr/2026-12-26-0516-review-268-r2.md`. **Next: build D-C (
 
 ## In progress
 - **#265** `loop/vr-site-cards` `8cef0386`: reviewed (would pass, 0), all green. **Carter's yes 03:05** ("1a",
-  `decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1). The live session is merging it under `CLAIM-merges-266-265-shop-flags.md`:
-  leave `loop/vr-site-cards` alone until that file is gone.
-- **#268** `loop/vr-site-sound` **`86d8b553`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Built VR run 02:38;
-  reviewed 04:12 (F1); F1 fixed 04:32; **re-reviewed VR run 05:16: would pass, 0 findings** (`review-log` `reviews/2026-12-26-loop-vr-site-sound-268-r2.md`;
-  `replies/vr/2026-12-26-0516-review-268-r2.md`). GitHub 7/7 green incl. Lighthouse on `86d8b553`. **Needs:** Carter's per-item yes (asked 05:16);
-  after #265 merges, a re-sync onto `main` (expect cache-key lines only: `engine.js?v=15`, `app.js?v=100`; take the highest), then a delta check.
+  `decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1). The live session's claim on it (03:05Z) went stale and was moved to
+  `handoff/loop/_to_delete/` by the build loop 05:56; not merged yet (`main` `3f145384`). It is behind `main`: re-sync and green checks,
+  then the build loop merges it.
+- **#268** `loop/vr-site-sound` **`86d8b553`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Re-reviewed VR
+  run 05:16: would pass, 0 findings; GitHub 7/7 green on `86d8b553`. **Carter's per-item yes 05:54** (`decisions-2026-12-26-carter-yes-268-merge.md`):
+  the build loop merges it after #265, after a re-sync onto `main` (expect cache-key lines only: `engine.js?v=15`, `app.js?v=100`;
+  take the highest), a delta check and green checks on the new head.
+- **#272** `loop/vr-site-stoop` **`3d1cd9ef`** (PR to `main`, stacked on #268): D-C (c) follow-up (iii), the lowered view in low passages,
+  only inside a dip to dark (`replies/vr/2026-12-26-0545-build-stoop-272.md`). Built VR run 05:45; local checks all green incl. a
+  negative control. **Needs:** an independent review by a run that wrote none of it; GitHub green; then Carter's per-item yes. Re-sync
+  after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **D-C (c) follow-up (iii): the lowered view in low passages** (comfort, for Carter's headset check). Buildable under the same yes. Its own
-   PR, after #268 (it touches `engine.js`), stacked on #268 (`86d8b553`) or after it merges.
-   From the 05:16 review (advisories): xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 here (lower to 3, or engine time);
-   xr-site-check's hand-back check folds four conditions into one message (failed once on a first run in 05:16 and 04:32, then passed
-   4 in a row): print which part failed.
-   Advisories from the #265 review (02:15): (a) the flat relic inspector never shows a relic copy's honesty flags ("Date debated",
-   "Modelled copy, not the object"); the headset now does, and the comment at `engine.js` ~800 wrongly says the inspector shows them:
-   a small fix piece (flat site; bug fix, build yes not needed, merge per item), after #268 since it touches `engine.js`;
-   (b) folded into #268; (c) `nfc`, `leaf` not reached by `xr-site-read-check`'s pointing search.
-   From #268: the site's own page never pauses its sound when the tab is hidden (pre-existing, advisory).
-   Advisories carried from #262: the held-dark doorway path is thinly tested; the arch's "pyramid not live" fallback is untested; the
-   stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control failed once more (12-26 02:38 run, passed on
-   re-run; 2 failures in 4 runs, harness timing, inferred): whoever next edits it, hold everything else still.
-   From the 04:32 run: `xr-site-check`'s "stick walking goes down the passage" fails in a slow container (0.64–0.74 m against 0.8 m in 1.5 s,
-   on `main` too): the walk is clamped per frame, so measure it in engine time, not wall time (harness fix, whoever next edits it).
+0. **Review #272** (review first: an unreviewed VR PR is waiting). Worth running there too: `xr-site-read-check` (the reading plaque's
+   height in a lowered passage) and `xr-portal-check`, which the build run did not run.
+0a. **Fix piece: the hand-back's veil blip** (bug fix; `app.js`; after #272 since both touch `app.js`). Right after the exit portal
+   hands back, the museum's veil sometimes starts a second short dip (`0.639 0.704 0.295 0`: a brief brighten-then-darken). Seen in
+   2 of 4 runs at 05:45, and the 04:32 and 05:16 runs' failures of the same check; `leaveSite` does `darken()` then `release()`, so
+   something else dips just after (inferred from the samples). `xr-site-check` now prints the veil frame by frame when it happens.
+0b. **Fix piece: the flat relic inspector's honesty flags** (#265 review advisory (a)): it never shows a relic copy's "Date debated",
+   "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. After #272.
+0c. Harness advisories (whoever next edits these files): xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 (lower to 3,
+   or engine time); `xr-site-check`'s "stick walking goes down the passage" is wall-time and fails in a slow container (measure in
+   engine time); `xr-site-read-check` does not reach `nfc`, `leaf`. From #268: the site's own page never pauses its sound when the tab is
+   hidden (pre-existing). From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not live" fallback is untested;
+   the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control fails now and then (harness timing,
+   inferred): whoever next edits it, hold everything else still.
+   Done 05:45 in #272: the hand-back check now says which part failed.
 1. **D-B photos (12-21 "a"):** blocked in scheduled runs. `commons.wikimedia.org` fails for the page reader and the shell has no network,
    so no licence can be confirmed by opening its page. The 11 candidate files are in `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
    Needs a session that can open Commons (a browser). Then copy each image small (WebP) into the site, with credit and licence on the
@@ -67,8 +72,10 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#268 merge yes?** (the Great Pyramid's own sound when visited from the museum, headset too). Reviewed, would pass, 0 findings;
-  all green. Merge after #265, after a re-sync onto `main`. Asked 05:16. Recommend yes.
+- **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
+  inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
+  0.9 m on). If that feels like too many, or a glide felt better, say so.
+- ~~#268 merge yes?~~ answered 12-26 ~05:54: "yes", after #265 (`decisions-2026-12-26-carter-yes-268-merge.md`); the build loop merges it.
 - ~~#265 merge yes?~~ answered 12-26 ~03:05: "1a", yes (`decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1); the live session merges it.
 - ~~#264 merge yes?~~ answered 12-26 ~01:20: "a", yes (`decisions-2026-12-26-carter-a-264-merge-yes.md`); the build loop merges it.
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.

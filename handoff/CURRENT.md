@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~05:58 UTC)
+# Handoff — updated 2026-12-26 (~06:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 05:45: #272 opened, the lowered view in low passages (2026-12-26 ~06:45 UTC)
+`main` = `3f145384`, unchanged by this run. **#272** `loop/vr-site-stoop` `3d1cd9ef`, stacked on #268: in the headset, the Great Pyramid's low
+passages lower the view inside a short dip to dark instead of gliding it (comfort brief §6). Needs an independent review, then Carter's
+per-item yes. Reply `replies/vr/2026-12-26-0545-build-stoop-272.md`.
 
 ## Build loop run 05:36: #269 live; #270 reviewed (2026-12-26 ~05:58 UTC)
 `main` = `f89a7e85`. **#269** (ch25 Shinto sources, Kuroda sentence narrowed) went live 05:54 on Carter's yes after a clean re-review and all checks green; deploy green; ch25 stays pending.
