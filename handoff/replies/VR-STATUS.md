@@ -1,10 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~15:20 UTC. VR run 13:11 (scheduled; its session was paused twice by container restarts, resumed 14:05 and
-15:05): **reviewed #275** (fix 0b, built by the 11:11 run, which this run wrote none of): would pass, 0 findings, 3 advisories;
-GitHub 9/9 green, Lighthouse included; negative control on #273 fails. This run had also built its own 0b before it saw #275;
-that copy was never pushed (the two matched). Merged nothing. `main` = `965c8580`. Reply `replies/vr/2026-12-26-1311-review-275.md`
-(review-log `7c8931d4`). **Next: 0c, the checks' own timing fixes (tools only). Chained.**
+**As of:** 2026-12-26 ~16:55 UTC. VR run 16:11 (scheduled): **built fix piece 0c → #277** (the headset checks' own timing and
+reporting, tools only, stacked on #275). Local checks all pass; negative control fails as it should. Found that `nfc` and `leaf`
+can't be pointed at in the headset because their markers sit in or behind stone (inferred from ray data): new fix piece **0d**.
+Merged nothing. `main` = `d9d41de0`. Reply `replies/vr/2026-12-26-1611-build-0c-277.md`. **Next: review #277 (a run that wrote
+none of it), then 0d. Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -35,22 +35,31 @@ that copy was never pushed (the two matched). Merged nothing. `main` = `965c8580
   **reviewed VR run 13:11: would pass, 0 findings**; GitHub 9/9 green. **Carter's per-item yes 15:15** (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it. Re-sync after
   #265, #268, #272, #273 merge (keys `engine.js?v=17`, `app.js?v=103`, `museum.css?v=12`: take the highest).
 
+- **#277** `loop/vr-check-timing` **`337b50b3`** (PR to `main`, stacked on #275): fix piece 0c, tools only (`xr-site-check`
+  stick walk by distance not wall time; `xr-site-sound-check` A2 ≥ 3 reads; `xr-site-read-check` says why a point is not
+  reached). Built VR run 16:11. **Needs an independent review** (a run that wrote none of it), then green checks, then Carter's per-item yes.
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
 0b. ~~Fix piece: the flat relic inspector's honesty flags, and the frame step clamp~~ built 11:11 → #275, reviewed 13:11 (would pass).
-   #272 review advisories (whoever next edits `engine.js`): (a) the duck reach test samples through walls (a low passage behind a thin wall
-   on the same floor could start a dip); (b) leaning into a low passage while aiming a teleport keeps full height until the aim ends;
-   (c) up to 24 `regionAt` calls per headset frame: check frame time on a headset.
-0c. **Next piece: the checks' own fixes (tools only, no site change, no cache keys):** xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 (lower to 3,
-   or engine time); `xr-site-check`'s "stick walking goes down the passage" is wall-time and fails in a slow container (measure in
-   engine time); `xr-site-read-check` does not reach `nfc`, `leaf`. From #268: the site's own page never pauses its sound when the tab is
-   hidden (pre-existing). From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not live" fallback is untested;
-   the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control fails now and then (harness timing,
-   inferred): whoever next edits it, hold everything else still.
-   Done 05:45 in #272: the hand-back check now says which part failed.
+0c. ~~The checks' own timing fixes~~ built 16:11 → #277 (sound A2 ≥ 3 reads; stick walk by distance; read check names why).
+00b. **Review #277** (next run; must have written none of it).
+0d. **Fix piece: two markers in stone.** In the headset nobody can point at `nfc` or `leaf`: from every spot the eyes' line
+   meets stone first (`nfc`: a gable block ≥ 0.97 m short, the marker ~0.85 m inside the gables; `leaf`: the leaf's granite
+   ≥ 0.37 m short from the south, the low passage's ceiling from the north). Move each marker to where it can be seen (e.g. `nfc`
+   in front of the gables, as `lepsius` is; `leaf` on the leaf's north face low enough to be seen from the passage), check the
+   flat site's cards still open, then tighten `xr-site-read-check` to 36 of 36. Site change: cache key bump, flat check.
+0e. Rest of the old 0c list (each small; any run): the site's own page never pauses its sound when the tab is hidden
+   (pre-existing, from #268; a site change). From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
+   live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
+   fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
    From #275 review: in both inspectors the two Vault links run together as plain text ("Open the Vault entryThe evidence,
-   honestly"): the panel has no `.mu-actions` button style outside a walkthrough (polish, whoever next edits museum.css).
+   honestly"): no `.mu-actions` button style outside a walkthrough (polish, whoever next edits museum.css).
+   From #277: once, at ~16 fps, xr-site-check b2 saw a height change at veil 0.546 (not the dip's darkest); passed in two
+   real runs. Inferred: a long frame step lands the change before the peak. Whoever next edits `engine.js`.
+   #272 review advisories (whoever next edits `engine.js`): (a) the duck reach test samples through walls; (b) leaning into a
+   low passage while aiming a teleport keeps full height until the aim ends; (c) up to 24 `regionAt` calls per headset frame.
 1. **D-B photos (12-21 "a"):** blocked in scheduled runs. `commons.wikimedia.org` fails for the page reader and the shell has no network,
    so no licence can be confirmed by opening its page. The 11 candidate files are in `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
    Needs a session that can open Commons (a browser). Then copy each image small (WebP) into the site, with credit and licence on the
@@ -63,8 +72,8 @@ that copy was never pushed (the two matched). Merged nothing. `main` = `965c8580
 - D-C (b): `xr-move.js` `attach` takes the floor under the head but does not put the rig on it: the host places the rig first.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
-- `tools/xr-site-read-check.js` (~7 min at 400×300; ~20 min with VW/VH for pictures): its pointing search reaches 34 of 36 info
-  points (`nfc`, `leaf` not reached; harness gap).
+- `tools/xr-site-read-check.js` (~7 min at 400×300; ~20 min with VW/VH for pictures): reaches 34 of 36 info points; `nfc`,
+  `leaf` are markers in stone (0d), and since #277 it says so.
 
 G4 curtain: not needed for ch02 (Carter). Pending elements outside Egypt are veiled under OQ-4.
 

@@ -1,10 +1,16 @@
-# Handoff — updated 2026-12-26 (~15:50 UTC)
+# Handoff — updated 2026-12-26 (~16:55 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 16:11: #277 opened, fix 0c (2026-12-26 ~16:55 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#277** `loop/vr-check-timing` `337b50b3`, stacked on #275, tools only: the headset checks
+no longer fail on a slow machine (stick walk by distance, sound read count), and the read check says why a point is not reached. It found
+two info markers (`nfc`, `leaf`) sit in stone, so they can't be pointed at in the headset: next fix 0d. Needs a review by another run.
+Reply `handoff/replies/vr/2026-12-26-1611-build-0c-277.md`.
 
 ## Build loop run 15:10: #271 reviewed, #276 opened, drift note reviewed (2026-12-26 ~15:50 UTC)
 `main` = `965c8580`, unchanged. **#271** (SF42 ch32) reviewed, passes with 0 open findings; F1 fixed and re-synced (`0e2dda01`); four wording
