@@ -22,6 +22,12 @@
 // as at a wall, at a higher step or a drop. Without it (the museum: one flat floor at floorY) every line below runs
 // exactly as before.
 //
+// A second instance for a Pilgrimage site hosted in the headset (D-C (c)): the site's engine makes its own, on its own rig,
+// mid-session. The controllers are shared objects (renderer.xr.getController), so attach() takes them into this instance's
+// rig; `sources` gives the input sources already connected (their "connected" events have fired before it existed); an
+// instance only answers the trigger while attached; dispose() removes its listeners, its rods, arc, marker and overlays.
+// dip(cb, true) stays dark after cb until release(); darken() goes straight to dark and stays (an arrival still loading).
+//
 // Everything moves the RIG (xr.js), never the camera: the headset owns the camera's pose inside the rig.
 // One hand is enough (Comfort §d.16): either controller's trigger aims and either stick turns.
 import * as THREE from "three";
@@ -62,28 +68,36 @@ function canvasTexture(w, h, draw) {
 // to land, just inside it ({ x, z, id }), or null for the ordinary arc. The archway's own reach replaces RANGE. It is not
 // asked while the straight ray meets the floor within RANGE of the hand (that is an aim at the floor).
 // floorAt(x, z, y): optional (see the head of this file). canStand then also gets the floor height y it would stand on.
-export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null, canStand, onMoved, onTap, onPanel, pickArch }) {
+export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null, canStand, onMoved, onTap, onPanel, pickArch, sources = null }) {
   const dbg = { arch: null, floorReach: null, arcLand: null, archJumps: 0, fadePeak: 0, vignettePeak: 0, aiming: false, valid: false, marker: null, fade: 0, vignette: 0, snaps: 0, teleports: 0, cancelled: 0, taps: 0, controllers: 0, panelPresses: 0, walk: false, speed: 0, speedPeak: 0, accelPeak: 0, walked: 0, blocked: 0 };
 
   // ---- controllers: target-ray and grip spaces live in the rig, so they move with it
+  let live = false;   // attached: only then does the trigger aim or press (a second instance may hold the controllers)
   const hands = [0, 1].map((i) => {
     const ctrl = renderer.xr.getController(i), grip = renderer.xr.getControllerGrip(i);
     rig.add(ctrl); rig.add(grip);
-    const h = { i, ctrl, grip, source: null, held: null, armed: true, onPanel: false };
-    ctrl.addEventListener("connected", (e) => { h.source = e.data; dbg.controllers = hands.filter((x) => x.source).length; });
-    ctrl.addEventListener("disconnected", () => { h.source = null; if (aim === h) stopAim(false); dbg.controllers = hands.filter((x) => x.source).length; });
-    ctrl.addEventListener("selectstart", () => { if (!aim && !fade) { h.held = 0; h.onPanel = !!(onPanel && onPanel(h.ctrl)); if (h.onPanel) dbg.panelPresses++; } });
-    ctrl.addEventListener("selectend", () => {
-      if (aim === h) stopAim(true);
-      else if (h.held != null) { dbg.taps++; if (onTap) onTap(h.ctrl); }
-      h.held = null; h.onPanel = false;
-    });
+    const h = { i, ctrl, grip, source: (sources && sources[i]) || null, held: null, armed: true, onPanel: false };
+    h.fns = {
+      connected: (e) => { h.source = e.data; dbg.controllers = hands.filter((x) => x.source).length; },
+      disconnected: () => { h.source = null; if (aim === h) stopAim(false); dbg.controllers = hands.filter((x) => x.source).length; },
+      selectstart: () => { if (live && !aim && !fade) { h.held = 0; h.onPanel = !!(onPanel && onPanel(h.ctrl)); if (h.onPanel) dbg.panelPresses++; } },
+      selectend: () => {
+        if (!live) { h.held = null; h.onPanel = false; return; }
+        if (aim === h) stopAim(true);
+        else if (h.held != null) { dbg.taps++; if (onTap) onTap(h.ctrl); }
+        h.held = null; h.onPanel = false;
+      }
+    };
+    for (const [k, f] of Object.entries(h.fns)) ctrl.addEventListener(k, f);
     return h;
   });
-  // a plain bronze rod in each hand, so the visitor sees where their hands are (bespoke wands come with the input piece)
+  dbg.controllers = hands.filter((x) => x.source).length;
+  // a plain bronze rod in each hand, so the visitor sees where their hands are (bespoke wands come with the input piece);
+  // a second instance finds the first one's rod already in the grip and adds none
   const rodMat = new THREE.MeshStandardMaterial({ color: "#8a6a3a", metalness: 0.6, roughness: 0.45 });
   const rodGeo = new THREE.CylinderGeometry(0.011, 0.016, 0.13, 10); rodGeo.rotateX(-Math.PI / 2);
-  hands.forEach((h) => h.grip.add(new THREE.Mesh(rodGeo, rodMat)));
+  const rods = [];
+  hands.forEach((h) => { if (h.grip.children.some((c) => c.userData.xrRod)) return; const m = new THREE.Mesh(rodGeo, rodMat); m.userData.xrRod = true; h.grip.add(m); rods.push(m); });
 
   // ---- the arc (quadratic Bézier, interaction spec §2) and the landing marker: a brass ring with a facing chevron
   const N = 28, arcGeo = new THREE.BufferGeometry();
@@ -125,11 +139,12 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
   const head = new THREE.Vector3(), p0 = new THREE.Vector3(), dir = new THREE.Vector3(), ctl = new THREE.Vector3(), tmp = new THREE.Vector3(), bez = new THREE.QuadraticBezierCurve3();
 
   function attach() {
-    camera.add(vig); camera.add(veil);
+    camera.add(vig); camera.add(veil); live = true;
+    hands.forEach((h) => { if (h.ctrl.parent !== rig) rig.add(h.ctrl); if (h.grip.parent !== rig) rig.add(h.grip); });   // back from a hosted site's rig
     if (floorAt) { const hp = headPos(), f = floorAt(hp.x, hp.z, hp.y); standY = f == null ? floorY : f; dbg.floor = +standY.toFixed(3); }
   }
   function detach() {
-    camera.remove(vig); camera.remove(veil);
+    camera.remove(vig); camera.remove(veil); live = false;
     aim = null; fade = null; arc.visible = false; marker.visible = false; vig.visible = false; veil.visible = false;
     vigOn = false; vigT = 0; dbg.aiming = false; dbg.fade = 0; dbg.vignette = 0;
     walkOn = false; vx = vz = 0; dbg.walk = false; dbg.speed = 0; standY = floorY;
@@ -345,6 +360,7 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
         fade.moved = true; dbg.teleports++; if (fade.arch) dbg.archJumps++;
         if (onMoved) onMoved();
       }
+      if (fade.hold && fade.moved) fade.t = MOVE.FADE_OUT;   // held dark (dip(cb, true), darken()) until release()
       const o = fade.t < MOVE.FADE_OUT ? fade.t / MOVE.FADE_OUT : Math.max(0, 1 - (fade.t - MOVE.FADE_OUT) / MOVE.FADE_IN);
       veil.material.opacity = o * MOVE.FADE_MAX; veil.visible = o > 0.001; dbg.fade = +veil.material.opacity.toFixed(3); dbg.fadePeak = Math.max(dbg.fadePeak, dbg.fade);
       if (fade.t >= MOVE.FADE_OUT + MOVE.FADE_IN) { fade = null; veil.visible = false; dbg.fade = 0; }
@@ -369,10 +385,23 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
 
   // the same dip-to-dark, with cb run at its darkest moment instead of a teleport (a posture change moves the whole
   // world up or down at once, so the visitor never sees it slide); refused while aiming or already dipping
-  function dip(cb) { if (aim || fade) { return false; } fade = { t: 0, moved: false, cb }; return true; }
+  // hold: stay dark after cb until release() (a hand-over to or from a hosted site, whose arrival may still be loading)
+  function dip(cb, hold) { if (aim || fade) { return false; } fade = { t: 0, moved: false, cb, hold: !!hold }; return true; }
+  // straight to dark, and stay there until release(): the first frame of an arrival handed over in the dark
+  function darken() { stopAim(false); fade = { t: MOVE.FADE_OUT, moved: true, hold: true }; veil.material.opacity = MOVE.FADE_MAX; veil.visible = true; dbg.fade = MOVE.FADE_MAX; vx = vz = 0; }
+  function release() { if (fade) fade.hold = false; }
+  // a second instance's end: its listeners, the controllers out of its rig, and everything it drew
+  function dispose() {
+    detach();
+    hands.forEach((h) => { for (const [k, f] of Object.entries(h.fns)) h.ctrl.removeEventListener(k, f); if (h.ctrl.parent === rig) rig.remove(h.ctrl); if (h.grip.parent === rig) rig.remove(h.grip); });
+    rods.forEach((m) => m.removeFromParent());
+    arc.removeFromParent(); marker.removeFromParent();
+    for (const o of [arc, ring, chev, no, vig, veil]) { o.geometry.dispose(); if (o.material.map) o.material.map.dispose(); o.material.dispose(); }
+    if (rods.length) { rodGeo.dispose(); rodMat.dispose(); }
+  }
 
   // stick walking on or off (xr-walk.js decides, after the visitor's confirmations)
   function setWalk(on) { walkOn = !!on; dbg.walk = walkOn; if (!walkOn) { vx = vz = 0; dbg.speed = 0; } }
 
-  return { update, attach, detach, dip, setWalk, debug: dbg, get walk() { return walkOn; }, get floor() { return standY; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
+  return { update, attach, detach, dip, darken, release, dispose, setWalk, debug: dbg, get walk() { return walkOn; }, get held() { return !!(fade && fade.hold); }, get sources() { return hands.map((h) => h.source); }, get floor() { return standY; }, get hasLeft() { return canWalk(); }, get busy() { return !!(aim || fade); }, get controllers() { return hands.filter((h) => h.source).map((h) => h.ctrl); }, get inputs() { return hands.filter((h) => h.source).map((h) => ({ ctrl: h.ctrl, source: h.source })); }, get all() { return hands.map((h) => h.ctrl); } };
 }

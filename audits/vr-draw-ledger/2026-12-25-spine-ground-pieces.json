@@ -1,0 +1,9865 @@
+{
+ "root": "docs",
+ "place": "@rotunda+30",
+ "where": "The Divine Archives|The Spine gallery",
+ "head": [
+  0,
+  -33.97
+ ],
+ "cull": [
+  "cor:01-prehistory",
+  "cor:02-bronze-age",
+  "cor:03-early-iron-age",
+  "cor:04-axial-age",
+  "cor:05-late-antiquity",
+  "cor:06-early-medieval",
+  "cor:07-high-medieval",
+  "cor:08-early-modern",
+  "cor:09-modern",
+  "hall",
+  "passage",
+  "rotunda",
+  "spine"
+ ],
+ "errors": [],
+ "device": "stand-in Quest 2 (floor tier), SwiftShader; same headset model as tools/vr-frame-budget.js",
+ "perHeading": [
+  {
+   "heading": 0,
+   "calls": 134,
+   "tris": 368188,
+   "drawsRecorded": 134,
+   "trisRecorded": 368188,
+   "top": [
+    {
+     "tris": 88560,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 35280,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 26280,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 26.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18864,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 13968,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 25.6,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 70.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 41.6,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 45,
+   "calls": 102,
+   "tris": 236488,
+   "drawsRecorded": 102,
+   "trisRecorded": 236488,
+   "top": [
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 27680,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 26280,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 26.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 13968,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 25.6,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 70.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 42.5,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 11924,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 26,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 8272,
+     "calls": 2,
+     "zone": "03-early-iron-age",
+     "cell": "cor:03-early-iron-age",
+     "cellSeen": true,
+     "dist": 52,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshLambertMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 90,
+   "calls": 94,
+   "tris": 208772,
+   "drawsRecorded": 94,
+   "trisRecorded": 208772,
+   "top": [
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 26280,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 26.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 13968,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 25.6,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 70.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 42.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 11924,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 26,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 8272,
+     "calls": 2,
+     "zone": "03-early-iron-age",
+     "cell": "cor:03-early-iron-age",
+     "cellSeen": true,
+     "dist": 51.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshLambertMaterial"
+    },
+    {
+     "tris": 4320,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 30.7,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 135,
+   "calls": 148,
+   "tris": 179880,
+   "drawsRecorded": 148,
+   "trisRecorded": 179880,
+   "top": [
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 26280,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 26.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.3,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 66.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 13968,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 25.6,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 6016,
+     "calls": 2,
+     "zone": "planetarium #111",
+     "cell": "rotunda",
+     "cellSeen": true,
+     "dist": 20,
+     "type": "Mesh",
+     "name": "",
+     "group": "planetarium",
+     "material": "ShaderMaterial"
+    },
+    {
+     "tris": 5520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 4320,
+     "calls": 2,
+     "zone": "rotunda",
+     "cell": "rotunda",
+     "cellSeen": true,
+     "dist": 20,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 4320,
+     "calls": 2,
+     "zone": "Group #122",
+     "cell": "cor:01-prehistory",
+     "cellSeen": true,
+     "dist": 30.7,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 3824,
+     "calls": 2,
+     "zone": "Mesh #108",
+     "cell": null,
+     "cellSeen": null,
+     "dist": 34,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "ShaderMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 180,
+   "calls": 236,
+   "tris": 137598,
+   "drawsRecorded": 236,
+   "trisRecorded": 137598,
+   "top": [
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 6016,
+     "calls": 2,
+     "zone": "planetarium #111",
+     "cell": "rotunda",
+     "cellSeen": true,
+     "dist": 20,
+     "type": "Mesh",
+     "name": "",
+     "group": "planetarium",
+     "material": "ShaderMaterial"
+    },
+    {
+     "tris": 5520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 4320,
+     "calls": 2,
+     "zone": "rotunda",
+     "cell": "rotunda",
+     "cellSeen": true,
+     "dist": 20,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 3824,
+     "calls": 2,
+     "zone": "Mesh #108",
+     "cell": null,
+     "cellSeen": null,
+     "dist": 34,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "ShaderMaterial"
+    },
+    {
+     "tris": 2520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 2304,
+     "calls": 2,
+     "zone": "spine",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshLambertMaterial"
+    },
+    {
+     "tris": 1680,
+     "calls": 2,
+     "zone": "Group #20",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshStandardMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 225,
+   "calls": 190,
+   "tris": 136170,
+   "drawsRecorded": 190,
+   "trisRecorded": 136170,
+   "top": [
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 6016,
+     "calls": 2,
+     "zone": "planetarium #111",
+     "cell": "rotunda",
+     "cellSeen": true,
+     "dist": 20,
+     "type": "Mesh",
+     "name": "",
+     "group": "planetarium",
+     "material": "ShaderMaterial"
+    },
+    {
+     "tris": 5520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 4320,
+     "calls": 2,
+     "zone": "rotunda",
+     "cell": "rotunda",
+     "cellSeen": true,
+     "dist": 20,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 3824,
+     "calls": 2,
+     "zone": "Mesh #108",
+     "cell": null,
+     "cellSeen": null,
+     "dist": 34,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "ShaderMaterial"
+    },
+    {
+     "tris": 2520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 2304,
+     "calls": 2,
+     "zone": "spine",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshLambertMaterial"
+    },
+    {
+     "tris": 1680,
+     "calls": 2,
+     "zone": "Group #20",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshStandardMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 270,
+   "calls": 84,
+   "tris": 222460,
+   "drawsRecorded": 84,
+   "trisRecorded": 222460,
+   "top": [
+    {
+     "tris": 35280,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18864,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.3,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 70.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 41.7,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 9592,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.1,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.8,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 8272,
+     "calls": 2,
+     "zone": "02-bronze-age",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshLambertMaterial"
+    },
+    {
+     "tris": 5616,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 41.3,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    }
+   ]
+  },
+  {
+   "heading": 315,
+   "calls": 92,
+   "tris": 256600,
+   "drawsRecorded": 92,
+   "trisRecorded": 256600,
+   "top": [
+    {
+     "tris": 35280,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.1,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 28800,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.3,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 27680,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 24120,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 71.4,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 23040,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 72.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18864,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.3,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 18216,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 67,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 16016,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.1,
+     "type": "Mesh",
+     "name": "pit-ground",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #121",
+     "cell": "spine",
+     "cellSeen": true,
+     "dist": 70.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 12520,
+     "calls": 2,
+     "zone": "Group #126",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 41.7,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshPhongMaterial"
+    },
+    {
+     "tris": 9120,
+     "calls": 2,
+     "zone": "Mesh #109",
+     "cell": "ch06",
+     "cellSeen": false,
+     "dist": 54.9,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshBasicMaterial"
+    },
+    {
+     "tris": 8272,
+     "calls": 2,
+     "zone": "02-bronze-age",
+     "cell": "cor:02-bronze-age",
+     "cellSeen": true,
+     "dist": 40.2,
+     "type": "Mesh",
+     "name": "",
+     "group": "(no named parent)",
+     "material": "MeshLambertMaterial"
+    }
+   ]
+  }
+ ],
+ "worstHeading": 0,
+ "atWorst": {
+  "byZone": [
+   {
+    "key": "Group #121",
+    "tris": 197796,
+    "calls": 18,
+    "draws": 9
+   },
+   {
+    "key": "Group #126",
+    "tris": 82324,
+    "calls": 16,
+    "draws": 8
+   },
+   {
+    "key": "Group #122",
+    "tris": 50100,
+    "calls": 14,
+    "draws": 7
+   },
+   {
+    "key": "02-bronze-age",
+    "tris": 9340,
+    "calls": 12,
+    "draws": 6
+   },
+   {
+    "key": "03-early-iron-age",
+    "tris": 9340,
+    "calls": 12,
+    "draws": 6
+   },
+   {
+    "key": "Mesh #109",
+    "tris": 9120,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "Mesh #108",
+    "tris": 3824,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "spine",
+    "tris": 2468,
+    "calls": 10,
+    "draws": 5
+   },
+   {
+    "key": "Group #20",
+    "tris": 1684,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "01-prehistory",
+    "tris": 684,
+    "calls": 10,
+    "draws": 5
+   },
+   {
+    "key": "Group #27",
+    "tris": 604,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "Group #21",
+    "tris": 460,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "planetarium #111",
+    "tris": 368,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "xr-posture #116",
+    "tris": 28,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "xr-walk #117",
+    "tris": 28,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "Group #110",
+    "tris": 16,
+    "calls": 8,
+    "draws": 4
+   },
+   {
+    "key": "exhibits-01-prehistory #123",
+    "tris": 4,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "Points #107",
+    "tris": 0,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "hall",
+    "tris": 0,
+    "calls": 2,
+    "draws": 1
+   }
+  ],
+  "byCell": [
+   {
+    "key": "spine",
+    "tris": 202020,
+    "calls": 48,
+    "draws": 24
+   },
+   {
+    "key": "cor:02-bronze-age",
+    "tris": 92268,
+    "calls": 32,
+    "draws": 16
+   },
+   {
+    "key": "cor:01-prehistory",
+    "tris": 51248,
+    "calls": 30,
+    "draws": 15
+   },
+   {
+    "key": "cor:03-early-iron-age",
+    "tris": 9340,
+    "calls": 12,
+    "draws": 6
+   },
+   {
+    "key": "ch06",
+    "tris": 9120,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "(outside every cell)",
+    "tris": 3824,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "rotunda",
+    "tris": 368,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "hall",
+    "tris": 0,
+    "calls": 2,
+    "draws": 1
+   }
+  ],
+  "byGroup": [
+   {
+    "key": "Group #121 / (no named parent)",
+    "tris": 197796,
+    "calls": 18,
+    "draws": 9
+   },
+   {
+    "key": "Group #126 / (no named parent)",
+    "tris": 82324,
+    "calls": 16,
+    "draws": 8
+   },
+   {
+    "key": "Group #122 / (no named parent)",
+    "tris": 50100,
+    "calls": 14,
+    "draws": 7
+   },
+   {
+    "key": "02-bronze-age / (no named parent)",
+    "tris": 9340,
+    "calls": 12,
+    "draws": 6
+   },
+   {
+    "key": "03-early-iron-age / (no named parent)",
+    "tris": 9340,
+    "calls": 12,
+    "draws": 6
+   },
+   {
+    "key": "Mesh #109 / (no named parent)",
+    "tris": 9120,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "Mesh #108 / (no named parent)",
+    "tris": 3824,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "spine / (no named parent)",
+    "tris": 2468,
+    "calls": 10,
+    "draws": 5
+   },
+   {
+    "key": "Group #20 / (no named parent)",
+    "tris": 1684,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "01-prehistory / (no named parent)",
+    "tris": 684,
+    "calls": 10,
+    "draws": 5
+   },
+   {
+    "key": "Group #27 / (no named parent)",
+    "tris": 604,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "Group #21 / (no named parent)",
+    "tris": 460,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "planetarium #111 / planetarium",
+    "tris": 368,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "xr-posture #116 / xr-posture",
+    "tris": 28,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "xr-walk #117 / xr-walk",
+    "tris": 28,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "Group #110 / (no named parent)",
+    "tris": 16,
+    "calls": 8,
+    "draws": 4
+   },
+   {
+    "key": "exhibits-01-prehistory #123 / exhibits-01-prehistory",
+    "tris": 4,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "Points #107 / (no named parent)",
+    "tris": 0,
+    "calls": 2,
+    "draws": 1
+   },
+   {
+    "key": "hall / (no named parent)",
+    "tris": 0,
+    "calls": 2,
+    "draws": 1
+   }
+  ],
+  "byType": [
+   {
+    "key": "Mesh (instanced)",
+    "tris": 241304,
+    "calls": 32,
+    "draws": 16
+   },
+   {
+    "key": "Mesh",
+    "tris": 126884,
+    "calls": 96,
+    "draws": 48
+   },
+   {
+    "key": "Points",
+    "tris": 0,
+    "calls": 6,
+    "draws": 3
+   }
+  ],
+  "byCellSeen": [
+   {
+    "key": "cell in the seen set",
+    "tris": 355244,
+    "calls": 128,
+    "draws": 64
+   },
+   {
+    "key": "cell NOT in the seen set",
+    "tris": 9120,
+    "calls": 4,
+    "draws": 2
+   },
+   {
+    "key": "no cell / no cull",
+    "tris": 3824,
+    "calls": 2,
+    "draws": 1
+   }
+  ]
+ },
+ "objects": [
+  {
+   "key": "5ecf0be3-ace4-411a-bf0e-39c884420c76",
+   "materialIndex": null,
+   "tris": 88560,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "pit-ground",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 121,
+   "path": "121.1",
+   "userData": "groundSpans",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     -0.15,
+     -105
+    ],
+    "r": 77.51
+   },
+   "instances": null,
+   "centre": [
+    0,
+    -0.15,
+    -105
+   ],
+   "size": [
+    2.8,
+    0.28,
+    155
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 44280,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "4fb10bb7-69dc-457d-b9cd-032eafce23a0",
+   "materialIndex": null,
+   "tris": 35280,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshBasicMaterial",
+   "geometry": "IcosahedronGeometry",
+   "sceneChild": 126,
+   "path": "126.4",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.47,
+     -0.19,
+     -60.11
+    ],
+    "r": 25.32
+   },
+   "instances": 98,
+   "centre": [
+    30.47,
+    -0.2,
+    -60.01
+   ],
+   "size": [
+    50.64,
+    0.42,
+    1.41
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.1,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "32683b74-f205-49c9-af24-fc6de0fbc30e",
+   "materialIndex": null,
+   "tris": 28800,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 121,
+   "path": "121.3",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0.11,
+     0.4,
+     -106.23
+    ],
+    "r": 78.27
+   },
+   "instances": 100,
+   "centre": [
+    -0.05,
+    0.62,
+    -106.21
+   ],
+   "size": [
+    1.68,
+    1.5,
+    152.45
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 72.2,
+   "geometryTris": 144,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "d858a5e6-99fa-416a-a74a-0ff37cf43255",
+   "materialIndex": null,
+   "tris": 26280,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshBasicMaterial",
+   "geometry": "IcosahedronGeometry",
+   "sceneChild": 122,
+   "path": "122.4",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24.13,
+     -0.03,
+     -44.03
+    ],
+    "r": 18.78
+   },
+   "instances": 73,
+   "centre": [
+    -24.13,
+    -0.19,
+    -44.01
+   ],
+   "size": [
+    37.57,
+    0.4,
+    1.38
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 26.1,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "d216177f-a788-4d23-b22b-c3cbad798a6c",
+   "materialIndex": null,
+   "tris": 24120,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshBasicMaterial",
+   "geometry": "IcosahedronGeometry",
+   "sceneChild": 121,
+   "path": "121.5",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0.17,
+     -0.14,
+     -105.39
+    ],
+    "r": 73.91
+   },
+   "instances": 67,
+   "centre": [
+    -0.01,
+    -0.14,
+    -105.39
+   ],
+   "size": [
+    2.55,
+    0.31,
+    147.83
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71.4,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "a5304e16-637b-44c1-9169-744cc349bb54",
+   "materialIndex": null,
+   "tris": 23040,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 121,
+   "path": "121.4",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0.17,
+     0.13,
+     -106.82
+    ],
+    "r": 76.94
+   },
+   "instances": 160,
+   "centre": [
+    0.02,
+    0.15,
+    -106.82
+   ],
+   "size": [
+    2.64,
+    0.41,
+    150.98
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 72.9,
+   "geometryTris": 72,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "300b1cea-84d6-4204-b0ca-8d7106e331a8",
+   "materialIndex": null,
+   "tris": 18864,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 126,
+   "path": "126.5",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.65,
+     0.14,
+     -59.95
+    ],
+    "r": 26.49
+   },
+   "instances": 131,
+   "centre": [
+    30.65,
+    0.16,
+    -60
+   ],
+   "size": [
+    50.07,
+    0.4,
+    1.45
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.2,
+   "geometryTris": 72,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "a17c978a-f6a5-4aa3-9e03-1b800b5c9ee0",
+   "materialIndex": null,
+   "tris": 18216,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 121,
+   "path": "121.7.1",
+   "userData": "kind,swarm",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -0.36,
+     6.59,
+     -101.01
+    ],
+    "r": 71.23
+   },
+   "instances": 6,
+   "centre": [
+    -0.6,
+    6.41,
+    -100.99
+   ],
+   "size": [
+    3.53,
+    0.98,
+    141.83
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 67,
+   "geometryTris": 1518,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "23d06b52-9595-4d03-88e7-909fad14a450",
+   "materialIndex": null,
+   "tris": 16016,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "pit-ground",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 126,
+   "path": "126.1",
+   "userData": "groundSpans",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     -0.2,
+     -60
+    ],
+    "r": 25.51
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    -0.2,
+    -60
+   ],
+   "size": [
+    51,
+    0.39,
+    1.6
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.1,
+   "geometryTris": 8008,
+   "worstHeading": 315,
+   "seenIn": 3
+  },
+  {
+   "key": "fbcbe38f-681a-417d-91eb-a8ef0d9e8e56",
+   "materialIndex": null,
+   "tris": 13968,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 122,
+   "path": "122.5",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -23.55,
+     0.12,
+     -43.91
+    ],
+    "r": 19.44
+   },
+   "instances": 97,
+   "centre": [
+    -23.57,
+    0.15,
+    -44
+   ],
+   "size": [
+    36.02,
+    0.41,
+    1.44
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 25.6,
+   "geometryTris": 72,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "f73854f4-cfe7-4170-9302-b6df0e9a2547",
+   "materialIndex": null,
+   "tris": 12520,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 121,
+   "path": "121.7.0",
+   "userData": "kind,check,swarm",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0.06,
+     -0.17,
+     -104.17
+    ],
+    "r": 69.76
+   },
+   "instances": 5,
+   "centre": [
+    0,
+    -0.17,
+    -104.17
+   ],
+   "size": [
+    0.83,
+    0.17,
+    139.47
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 70.2,
+   "geometryTris": 1252,
+   "worstHeading": 0,
+   "seenIn": 5
+  },
+  {
+   "key": "6edd33d1-781b-46b6-bb1b-9ebd6e8e77d3",
+   "materialIndex": null,
+   "tris": 12520,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 126,
+   "path": "126.7.0",
+   "userData": "kind,check,swarm",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     32.43,
+     -0.21,
+     -59.98
+    ],
+    "r": 22.59
+   },
+   "instances": 5,
+   "centre": [
+    32.49,
+    -0.19,
+    -59.98
+   ],
+   "size": [
+    45.02,
+    0.18,
+    0.34
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 41.6,
+   "geometryTris": 1252,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "20329963-71c7-4c18-9377-e8a2aebb7f43",
+   "materialIndex": null,
+   "tris": 12520,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 122,
+   "path": "122.7.0",
+   "userData": "kind,check,swarm",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -41.29,
+     -0.19,
+     -43.92
+    ],
+    "r": 0.28
+   },
+   "instances": 5,
+   "centre": [
+    -41.28,
+    -0.19,
+    -43.92
+   ],
+   "size": [
+    0.46,
+    0.22,
+    0.35
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 42.5,
+   "geometryTris": 1252,
+   "worstHeading": 45,
+   "seenIn": 2
+  },
+  {
+   "key": "c90ad82a-78af-43a5-b19f-ab52eec89f70",
+   "materialIndex": null,
+   "tris": 11924,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "pit-ground",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 122,
+   "path": "122.1",
+   "userData": "groundSpans",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     -0.21,
+     -44
+    ],
+    "r": 19.02
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    -0.21,
+    -44
+   ],
+   "size": [
+    38,
+    0.39,
+    1.6
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 26,
+   "geometryTris": 5962,
+   "worstHeading": 45,
+   "seenIn": 4
+  },
+  {
+   "key": "63b8d5c6-4d53-468c-a3b4-c18b010af138",
+   "materialIndex": null,
+   "tris": 9120,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Mesh #109",
+   "material": "MeshBasicMaterial",
+   "geometry": "SphereGeometry",
+   "sceneChild": 109,
+   "path": "109",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -12,
+     5.15,
+     -87.5
+    ],
+    "r": 99.32
+   },
+   "instances": 57,
+   "centre": [
+    -12,
+    5.15,
+    -87.5
+   ],
+   "size": [
+    136.18,
+    2.68,
+    189.18
+   ],
+   "cell": "ch06",
+   "cellSeen": false,
+   "spans": [
+    "rotunda",
+    "hall",
+    "passage",
+    "spine",
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75",
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76",
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77",
+    "cor:04-axial-age",
+    "ch10",
+    "ch11",
+    "ch12",
+    "ch13",
+    "ch14",
+    "ch15",
+    "ch52",
+    "ch69",
+    "cor:05-late-antiquity",
+    "ch16",
+    "ch17",
+    "ch18",
+    "ch19",
+    "ch20",
+    "ch45",
+    "ch55",
+    "ch70",
+    "ch79",
+    "cor:06-early-medieval",
+    "ch21",
+    "ch22",
+    "ch23",
+    "ch24",
+    "ch25",
+    "ch53",
+    "ch54",
+    "ch60",
+    "cor:07-high-medieval",
+    "ch26",
+    "ch27",
+    "ch28",
+    "ch29",
+    "ch30",
+    "ch43",
+    "ch44",
+    "ch56",
+    "ch59",
+    "ch62",
+    "ch72",
+    "ch81",
+    "cor:08-early-modern",
+    "ch31",
+    "ch32",
+    "ch33",
+    "ch34",
+    "ch63",
+    "ch73",
+    "ch82",
+    "ch84",
+    "cor:09-modern",
+    "ch35",
+    "ch36",
+    "ch37",
+    "ch38",
+    "ch39",
+    "ch40",
+    "ch64",
+    "ch65",
+    "ch74",
+    "ch83"
+   ],
+   "dist": 54.9,
+   "geometryTris": 80,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "eacf2159-7750-456c-b515-2a06b62b58dd",
+   "materialIndex": null,
+   "tris": 8272,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "02-bronze-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 11,
+   "path": "11.6",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.6,
+     1.47,
+     -60
+    ],
+    "r": 25.67
+   },
+   "instances": null,
+   "centre": [
+    30.6,
+    1.47,
+    -60
+   ],
+   "size": [
+    51.25,
+    2.94,
+    4.01
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76"
+   ],
+   "dist": 40.2,
+   "geometryTris": 4136,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "a56e7499-6208-4f00-8563-ed13b065e6c1",
+   "materialIndex": null,
+   "tris": 8272,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "03-early-iron-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 12,
+   "path": "12.6",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -30.6,
+     1.47,
+     -76
+    ],
+    "r": 25.67
+   },
+   "instances": null,
+   "centre": [
+    -30.6,
+    1.47,
+    -76
+   ],
+   "size": [
+    51.25,
+    2.94,
+    4.01
+   ],
+   "cell": "cor:03-early-iron-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77"
+   ],
+   "dist": 52,
+   "geometryTris": 4136,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "d8ad0d85-90e6-4105-a513-0b640c294ce6",
+   "materialIndex": null,
+   "tris": 6016,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "ShaderMaterial",
+   "geometry": "SphereGeometry",
+   "sceneChild": 111,
+   "path": "111.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": -2,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     14,
+     -14
+    ],
+    "r": 13.42
+   },
+   "instances": null,
+   "centre": [
+    0,
+    14,
+    -14
+   ],
+   "size": [
+    24,
+    12,
+    24
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 3008,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "8b8d3b94-1f50-4156-8655-e3a6e0a14c60",
+   "materialIndex": null,
+   "tris": 5616,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 126,
+   "path": "126.6",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     32.02,
+     0.09,
+     -60.12
+    ],
+    "r": 22.68
+   },
+   "instances": 13,
+   "centre": [
+    32.04,
+    0.13,
+    -59.95
+   ],
+   "size": [
+    42.87,
+    0.35,
+    2.02
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 41.3,
+   "geometryTris": 216,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "64044993-c79c-4e77-9d32-c39694292e83",
+   "materialIndex": null,
+   "tris": 4320,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 122,
+   "path": "122.6",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -29.02,
+     0.11,
+     -44.24
+    ],
+    "r": 15.38
+   },
+   "instances": 10,
+   "centre": [
+    -29.07,
+    0.13,
+    -43.94
+   ],
+   "size": [
+    28.26,
+    0.36,
+    2.07
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 30.7,
+   "geometryTris": 216,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "3bfb85e7-7362-4cc9-96c5-96bf353edd3b",
+   "materialIndex": null,
+   "tris": 4320,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "rotunda",
+   "material": "MeshBasicMaterial",
+   "geometry": "SphereGeometry",
+   "sceneChild": 8,
+   "path": "8.6.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     1.12,
+     -14
+    ],
+    "r": 1.12
+   },
+   "instances": 60,
+   "centre": [
+    0,
+    0.92,
+    -14
+   ],
+   "size": [
+    0.88,
+    1.84,
+    0.87
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 36,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "08a6f33a-4503-4e6f-8263-16310c246564",
+   "materialIndex": null,
+   "tris": 3824,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Mesh #108",
+   "material": "ShaderMaterial",
+   "geometry": "InstancedBufferGeometry",
+   "sceneChild": 108,
+   "path": "108",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 5,
+   "frustumCulled": false,
+   "cullSphere": {
+    "centre": [
+     0,
+     0.5,
+     0
+    ],
+    "r": 0.71
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0.5,
+    0
+   ],
+   "size": [
+    1,
+    1,
+    0
+   ],
+   "cell": null,
+   "cellSeen": null,
+   "spans": [],
+   "dist": 34,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "ef20fcbc-414d-439c-a749-db673ee61e6a",
+   "materialIndex": null,
+   "tris": 3600,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshBasicMaterial",
+   "geometry": "IcosahedronGeometry",
+   "sceneChild": 126,
+   "path": "126.3",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     34.78,
+     -0.04,
+     -60.16
+    ],
+    "r": 19.98
+   },
+   "instances": 10,
+   "centre": [
+    34.78,
+    -0.04,
+    -60
+   ],
+   "size": [
+    39.99,
+    0.29,
+    1.63
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 43.4,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "c594b47a-4ea9-4ae3-9e34-7ccb00b881bf",
+   "materialIndex": null,
+   "tris": 2520,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshBasicMaterial",
+   "geometry": "IcosahedronGeometry",
+   "sceneChild": 121,
+   "path": "121.6",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -0.49,
+     -0.04,
+     -105.11
+    ],
+    "r": 72.95
+   },
+   "instances": 7,
+   "centre": [
+    -0.22,
+    -0.04,
+    -105.11
+   ],
+   "size": [
+    2.46,
+    0.18,
+    145.88
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71.1,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "789dd5bc-e732-4c31-958a-d2434d7497a5",
+   "materialIndex": null,
+   "tris": 2520,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshBasicMaterial",
+   "geometry": "IcosahedronGeometry",
+   "sceneChild": 122,
+   "path": "122.3",
+   "userData": "scatter",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -27.71,
+     -0.04,
+     -43.77
+    ],
+    "r": 15.33
+   },
+   "instances": 7,
+   "centre": [
+    -27.68,
+    -0.04,
+    -43.92
+   ],
+   "size": [
+    30.7,
+    0.24,
+    1.5
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 29.4,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "099fc8a1-2d9f-4e3d-9ff1-91960b30bbb3",
+   "materialIndex": null,
+   "tris": 2304,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "spine",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 9,
+   "path": "9.4",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     3.8,
+     -105
+    ],
+    "r": 76.45
+   },
+   "instances": null,
+   "centre": [
+    0,
+    3.8,
+    -105
+   ],
+   "size": [
+    8.42,
+    7.6,
+    152.5
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine",
+    "cor:01-prehistory",
+    "cor:02-bronze-age",
+    "cor:03-early-iron-age",
+    "cor:04-axial-age",
+    "cor:05-late-antiquity",
+    "cor:06-early-medieval",
+    "cor:07-high-medieval",
+    "cor:08-early-modern",
+    "cor:09-modern"
+   ],
+   "dist": 71,
+   "geometryTris": 1152,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "44dc6e97-d913-4924-97e9-26a089dd77ce",
+   "materialIndex": null,
+   "tris": 1680,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #20",
+   "material": "MeshStandardMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 20,
+   "path": "20.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     7.55,
+     -105
+    ],
+    "r": 78.14
+   },
+   "instances": null,
+   "centre": [
+    0,
+    7.55,
+    -105
+   ],
+   "size": [
+    6.54,
+    0.08,
+    156.14
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 840,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "7a1b52c6-c9e5-47db-a850-bdd694371ca5",
+   "materialIndex": null,
+   "tris": 1600,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "TorusGeometry",
+   "sceneChild": 7,
+   "path": "7.13.22",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     2.96,
+     0.45
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    2.96,
+    0.45
+   ],
+   "size": [
+    1.84,
+    0.92,
+    0.17
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 800,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "379a41ab-4667-4cea-a210-7be11ac7f111",
+   "materialIndex": null,
+   "tris": 1440,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "rotunda",
+   "material": "MeshLambertMaterial",
+   "geometry": "SphereGeometry",
+   "sceneChild": 8,
+   "path": "8.6.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     1.4,
+     -14
+    ],
+    "r": 0.42
+   },
+   "instances": null,
+   "centre": [
+    0,
+    1.4,
+    -14
+   ],
+   "size": [
+    0.84,
+    0.84,
+    0.84
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 720,
+   "worstHeading": 180,
+   "seenIn": 1
+  },
+  {
+   "key": "fe12b3ea-ae22-467b-bd5d-dc0ed0c20f3b",
+   "materialIndex": null,
+   "tris": 960,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "TorusGeometry",
+   "sceneChild": 7,
+   "path": "7.13.23",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     2.9,
+     0.45
+    ],
+    "r": 0.88
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    2.9,
+    0.45
+   ],
+   "size": [
+    1.58,
+    0.79,
+    0.04
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 480,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "7c0926de-b7d1-4356-b123-5c38632b5fc5",
+   "materialIndex": null,
+   "tris": 600,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #27",
+   "material": "MeshStandardMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 27,
+   "path": "27.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     4.55,
+     -60
+    ],
+    "r": 26.01
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    4.55,
+    -60
+   ],
+   "size": [
+    51.94,
+    0.08,
+    2.94
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.1,
+   "geometryTris": 300,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "0abf7039-f75b-4d1a-94d3-1766a028e856",
+   "materialIndex": null,
+   "tris": 504,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "02-bronze-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 11,
+   "path": "11.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     1.69,
+     -60
+    ],
+    "r": 21.06
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    1.69,
+    -60
+   ],
+   "size": [
+    41.76,
+    3.38,
+    4.42
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76"
+   ],
+   "dist": 40.1,
+   "geometryTris": 252,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "99ee8d18-f799-4d1d-8cc9-8cbd4ba557a4",
+   "materialIndex": null,
+   "tris": 504,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "03-early-iron-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 12,
+   "path": "12.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -30.5,
+     1.69,
+     -76
+    ],
+    "r": 21.06
+   },
+   "instances": null,
+   "centre": [
+    -30.5,
+    1.69,
+    -76
+   ],
+   "size": [
+    41.76,
+    3.38,
+    4.42
+   ],
+   "cell": "cor:03-early-iron-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77"
+   ],
+   "dist": 51.9,
+   "geometryTris": 252,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "25f6b125-6400-44d3-acff-90c22bb8db39",
+   "materialIndex": null,
+   "tris": 456,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #21",
+   "material": "MeshStandardMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 21,
+   "path": "21.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     4.55,
+     -44
+    ],
+    "r": 19.52
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    4.55,
+    -44
+   ],
+   "size": [
+    38.94,
+    0.08,
+    2.94
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 26,
+   "geometryTris": 228,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "263ee4da-767d-404f-8545-b3e0b987a355",
+   "materialIndex": null,
+   "tris": 456,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 7,
+   "path": "7.4",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     3.5,
+     5.15
+    ],
+    "r": 8.24
+   },
+   "instances": null,
+   "centre": [
+    0,
+    3.5,
+    5.15
+   ],
+   "size": [
+    11,
+    7,
+    10.71
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall",
+    "passage"
+   ],
+   "dist": 39.2,
+   "geometryTris": 228,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "e1ed9a8e-0667-41fb-9b45-51845cd73f0d",
+   "materialIndex": null,
+   "tris": 368,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "ShaderMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.0.2",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 2,
+   "frustumCulled": false,
+   "cullSphere": {
+    "centre": [
+     0.2,
+     7.76,
+     -13.9
+    ],
+    "r": 12.22
+   },
+   "instances": null,
+   "centre": [
+    0.2,
+    7.76,
+    -13.9
+   ],
+   "size": [
+    30.2,
+    38.15,
+    35.87
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda",
+    "hall",
+    "passage",
+    "spine",
+    "ch42"
+   ],
+   "dist": 20.1,
+   "geometryTris": 184,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "fc6e299d-c49c-4c9f-b6b0-538539692787",
+   "materialIndex": null,
+   "tris": 360,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "01-prehistory",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 10,
+   "path": "10.4",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     1.69,
+     -44
+    ],
+    "r": 14.65
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    1.69,
+    -44
+   ],
+   "size": [
+    28.76,
+    3.38,
+    4.42
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75"
+   ],
+   "dist": 26,
+   "geometryTris": 180,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "28ad8651-0bb3-478b-a16b-9bcc167feec2",
+   "materialIndex": null,
+   "tris": 256,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "02-bronze-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 11,
+   "path": "11.5",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     0,
+     -60
+    ],
+    "r": 30.53
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    0,
+    -60
+   ],
+   "size": [
+    53,
+    0.01,
+    32
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76"
+   ],
+   "dist": 40.1,
+   "geometryTris": 128,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "5c6bbe47-6076-425a-8cb1-96c43bda5cba",
+   "materialIndex": null,
+   "tris": 256,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "03-early-iron-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 12,
+   "path": "12.5",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -30.5,
+     0,
+     -76
+    ],
+    "r": 30.53
+   },
+   "instances": null,
+   "centre": [
+    -30.5,
+    0,
+    -76
+   ],
+   "size": [
+    53,
+    0.01,
+    32
+   ],
+   "cell": "cor:03-early-iron-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77"
+   ],
+   "dist": 51.9,
+   "geometryTris": 128,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "855b3808-5900-4381-a4fb-0cba94c91824",
+   "materialIndex": null,
+   "tris": 192,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "rotunda",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 8,
+   "path": "8.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     4,
+     -14
+    ],
+    "r": 12.65
+   },
+   "instances": null,
+   "centre": [
+    0,
+    4,
+    -14
+   ],
+   "size": [
+    24,
+    8,
+    24
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 96,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "74930a52-275d-45bd-b12c-612545a5d0db",
+   "materialIndex": null,
+   "tris": 176,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "rotunda",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 8,
+   "path": "8.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0.47,
+     -14
+    ],
+    "r": 12.01
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0.47,
+    -14
+   ],
+   "size": [
+    24,
+    0.95,
+    23.79
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 88,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "5048b5a7-7627-443e-af7d-99f0fc744ff6",
+   "materialIndex": null,
+   "tris": 152,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "02-bronze-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 11,
+   "path": "11.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     2.7,
+     -60
+    ],
+    "r": 30.65
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    2.7,
+    -60
+   ],
+   "size": [
+    53,
+    5.4,
+    32
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76"
+   ],
+   "dist": 40.1,
+   "geometryTris": 76,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "897bf549-ec9b-4913-a199-8cdedfd234d9",
+   "materialIndex": null,
+   "tris": 152,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "03-early-iron-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 12,
+   "path": "12.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -30.5,
+     2.7,
+     -76
+    ],
+    "r": 30.65
+   },
+   "instances": null,
+   "centre": [
+    -30.5,
+    2.7,
+    -76
+   ],
+   "size": [
+    53,
+    5.4,
+    32
+   ],
+   "cell": "cor:03-early-iron-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77"
+   ],
+   "dist": 51.9,
+   "geometryTris": 76,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "3357716e-bb35-4fbd-835c-f730a2fb0c52",
+   "materialIndex": null,
+   "tris": 128,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "CylinderGeometry",
+   "sceneChild": 7,
+   "path": "7.13.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.77,
+     1.28,
+     0.45
+    ],
+    "r": 1.06
+   },
+   "instances": null,
+   "centre": [
+    4.77,
+    1.28,
+    0.45
+   ],
+   "size": [
+    0.18,
+    2.12,
+    0.18
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 64,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "8f7c2c28-4a41-4874-82d5-e693c9d7fa81",
+   "materialIndex": null,
+   "tris": 128,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "CylinderGeometry",
+   "sceneChild": 7,
+   "path": "7.13.10",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.77,
+     2.42,
+     0.45
+    ],
+    "r": 0.16
+   },
+   "instances": null,
+   "centre": [
+    4.77,
+    2.42,
+    0.45
+   ],
+   "size": [
+    0.28,
+    0.16,
+    0.28
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 64,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "f705de94-add0-4bb5-806b-491d4fa0ef4d",
+   "materialIndex": null,
+   "tris": 128,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "CylinderGeometry",
+   "sceneChild": 7,
+   "path": "7.13.12",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.43,
+     1.28,
+     0.45
+    ],
+    "r": 1.06
+   },
+   "instances": null,
+   "centre": [
+    6.43,
+    1.28,
+    0.45
+   ],
+   "size": [
+    0.18,
+    2.12,
+    0.18
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 64,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "443007f0-917d-40a3-97fe-0fc61bdc9f75",
+   "materialIndex": null,
+   "tris": 128,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "CylinderGeometry",
+   "sceneChild": 7,
+   "path": "7.13.21",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.43,
+     2.42,
+     0.45
+    ],
+    "r": 0.16
+   },
+   "instances": null,
+   "centre": [
+    6.43,
+    2.42,
+    0.45
+   ],
+   "size": [
+    0.28,
+    0.16,
+    0.28
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 64,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "4dbe9981-b8f4-46ca-85c5-8d30c9044ec2",
+   "materialIndex": null,
+   "tris": 128,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "rotunda",
+   "material": "MeshPhongMaterial",
+   "geometry": "CylinderGeometry",
+   "sceneChild": 8,
+   "path": "8.6.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0.52,
+     -14
+    ],
+    "r": 0.72
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0.52,
+    -14
+   ],
+   "size": [
+    1,
+    1.05,
+    1
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 64,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "dad09a68-35b4-4c3c-873b-2deb9f5906b9",
+   "materialIndex": null,
+   "tris": 124,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "02-bronze-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 11,
+   "path": "11.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     0.47,
+     -60
+    ],
+    "r": 30.53
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    0.47,
+    -60
+   ],
+   "size": [
+    53,
+    0.95,
+    32
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76"
+   ],
+   "dist": 40.1,
+   "geometryTris": 62,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "cd9be684-da98-4acf-b973-d623cdcd239e",
+   "materialIndex": null,
+   "tris": 124,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "03-early-iron-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 12,
+   "path": "12.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -30.5,
+     0.47,
+     -76
+    ],
+    "r": 30.53
+   },
+   "instances": null,
+   "centre": [
+    -30.5,
+    0.47,
+    -76
+   ],
+   "size": [
+    53,
+    0.95,
+    32
+   ],
+   "cell": "cor:03-early-iron-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77"
+   ],
+   "dist": 51.9,
+   "geometryTris": 62,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "f5c436e0-2e8a-4e78-a08b-9b2ddf1f69bc",
+   "materialIndex": null,
+   "tris": 112,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "01-prehistory",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 10,
+   "path": "10.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     2.7,
+     -44
+    ],
+    "r": 25.37
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    2.7,
+    -44
+   ],
+   "size": [
+    40,
+    5.4,
+    32
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75"
+   ],
+   "dist": 26,
+   "geometryTris": 56,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "9e875e17-53f0-4ad8-8d45-8db0c8a62fee",
+   "materialIndex": null,
+   "tris": 98,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "ShaderMaterial",
+   "geometry": "ShapeGeometry",
+   "sceneChild": 7,
+   "path": "7.13.26",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     1.63,
+     0.45
+    ],
+    "r": 1.79
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    1.63,
+    0.45
+   ],
+   "size": [
+    1.5,
+    3.25,
+    0
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 49,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "3fcf6900-1ea7-4207-b3d0-2c67ad8273d0",
+   "materialIndex": null,
+   "tris": 96,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "01-prehistory",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 10,
+   "path": "10.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     0,
+     -44
+    ],
+    "r": 25.22
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    0,
+    -44
+   ],
+   "size": [
+    40,
+    0,
+    32
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75"
+   ],
+   "dist": 26,
+   "geometryTris": 48,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "cb15a139-f519-44af-8322-775b792421a9",
+   "materialIndex": null,
+   "tris": 96,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "rotunda",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 8,
+   "path": "8.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0,
+     -14
+    ],
+    "r": 12
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0,
+    -14
+   ],
+   "size": [
+    24,
+    0,
+    24
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 48,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "e8f809d6-76ba-4e92-8343-1a20123084d1",
+   "materialIndex": null,
+   "tris": 92,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "spine",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 9,
+   "path": "9.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     3.8,
+     -104.91
+    ],
+    "r": 79.28
+   },
+   "instances": null,
+   "centre": [
+    0,
+    3.8,
+    -104.91
+   ],
+   "size": [
+    8,
+    7.6,
+    158.19
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "rotunda",
+    "spine"
+   ],
+   "dist": 70.9,
+   "geometryTris": 46,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "8219bcaa-5eff-4908-bd02-4e9bd55b43e2",
+   "materialIndex": null,
+   "tris": 92,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "01-prehistory",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 10,
+   "path": "10.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     0.47,
+     -44
+    ],
+    "r": 25.23
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    0.47,
+    -44
+   ],
+   "size": [
+    40,
+    0.95,
+    32
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75"
+   ],
+   "dist": 26,
+   "geometryTris": 46,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "65916cba-8397-4442-a726-4a5c55085f58",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch48 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.3.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -5.21,
+     2.25,
+     -24.03
+    ],
+    "r": 3.29
+   },
+   "instances": null,
+   "centre": [
+    -5.21,
+    2.25,
+    -24.03
+   ],
+   "size": [
+    3.85,
+    4.51,
+    3.11
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 11.3,
+   "geometryTris": 36,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "d5ee98fc-4cd1-4bd5-b0ce-e03968da6b39",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch47 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.2.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -10.16,
+     2.25,
+     -17.77
+    ],
+    "r": 3.07
+   },
+   "instances": null,
+   "centre": [
+    -10.16,
+    2.25,
+    -17.77
+   ],
+   "size": [
+    3.37,
+    4.51,
+    4.07
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 19.2,
+   "geometryTris": 36,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "71612412-8de9-475f-a49c-1e95b0ec23fc",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch01 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.0.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.77,
+     2.25,
+     -3.84
+    ],
+    "r": 3.07
+   },
+   "instances": null,
+   "centre": [
+    -3.77,
+    2.25,
+    -3.84
+   ],
+   "size": [
+    4.07,
+    4.51,
+    3.37
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 30.4,
+   "geometryTris": 36,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "46d790ce-3217-4dc5-86f4-1159d1ea882c",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch46 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.1.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -10.03,
+     2.25,
+     -8.79
+    ],
+    "r": 3.29
+   },
+   "instances": null,
+   "centre": [
+    -10.03,
+    2.25,
+    -8.79
+   ],
+   "size": [
+    3.11,
+    4.51,
+    3.85
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 27.2,
+   "geometryTris": 36,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "c9cd4349-b487-47b1-baae-b503d0fb7570",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch49 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.4.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     3.77,
+     2.25,
+     -24.16
+    ],
+    "r": 3.07
+   },
+   "instances": null,
+   "centre": [
+    3.77,
+    2.25,
+    -24.16
+   ],
+   "size": [
+    4.07,
+    4.51,
+    3.37
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 10.6,
+   "geometryTris": 36,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "9300b3be-ab9b-443c-b9a7-5bc36e8784b9",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch50 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.5.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     10.03,
+     2.25,
+     -19.21
+    ],
+    "r": 3.29
+   },
+   "instances": null,
+   "centre": [
+    10.03,
+    2.25,
+    -19.21
+   ],
+   "size": [
+    3.11,
+    4.51,
+    3.85
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 17.9,
+   "geometryTris": 36,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "44ef8a50-be0b-443f-9271-b6cc83fb9a6c",
+   "materialIndex": null,
+   "tris": 72,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch51 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshPhongMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.6.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     10.16,
+     2.25,
+     -10.23
+    ],
+    "r": 3.07
+   },
+   "instances": null,
+   "centre": [
+    10.16,
+    2.25,
+    -10.23
+   ],
+   "size": [
+    3.37,
+    4.51,
+    4.07
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.9,
+   "geometryTris": 36,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "9c5efbb0-c048-44ee-9075-8a0bb790bebd",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "spine",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 9,
+   "path": "9.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0.47,
+     -105
+    ],
+    "r": 79.1
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0.47,
+    -105
+   ],
+   "size": [
+    8,
+    0.95,
+    158
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 24,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "aa73c433-1edc-41a0-888e-f356ec842b87",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch48 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.3.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.65,
+     0.61,
+     -22.82
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    -3.65,
+    0.61,
+    -22.82
+   ],
+   "size": [
+    0.86,
+    1.23,
+    0.72
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 11.8,
+   "geometryTris": 24,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "44cd936c-fcdd-4544-abbc-bec13b4c737b",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch47 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.2.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -8.82,
+     0.61,
+     -17.65
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    -8.82,
+    0.61,
+    -17.65
+   ],
+   "size": [
+    0.72,
+    1.23,
+    0.86
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 18.6,
+   "geometryTris": 24,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "49aa0e5b-3e1e-494c-8f5f-7d251128a7f8",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch01 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.0.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.65,
+     0.61,
+     -5.18
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    -3.65,
+    0.61,
+    -5.18
+   ],
+   "size": [
+    0.86,
+    1.23,
+    0.72
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 29.1,
+   "geometryTris": 24,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "b033681c-e690-4bda-b4c8-e8a7b2ad2939",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch46 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.1.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -8.82,
+     0.61,
+     -10.35
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    -8.82,
+    0.61,
+    -10.35
+   ],
+   "size": [
+    0.72,
+    1.23,
+    0.86
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.3,
+   "geometryTris": 24,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "8250d62c-4fd0-48e3-8af7-c4f52f932bfa",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch49 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.4.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     3.65,
+     0.61,
+     -22.82
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    3.65,
+    0.61,
+    -22.82
+   ],
+   "size": [
+    0.86,
+    1.23,
+    0.72
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 11.8,
+   "geometryTris": 24,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "ca5f112f-30a7-4f20-9f38-fac90ccb7600",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch50 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.5.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     8.82,
+     0.61,
+     -17.65
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    8.82,
+    0.61,
+    -17.65
+   ],
+   "size": [
+    0.72,
+    1.23,
+    0.86
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 18.6,
+   "geometryTris": 24,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "09da0b20-c8dd-4864-99f4-1dff790a8280",
+   "materialIndex": null,
+   "tris": 48,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch51 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 118,
+   "path": "118.6.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     8.82,
+     0.61,
+     -10.35
+    ],
+    "r": 0.75
+   },
+   "instances": null,
+   "centre": [
+    8.82,
+    0.61,
+    -10.35
+   ],
+   "size": [
+    0.72,
+    1.23,
+    0.86
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.3,
+   "geometryTris": 24,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "483d31f0-45f7-4525-a233-1aa503130112",
+   "materialIndex": null,
+   "tris": 32,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "02-bronze-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 11,
+   "path": "11.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     5,
+     -60
+    ],
+    "r": 30.53
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    5,
+    -60
+   ],
+   "size": [
+    53,
+    0.8,
+    32
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76"
+   ],
+   "dist": 40.1,
+   "geometryTris": 16,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "b31f7eb0-c045-4d05-975e-6c6fbb9c654a",
+   "materialIndex": null,
+   "tris": 32,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "03-early-iron-age",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 12,
+   "path": "12.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -30.5,
+     5,
+     -76
+    ],
+    "r": 30.53
+   },
+   "instances": null,
+   "centre": [
+    -30.5,
+    5,
+    -76
+   ],
+   "size": [
+    53,
+    0.8,
+    32
+   ],
+   "cell": "cor:03-early-iron-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77"
+   ],
+   "dist": 51.9,
+   "geometryTris": 16,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "1788295b-1385-4fef-b503-a988f9a2041d",
+   "materialIndex": null,
+   "tris": 32,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 7,
+   "path": "7.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     3.5,
+     6
+    ],
+    "r": 12.54
+   },
+   "instances": null,
+   "centre": [
+    0,
+    3.5,
+    6
+   ],
+   "size": [
+    18,
+    7,
+    16
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall",
+    "passage"
+   ],
+   "dist": 40,
+   "geometryTris": 16,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "7aa13221-6268-4c46-a288-bde612fe63ad",
+   "materialIndex": null,
+   "tris": 32,
+   "calls": 4,
+   "passes": {
+    "eye0": 2,
+    "eye1": 2
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.2",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     8.46,
+     -14
+    ],
+    "r": 11.88
+   },
+   "instances": null,
+   "centre": [
+    0,
+    8.46,
+    -14
+   ],
+   "size": [
+    23.74,
+    0.55,
+    23.74
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 20,
+   "geometryTris": 8,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "321610cb-3eb9-465f-8866-04ae02d5bfaf",
+   "materialIndex": null,
+   "tris": 28,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 7,
+   "path": "7.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0.47,
+     6
+    ],
+    "r": 12.05
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0.47,
+    6
+   ],
+   "size": [
+    18,
+    0.95,
+    16
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall",
+    "passage"
+   ],
+   "dist": 40,
+   "geometryTris": 14,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "3bfb0384-3176-4adb-84b0-9e15a3fc1a03",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "01-prehistory",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 10,
+   "path": "10.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     5,
+     -44
+    ],
+    "r": 25.23
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    5,
+    -44
+   ],
+   "size": [
+    40,
+    0.8,
+    32
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75"
+   ],
+   "dist": 26,
+   "geometryTris": 12,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "59d1dc10-aac6-48b1-926d-295571fd59fa",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "xr-posture",
+   "zone": "xr-posture #116",
+   "material": "MeshBasicMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 116,
+   "path": "116.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     1.35,
+     -35.99
+    ],
+    "r": 0.86
+   },
+   "instances": null,
+   "centre": [
+    0,
+    1.35,
+    -35.99
+   ],
+   "size": [
+    1.56,
+    0.72,
+    0.14
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 2,
+   "geometryTris": 12,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "e766bc28-583d-4f3a-be3d-fd85629e077f",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "xr-walk",
+   "zone": "xr-walk #117",
+   "material": "MeshBasicMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 117,
+   "path": "117.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -1.45,
+     1.35,
+     -35.38
+    ],
+    "r": 0.86
+   },
+   "instances": null,
+   "centre": [
+    -1.45,
+    1.35,
+    -35.38
+   ],
+   "size": [
+    1.19,
+    0.72,
+    1.22
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 2,
+   "geometryTris": 12,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "01945210-1ef3-4f3c-b579-602c339ee280",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.24",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     3.31,
+     0.45
+    ],
+    "r": 0.22
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    3.31,
+    0.45
+   ],
+   "size": [
+    0.2,
+    0.28,
+    0.28
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "04ff8fe3-09cc-44a5-9b89-223f998e108e",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.8",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.77,
+     1.28,
+     0.37
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.77,
+    1.28,
+    0.37
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.7,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "111f029a-6bda-4442-a547-3092de026005",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.19",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.43,
+     1.28,
+     0.37
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.43,
+    1.28,
+    0.37
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "2fcebd7e-23e2-40c0-a897-6baba5f6d69c",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.71,
+     1.28,
+     0.39
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.71,
+    1.28,
+    0.39
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "4a364d49-20b2-4d44-8e63-a8a035f5b64b",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.9",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.83,
+     1.28,
+     0.39
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.83,
+    1.28,
+    0.39
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "5bad5eaa-2a75-4efa-85ef-169ea57b5a0f",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.18",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.37,
+     1.28,
+     0.39
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.37,
+    1.28,
+    0.39
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "696334be-5cc4-4dad-b49f-48e075e19645",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.20",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.49,
+     1.28,
+     0.39
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.49,
+    1.28,
+    0.39
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "53f8fe2e-4c8d-4d98-b86f-598f5b2e18ae",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.77,
+     0.11,
+     0.45
+    ],
+    "r": 0.25
+   },
+   "instances": null,
+   "centre": [
+    4.77,
+    0.11,
+    0.45
+   ],
+   "size": [
+    0.28,
+    0.22,
+    0.36
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "db86eddb-684b-4b2d-84fb-61c4b3859d8b",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.85,
+     1.28,
+     0.45
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.85,
+    1.28,
+    0.45
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "ae177088-b9a3-4135-a747-75cc928746b2",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.6",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.69,
+     1.28,
+     0.45
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.69,
+    1.28,
+    0.45
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.8,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "2eb04bb8-ab70-41d6-82ed-ff2500eab085",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.11",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.43,
+     0.11,
+     0.45
+    ],
+    "r": 0.25
+   },
+   "instances": null,
+   "centre": [
+    6.43,
+    0.11,
+    0.45
+   ],
+   "size": [
+    0.28,
+    0.22,
+    0.36
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "0a624847-c0c2-43a3-bf2b-7c547798fc11",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.13",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.51,
+     1.28,
+     0.45
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.51,
+    1.28,
+    0.45
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "c19de835-9293-428a-937e-f976c63b7315",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.17",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.35,
+     1.28,
+     0.45
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.35,
+    1.28,
+    0.45
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "379f0c4f-fa25-4d92-982d-faa67fc56b17",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.83,
+     1.28,
+     0.51
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.83,
+    1.28,
+    0.51
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "390dbf42-a786-4011-ac65-64729284e9eb",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.5",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.71,
+     1.28,
+     0.51
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.71,
+    1.28,
+    0.51
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "37219430-86e1-4248-89c0-4cbc60a07d17",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.14",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.49,
+     1.28,
+     0.51
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.49,
+    1.28,
+    0.51
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.2,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "9e4646f4-fa39-4155-aaab-228f9beaf39d",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.16",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.37,
+     1.28,
+     0.51
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.37,
+    1.28,
+    0.51
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "ad5f7c77-87f1-458d-aa56-194fc0a17085",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.4",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.77,
+     1.28,
+     0.53
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    4.77,
+    1.28,
+    0.53
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "1bbf2d09-130e-4f66-81c7-c1124eae4182",
+   "materialIndex": null,
+   "tris": 24,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshStandardMaterial",
+   "geometry": "BoxGeometry",
+   "sceneChild": 7,
+   "path": "7.13.15",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     6.43,
+     1.28,
+     0.53
+    ],
+    "r": 1
+   },
+   "instances": null,
+   "centre": [
+    6.43,
+    1.28,
+    0.53
+   ],
+   "size": [
+    0.01,
+    2,
+    0.01
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.2,
+   "geometryTris": 12,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "81769e30-ca2c-4e97-a193-35a536692663",
+   "materialIndex": null,
+   "tris": 20,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "spine",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 9,
+   "path": "9.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0,
+     -104.75
+    ],
+    "r": 79.35
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0,
+    -104.75
+   ],
+   "size": [
+    8,
+    0,
+    158.5
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "rotunda",
+    "spine"
+   ],
+   "dist": 70.8,
+   "geometryTris": 10,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "b9caeffa-124f-4401-b6b0-5463f69059a7",
+   "materialIndex": null,
+   "tris": 20,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 7,
+   "path": "7.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     0,
+     6
+    ],
+    "r": 12.04
+   },
+   "instances": null,
+   "centre": [
+    0,
+    0,
+    6
+   ],
+   "size": [
+    18,
+    0,
+    16
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall",
+    "passage"
+   ],
+   "dist": 40,
+   "geometryTris": 10,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "24b79b87-46e8-4e6e-89fd-50991fea7b0e",
+   "materialIndex": null,
+   "tris": 16,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 121,
+   "path": "121.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     -0.3,
+     -105
+    ],
+    "r": 77.51
+   },
+   "instances": null,
+   "centre": [
+    0,
+    -0.3,
+    -105
+   ],
+   "size": [
+    2.8,
+    0.6,
+    155
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 8,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "ff361b7d-fe6f-4de5-9e15-e9e9afe1d804",
+   "materialIndex": null,
+   "tris": 16,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 122,
+   "path": "122.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     -0.3,
+     -44
+    ],
+    "r": 19.02
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    -0.3,
+    -44
+   ],
+   "size": [
+    38,
+    0.6,
+    1.6
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 26,
+   "geometryTris": 8,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "17bf63af-b272-4d01-a6bf-acc12052345a",
+   "materialIndex": null,
+   "tris": 16,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "MeshBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 126,
+   "path": "126.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     -0.3,
+     -60
+    ],
+    "r": 25.51
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    -0.3,
+    -60
+   ],
+   "size": [
+    51,
+    0.6,
+    1.6
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.1,
+   "geometryTris": 8,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "a08ae57f-b997-4341-8f78-59f105620af4",
+   "materialIndex": null,
+   "tris": 16,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshBasicMaterial",
+   "geometry": "OctahedronGeometry",
+   "sceneChild": 7,
+   "path": "7.13.25",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     3.33,
+     0.62
+    ],
+    "r": 0.07
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    3.33,
+    0.62
+   ],
+   "size": [
+    0.19,
+    0.14,
+    0.19
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 8,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "f4edc668-3979-4a21-8668-d3c1e0b7de82",
+   "materialIndex": null,
+   "tris": 8,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 7,
+   "path": "7.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     5.6,
+     6
+    ],
+    "r": 12.12
+   },
+   "instances": null,
+   "centre": [
+    0,
+    5.6,
+    6
+   ],
+   "size": [
+    18,
+    2.8,
+    16
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall",
+    "passage"
+   ],
+   "dist": 40,
+   "geometryTris": 4,
+   "worstHeading": 135,
+   "seenIn": 3
+  },
+  {
+   "key": "d3ffccf0-af9c-4e3e-85ff-ae615b486cfb",
+   "materialIndex": null,
+   "tris": 8,
+   "calls": 4,
+   "passes": {
+    "eye0": 2,
+    "eye1": 2
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 7,
+   "path": "7.13.27",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     1.79,
+     0.43
+    ],
+    "r": 3.38
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    1.79,
+    0.43
+   ],
+   "size": [
+    3.9,
+    5.53,
+    0
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "fa2e0dda-b2df-4040-83ce-6ee8e65cbcfd",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "spine",
+   "material": "MeshLambertMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 9,
+   "path": "9.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     7.6,
+     -105
+    ],
+    "r": 79.1
+   },
+   "instances": null,
+   "centre": [
+    0,
+    7.6,
+    -105
+   ],
+   "size": [
+    8,
+    0,
+    158
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "5b6ac925-0b9d-482e-bb36-24170d7bd56d",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #20",
+   "material": "ShaderMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 20,
+   "path": "20.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     7.58,
+     -105
+    ],
+    "r": 78.07
+   },
+   "instances": null,
+   "centre": [
+    0,
+    7.58,
+    -105
+   ],
+   "size": [
+    6.4,
+    0,
+    156
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "9ec072e8-b824-46fd-8f45-ffc4d699bc24",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #21",
+   "material": "ShaderMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 21,
+   "path": "21.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     4.58,
+     -44
+    ],
+    "r": 19.45
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    4.58,
+    -44
+   ],
+   "size": [
+    38.8,
+    0,
+    2.8
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 26,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "c7f6ef56-3cf3-4d00-b6be-344506aa3fe7",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #27",
+   "material": "ShaderMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 27,
+   "path": "27.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     4.58,
+     -60
+    ],
+    "r": 25.94
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    4.58,
+    -60
+   ],
+   "size": [
+    51.8,
+    0,
+    2.8
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.1,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "a895d672-ed39-47f5-8e74-59b7214c6251",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #110",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 110,
+   "path": "110.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.96,
+     4.95,
+     -44
+    ],
+    "r": 1.94
+   },
+   "instances": null,
+   "centre": [
+    -3.96,
+    4.95,
+    -44
+   ],
+   "size": [
+    0,
+    0.75,
+    3.8
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 10.8,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 2
+  },
+  {
+   "key": "f216d0ba-2745-4453-abda-660f1b818f47",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #110",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 110,
+   "path": "110.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     3.96,
+     3.1,
+     -44
+    ],
+    "r": 2.14
+   },
+   "instances": null,
+   "centre": [
+    3.96,
+    3.1,
+    -44
+   ],
+   "size": [
+    0,
+    3.4,
+    2.6
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 10.8,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 2
+  },
+  {
+   "key": "0e4a2ac2-2604-4c42-b54e-467bfc75864d",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #110",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 110,
+   "path": "110.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     3.96,
+     4.95,
+     -60
+    ],
+    "r": 1.94
+   },
+   "instances": null,
+   "centre": [
+    3.96,
+    4.95,
+    -60
+   ],
+   "size": [
+    0,
+    0.75,
+    3.8
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 26.3,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 2
+  },
+  {
+   "key": "605259cb-c4a1-41e8-b6cf-004f38308d83",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #110",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 110,
+   "path": "110.4",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.96,
+     3.1,
+     -60
+    ],
+    "r": 2.14
+   },
+   "instances": null,
+   "centre": [
+    -3.96,
+    3.1,
+    -60
+   ],
+   "size": [
+    0,
+    3.4,
+    2.6
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 26.3,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 2
+  },
+  {
+   "key": "46ff239f-5d25-431c-98cf-82215930da93",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "exhibits-01-prehistory",
+   "zone": "exhibits-01-prehistory #123",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 123,
+   "path": "123.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11,
+     3.9,
+     -45.96
+    ],
+    "r": 1.73
+   },
+   "instances": null,
+   "centre": [
+    -11,
+    3.9,
+    -45.96
+   ],
+   "size": [
+    3.4,
+    0.62,
+    0
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 16.3,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "6828d922-6896-4007-b37d-4b1fece23b22",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "xr-posture",
+   "zone": "xr-posture #116",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 116,
+   "path": "116.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     1.35,
+     -35.97
+    ],
+    "r": 0.82
+   },
+   "instances": null,
+   "centre": [
+    0,
+    1.35,
+    -35.97
+   ],
+   "size": [
+    1.5,
+    0.65,
+    0.09
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 2,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "8912131c-eb1d-4a25-ada2-48b4ff34e28f",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "xr-walk",
+   "zone": "xr-walk #117",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 117,
+   "path": "117.1",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -1.43,
+     1.35,
+     -35.36
+    ],
+    "r": 0.82
+   },
+   "instances": null,
+   "centre": [
+    -1.43,
+    1.35,
+    -35.36
+   ],
+   "size": [
+    1.11,
+    0.65,
+    1.14
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 2,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "33a612c4-180b-47df-82ef-f441f6a85fd5",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #121",
+   "material": "ShaderMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 121,
+   "path": "121.2",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 1,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0,
+     -0.06,
+     -105
+    ],
+    "r": 77.5
+   },
+   "instances": null,
+   "centre": [
+    0,
+    -0.06,
+    -105
+   ],
+   "size": [
+    2.78,
+    0,
+    154.98
+   ],
+   "cell": "spine",
+   "cellSeen": true,
+   "spans": [
+    "spine"
+   ],
+   "dist": 71,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "de044639-5e07-4fd0-8a72-dc287037e979",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #126",
+   "material": "ShaderMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 126,
+   "path": "126.2",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 1,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     30.5,
+     -0.06,
+     -60
+    ],
+    "r": 25.5
+   },
+   "instances": null,
+   "centre": [
+    30.5,
+    -0.06,
+    -60
+   ],
+   "size": [
+    50.98,
+    0,
+    1.58
+   ],
+   "cell": "cor:02-bronze-age",
+   "cellSeen": true,
+   "spans": [
+    "cor:02-bronze-age"
+   ],
+   "dist": 40.1,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 3
+  },
+  {
+   "key": "a095ae8e-2522-475b-85e9-cdbd45c9b9c3",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "Group #122",
+   "material": "ShaderMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 122,
+   "path": "122.2",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 1,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -24,
+     -0.06,
+     -44
+    ],
+    "r": 19.01
+   },
+   "instances": null,
+   "centre": [
+    -24,
+    -0.06,
+    -44
+   ],
+   "size": [
+    37.98,
+    0,
+    1.58
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 26,
+   "geometryTris": 2,
+   "worstHeading": 0,
+   "seenIn": 4
+  },
+  {
+   "key": "74384e2b-e302-4495-be03-e1a3d60b293c",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "exhibits-01-prehistory",
+   "zone": "exhibits-01-prehistory #123",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 123,
+   "path": "123.3",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11,
+     3.9,
+     -42.04
+    ],
+    "r": 1.73
+   },
+   "instances": null,
+   "centre": [
+    -11,
+    3.9,
+    -42.04
+   ],
+   "size": [
+    3.4,
+    0.62,
+    0
+   ],
+   "cell": "cor:01-prehistory",
+   "cellSeen": true,
+   "spans": [
+    "cor:01-prehistory"
+   ],
+   "dist": 13.6,
+   "geometryTris": 2,
+   "worstHeading": 45,
+   "seenIn": 2
+  },
+  {
+   "key": "512b38dd-8b88-4b7b-833e-44f3165bc639",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 7,
+   "path": "7.7",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -8.96,
+     1.9,
+     7
+    ],
+    "r": 1.42
+   },
+   "instances": null,
+   "centre": [
+    -8.96,
+    1.9,
+    7
+   ],
+   "size": [
+    0,
+    1.5,
+    2.4
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 42,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "2bf0515c-76d6-4f47-a98d-93450c5b0237",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch01 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.0.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -4.56,
+     3.2,
+     -3
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    -4.56,
+    3.2,
+    -3
+   ],
+   "size": [
+    2.22,
+    2.4,
+    0.92
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 31.4,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "38b562df-eb6a-4536-8b6f-0c3c5678037f",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch01 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.0.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -4.56,
+     5,
+     -3
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    -4.56,
+    5,
+    -3
+   ],
+   "size": [
+    2.77,
+    0.55,
+    1.15
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 31.4,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "72b2fa5c-d325-4c51-b3df-1f305786bad4",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch01 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.0.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.65,
+     1.08,
+     -5.19
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    -3.65,
+    1.08,
+    -5.19
+   ],
+   "size": [
+    0.8,
+    0.28,
+    0.65
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 29.1,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "08eb1401-2b1e-4d2c-9737-96afbdd7c4ec",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch01 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.0.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -2.39,
+     1.9,
+     -2.48
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    -2.39,
+    1.9,
+    -2.48
+   ],
+   "size": [
+    1.2,
+    1.6,
+    0.5
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 31.7,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "466f3ceb-3866-4157-abb6-8d0fcdcbd394",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch46 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.1.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11,
+     3.2,
+     -9.44
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    -11,
+    3.2,
+    -9.44
+   ],
+   "size": [
+    0.92,
+    2.4,
+    2.22
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 26.9,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "a2453ad1-4835-496f-816f-48b0278d8e1c",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch46 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.1.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11,
+     5,
+     -9.44
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    -11,
+    5,
+    -9.44
+   ],
+   "size": [
+    1.15,
+    0.55,
+    2.77
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 26.9,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "095959e8-c68d-47bb-8764-e057551c26ba",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch46 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.1.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -8.81,
+     1.08,
+     -10.35
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    -8.81,
+    1.08,
+    -10.35
+   ],
+   "size": [
+    0.65,
+    0.28,
+    0.8
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.3,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "19155bfd-e7d2-49bc-81b1-d13860a07de8",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch46 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.1.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -9.84,
+     1.9,
+     -7.54
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    -9.84,
+    1.9,
+    -7.54
+   ],
+   "size": [
+    0.5,
+    1.6,
+    1.2
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 28.3,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "7a7c57c7-478a-46fb-a77c-fa6e9f44b5ae",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch47 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.2.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11,
+     3.2,
+     -18.56
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    -11,
+    3.2,
+    -18.56
+   ],
+   "size": [
+    0.92,
+    2.4,
+    2.22
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 19,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "b7cc3b12-045b-4909-9bc4-cc8b9fe1acfc",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch47 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.2.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11,
+     5,
+     -18.56
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    -11,
+    5,
+    -18.56
+   ],
+   "size": [
+    1.15,
+    0.55,
+    2.77
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 19,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "52c74a06-99cd-4d30-b23c-ba7ff76cf782",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch47 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.2.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -8.81,
+     1.08,
+     -17.65
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    -8.81,
+    1.08,
+    -17.65
+   ],
+   "size": [
+    0.65,
+    0.28,
+    0.8
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 18.6,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "0f1602cc-5df9-4cee-a87b-fc3a83b8dd1c",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch47 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.2.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -11.52,
+     1.9,
+     -16.39
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    -11.52,
+    1.9,
+    -16.39
+   ],
+   "size": [
+    0.5,
+    1.6,
+    1.2
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 21.1,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "a64f618f-15c5-42a0-b322-9c7c21ea0c68",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch48 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -4.56,
+     3.2,
+     -25
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    -4.56,
+    3.2,
+    -25
+   ],
+   "size": [
+    2.22,
+    2.4,
+    0.92
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 10.1,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "04f4e6c7-0a8d-445e-9ddf-3e97f19274c2",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch48 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.3.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -4.56,
+     5,
+     -25
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    -4.56,
+    5,
+    -25
+   ],
+   "size": [
+    2.77,
+    0.55,
+    1.15
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 10.1,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "6c800edc-7e76-4942-9ed0-cdab92f5a0ac",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch48 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.3.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -3.65,
+     1.08,
+     -22.81
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    -3.65,
+    1.08,
+    -22.81
+   ],
+   "size": [
+    0.8,
+    0.28,
+    0.65
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 11.8,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "fe38ffcc-cfe4-4ee5-9b2e-72992d581d8c",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch48 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.3.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -6.46,
+     1.9,
+     -23.84
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    -6.46,
+    1.9,
+    -23.84
+   ],
+   "size": [
+    1.2,
+    1.6,
+    0.5
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 12.1,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "c406a11c-f338-405b-a40c-f2a476d60cd4",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Sprite",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "SpriteMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.7",
+   "userData": "alt",
+   "transparent": true,
+   "renderOrder": 3,
+   "frustumCulled": true,
+   "cullSphere": null,
+   "instances": null,
+   "centre": [
+    -9.8,
+    13.63,
+    -10.61
+   ],
+   "size": [
+    0.44,
+    0.44,
+    0
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.4,
+   "geometryTris": 2,
+   "worstHeading": 135,
+   "seenIn": 2
+  },
+  {
+   "key": "25ade59a-38d2-427d-998d-6f35c0e1bf9c",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 7,
+   "path": "7.9",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     8.96,
+     1.9,
+     7
+    ],
+    "r": 1.42
+   },
+   "instances": null,
+   "centre": [
+    8.96,
+    1.9,
+    7
+   ],
+   "size": [
+    0,
+    1.5,
+    2.4
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 42,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "f2d9fa17-0344-442c-a049-741f58097df0",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 7,
+   "path": "7.11",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     8.96,
+     1.9,
+     11.5
+    ],
+    "r": 1.42
+   },
+   "instances": null,
+   "centre": [
+    8.96,
+    1.9,
+    11.5
+   ],
+   "size": [
+    0,
+    1.5,
+    2.4
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 46.4,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "67101967-1e1a-4faa-8e7b-5cb7df2ef10d",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 7,
+   "path": "7.13.29",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     5.6,
+     3.95,
+     0.59
+    ],
+    "r": 0.67
+   },
+   "instances": null,
+   "centre": [
+    5.6,
+    3.95,
+    0.59
+   ],
+   "size": [
+    1.3,
+    0.34,
+    0
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 35.1,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "d7e506d4-e280-4bc1-aaf8-d1da0d79909b",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch49 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.4.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.56,
+     3.2,
+     -25
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    4.56,
+    3.2,
+    -25
+   ],
+   "size": [
+    2.22,
+    2.4,
+    0.92
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 10.1,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "59d4aef0-26c6-4ea7-a8fb-bfbb7fb0d007",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch49 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.4.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     4.56,
+     5,
+     -25
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    4.56,
+    5,
+    -25
+   ],
+   "size": [
+    2.77,
+    0.55,
+    1.15
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 10.1,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "9a8afb62-f90f-4a6c-a7cc-7fe0b2049376",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch49 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.4.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     3.65,
+     1.08,
+     -22.81
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    3.65,
+    1.08,
+    -22.81
+   ],
+   "size": [
+    0.8,
+    0.28,
+    0.65
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 11.8,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "6330dcc8-290f-4143-97c9-a2edfd9efb2e",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch49 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.4.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     2.39,
+     1.9,
+     -25.52
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    2.39,
+    1.9,
+    -25.52
+   ],
+   "size": [
+    1.2,
+    1.6,
+    0.5
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 8.9,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "d0689016-45fc-4fee-8f96-102f3d87d45f",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch50 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.5.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     11,
+     3.2,
+     -18.56
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    11,
+    3.2,
+    -18.56
+   ],
+   "size": [
+    0.92,
+    2.4,
+    2.22
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 19,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "6d26e2f8-27e8-4f49-829d-19a50be2d657",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch50 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.5.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     11,
+     5,
+     -18.56
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    11,
+    5,
+    -18.56
+   ],
+   "size": [
+    1.15,
+    0.55,
+    2.77
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 19,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "3019e141-1932-4250-a0fa-f3262de8b7d9",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch50 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.5.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     8.81,
+     1.08,
+     -17.65
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    8.81,
+    1.08,
+    -17.65
+   ],
+   "size": [
+    0.65,
+    0.28,
+    0.8
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 18.6,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "31f25a22-ade3-4312-9d60-8809f086b2df",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch50 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.5.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     9.84,
+     1.9,
+     -20.46
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    9.84,
+    1.9,
+    -20.46
+   ],
+   "size": [
+    0.5,
+    1.6,
+    1.2
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 16.8,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "d5e4330e-6f91-4b21-9188-fc6d6c9c8d74",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch51 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.6.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     11,
+     3.2,
+     -9.44
+    ],
+    "r": 1.7
+   },
+   "instances": null,
+   "centre": [
+    11,
+    3.2,
+    -9.44
+   ],
+   "size": [
+    0.92,
+    2.4,
+    2.22
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 27,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "544666bf-76a4-4fef-bdce-8206f4d66150",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch51 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshBasicMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.6.2",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     11,
+     5,
+     -9.44
+    ],
+    "r": 1.53
+   },
+   "instances": null,
+   "centre": [
+    11,
+    5,
+    -9.44
+   ],
+   "size": [
+    1.15,
+    0.55,
+    2.77
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 27,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "62550bf4-e052-4ebf-abd7-7d1ab70cf1ca",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch51 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.6.3.0.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     8.81,
+     1.08,
+     -10.35
+    ],
+    "r": 0.43
+   },
+   "instances": null,
+   "centre": [
+    8.81,
+    1.08,
+    -10.35
+   ],
+   "size": [
+    0.65,
+    0.28,
+    0.8
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.3,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "4ee93599-6e75-4699-a11a-54686292e6a6",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Mesh",
+   "name": "",
+   "chain": "room-ch51 < exhibits-rotunda",
+   "zone": "exhibits-rotunda #118",
+   "material": "MeshLambertMaterial",
+   "geometry": "PlaneGeometry",
+   "sceneChild": 118,
+   "path": "118.6.5.0",
+   "userData": "",
+   "transparent": false,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     11.52,
+     1.9,
+     -11.61
+    ],
+    "r": 1.03
+   },
+   "instances": null,
+   "centre": [
+    11.52,
+    1.9,
+    -11.61
+   ],
+   "size": [
+    0.5,
+    1.6,
+    1.2
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 25.2,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "de52c469-49a0-4178-8261-59bedce9bdaa",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Sprite",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "SpriteMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.8",
+   "userData": "alt",
+   "transparent": true,
+   "renderOrder": 3,
+   "frustumCulled": true,
+   "cullSphere": null,
+   "instances": null,
+   "centre": [
+    9.16,
+    15.42,
+    -14.58
+   ],
+   "size": [
+    0.95,
+    0.95,
+    0
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 21.5,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "35994995-3eb2-460a-a0a8-732021d6ae36",
+   "materialIndex": null,
+   "tris": 4,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Sprite",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "SpriteMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.6",
+   "userData": "alt",
+   "transparent": true,
+   "renderOrder": 3,
+   "frustumCulled": true,
+   "cullSphere": null,
+   "instances": null,
+   "centre": [
+    11.42,
+    10.39,
+    -15.76
+   ],
+   "size": [
+    0.54,
+    0.54,
+    0
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda"
+   ],
+   "dist": 21.6,
+   "geometryTris": 2,
+   "worstHeading": 180,
+   "seenIn": 2
+  },
+  {
+   "key": "093f1ec6-c49f-443f-bb25-14eef55e5ea8",
+   "materialIndex": null,
+   "tris": 0,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Points",
+   "name": "",
+   "chain": "",
+   "zone": "Points #107",
+   "material": "PointsMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 107,
+   "path": "107",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 0,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     -12,
+     5.15,
+     -87.5
+    ],
+    "r": 99.78
+   },
+   "instances": null,
+   "centre": [
+    -12,
+    5.15,
+    -87.5
+   ],
+   "size": [
+    136,
+    2.5,
+    189
+   ],
+   "cell": "ch06",
+   "cellSeen": false,
+   "spans": [
+    "rotunda",
+    "hall",
+    "passage",
+    "spine",
+    "cor:01-prehistory",
+    "ch41",
+    "ch42",
+    "ch61",
+    "ch66",
+    "ch75",
+    "cor:02-bronze-age",
+    "ch02",
+    "ch03",
+    "ch04",
+    "ch05",
+    "ch57",
+    "ch67",
+    "ch76",
+    "cor:03-early-iron-age",
+    "ch06",
+    "ch07",
+    "ch08",
+    "ch09",
+    "ch58",
+    "ch68",
+    "ch77",
+    "cor:04-axial-age",
+    "ch10",
+    "ch11",
+    "ch12",
+    "ch13",
+    "ch14",
+    "ch15",
+    "ch52",
+    "ch69",
+    "cor:05-late-antiquity",
+    "ch16",
+    "ch17",
+    "ch18",
+    "ch19",
+    "ch20",
+    "ch45",
+    "ch55",
+    "ch70",
+    "ch79",
+    "cor:06-early-medieval",
+    "ch21",
+    "ch22",
+    "ch23",
+    "ch24",
+    "ch25",
+    "ch53",
+    "ch54",
+    "ch60",
+    "cor:07-high-medieval",
+    "ch26",
+    "ch27",
+    "ch28",
+    "ch29",
+    "ch30",
+    "ch43",
+    "ch44",
+    "ch56",
+    "ch59",
+    "ch62",
+    "ch72",
+    "ch81",
+    "cor:08-early-modern",
+    "ch31",
+    "ch32",
+    "ch33",
+    "ch34",
+    "ch63",
+    "ch73",
+    "ch82",
+    "ch84",
+    "cor:09-modern",
+    "ch35",
+    "ch36",
+    "ch37",
+    "ch38",
+    "ch39",
+    "ch40",
+    "ch64",
+    "ch65",
+    "ch74",
+    "ch83"
+   ],
+   "dist": 54.9,
+   "geometryTris": 31,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "10bebfd6-a58b-47e0-91f8-5442c1906f15",
+   "materialIndex": null,
+   "tris": 0,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Points",
+   "name": "",
+   "chain": "",
+   "zone": "hall",
+   "material": "PointsMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 7,
+   "path": "7.13.28",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 0,
+   "frustumCulled": false,
+   "cullSphere": {
+    "centre": [
+     5.63,
+     1.57,
+     0.46
+    ],
+    "r": 1.74
+   },
+   "instances": null,
+   "centre": [
+    5.63,
+    1.63,
+    0.46
+   ],
+   "size": [
+    1.61,
+    3.22,
+    0.56
+   ],
+   "cell": "hall",
+   "cellSeen": true,
+   "spans": [
+    "hall"
+   ],
+   "dist": 34.9,
+   "geometryTris": 23,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "ffdebce0-ca7b-4cac-868a-fd4b35d49051",
+   "materialIndex": null,
+   "tris": 0,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "Points",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "ShaderMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.0.0",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 1,
+   "frustumCulled": false,
+   "cullSphere": {
+    "centre": [
+     -0.01,
+     8,
+     -14
+    ],
+    "r": 11.91
+   },
+   "instances": null,
+   "centre": [
+    -0.01,
+    8,
+    -14
+   ],
+   "size": [
+    31.75,
+    39.57,
+    37.14
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda",
+    "hall",
+    "passage",
+    "spine",
+    "ch42"
+   ],
+   "dist": 20,
+   "geometryTris": 1681,
+   "worstHeading": 0,
+   "seenIn": 8
+  },
+  {
+   "key": "197c49b3-6e31-4121-b382-e3f833832d1e",
+   "materialIndex": null,
+   "tris": 0,
+   "calls": 2,
+   "passes": {
+    "eye0": 1,
+    "eye1": 1
+   },
+   "type": "LineSegments",
+   "name": "",
+   "chain": "planetarium",
+   "zone": "planetarium #111",
+   "material": "LineBasicMaterial",
+   "geometry": "BufferGeometry",
+   "sceneChild": 111,
+   "path": "111.0.1",
+   "userData": "",
+   "transparent": true,
+   "renderOrder": 1,
+   "frustumCulled": true,
+   "cullSphere": {
+    "centre": [
+     0.01,
+     8.01,
+     -14.04
+    ],
+    "r": 11.98
+   },
+   "instances": null,
+   "centre": [
+    0.01,
+    8.01,
+    -14.04
+   ],
+   "size": [
+    31.79,
+    39.59,
+    37.16
+   ],
+   "cell": "rotunda",
+   "cellSeen": true,
+   "spans": [
+    "rotunda",
+    "hall",
+    "passage",
+    "spine",
+    "ch42"
+   ],
+   "dist": 20,
+   "geometryTris": 495,
+   "worstHeading": 135,
+   "seenIn": 3
+  }
+ ]
+}
