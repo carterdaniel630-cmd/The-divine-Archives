@@ -1,0 +1,1 @@
+2026-12-26T03:05Z live session (Carter's 1a…4a): merging #266 then #265 to main; building flag B (books.html) and C (shop.html, on loop/shop-doorway-door #267). Leave loop/chapters-sync-check, loop/vr-site-cards, loop/shop-doorway-door and any new loop/books-single-vols branch alone until this file is gone.
