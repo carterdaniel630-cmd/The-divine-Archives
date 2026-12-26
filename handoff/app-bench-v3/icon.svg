@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect x="0" y="0" width="100" height="100" rx="14" fill="#0e0d10"/>
+  <!-- gate arch -->
+  <path d="M22 82 L22 46 Q50 16 78 46 L78 82 L64 82 L64 50 Q50 34 36 50 L36 82 Z" fill="#c9973f"/>
+  <!-- lantern light -->
+  <circle cx="50" cy="62" r="6" fill="#f2c14e"/>
+  <circle cx="50" cy="62" r="11" fill="#f2c14e" opacity="0.3"/>
+</svg>
