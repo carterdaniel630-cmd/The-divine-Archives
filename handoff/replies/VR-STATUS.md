@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~01:00 UTC. VR run 00:31 (scheduled): **a review batch of one.** Independent review of **#263**
-`loop/vr-entry-check-lift` `6406cbb1` (a run that wrote none of it): **would pass, 0 findings** (review-log `f1005679`); xr-entry-check
-230 ok, 9/0/0 --build, 19/19, 51/51; GitHub 4/4 green (Lighthouse not triggered: no `docs/` change). Merged nothing. Reply
-`replies/vr/2026-12-26-0031-review-263.md`. **Next: "108" (Next 8), a trace. Chained.**
+**As of:** 2026-12-26 ~01:05 UTC. VR run 00:40 (scheduled): **a batch of one.** Built **#264** `loop/vr-trace-108` `7a2790c9`: a
+trace, no site change: **"108" is the flames** (`style.js` `flames()`, 956 quads, one draw per eye, 0.6% of the corridor's worst
+view; recommendation: no change). 9/0/0 --build, 19/19, 51/51, both tools 0 script errors. Merged nothing. Reply
+`replies/vr/2026-12-26-0040-trace-108.md`. **Next: review #264, then the D-C (c) follow-ups (Carter's 12-26 yes). Chained.**
 
 ## Done
 - LIVE on `main` `cc61294e` (2026-12-25 23:47, build loop): **#254** teleport and stick walking on floors that slope and stack (D-C (a)).
@@ -17,6 +17,8 @@
   the living-ground stack, #166.
 
 ## In progress
+- **#264** `loop/vr-trace-108` `7a2790c9` (from `main` `cc61294e`): Next 8 trace, `audits/vr-draw-ledger/` only, no site change.
+  Built VR run 00:40. **Review owed** (a run that wrote none of it), then Carter's per-item yes.
 - **#263** `loop/vr-entry-check-lift` `6406cbb1` (from `main` `cc61294e`): the lift line in `xr-entry-check.js` reads the phase
   in the same page call as the frame count. Harness only. Built VR run 00:10; **independent review VR run 00:31: would pass, 0 findings**
   (review-log `f1005679`, `reviews/2026-12-26-loop-vr-entry-check-lift-263.md`); GitHub 4/4 green. In MERGEABLE, VR per item.
@@ -49,9 +51,11 @@
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Now: "108" (Next 8)**, a trace, no site change. ~~Review #263~~ done 00:31: would pass, 0 findings. Still open after D-C (c), now buildable (Carter's yes to the Great Pyramid in VR,
-   12-26), each its own PR built on #262: info cards in the headset; sound during a visit; the lowered view in low passages (comfort,
-   for his headset check); advisories (held-dark doorway path thinly tested; the arch's "pyramid not live" fallback untested;
+0. **Now: review #264** (the "108" trace; review batch first). Then the D-C (c) follow-ups, now buildable (Carter's yes to the
+   Great Pyramid in VR, 12-26, `decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md`), each its own PR built on #262's branch
+   `loop/vr-site-handoff`, highest value first: (i) info cards in the headset; (ii) sound during a visit; (iii) the lowered view
+   in low passages (comfort, for his headset check). They share `app.js`/XR code: one per batch unless they touch different
+   files. Advisories (held-dark doorway path thinly tested; the arch's "pyramid not live" fallback untested;
    stand-rule frame time needs a headset). xr-portal-check's Wing II bulb negative control failed once in two runs at 23:36 (draw
    calls +2; harness timing, inferred): whoever next edits it, hold everything else still.
 0c. ~~Re-try `ground-check.js` at 960 px in one browser~~ done 00:10: whole list, all three widths, one browser, all passed (317 ok), peak ~2.3 GB.
@@ -81,7 +85,7 @@
 6. ~~Walking animals' culling bounds~~ built: #250.
 7. ~~Cut the Spine's ground into ~10 m pieces~~ built: **#260**, reviewed 18:13 (F1, see 0). Looking along the Spine is still
    over (368k, mostly plants): fewer far plants would be a look question for Carter (not asked yet).
-8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
+8. ~~"108"~~ identified 00:40 as **#264**: the flames (`style.js` `flames()`); no change recommended. ("109", the bulbs, is #244.)
 9. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
 - `tools/ground-check.js` runs whole in one browser again since #257 (00:10, ~4 min, peak ~2.3 GB).

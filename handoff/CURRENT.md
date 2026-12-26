@@ -5,6 +5,10 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## VR run 00:40: "108" identified, #264 opened (2026-12-26 ~01:05 UTC)
+`main` = `cc61294e`, unchanged. **#264** `loop/vr-trace-108` `7a2790c9` (no site change): scene child "108" is the flames, one draw per
+eye, no change recommended. Review owed, then Carter's per-item yes. Carter's 00:45 yes to #263 and #262 is in
+`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md`. Reply `replies/vr/2026-12-26-0040-trace-108.md`.
 ## Carter: yes to #262 (2026-12-26 ~00:40 UTC, live)
 "yes": #262 (the golden arch opens the Great Pyramid in the headset) merges after #261, and the Great Pyramid may be walked in VR
 (`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`). The build loop merges it on green. `main` unchanged here.
