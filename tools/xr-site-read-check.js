@@ -13,6 +13,7 @@
 //     over it, with its edges, top and bottom in clear sight of the eyes (an independent ray test here), smaller and
 //     nearer when the full size does not fit, so its lettering keeps the same angular size; the same in the King's
 //     Chamber's low passage;
+//     and every info point, all of them, is reached and opened by pointing from some walkable spot (none in stone);
 //  4. a portal closes it; back in the museum (still in the headset) the museum's own reading answers again; a second
 //     visit with a reading opened leaves the museum's GPU memory where the first left it (the site's plaque and rays are
 //     freed with the visit); 0 script errors.
@@ -251,7 +252,7 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
     const why = (x) => { const m = x.miss, st = m.stone ? Object.entries(m.stone).map(([k, by]) => `${k} ≥${by} m short`).join(", ") : null;
       return `${x.id}: ${m.n} spots tried; eyes' line blocked ${m.eyes}${st ? " (first met " + st + ")" : ""}, hand's ${m.hand}, in a portal ${m.portal}`; };
     const none = sweep.filter((x) => x.none);
-    check(got.length >= sweep.length - 2, `reached and opened by pointing: ${got.length} of ${sweep.length} info points${none.length ? " (not reached — " + none.map(why).join("; ") + ")" : ""}`);
+    check(got.length === sweep.length, `reached and opened by pointing: ${got.length} of ${sweep.length} info points${none.length ? " (not reached — " + none.map(why).join("; ") + ")" : ""}`);
     check(!bad.length, `every one fits in the stone at its spot, in clear sight, nothing within 0.8 m, lettering at its angle${bad.length ? " — not: " + bad.map((x) => `${x.id} (open ${x.open}, fitted ${x.fitted}, in ${x.inStone}, blocked ${x.blocked}, ${x.minDist} m, ratio ${x.ratio})`).join("; ") : ""}`);
     const low = got.filter((x) => x.eye < 1.3);
     check(low.length >= 4 && low.some((x) => x.scale < 1), `in the low passages too (${low.map((x) => `${x.id} ${x.region} ×${x.scale} at ${x.dist} m, tilt ${x.tilt}°`).join("; ")})`);
