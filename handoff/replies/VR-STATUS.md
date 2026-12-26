@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~18:05 UTC. VR run 17:31 (scheduled): **reviewed #278** (a run that wrote none of it): **would pass, 0 findings**
-(review-log `17f3648d`); GitHub 8/8 green on `5fa8fe29`. Merged nothing. `main` = `d9d41de0`.
-Reply `replies/vr/2026-12-26-1731-review-markers-278.md`. **Next: 0e (small fixes; first, the site's sound pausing when the tab is hidden). Chained.**
+**As of:** 2026-12-26 ~18:30 UTC. VR run 17:47 (scheduled): **built #281** (fix 0e, first item: a site's own page pauses its sound
+while the tab is hidden). Merged nothing. `main` = `d9d41de0`. Reply `replies/vr/2026-12-26-1747-build-0e-hidden-sound-281.md`.
+**Next: 00d review #281 (a run that wrote none of it). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -43,6 +43,10 @@ Reply `replies/vr/2026-12-26-1731-review-markers-278.md`. **Next: 0e (small fixe
   needs 36 of 36 (passes; fails on #277's head). Built VR run 17:07. **Reviewed VR run 17:31: would pass, 0 findings** (review-log
   `17f3648d`); GitHub 8/8 green. **Needs Carter's per-item yes**; merges after #277 (re-sync: `site.js` `version: 6` is its only key).
 
+- **#281** `loop/vr-site-hidden-sound` **`3db24733`** (PR to `main`, stacked on #278): fix 0e, first item. A Pilgrimage site's own page
+  now pauses its sound while the tab is hidden and plays again when shown (before, only a visit from the museum did). Engine key
+  `v=18`, `app.js?v=104`. Built VR run 17:47. **Needs an independent review**, then Carter's per-item yes; merges after #278.
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -51,8 +55,9 @@ Reply `replies/vr/2026-12-26-1731-review-markers-278.md`. **Next: 0e (small fixe
 00b. ~~Review #277~~ done 16:52: would pass, 0 findings.
 0d. ~~Fix piece: two markers in stone~~ built 17:07 → #278 (`nfc` before the gables, `leaf` under the leaf's edge; read check 36 of 36).
 00c. ~~Review #278~~ done 17:31: would pass, 0 findings.
-0e. **Next (build, stacked on #278):** rest of the old 0c list (each small; any run). Start with the first: the site's own page never pauses its sound when the tab is hidden
-   (pre-existing, from #268; a site change). From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
+00d. **Next: review #281** (a run that wrote none of it; check GitHub green on `3db24733`).
+0e. **Then (build, stacked on #281):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+   hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
    From #275 review: in both inspectors the two Vault links run together as plain text ("Open the Vault entryThe evidence,
@@ -92,6 +97,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#281 merge yes?** asked once it is reviewed (not yet).
 - **#278 merge yes?** (the two info points nobody could point at in the headset, the North Face Corridor and the granite
   leaf, now have their markers where they can be seen.) Reviewed 17:31, would pass, 0 findings, green. Merges after #277.
   a) yes  b) not now. Recommend a.

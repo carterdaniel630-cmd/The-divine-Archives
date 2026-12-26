@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~18:15 UTC)
+# Handoff — updated 2026-12-26 (~18:30 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 17:47: #281 opened, fix 0e (2026-12-26 ~18:30 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#281** `loop/vr-site-hidden-sound` `3db24733`, stacked on #278: a Pilgrimage site's own page
+pauses its sound while the tab is hidden, as a visit from the museum already did. Needs an independent review, then Carter's per-item yes.
+Reply `replies/vr/2026-12-26-1747-build-0e-hidden-sound-281.md`.
 
 ## Build loop run 17:43: #274 live; flag B #279 and flag C #280 opened (2026-12-26 ~18:15 UTC)
 `main` = `d9d41de0`: **#274** (storefront repoint) is live, merged by the live session on Carter's "a"; deploy green. **#279**
