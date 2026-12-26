@@ -5,6 +5,11 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## Build loop run 02:52: #259 and #267 reviewed, both would pass (2026-12-26 ~03:10 UTC)
+`main` = `86280901` at the run's start (the live session is merging #266 and #265 on Carter's 03:05 yes). **#259** `8c0b6644` last review: 0
+findings, the three source pages opened and support it; green. **#267** `33c358e4`: 0 findings; green. Both wait on Carter's per-item yes.
+Review-log `8f22a3f8`. Reply `replies/2026-12-26-0252-loop-review-259-267.md`.
+
 ## Build loop run 02:39: #266 reviewed; Doorway door #267; #259 last review half-done (2026-12-26 ~03:00 UTC)
 `main` = `86280901`, unchanged. **#266** would pass, 0 findings (review-log `5a0f31b4`): waits on Carter's yes. **#267**
 `loop/shop-doorway-door` `33c358e4`: the Doorway door on the Museum Shop's books shelf; needs review. **#259** `8c0b6644` (Carter's 1a 2a fixes,
