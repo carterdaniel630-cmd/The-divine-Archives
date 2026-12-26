@@ -6,7 +6,7 @@ The devotional revolution that swept across medieval India — a religion of pas
 
 When **Kabir** died, around 1518, the story goes that his followers fell to quarrelling over his body. He had been raised a Muslim and revered by Hindus, and now the Muslims wished to bury him and the Hindus to burn him. As they argued over the corpse, someone lifted the shroud — and found beneath it not a body but a heap of **flowers**. The Hindus took half to cremate and the Muslims half to bury, and the poet-saint who had spent his life mocking the boundary between the two slipped free of it even in death.
 
-The tale is almost certainly a legend, and it is the right place to begin — because Bhakti is a tradition whose truth lives in its poetry and whose saints live, very often, in devout legend rather than firm history. What is beyond doubt is the movement itself: one of the great religious upheavals of the medieval world, a tide of love that broke the monopoly of priest and Sanskrit and caste, and remade the spiritual life of a subcontinent.
+The tale is almost certainly a legend, and it is the right place to begin — because Bhakti is a tradition whose truth lives in its poetry and whose saints live, very often, in devout legend rather than firm history. What is beyond doubt is the poetry itself and its reach: one of the great religious upheavals of the medieval world, a tide of song that challenged the monopoly of priest and Sanskrit and caste, and remade the spiritual life of a subcontinent.
 
 ## What Bhakti is
 
@@ -34,7 +34,7 @@ The soul of Bhakti is its **saints** — a great, unruly company drawn from ever
 
 ## The climax: Krishna, Rama, and the love-mad saints
 
-The movement crested, from the fifteenth to seventeenth centuries, in a blaze of Krishna- and Rama-devotion. In Bengal, **Chaitanya Mahaprabhu** (1486–1534) — held by his followers to be Krishna and Radha in one body — launched an ecstatic movement of public **sankirtan** (mass chanting and dancing of the divine name) and founded **Gaudiya Vaishnavism**, the Radha-Krishna devotion that, four centuries later, would circle the globe as the Hare Krishna movement (Chapter 35). In the Braj country, **Vallabha** founded the *Pushtimarg* "path of grace," and the blind poet **Surdas** sang the child-Krishna in Braj Bhasha (the *Sursagar*). In the north, **Tulsidas** recast the *Ramayana* as the Awadhi **Ramcharitmanas** (1574), the "Bible of North India," making Rama-devotion the popular faith of a vast region. And the Rajput princess **Mirabai** abandoned palace and husband for a life of scandalous, single-minded love for Krishna as her divine bridegroom — the most beloved of all the women saints.
+The movement crested, from the fifteenth to seventeenth centuries, in a blaze of Krishna- and Rama-devotion. In Bengal, **Chaitanya Mahaprabhu** (1486–1533) — held by his followers to be Krishna and Radha in one body — launched an ecstatic movement of public **sankirtan** (mass chanting and dancing of the divine name) and founded **Gaudiya Vaishnavism**, the Radha-Krishna devotion that, four centuries later, would circle the globe as the Hare Krishna movement (Chapter 35). In the Braj country, **Vallabha** founded the *Pushtimarg* "path of grace," and the blind poet **Surdas** sang the child-Krishna in Braj Bhasha (the *Sursagar*). In the north, **Tulsidas** recast the *Ramayana* as the Awadhi **Ramcharitmanas** (begun 1574), which became "the most revered of all Hindi texts both by scholars and by ordinary people," with great influence on devotion wherever Rama is the focus of worship. And the Rajput princess **Mirabai** abandoned palace and husband for a life of scandalous, single-minded love for Krishna as her divine bridegroom — the most beloved of all the women saints.
 
 Their devotion drew on a rich erotic-mystical theology. The **Bhagavata Purana** (c. 9th–10th c.) told the enchanting stories of the child and cowherd Krishna and his *rasa-lila*, the circular moonlit dance with the **gopis** (cowherd women); Jayadeva's Sanskrit **Gita Govinda** (12th c.) sang the passionate love of Krishna and **Radha**. From this the theologians built a science of devotional emotion (*rasa*), and above all exalted **madhurya bhava** — the mood of the lover — as the highest love of all: to long for God as Radha longs for Krishna, the soul as the beloved and God as the divine lover.
 
@@ -65,7 +65,7 @@ Bhakti grew from the Vedic and epic Hinduism of the earliest eras (Chapters 5, 1
 
 ## The evidence, honestly
 
-**What's well supported by the evidence.** The rise of devotional poetry in the regional languages across India over the centuries after the Tamil hymns; the poetic corpora of the **Alvars** and **Nayanars**; the philosophers **Ramanuja**, **Madhva**, and **Vallabha**; the saints **Basava**, **Jnaneshwar**, **Namdev**, **Tukaram**, **Kabir**, **Ravidas**, **Surdas**, **Tulsidas** (the *Ramcharitmanas*, 1574), **Mirabai**, and **Chaitanya** (1486–1534, and the founding of Gaudiya Vaishnavism) and their surviving verse; the plain **anti-caste, anti-clerical, vernacular** message of the poetry; and Bhakti's immense role in shaping the modern Indian languages.
+**What's well supported by the evidence.** The rise of devotional poetry in the regional languages across India over the centuries after the Tamil hymns; the poetic corpora of the **Alvars** and **Nayanars**; the philosophers **Ramanuja**, **Madhva**, and **Vallabha**; the saints **Basava**, **Jnaneshwar**, **Namdev**, **Tukaram**, **Kabir**, **Ravidas**, **Surdas**, **Tulsidas** (the *Ramcharitmanas*, begun 1574), **Mirabai**, and **Chaitanya** (1486–1533, and the founding of Gaudiya Vaishnavism) and their surviving verse; the plain **anti-caste, anti-clerical, vernacular** message of the poetry; and Bhakti's immense role in shaping the modern Indian languages.
 
 **Not supported (as history) — the lives of the saints.** The **biographies** of most Bhakti saints are woven through with **miracle and legend** — Kabir's body of flowers, Mira's nectar — devotional hagiography, not documented history. Firm **dates** for many are uncertain, and the corpora attributed to them are layered, orally transmitted, and partly the work of later hands.
 
@@ -74,8 +74,9 @@ Bhakti grew from the Vedic and epic Hinduism of the earliest eras (Chapters 5, 1
 ## Sources
 
 - Encyclopaedia Britannica, "Bhakti." https://www.britannica.com/topic/bhakti
-- Encyclopaedia Britannica, "Chaitanya movement."
-- Encyclopaedia Britannica, "Tulsidas."
+- Joseph T. O'Connell, "Caitanya," *Encyclopedia of Religion* (2005), via Encyclopedia.com. https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/caitanya
+- Gerald Carney, "Chaitanya," *Encyclopedia of India*, via Encyclopedia.com. https://encyclopedia.com/people/philosophy-and-religion/hinduism-biographies/chaitanya
+- "Tulsīdās," *Encyclopedia of Religion* (bibliography revised by Velcheru Narayana Rao, 1987), via Encyclopedia.com. https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/tulsidas
 - "Rāmānuja," Internet Encyclopedia of Philosophy. https://iep.utm.edu/ramanuja/
 - Valerie Stoker, "Madhva," Internet Encyclopedia of Philosophy. https://iep.utm.edu/madhva/
 - A. K. Ramanujan (trans.), *Speaking of Siva* (Penguin Classics, 1973).
