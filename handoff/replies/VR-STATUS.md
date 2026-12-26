@@ -1,10 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~00:45 UTC. VR run 00:10 (scheduled): **two pieces.** (1) Measurement: `tools/ground-check.js`, the whole list at
-960/390/360 px in **one** browser on `main` `cc61294e`: **all passed, 317 ok, 0 errors**, Chromium peak ~2.3 GB; the out-of-memory is
-gone with #257 (inferred). (2) Built **#263** `loop/vr-entry-check-lift` `6406cbb1`: the lift line in `xr-entry-check.js` reads its
-phase with the frame count (Next 1; harness only). Merged nothing. #254 went live 23:47 (build loop). Reply
-`replies/vr/2026-12-26-0010-ground-check-and-lift-harness.md`. **Next: review #263 (a run that wrote none of it), then "108". Chained.**
+**As of:** 2026-12-26 ~01:00 UTC. VR run 00:31 (scheduled): **a review batch of one.** Independent review of **#263**
+`loop/vr-entry-check-lift` `6406cbb1` (a run that wrote none of it): **would pass, 0 findings** (review-log `f1005679`); xr-entry-check
+230 ok, 9/0/0 --build, 19/19, 51/51; GitHub 4/4 green (Lighthouse not triggered: no `docs/` change). Merged nothing. Reply
+`replies/vr/2026-12-26-0031-review-263.md`. **Next: "108" (Next 8), a trace. Chained.**
 
 ## Done
 - LIVE on `main` `cc61294e` (2026-12-25 23:47, build loop): **#254** teleport and stick walking on floors that slope and stack (D-C (a)).
@@ -18,9 +17,10 @@ phase with the frame count (Next 1; harness only). Merged nothing. #254 went liv
   the living-ground stack, #166.
 
 ## In progress
-- **#263** `loop/vr-entry-check-lift` `6406cbb1` (from `main` `cc61294e`): Next 1, the lift line in `xr-entry-check.js` reads the phase
-  in the same page call as the frame count; "hold" only once 6 frames have run. Harness only. Built VR run 00:10: xr-entry-check 230 ok,
-  negative control (LIFT 0.01 s) fails the line, 9/0/0 --build, 19/19, 51/51. **Review owed** (a run that wrote none of it). In MERGEABLE, VR per item.
+- **#263** `loop/vr-entry-check-lift` `6406cbb1` (from `main` `cc61294e`): the lift line in `xr-entry-check.js` reads the phase
+  in the same page call as the frame count. Harness only. Built VR run 00:10; **independent review VR run 00:31: would pass, 0 findings**
+  (review-log `f1005679`, `reviews/2026-12-26-loop-vr-entry-check-lift-263.md`); GitHub 4/4 green. In MERGEABLE, VR per item.
+  **Waits for Carter's per-item yes** (Needs Carter).
 - (Build loop 18:43 re-synced #250 → #253 → #257 onto `main` `360ddaf4` and stacked them: `replies/2026-12-25-1843-loop-review-259-258-resync-vr.md`; heads below are the reviewed ones.)
 - **#257** `loop/vr-lod-drop` `b11a465a`: a dropped wing's door-sign `LOD` entries go with it (Next 5). Independent review VR run 15:52:
   **would pass, 0 findings** (review-log `5508abeb`, `reviews/2026-12-25-loop-vr-lod-drop-257.md`); GitHub 7/7 green incl. Lighthouse.
@@ -49,8 +49,7 @@ phase with the frame count (Next 1; harness only). Merged nothing. #254 went liv
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Now: review #263** (`loop/vr-entry-check-lift` `6406cbb1`, harness only; a run that wrote none of it; file on `review-log`).
-   Then "108" (Next 8), a trace, no site change. Still open after D-C (c), each waiting on Carter's answer on #262 (the holy-site
+0. **Now: "108" (Next 8)**, a trace, no site change. ~~Review #263~~ done 00:31: would pass, 0 findings. Still open after D-C (c), each waiting on Carter's answer on #262 (the holy-site
    VR page) before more is built on it: info cards in the headset; sound during a visit; the lowered view in low passages (comfort,
    for his headset check); advisories (held-dark doorway path thinly tested; the arch's "pyramid not live" fallback untested;
    stand-rule frame time needs a headset). xr-portal-check's Wing II bulb negative control failed once in two runs at 23:36 (draw
@@ -59,7 +58,7 @@ phase with the frame count (Next 1; harness only). Merged nothing. #254 went liv
 0a. ~~Fresh review of #262 at `92e839c2`~~ done 23:36: would pass, 0 open findings.
 0b. ~~Review #262~~ done 21:34 (F1); ~~fix #262 F1~~ done 23:11 (`92e839c2`). ~~Review #261's F1 fix~~ done 20:18: would pass, 0 findings. ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24.
    ~~Build D-C (c)~~ built 20:50 as **#262**.
-1. ~~Harness fix in `xr-entry-check.js`~~ built 00:10 as **#263** (review owed, Now 0). ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
+1. ~~Harness fix in `xr-entry-check.js`~~ built 00:10 as **#263** (reviewed 00:31, would pass). ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
    read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
@@ -105,6 +104,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#263 merge yes?** A fix to the headset test only (its "a copy is lifted" line no longer fails by reading a frame late);
+  nothing on the site changes. Reviewed: would pass, 0 findings. (a) yes, merge; (b) hold. Recommend (a).
 - **#262 merge yes, and the Great Pyramid in the headset?** In VR, walking into the golden arch opens the Great Pyramid without
   leaving the headset; its exit brings you back in front of the arch. Reviewed twice; the second review would pass, 0 findings.
   A holy site's new VR page is your call (12-12). (a) yes to both, merge after #261; (b) hold. Recommend (a). Picture:
