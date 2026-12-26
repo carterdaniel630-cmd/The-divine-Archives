@@ -167,10 +167,16 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
       }
       await page.evaluate(([z, f]) => window.__PG.xrPlace(0, z, Math.PI, f), [z0, f0]); await frames(10);
     }
-    // stick walking down the slope (the left stick forward), 1.5 s
-    await page.evaluate(() => { window.__fx.lsource.gamepad = { axes: [0, 0, 0, -1], buttons: [] }; });
-    await sleep(1500);
-    await page.evaluate(() => { window.__fx.lsource.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; });
+    // stick walking down the slope (the left stick forward), held until the head is 1 m on (at most 20 s): the engine's
+    // own clock moves it, and on a slow software renderer its frame steps are clamped, so a fixed wall time (once 1.5 s)
+    // covers less ground there than in a headset; how far, not how long, is what this tests
+    {
+      const fr0 = await page.evaluate(() => window.__fx.frames), t0 = Date.now();
+      await page.evaluate(() => { window.__fx.lsource.gamepad = { axes: [0, 0, 0, -1], buttons: [] }; });
+      while (Date.now() - t0 < 20000 && !(await page.evaluate((z) => window.__PG.state().z - z > 1.0, d.z))) await sleep(80);
+      await page.evaluate(() => { window.__fx.lsource.gamepad = { axes: [0, 0, 0, 0], buttons: [] }; });
+      console.log(`       (stick held ${((Date.now() - t0) / 1000).toFixed(1)} s, ${(await page.evaluate(() => window.__fx.frames)) - fr0} frames)`);
+    }
     await frames(10);
     const w = await page.evaluate(() => window.__PG.state());
     const fw = await page.evaluate(([x, z, y]) => window.__PG.floorAt(x, z, y), [w.x, w.z, w.foot + 0.35]);

@@ -1,4 +1,5 @@
 // usage: node tools/xr-site-read-check.js [docs]   (needs Playwright; headless; the stand-in headset of tools/xr-standin.js)
+//   env: ONLY=id,id (those info points only), NCAND=n (spots tried per point, default 48), DEBUG=1 (each miss), SHOTS=dir
 // Checks the Great Pyramid's info points in the headset (VR-STATUS D-C (c) follow-up (i)): walked in through the golden
 // arch, still in VR, a hand pointed at a gold marker and a trigger tap opens its reading on the museum's reading plaque, a
 // second instance in the site's scene. In the stand-in headset (Quest 2 user agent, two controllers):
@@ -196,7 +197,7 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
   {
     const ids = (await page.evaluate(() => window.__PG.infoIds())).filter((i) => !process.env.ONLY || process.env.ONLY.split(",").includes(i.id));
     for (const ip of ids) {
-      const cands = await page.evaluate(([p]) => {
+      const cands = await page.evaluate(([p, ncand]) => {
         // a grid round the marker (passages are narrow: their walkable band can be a few decimetres wide), nearest 2.2 m first
         const out = [];
         for (let dx = -6; dx <= 6.01; dx += 0.2) for (let dz = -6; dz <= 6.01; dz += 0.2) {
@@ -205,8 +206,8 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
           for (const yy of [p[1] + 0.5, p[1] + 1.5, p[1] - 0.5]) { const f = window.__PG.floorAt(x, z, yy); if (f != null && p[1] - f > -0.3 && p[1] - f < 8 && !out.some((o) => Math.abs(o.f - f) < 0.05 && Math.hypot(o.x - x, o.z - z) < 0.5)) out.push({ x, z, f, d, yaw: Math.atan2(-(p[0] - x), -(p[2] - z)) }); }
         }
         out.sort((a, b) => Math.abs(Math.hypot(a.d, p[1] - a.f - 1.6) - 2.2) - Math.abs(Math.hypot(b.d, p[1] - b.f - 1.6) - 2.2));   // nearest 2.2 m from the eyes first
-        return out.slice(0, 48);
-      }, [ip.pos]);
+        return out.slice(0, ncand);
+      }, [ip.pos, +process.env.NCAND || 48]);
       let done = null; const miss = { portal: 0, marker: 0, eyes: 0, hand: 0, n: cands.length };
       for (const c of cands) {
         // no portals: standing in one would move the visitor
@@ -217,8 +218,14 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
         await frames(4);
         const m = await page.evaluate(([id]) => window.__PG.marker(id), [ip.id]);
         if (!m) { miss.marker++; continue; }
-        const seen = await page.evaluate(([m, id]) => { const r = window.__PG.xrPickDbg(window.__PG.eyes(), m); return r.hits.length && r.hits[0][0] === id && !(r.walls.length && r.walls[0][1] < r.hits[0][1] - 0.25); }, [m, ip.id]);
-        if (!seen) { miss.eyes++; continue; }
+        const r = await page.evaluate(([m]) => window.__PG.xrPickDbg(window.__PG.eyes(), m), [m]);
+        const seen = r.hits.length && r.hits[0][0] === ip.id && !(r.walls.length && r.walls[0][1] < r.hits[0][1] - 0.25);
+        if (!seen) {
+          // what the eyes' line met first: the stone's name and how far short of the marker (kept for the report)
+          if (r.hits.length && r.hits[0][0] === ip.id && r.walls.length) { const k = r.walls[0][0], by = +(r.hits[0][1] - r.walls[0][1]).toFixed(2); (miss.stone = miss.stone || {})[k] = Math.min(by, (miss.stone[k] != null ? miss.stone[k] : 1e9)); }
+          if (process.env.DEBUG) console.log("     eyes miss", ip.id, JSON.stringify({ c: [+c.x.toFixed(2), +c.z.toFixed(2), +c.f.toFixed(2)], m: m.map((v) => +v.toFixed(2)), r }));
+          miss.eyes++; continue;
+        }
         await handsByHead(); await aimAt(m); await frames(3);
         const hv = (await R()).hover;
         if (hv !== ip.id) { miss.hand++; continue; }   // the hand's line to it crosses stone the eyes' does not: try another spot
@@ -239,8 +246,12 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
       if (process.env.DEBUG) console.log("    ", JSON.stringify(done || { id: ip.id, none: true, miss }));
     }
     const got = sweep.filter((x) => !x.none), bad = got.filter((x) => !(x.open && x.fitted && x.inStone && x.blocked === 0 && x.minDist >= 0.8 && [1.4, 1.1, 0.9].includes(x.ratio)));
-    const none = sweep.filter((x) => x.none).map((x) => x.id);
-    check(got.length >= sweep.length - 2, `reached and opened by pointing: ${got.length} of ${sweep.length} info points${none.length ? " (no place to point from found for: " + none.join(", ") + ")" : ""}`);
+    // a point not reached says why: from every spot tried, the eyes' line to its marker met stone first (which stone, and
+    // the least it fell short by), i.e. the marker sits in or behind stone there; or the hand's line, or no floor near it
+    const why = (x) => { const m = x.miss, st = m.stone ? Object.entries(m.stone).map(([k, by]) => `${k} ≥${by} m short`).join(", ") : null;
+      return `${x.id}: ${m.n} spots tried; eyes' line blocked ${m.eyes}${st ? " (first met " + st + ")" : ""}, hand's ${m.hand}, in a portal ${m.portal}`; };
+    const none = sweep.filter((x) => x.none);
+    check(got.length >= sweep.length - 2, `reached and opened by pointing: ${got.length} of ${sweep.length} info points${none.length ? " (not reached — " + none.map(why).join("; ") + ")" : ""}`);
     check(!bad.length, `every one fits in the stone at its spot, in clear sight, nothing within 0.8 m, lettering at its angle${bad.length ? " — not: " + bad.map((x) => `${x.id} (open ${x.open}, fitted ${x.fitted}, in ${x.inStone}, blocked ${x.blocked}, ${x.minDist} m, ratio ${x.ratio})`).join("; ") : ""}`);
     const low = got.filter((x) => x.eye < 1.3);
     check(low.length >= 4 && low.some((x) => x.scale < 1), `in the low passages too (${low.map((x) => `${x.id} ${x.region} ×${x.scale} at ${x.dist} m, tilt ${x.tilt}°`).join("; ")})`);
