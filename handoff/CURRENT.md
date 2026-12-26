@@ -1,9 +1,14 @@
-# Handoff — updated 2026-12-26 (~03:15 UTC)
+# Handoff — updated 2026-12-26 (~03:20 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## Build loop run 02:39: #266 reviewed; Doorway door #267; #259 last review half-done (2026-12-26 ~03:00 UTC)
+`main` = `86280901`, unchanged. **#266** would pass, 0 findings (review-log `5a0f31b4`): waits on Carter's yes. **#267**
+`loop/shop-doorway-door` `33c358e4`: the Doorway door on the Museum Shop's books shelf; needs review. **#259** `8c0b6644` (Carter's 1a 2a fixes,
+built live): wording checked, three source pages not opened (page reads unanswered); finish next. Reply `replies/2026-12-26-0239-loop-review-266-build-267.md`.
 
 ## Build loop run 02:07: #259 to Carter; tool fix #266 (2026-12-26 ~02:45 UTC)
 `main` = `86280901`, unchanged. **#259** third review: 4 wording/citation findings + 1 flag ("Awadhi"); quality brake, so it waits on Carter.
