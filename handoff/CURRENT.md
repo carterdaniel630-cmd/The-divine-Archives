@@ -1,10 +1,16 @@
-# Handoff — updated 2026-12-26 (~07:35 UTC)
+# Handoff — updated 2026-12-26 (~14:25 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 13:41: #270 live, #274 reviewed, #267 stacked (2026-12-26 ~14:25 UTC)
+`main` = `965c8580` (**#270** review-checks tool fix, fast-forward ~14:22, deploy green). **The store links on the live site are dead**
+(Gumroad store renamed to thedivinearchives; the old clipyield address 404s): **#274** repoints all 17, reviewed 0 findings, green; needs
+Carter's per-item yes. **#267** (Doorway door) now stacked on #274 with its new link repointed: delta review owed. #271 (SF42 ch32) built
+run 05:56, unreviewed. Runs 05:56–11:41 died before write-back (their branches were pushed). Reply `replies/2026-12-26-1341-loop-270-live-review-274.md`.
 
 ## VR run 07:08: #273 reviewed (2026-12-26 ~07:35 UTC)
 `main` = `f89a7e85`, unchanged by this run. **#273** (fix 0a, the hand-back's veil blip) reviewed by a run that wrote none of it: would pass,
