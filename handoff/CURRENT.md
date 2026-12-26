@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~16:55 UTC)
+# Handoff — updated 2026-12-26 (~17:10 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 16:52: #277 reviewed (2026-12-26 ~17:10 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#277** (fix 0c, the headset checks' own timing, tools only) reviewed by a run that wrote none of it:
+would pass, 0 findings; GitHub 7/7 green. Needs Carter's per-item yes; merges after #275. Next VR piece: 0d (two info markers sit in stone).
+Reply `replies/vr/2026-12-26-1652-review-check-timing-277.md`.
 
 ## VR run 16:11: #277 opened, fix 0c (2026-12-26 ~16:55 UTC)
 `main` = `d9d41de0`, unchanged by this run. **#277** `loop/vr-check-timing` `337b50b3`, stacked on #275, tools only: the headset checks
@@ -22,11 +27,6 @@ note reviewed: A, C, D go to Carter. #274/#267 merges held by the live session's
 (Gumroad store renamed to thedivinearchives; the old clipyield address 404s): **#274** repoints all 17, reviewed 0 findings, green; needs
 Carter's per-item yes. **#267** (Doorway door) now stacked on #274 with its new link repointed: delta review owed. #271 (SF42 ch32) built
 run 05:56, unreviewed. Runs 05:56–11:41 died before write-back (their branches were pushed). Reply `replies/2026-12-26-1341-loop-270-live-review-274.md`.
-
-## VR run 07:08: #273 reviewed (2026-12-26 ~07:35 UTC)
-`main` = `f89a7e85`, unchanged by this run. **#273** (fix 0a, the hand-back's veil blip) reviewed by a run that wrote none of it: would pass,
-0 findings; GitHub 8/8 green. Needs Carter's per-item yes; merges after #265, #268 and #272.
-Reply `replies/vr/2026-12-26-0708-review-veil-273.md`.
 
 ## VR run 06:43: #273 opened, fix 0a (2026-12-26 ~07:30 UTC)
 `main` = `f89a7e85`, unchanged by this run. **#273** `loop/vr-handback-veil` `b0ee5c00`, stacked on #272: in the headset the museum's view

@@ -1,5 +1,10 @@
 # CURRENT.md, older entries moved word for word on 2026-12-26 ~01:00 UTC (VR run 00:31)
 
+## VR run 07:08: #273 reviewed (2026-12-26 ~07:35 UTC)
+`main` = `f89a7e85`, unchanged by this run. **#273** (fix 0a, the hand-back's veil blip) reviewed by a run that wrote none of it: would pass,
+0 findings; GitHub 8/8 green. Needs Carter's per-item yes; merges after #265, #268 and #272.
+Reply `replies/vr/2026-12-26-0708-review-veil-273.md`.
+
 ## #255 and #256 live (2026-12-25 ~18:45 UTC, live session)
 **`main` = `360ddaf4`**: **#255** (ch18 sources, 16:16) and **#256** (15 dead source links, 18:42), merged per item on Carter's "1a" (`decisions-2026-12-25-carter-1a-2rec-3a-4a-255-256-books.md`); GitHub green incl. Lighthouse; deploys green. Claim released: #250 → #253 → #257 can now re-sync onto `360ddaf4` and merge (Carter's yes on file). Reply `replies/2026-12-25-1842-live-merge-255-256.md`.
 
