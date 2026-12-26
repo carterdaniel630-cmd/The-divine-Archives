@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~03:45 UTC. VR run 02:38 (scheduled): **one piece built.** #268 (the Great Pyramid's own sound during a visit from
-the museum, D-C (c) follow-up (ii)), stacked on #265. All local checks passed; GitHub 9/9 green incl. Lighthouse. Merged nothing.
-`main` = `86280901` at the run's start. Reply `replies/vr/2026-12-26-0238-build-site-sound-268.md`.
-**Next: an independent review of #268 by a run that wrote none of it. Chained.** #265 has Carter's yes (03:05); the live session is merging it.
+**As of:** 2026-12-26 ~05:00 UTC. VR run 04:12 (scheduled): **review batch of one.** #268 reviewed by a run that wrote none of it:
+**1 fixable finding** (F1: in the headset the museum's sound is cut at full level instead of faded before its pause). Merged nothing.
+`main` = `420710ec` at the run's start (#266 live; #265 still being merged by the live session). Reply `replies/vr/2026-12-26-0412-review-268.md`.
+**Next: fix F1 on #268 (a build run), then a re-review by a run that wrote none of the fix. Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -19,11 +19,16 @@ the museum, D-C (c) follow-up (ii)), stacked on #265. All local checks passed; G
 - **#268** `loop/vr-site-sound` **`53131395`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Built VR run 02:38.
   `xr-site-sound-check` (new) all passed (34), negative control fails as it should. hosted-site 109 ok, xr-site 41, xr-site-read 33, xr-entry 230,
   xr-portal 25 (on a re-run: the Wing II bulb flake once), baseline 36/67/60. Also 9/0/0, 19/19 and 51/0. GitHub 9/9 green incl. Lighthouse.
-  **Needs an independent review** (a run that wrote none of it). After #265 merges: re-sync onto `main` (expect cache-key lines only:
+  **Reviewed VR run 04:12: 1 fixable finding, F1** (`replies/vr/2026-12-26-0412-review-268.md`; review-log `reviews/2026-12-26-loop-vr-site-sound-268.md`):
+  in the headset the museum keeps drawing (held dark) and `tick()`'s `S.snd.duck(... ? 0.35 : 1)` (`app.js` ~1836) undoes `visitSite`'s
+  `duck(0)`, so the 0.9 s pause cuts the museum's sound at full level (measured: rms 0.0052 when suspended; flat fades to 0.0001).
+  Fix: skip that duck line while `S.away`; add to `xr-site-sound-check` A2 that the museum's rms falls before the suspend, with a negative
+  control. Then a re-review by a run that wrote none of the fix. After #265 merges: re-sync onto `main` (expect cache-key lines only:
   `engine.js?v=15`, `app.js?v=100`; take the highest), then a delta check.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Review #268** (a review batch of one; this run wrote it, so the next run reviews it).
+0. **Fix F1 on #268** (build run; bug fix within the D-C build yes; `app.js` + `tools/xr-site-sound-check.js`), on `loop/vr-site-sound`
+   (the live session's claim names `loop/vr-site-cards`, not this branch; if #265 is on `main` by then, re-sync onto `main` in the same piece). Then **re-review #268** by a run that wrote none of the fix.
 0b. **D-C (c) follow-up (iii): the lowered view in low passages** (comfort, for Carter's headset check). Buildable under the same yes. Its own
    PR, after #268 (it touches `engine.js`), stacked on #268 or after it merges.
    Advisories from the #265 review (02:15): (a) the flat relic inspector never shows a relic copy's honesty flags ("Date debated",
@@ -64,7 +69,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- (nothing new this run: #268 is not reviewed yet, so it is not asked.)
+- (nothing new this run: #268 has a fixable finding, so it is not asked.)
 - ~~#265 merge yes?~~ answered 12-26 ~03:05: "1a", yes (`decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1); the live session merges it.
 - ~~#264 merge yes?~~ answered 12-26 ~01:20: "a", yes (`decisions-2026-12-26-carter-a-264-merge-yes.md`); the build loop merges it.
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.

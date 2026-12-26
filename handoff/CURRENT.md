@@ -1,9 +1,13 @@
-# Handoff — updated 2026-12-26 (~03:35 UTC)
+# Handoff — updated 2026-12-26 (~05:00 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## VR run 04:12: #268 reviewed, 1 fixable finding (2026-12-26 ~05:00 UTC)
+`main` = `420710ec` (#266 live), unchanged by this run. **#268** reviewed by a run that wrote none of it: in the headset the museum's sound is cut at
+full level instead of faded before it pauses for the visit (flat is fine). Next VR run fixes it; then a re-review. Reply `replies/vr/2026-12-26-0412-review-268.md`.
 
 ## VR run 02:38: #268 opened, the Great Pyramid's own sound during a visit (2026-12-26 ~03:45 UTC)
 `main` = `86280901`, unchanged by this run. **#268** `loop/vr-site-sound` `53131395`, stacked on #265: a visit from the museum (flat or in the headset)
