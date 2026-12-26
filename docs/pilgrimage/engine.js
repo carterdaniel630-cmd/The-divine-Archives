@@ -489,11 +489,13 @@ function linkBtn(href, label, ghost) { return `<a class="${ghost ? "ghost" : ""}
 // over a different object (museum fix batch item 6). The next frame on the site puts it back.
 function clearHover() { S.hover = null; $("mu-tag").hidden = true; $("mu-reticle").classList.remove("on"); }
 // the flat card's text for an info point and for a relic copy: one source for the card, the inspector and the headset's reading
+// (honesty flags under the heading in both: the flat card, the relic inspector and the headset's plaque all show them)
+const flagsHTML = (info) => (info.flags || []).map((f) => `<span class="mu-flag${f.soft ? " soft" : ""}">${esc(f.t)}</span>`).join("");
 function cardBody(info) {
   const links = (info.links || []).map((l, i) => linkBtn(l.href, l.label, i > 0)).join("");
   const toggles = (info.toggle ? [info.toggle] : []).map((t) => `<button type="button" class="pg-toggle" data-outline="${esc(t.id)}" aria-pressed="${S.outlineOn[t.id] ? "true" : "false"}">${esc(S.outlineOn[t.id] ? t.off : t.on)}</button>`).join("");
   return `<p class="mu-cat">${esc(info.cat || S.site.title)}</p><h2 id="mu-card-h">${esc(info.title)}</h2>` +
-    (info.flags || []).map((f) => `<span class="mu-flag${f.soft ? " soft" : ""}">${esc(f.t)}</span>`).join("") +
+    flagsHTML(info) +
     info.html +
     (info.diagram ? `<div class="pg-diagram">${info.diagram}</div>` : "") +
     (toggles ? `<div class="mu-actions">${toggles}</div>` : "") +
@@ -504,7 +506,7 @@ function cardBody(info) {
 function relicBody(info) {
   const r = info.relic;
   return `<p class="mu-cat">${r.slug ? "Vault" : "Modelled copy"} · ${esc(r.category)}</p><h2 id="mu-card-h">${esc(r.title)}</h2>` +
-    `<p class="mu-meta">${esc(r.held)} · ${esc(r.dated)}</p>` + info.html +
+    flagsHTML(info) + `<p class="mu-meta">${esc(r.held)} · ${esc(r.dated)}</p>` + info.html +
     (r.slug ? `<div class="mu-actions">${linkBtn("../vault/" + r.slug + ".html", "Open the Vault entry")}${linkBtn("../vault/" + r.slug + ".html#evidence", "The evidence, honestly", true)}</div>`
       : (info.links || []).length ? `<div class="mu-actions">${info.links.map((l, i) => linkBtn(l.href, l.label, i > 0)).join("")}</div>` : "") +
     (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
@@ -634,7 +636,7 @@ let last = performance.now(), secT = 0, locT = 0, idle = 0;
 function rafTick(now) { requestAnimationFrame(rafTick); tick(now); }   // the site's own page; hosted, the host's renderer.setAnimationLoop calls tick
 function tick(now) {
   if (document.hidden) { last = now; return; }
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;   // never negative: a frame time can come before `last` when it is reset at a hand-over
   S.fps.n++; S.fps.t += dt; if (S.fps.t > 1) { S.fps.v = S.fps.n / S.fps.t; S.fps.n = 0; S.fps.t = 0; }
   if (S.insp && S.insp.active) { S.insp.render(dt); return; }
   if (XRM) {   // the headset (hosted): its own moving, every frame drawn
@@ -808,15 +810,11 @@ function xrPick(o, d, far) {
   hits[0].object.getWorldPosition(ex.center);
   return { ex, dist: hits[0].distance };
 }
-// the plaque's text: the flat card's (or, for a relic copy, the inspector's) own, with the relic's honesty flags, which the
-// inspector shows beside it; what only the flat card can do is said, not dropped silently
+// the plaque's text: the flat card's (or, for a relic copy, the inspector's) own, honesty flags included (both carry them
+// under the heading); what only the flat card can do is said, not dropped silently
 function xrReading(ex) {
   const info = ex.info, rel = !!info.relic;
   const { blocks, links } = XRM.blocks(rel ? relicBody(info) : cardBody(info));
-  if (rel && info.flags && info.flags.length) {
-    const at = blocks.findIndex((b) => b.k === "title") + 1;
-    blocks.splice(at, 0, ...info.flags.map((f) => ({ k: "flag", t: f.t })));
-  }
   const notes = [];
   if (rel) notes.push(relicNote(info.relic));
   if (info.diagram) notes.push("Its drawing is on this card on a flat screen.");

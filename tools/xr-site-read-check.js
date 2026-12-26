@@ -111,7 +111,7 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
         box.querySelectorAll("p, h1, h2, h3, h4, li, div, .mu-flag").forEach((e) => e.after(" "));
         box.querySelectorAll(".mu-actions, a, button, svg, .pg-diagram").forEach((e) => e.remove());
         const flat = norm(box.textContent);
-        const blocks = rd.blocks.filter((x) => x.k !== "flag" || !relic);
+        const blocks = rd.blocks;   // a relic copy's flags are in its inspector text too (fix 0b), so nothing is set aside
         const plaque = norm(blocks.map((x) => x.t).join(" "));
         const words = (s) => s.replace(/[·]/g, " ").split(" ").filter(Boolean);
         const fw = words(flat), pw = words(plaque);
