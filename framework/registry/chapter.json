@@ -267,7 +267,7 @@
    "type": "chapter",
    "label": "Bhakti",
    "era": "07-high-medieval",
-   "status": "published",
+   "status": "pending",
    "href": "chapters/ch30.html",
    "from": "docs/assets/data.js"
   },
@@ -522,7 +522,7 @@
    "type": "chapter",
    "label": "Slavic & Baltic Paganism",
    "era": "07-high-medieval",
-   "status": "published",
+   "status": "pending",
    "href": "chapters/ch59.html",
    "from": "docs/assets/data.js"
   },

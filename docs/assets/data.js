@@ -257,7 +257,7 @@ window.ARCHIVE = {
     { id: "ch30", title: "Bhakti", kind: "tradition",
       era: "07-high-medieval", eraLabel: "High Medieval · Bhakti",
       source: "eras/07-high-medieval/ch30-bhakti-high-medieval.md",
-      status: "published", pending: false,
+      status: "published", pending: true,
       summary: "The devotional revolution of medieval India — a religion of passionate, personal love for God, sung in the mother tongue by weavers and washerwomen and untouchables, needing no priest, temple, or Sanskrit, only the heart. From the flowers under Kabir's shroud, through the Tamil Alvars and Nayanars, Ramanuja's philosophy of devotion, the saguna/nirguna divide, and the great company of saints (Basava and the Lingayats, Jnaneshwar and Namdev, Kabir and Ravidas); with a symbology section on the vernacular song, the divine name (nama-japa), Kabir's upside-down language, and the Lingayat ishtalinga — keeping the movement and its poetry distinct from the saints' hagiography, and meeting the Sufism of the same age. Closes the High Medieval era." },
     { id: "ch31", title: "The Reformation", kind: "tradition",
       era: "08-early-modern", eraLabel: "Early Modern \u00b7 The Reformation",
@@ -394,9 +394,9 @@ window.ARCHIVE = {
 
     { id: "ch59", title: "Slavic & Baltic Paganism", kind: "tradition",
       era: "07-high-medieval", eraLabel: "High Medieval · Slavic & Baltic Paganism",
-      status: "published", pending: false,
+      status: "published", pending: true,
       source: "eras/07-high-medieval/ch59-slavic-baltic-paganism-high-medieval.md",
-      summary: "Europe’s last old gods — the Slavs Christianized by the 12th century, the Balts (Lithuania, 1387) the last pagan state on the continent. Perun the thunder-god thrown into the Dnieper at Kiev’s conversion; his opposite Veles the serpent of the underworld and their storm-versus-serpent myth; Vladimir’s 980 pantheon and the four-faced Svetovid of Arkona; the Baltic Dievas, Perkunas (whose name means oak), and the beloved sun-goddess Saule; sacred oak groves and the eternal fire; the ‘double faith’ and the folk survival, above all in the Latvian and Lithuanian dainos; and the modern revivals (Rodnovery, Romuva, Dievturiba). A symbology of the oak and thunder-mark, the eternal fire, and the four-faced idol — with the heavy reliance on hostile and reconstructed sources (and outright forgeries like the Book of Veles) flagged honestly." },
+      summary: "Europe’s last old gods — the Slavs Christianized by the 12th century, the Balts (Lithuania’s rulers baptised in 1387, its Samogitian heartland later still). Perun the thunder-god thrown into the Dnieper at Kiev’s conversion; his opposite Veles the serpent of the underworld and their storm-versus-serpent myth; Vladimir’s 980 pantheon and the four-faced Svetovid of Arkona; the Baltic Dievas, Perkunas the thunder-god (a name usually, though not by all, tied to the word for oak), and the beloved sun-goddess Saule; sacred oak groves and the eternal fire; the ‘double faith’ and the folk survival, above all in the Latvian and Lithuanian dainos; and the modern revivals (Rodnovery, Romuva, Dievturiba). A symbology of the oak and thunder-mark, the eternal fire, and the four-faced idol — with the heavy reliance on hostile and reconstructed sources (and outright forgeries like the Book of Veles) flagged honestly." },
 
     { id: "ch60", title: "Eastern Orthodoxy & Byzantium", kind: "tradition",
       era: "06-early-medieval", eraLabel: "Early Medieval · Eastern Orthodoxy & Byzantium",
