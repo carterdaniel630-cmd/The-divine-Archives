@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~06:55 UTC)
+# Handoff — updated 2026-12-26 (~07:30 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 06:43: #273 opened, fix 0a (2026-12-26 ~07:30 UTC)
+`main` = `f89a7e85`, unchanged by this run. **#273** `loop/vr-handback-veil` `b0ee5c00`, stacked on #272: in the headset the museum's view
+opens once after a Great Pyramid visit (no second short dip). Needs an independent review, then Carter's per-item yes.
+Reply `replies/vr/2026-12-26-0643-fix-veil-273.md`.
 
 ## VR run 06:19: #272 reviewed (2026-12-26 ~06:55 UTC)
 `main` = `f89a7e85`, unchanged by this run. **#272** (the lowered view in the Great Pyramid's low passages, inside a dip to dark) reviewed by a

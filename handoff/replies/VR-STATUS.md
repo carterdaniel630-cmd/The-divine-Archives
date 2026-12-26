@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~06:55 UTC. VR run 06:19 (scheduled): **reviewed #272** (wrote none of it): would pass, 0 findings, 3 advisories;
-GitHub 9/9 green incl. Lighthouse. Merged nothing. `main` = `f89a7e85` (#265, #268 not merged yet; the live session handed #265 back to the
-build loop 06:23, `live-session-handback-2026-12-26.md`). Reply `replies/vr/2026-12-26-0619-review-stoop-272.md`. **Next: fix piece 0a. Chained.**
+**As of:** 2026-12-26 ~07:30 UTC. VR run 06:43 (scheduled, chained): **built fix piece 0a → PR #273** (the hand-back's veil blip; cause shown
+and fixed; negative control fails without the fix, 3 of 3 passes with it). Merged nothing. `main` = `f89a7e85`.
+Reply `replies/vr/2026-12-26-0643-fix-veil-273.md`. **Next: review #273 (a run that wrote none of it). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -23,14 +23,19 @@ build loop 06:23, `live-session-handback-2026-12-26.md`). Reply `replies/vr/2026
 - **#272** `loop/vr-site-stoop` **`3d1cd9ef`** (PR to `main`, stacked on #268): D-C (c) follow-up (iii), the lowered view in low passages,
   only inside a dip to dark. Built VR run 05:45; **reviewed VR run 06:19: would pass, 0 findings** (review-log `94a93e69`); GitHub 9/9 green.
   **Needs:** Carter's per-item yes (asked 06:19). Re-sync after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
+- **#273** `loop/vr-handback-veil` **`b0ee5c00`** (PR to `main`, stacked on #272): fix piece 0a. In the headset the museum's view opens once
+  after a Pyramid visit (a negative frame step after the hand-back had wound the veil back toward dark). Built VR run 06:43.
+  **Needs:** an independent review (next run), green checks (Lighthouse was running at write-back), then Carter's per-item yes.
+  Re-sync after #265, #268, #272 merge (key `app.js?v=102`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0a. **Fix piece: the hand-back's veil blip** (bug fix; `app.js`; build it stacked on #272, which only changes `app.js`'s cache key; did not show in VR run 06:19's one xr-site-check run). Right after the exit portal
-   hands back, the museum's veil sometimes starts a second short dip (`0.639 0.704 0.295 0`: a brief brighten-then-darken). Seen in
-   2 of 4 runs at 05:45, and the 04:32 and 05:16 runs' failures of the same check; `leaveSite` does `darken()` then `release()`, so
-   something else dips just after (inferred from the samples). `xr-site-check` now prints the veil frame by frame when it happens.
+00. **Review #273** (fix 0a; VR run 06:43 wrote it, so a later run reviews it). Reviewer: run `xr-site-check` more than once (the natural
+   hand-back is timing-dependent; the late one is staged and should fail on #272's head and pass on #273's).
+0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
 0b. **Fix piece: the flat relic inspector's honesty flags** (#265 review advisory (a)): it never shows a relic copy's "Date debated",
-   "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. After #272;
+   "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. Also in
+   `engine.js` (from #273): its frame step can go negative the same way (`last = performance.now()` ~728 when it takes the frames;
+   clamp `dt` at 0; not visible there today, the arrival is held dark). After #272 (stack on #273 if it is still open);
    not in the same batch as 0a (both bump the `engine.js`/`app.js` cache keys).
    #272 review advisories (whoever next edits `engine.js`): (a) the duck reach test samples through walls (a low passage behind a thin wall
    on the same floor could start a dip); (b) leaning into a low passage while aiming a teleport keeps full height until the aim ends;
@@ -72,6 +77,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#273** (fix 0a): not yet: it needs its review first; it will be asked with #272 as one batch.
 - **#272 merge yes?** Reviewed 06:19, would pass, 0 findings, all green. Merge it after #265 and #268 (a) yes, (b) not yet.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
