@@ -3,7 +3,8 @@
    md-to-chapter.js — convert a chapter markdown file into the chapters.js
    `chNN: { html: `...` }` block the site expects.
 
-   Usage: node tools/md-to-chapter.js <id> <path-to-markdown>   (prints block)
+   Usage: node tools/md-to-chapter.js <id> <path-to-markdown>           (prints block)
+          node tools/md-to-chapter.js <id> <path-to-markdown> --write   (updates content/chapters.js)
    The markdown must follow the project chapter template:
      # Title
      *Recently added — pending full review.*   (optional; ignored)
@@ -172,10 +173,36 @@ function convert(id, md) {
   return `  /* ------------------------------------------------------------------ ${id} */\n  ${id}: { html: \`\n${html}\n  \` }`;
 }
 
+// Replace (or, for a new chapter, add) the id's block in content/chapters.js.
+function writeBlock(id, block, file) {
+  const src = fs.readFileSync(file, "utf8");
+  const marker = `  /* ------------------------------------------------------------------ ${id} */\n`;
+  const start = src.indexOf(marker);
+  let out;
+  if (start >= 0) {
+    const end = src.indexOf("\n  ` }", start);
+    if (end < 0) throw new Error(`no end of the ${id} block in ${file}`);
+    out = src.slice(0, start) + block + src.slice(end + "\n  ` }".length);
+  } else {
+    const close = src.lastIndexOf("\n};");
+    if (close < 0) throw new Error(`no closing "};" in ${file}`);
+    const before = src.slice(0, close).replace(/\s*$/, "");
+    out = before + (before.endsWith(",") || before.endsWith("{") ? "" : ",") + "\n\n" + block + "\n" + src.slice(close);
+  }
+  fs.writeFileSync(file, out);
+  return start >= 0 ? "replaced" : "added";
+}
+
 if (require.main === module) {
-  const [, , id, mdPath] = process.argv;
-  if (!id || !mdPath) { console.error("usage: md-to-chapter.js <id> <markdown>"); process.exit(1); }
-  process.stdout.write(convert(id, mdPath));
+  const argv = process.argv.slice(2);
+  const write = argv.includes("--write");
+  const [id, mdPath] = argv.filter((a) => a !== "--write");
+  if (!id || !mdPath) { console.error("usage: md-to-chapter.js <id> <markdown> [--write]   (--write updates content/chapters.js)"); process.exit(1); }
+  const block = convert(id, mdPath);
+  if (write) {
+    const file = require("path").join(__dirname, "..", "content", "chapters.js");
+    console.log(`${id}: ${writeBlock(id, block, file)} in content/chapters.js; now run the build steps (build-chapters, build-pages, ...)`);
+  } else process.stdout.write(block);
 } else {
-  module.exports = { convert, evidenceHtml, inline };
+  module.exports = { convert, evidenceHtml, inline, writeBlock };
 }
