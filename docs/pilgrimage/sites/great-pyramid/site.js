@@ -208,7 +208,9 @@ const info = [
   { id: "lepsius", section: "s1", pos: [-1.2, D.entY + 4.15, D.entZ - 1.95], cat: "I · Entrance", title: "A Prussian birthday in hieroglyphs (1842)",
     html: "<p>On 15 October 1842, the birthday of King Friedrich Wilhelm IV of Prussia, the members of Karl Richard Lepsius&rsquo;s expedition climbed the pyramid and cut a congratulatory inscription in Egyptian hieroglyphs on one of the gable stones above the entrance, in eleven columns. It is still there.</p><p>Lepsius gave his own translation in a letter of January 1843. It begins: &ldquo;Thus speak the servants of the King, whose name is The Sun and Rock of Prussia, Lepsius the scribe, Erbkam the architect, the Brothers Weidenbach the painters, Frey the painter, Franke the molder, Bonomi the sculptor, Wild the architect&hellip;&rdquo;</p><p>It is the most visible writing on the pyramid, and the youngest: some 4,400 years later than the building.</p>",
     flags: [{ t: "Signs shown are illustrative, not the text", soft: true }, APPROX], sources: REF.lepsius + "." },
-  { id: "nfc", section: "s1", pos: [0, D.entY + 4.4, D.entZ - 0.9], cat: "I · Entrance", title: "The North Face Corridor",
+  // its marker stands just in front of the lower gable stones (as the Lepsius one does), where it can be seen and pointed at;
+  // the corridor itself is behind them (its outline shows where)
+  { id: "nfc", section: "s1", pos: [0, D.entY + 4.4, D.entZ - 1.95], cat: "I · Entrance", title: "The North Face Corridor",
     toggle: { id: "nfc", on: "Show where it lies", off: "Hide its outline" },
     html: "<p>Behind the gable stones lies a corridor about 9 metres long with a cross-section of about 2 by 2 metres. It was found by muon imaging, which maps density using particles from cosmic rays. In February 2023 it was seen through a 5 mm endoscope pushed through a joint.</p><p>No one has entered it. One reading is that it, like the gables, relieves the weight over the entrance; its purpose is not known.</p>",
     flags: [{ t: "Not walkable · position approximate", soft: true }], sources: REF.sp2023 + "." },
@@ -250,7 +252,8 @@ const info = [
   { id: "ante", section: "s4", pos: [0.55, D.kcFloor + 1.6, D.acZ0 + 1.9], cat: "IV · King's Chamber", title: "The antechamber",
     html: "<p>A small room, lined partly with granite (Petrie: 116.3 inches long, 65.2 wide, about 149.6 high). Pairs of vertical slots in its side walls held portcullis slabs that could be lowered to block the way. None of those slabs survives, so how they worked is reconstructed from the slots.</p>",
     sources: REF.petrie + "; " + REF.lehner + "." },
-  { id: "leaf", section: "s4", pos: [0, D.kcFloor + 1.3, D.acZ0 + 0.18], cat: "IV · King's Chamber", title: "The granite leaf",
+  // its marker hangs just under the leaf's north edge, below the stone, where it can be seen from the antechamber and pointed at
+  { id: "leaf", section: "s4", pos: [-0.45, D.kcFloor + 0.85, D.acZ0 + 0.2], cat: "IV · King's Chamber", title: "The granite leaf",
     html: "<p>One granite slab, in two pieces, still hangs in the first pair of slots, so visitors duck under it. A small raised knob, the &ldquo;boss&rdquo;, stands out on its north face; why it is there is not known.</p>",
     flags: [{ t: "Size approximate", soft: true }], sources: REF.petrie + "." },
   { id: "kc", section: "s4", pos: [-1.6, D.kcFloor + 2.2, D.kcZ0 + 0.55], cat: "IV · King's Chamber", title: "The King's Chamber",
@@ -300,4 +303,4 @@ const about = { id: "about", cat: "About this model", title: "How close is this 
     "<p><strong>The stone</strong> is drawn in code from the stones&rsquo; known make-up: fine white limestone and red Aswan granite with feldspar, quartz and mica. It is not photographed, so it is a likeness, not a record.</p>",
   diagram: sectionSVG(), links: [L.ch02], sources: REF.petrie + "; " + REF.lehner + "; " + REF.sp2017 + "; " + REF.sp2023 + "." };
 
-export default { title: "The Great Pyramid of Khufu", version: 5, stones: ["core", "block", "limestone", "floor", "wood", "rock", "gallery", "granite", "qc"], sections, regions, route, info, about, D, V0 };
+export default { title: "The Great Pyramid of Khufu", version: 6, stones: ["core", "block", "limestone", "floor", "wood", "rock", "gallery", "granite", "qc"], sections, regions, route, info, about, D, V0 };

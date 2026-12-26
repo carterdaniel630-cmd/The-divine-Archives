@@ -8,16 +8,21 @@
    starts only after a tap or key press, has a Sound button, and remembers the
    choice. Atmosphere only: it is not a recording of the real place.
 
-   createSound() → { on, wake(), set(on), update(dt, where), step(surface) }
+   createSound(opts) → { on, wake(), set(on), update(dt, where), step(surface),
+                         pause(p), close(), probe() }
      where: { outside: bool, fan: 0..1 }   surface: "wood" | "stone" | "rock"
+     opts.on (hosted mode, VR-STATUS D-C (c) follow-up (ii)): start on or off as
+     the host's own sound is, instead of reading the saved setting. close() ends
+     the sound for good (a hosted visit's end); probe() is for tests.
    ========================================================================== */
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* blocked */ } } };
 
-export function createSound() {
-  let ctx = null, master = null, noise = null, brown = null, room = null, wind = null, windF = null, fan = null, t = 0;
+export function createSound(opts) {
+  let ctx = null, master = null, noise = null, brown = null, room = null, wind = null, windF = null, fan = null, t = 0, steps = 0, closed = false;
   // one sound setting for the Pilgrimage and the museum ("da-snd"; museum fix batch item 6): turning it off in one keeps
   // it off in the other. The older per-place key is read only until the shared one is first set.
   const shared = store.get("da-snd"), api = { on: (shared != null ? shared : store.get("pg-snd")) !== "0" };
+  if (opts && opts.on != null) api.on = !!opts.on;   // hosted: the host's own setting, as it stands
   function buffers() {
     const n = ctx.sampleRate * 3, w = ctx.createBuffer(1, n, ctx.sampleRate), b = ctx.createBuffer(1, n, ctx.sampleRate);
     const W = w.getChannelData(0), B = b.getChannelData(0); let last = 0;
@@ -28,7 +33,8 @@ export function createSound() {
   function loop(buf) { const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.start(); return s; }
   function build() {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-    ctx = new AC(); buffers();
+    try { ctx = new AC(); } catch (e) { ctx = null; return false; }
+    buffers();
     master = ctx.createGain(); master.gain.value = api.on ? 0.9 : 0; master.connect(ctx.destination);
     // the stone hush: deep, soft, a little uneven
     room = ctx.createGain(); room.gain.value = 0; const rf = ctx.createBiquadFilter(); rf.type = "lowpass"; rf.frequency.value = 220;
@@ -44,7 +50,13 @@ export function createSound() {
     return true;
   }
   // the browsers' rule: sound may start only from a user gesture
-  api.wake = () => { if (!ctx) { if (!build()) return; } if (ctx.state === "suspended") ctx.resume(); };
+  api.wake = () => { if (closed) return; if (!ctx) { if (!build()) return; } if (ctx.state === "suspended") ctx.resume(); };
+  // a hidden page (hosted: the host says when) stops the sound without ending it
+  api.pause = (p) => { if (!ctx || closed) return; const r = p ? ctx.suspend() : ctx.resume(); if (r && r.catch) r.catch(() => {}); };
+  // the end of a hosted visit: the audio context closed and let go; wake() does nothing after this
+  api.close = () => { closed = true; if (ctx) { const c = ctx; ctx = null; try { const r = c.close(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* closed */ } } };
+  // for tests: the context's state, the setting, the layers' target loudness and the footsteps played
+  api.probe = () => ({ ctx: ctx ? ctx.state : null, closed, on: api.on, room: room ? +room.gain.value.toFixed(3) : null, wind: wind ? +wind.gain.value.toFixed(3) : null, fan: fan ? +fan.gain.value.toFixed(3) : null, steps });
   api.set = (on) => { api.on = on; store.set("da-snd", on ? "1" : "0"); if (ctx) master.gain.setTargetAtTime(on ? 0.9 : 0, ctx.currentTime, 0.1); };
   const ramp = (g, v) => g.gain.setTargetAtTime(v, ctx.currentTime, 0.6);
   api.update = (dt, where) => {
@@ -62,7 +74,7 @@ export function createSound() {
     const wood = surface === "wood";
     f.type = wood ? "lowpass" : "bandpass"; f.frequency.value = (wood ? 380 : surface === "rock" ? 900 : 1500) * (0.9 + Math.random() * 0.2); f.Q.value = wood ? 0.8 : 1.2;
     g.gain.setValueAtTime(0, now); g.gain.linearRampToValueAtTime(wood ? 0.32 : 0.16, now + 0.006); g.gain.exponentialRampToValueAtTime(0.001, now + (wood ? 0.13 : 0.07));
-    s.connect(f); f.connect(g); g.connect(master); s.start(now, Math.random() * 2, 0.16);
+    s.connect(f); f.connect(g); g.connect(master); s.start(now, Math.random() * 2, 0.16); steps++;
   };
   return api;
 }
