@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~23:30 UTC, VR run 23:11)
+# Handoff — updated 2026-12-26 (~23:35 UTC, VR run 23:20)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 23:20: #285 reviewed (2026-12-26 ~23:35 UTC)
+`main` unchanged (`e79455e1`). **#285** `e01fb0f1` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
+4 own negative controls; review-log `93c877a3`). GitHub 8/9 green, Lighthouse still running. Needs Carter's per-item yes, after #284.
+Reply `replies/vr/2026-12-26-2320-review-285.md`. Merged nothing.
 
 ## VR run 23:11: #285 opened, fix 0e (2026-12-26 ~23:30 UTC)
 `main` unchanged (`e79455e1`). New PR **#285** `loop/vr-page-keys` `e01fb0f1` (stacked on #284; tools only): verify-pilgrimage also checks

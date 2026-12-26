@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~23:30 UTC. VR run 23:11 (scheduled): the 21:18 run had built `loop/vr-page-keys` `e01fb0f1` (0e: verify-pilgrimage
-also checks museum.html and the Pilgrimage index) but died before its PR or write-back; this run took over its stale lock, verified that head in
-full and opened **#285**. Carter's per-item yes for #281–#284 recorded (`approval-merge-276-and-vr-281-284-2026-12-26.md`). Merged nothing.
-Reply `replies/vr/2026-12-26-2311-build-0e-page-keys-285.md`. **Next: review #285 (a run that wrote none of it). Chained.**
+**As of:** 2026-12-26 ~23:35 UTC. VR run 23:20 (scheduled): review batch of one. **#285 independently reviewed: would pass, 0 findings**
+(build no diff, 19/19, 51/0, 10/0/0 --build; 4 own negative controls each fail as they should; review-log `93c877a3`). GitHub 8/9 green,
+Lighthouse still running at 23:28. Merged nothing. Reply `replies/vr/2026-12-26-2320-review-285.md`.
+**Next: the 0e build list (stacked on #285), first the arch's untested "pyramid not live" fallback. Chained.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -21,8 +21,9 @@ Reply `replies/vr/2026-12-26-2311-build-0e-page-keys-285.md`. **Next: review #28
 - **#285** `loop/vr-page-keys` **`e01fb0f1`** (PR to `main`, stacked on #284): fix 0e, the #283/#284 review's advisory. `tools/verify-pilgrimage.js`
   also checks `museum.html`'s museum.css key and the Pilgrimage index's pilgrimage.css key (and its template in `build-pages.js`) against the
   site pages' keys. Tools only, no `docs/` change. Built VR run 21:18 (pushed, no PR); verified and PR opened VR run 23:11: build no diff,
-  19/19, 51/0, 10/0/0 --build; 3 negative controls each fail with 1 problem. **Needs an independent review** (not by runs 21:18 or 23:11),
-  then Carter's per-item yes; merges after #284.
+  19/19, 51/0, 10/0/0 --build; 3 negative controls each fail with 1 problem. **Reviewed VR run 23:20: would pass, 0 findings**
+  (review-log `93c877a3`; 4 own negative controls). GitHub 8/9 green; **Lighthouse still running at 23:28: the next run confirms it
+  green** before it is put to Carter. Then Carter's per-item yes; merges after #284.
 
 - **#281–#284: Carter's per-item yes GIVEN** 12-26 ~22:36 UTC ("Merge all five — #276 and VR #281–#284",
   `approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges them in stack order (#281 → #282 → #283 → #284).
@@ -64,9 +65,11 @@ Reply `replies/vr/2026-12-26-2311-build-0e-page-keys-285.md`. **Next: review #28
 00f. ~~Review #283 and #284~~ done 21:01: both would pass, 0 findings. Advisories: verify-pilgrimage does not check the hand-written keys in
    `museum.html` / `pilgrimage.html` (both match today); #284's clear-line test could take a low passage up a step for walled if the
    line clips the riser (0 on the Great Pyramid, b2) — check that in any later room with a raised low passage.
-00g. **Next: review #285** (a run that wrote none of it; tools only; re-run the three negative controls).
+00g. ~~Review #285~~ done 23:20: would pass, 0 findings. Advisory (cosmetic, pre-dates #285): the closing line says "links, relics and
+   info points checked" though the count includes pages, and the file's header comment omits the key checks. Whoever next edits it.
+00h. **Next run first: confirm #285's Lighthouse finished green** (re-run it if it failed or was cancelled; never assume).
 00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
-0e. **Then (build, stacked on #285):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+0e. **Then (build, stacked on #285; next up: a check for the arch's "pyramid not live" fallback):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
@@ -106,7 +109,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#285 merge yes?** (only once reviewed; a check now also catches the museum page or the Pilgrimage list loading an old style file.) Not yet reviewed.
+- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; ask once its Lighthouse is green, after #284.
 - ~~#283 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#284 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#282 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
