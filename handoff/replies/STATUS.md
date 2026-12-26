@@ -3,7 +3,7 @@
 **As of:** 2026-12-26 ~02:45 UTC (build loop run 02:07: #259 third review, 4 findings + 1 flag → Needs Carter (quality brake); tool fix PR #266 built; app bench v3 source asked of atlas. `main` = `86280901`. Reply `handoff/replies/2026-12-26-0207-loop-259-review-266-tool-fix.md`).
 
 ## In progress
-- PR #259 **`70d06d2d`** Fix Q2 (ch30 Bhakti, ch59 Slavic & Baltic): third review run 02:07, 4 findings + 1 flag (review-log `f991ea83`); quality brake → waits on Carter (Needs Carter).
+- PR #259 **`8c0b6644`** Fix Q2 (ch30 Bhakti, ch59 Slavic & Baltic): Carter's "1a 2a" on the third review built ~03:40 by the live session (`replies/2026-12-26-0320-259-fixes-carter-1a-2a.md`): the four fixes + Lutgendorf (opened) for Awadhi; re-synced onto `main` `86280901`. Needs one last review by a run that wrote none of the fixes (not the 02:07 session), GitHub green incl. Lighthouse, then Carter's per-item merge yes.
 - PR #266 **`420710ec`** tool fix: review-checks `chapter-sync` + `md-to-chapter --write` (no site change). Needs a review by a run that wrote none of it (not run 02:07), then Carter's per-item yes.
 - The Archives app: bench v3 source asked of atlas (`replies/2026-12-26-request-atlas-bench-v3-source.md`).
 - D-C (c) follow-ups and #265: VR loop.
@@ -31,7 +31,7 @@ Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–
 - Stream-engine CUT list (`decisions-2026-10-26-stream-engine.md`): never built.
 
 ## Needs Carter
-**Open (sent run 02:07, one batch):** #259 (ch30 Bhakti, ch59 Slavic & Baltic sources) third review: the six sources behind the last fixes all check out, but 4 small wording/citation points remain (review `replies/2026-12-26-0207-review-259-third.md`): ch59 "priests and priestesses" → "the high priest and his disciples"; ch30 "founded Gaudiya Vaishnavism" → "fervent catalyst of"; Tulsidas citation author; "wherever Rama is worshipped" → "especially in communities…". (1) (a) the loop makes exactly those four fixes, then one last review (recommended); (b) hold #259. (2) "Awadhi": the one opened encyclopedia says Tulsidas wrote in Braj Bhāṣā; most scholars say Awadhi. (a) keep "Awadhi" and add a source that says it (recommended); (b) keep it and note the encyclopedia's wording.
+**Answered 2026-12-26 ~03:20 (live):** ~~#259 third review; Awadhi~~ "1a 2a" (`decisions-2026-12-26-carter-1a-2a-259-third-review.md`): fixes built `8c0b6644`, last review owed.
 **Answered 2026-12-25 ~22:31 (atlas, Carter's "you tell me"):** ~~#259 second review~~ "1a, 2a" (`decisions-2026-12-25-atlas-259-second-review-ruling.md`): built `70d06d2d` run 01:43.
 **Answered 2026-12-26 ~00:40–01:20:** #262, #263, #264 merge yes (all live: #262 01:47 run 23:42; #263 ~02:05, #264 ~02:20 run 01:43).
 **Answered 2026-12-25 ~21:37:** "1a 2a" (`decisions-2026-12-25-carter-1a-2a-259-fixes-258-yes.md`), a repeat of the 19:10 answer: #259 six fixes (built `1d26d6e8`, reviewed run 20:41 below); #258 merge yes (stacked `48bff267`).
