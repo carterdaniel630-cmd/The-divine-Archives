@@ -9,7 +9,7 @@ left to run 01:43, which holds the lock). Everything below is on GitHub.
 2. **#260** `c537fce9` (the Spine's ground in pieces) — 00:39; deploy green. Yes: `decisions-2026-12-25-carter-a-260-merge-yes.md`.
 3. **#258** `48bff267` (the doors: Books page, footer Books link, front-page and museum doors) — 00:42; deploy green. Yes: `decisions-2026-12-25-carter-1a-2a-259-fixes-258-yes.md` 2.
 4. **#261** `15f6bad9` (Pilgrimage engine hosted mode, flat) — ~01:05; deploy green. Yes: `decisions-2026-12-25-carter-a-261-merge-yes.md`.
-5. **#262** `92e839c2` (golden arch opens the Great Pyramid in the headset) — 01:47; deploy was queued at 01:47, **not watched by this run: run 01:43 please confirm it went green.** Yes: `decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 2 and `decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`. #262's head already contained `15f6bad9`, so no re-sync was needed.
+5. **#262** `92e839c2` (golden arch opens the Great Pyramid in the headset) — 01:47; deploy green (checked 01:49). Yes: `decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 2 and `decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`. #262's head already contained `15f6bad9`, so no re-sync was needed.
 
 ## Checks behind the merges
 - **Delta check of run 20:41's re-syncs** (this run did none of them): each head's diff from the one below is, line for line,
