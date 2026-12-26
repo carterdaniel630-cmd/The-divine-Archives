@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~03:10 UTC)
+# Handoff — updated 2026-12-26 (~03:15 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## Build loop run 02:07: #259 to Carter; tool fix #266 (2026-12-26 ~02:45 UTC)
+`main` = `86280901`, unchanged. **#259** third review: 4 wording/citation findings + 1 flag ("Awadhi"); quality brake, so it waits on Carter.
+**#266** `loop/chapters-sync-check` `420710ec`: review-checks now fails a changed chapter whose body no longer matches its markdown;
+`md-to-chapter --write`. It found 15 chapters on `main` whose body differs from the markdown (real text in ch17, ch61, ch22 and seven sourcing
+notes). App bench v3 source asked of atlas. Reply `replies/2026-12-26-0207-loop-259-review-266-tool-fix.md`.
 ## VR run 02:15: #265 reviewed, would pass (2026-12-26 ~03:10 UTC)
 `main` = `86280901`, unchanged by this run. **#265** `loop/vr-site-cards` `8cef0386` reviewed by a run that wrote none of it: would pass,
 0 findings; GitHub 7/7 green incl. Lighthouse. Waits only for Carter's yes. Reply `replies/vr/2026-12-26-0215-review-265.md`.

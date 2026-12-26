@@ -4,13 +4,15 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-26 ~02:25 UTC (build loop run 01:43: #263 and #264 merged; run 23:42 merged #254, #260, #258, #261, #262; #259 fixes built `70d06d2d`, review owed). `main` = `86280901`.
+**As of:** 2026-12-26 ~02:45 UTC (build loop run 02:07: #259 third review 4 findings → Carter; #266 tool fix built, review owed). `main` = `86280901`.
 
 ## Mergeable now
 - (none at 02:25)
 
 ## Waiting to qualify (not mergeable, and what is still missing)
 - **PR #265 VR D-C (c) follow-up (i): info points read in the headset inside the Great Pyramid** `loop/vr-site-cards` **`8cef0386`** (code `296eef58`, synced onto `main` `86280901`, no conflict). **VR, per item** (new build). Built VR run 00:54 (`replies/vr/2026-12-26-0054-build-site-cards-265.md`). Local: xr-site-read-check all passed (33), flat cards byte-identical, xr-site-check, xr-entry-check, xr-portal-check, hosted-site-check all passed, baseline in budget, 9/0/0 --build, 19/19, 51/0. **Reviewed** VR run 02:15 (wrote none of it): would pass, 0 findings (`review-log` `reviews/2026-12-26-loop-vr-site-cards-265.md`). GitHub 7/7 green incl. Lighthouse on `8cef0386`; mergeable clean. **Still missing:** only Carter's per-item yes (asked 12-26 ~03:10).
+- **PR #266 Tool fix: chapter-sync check, md-to-chapter --write** `loop/chapters-sync-check` **`420710ec`** (tools/ and one CLAUDE.md line; no site change). **Per item** (a new check, not a typo/label fix). Missing: independent review by a run that wrote none of it (not run 02:07); all GitHub checks green on the head (5/5 so far); Carter's yes.
+- **PR #259**: run 02:07 third review, 4 findings + 1 flag (review-log `f991ea83`); waits on Carter's answer (quality brake). Older detail below.
 - **PR #259 Fix Q2: re-source ch30 Bhakti and ch59 Slavic & Baltic** `loop/fix-q2-ch30-ch59` **`70d06d2d`** (re-synced onto `main` `92e839c2`, no conflict). **Per item.** Atlas's "1a, 2a" under Carter's delegation (`decisions-2026-12-25-atlas-259-second-review-ruling.md`) built run 01:43: the second review's exact wording/log fixes; the four Britannica-only claims softened to opened sources (S9 tree-felling death penalty removed; Chaitanya 1486–1533; "Bible of North India" removed; "last pagan state in Europe" → Lithuania's rulers 1387, Samogitia later). Local: 9/0/0 --build, 19/19, 51/51, ch30/ch59/home iPhone 13 0 script errors. **Still missing:** a fresh independent review (not run 01:43); re-sync if `main` moved (only `tools/`/`audits/` since); GitHub green incl. Lighthouse; Carter's per-item yes.
 
 ## Merged
