@@ -1,11 +1,13 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~00:15 UTC. VR run 23:36 (scheduled): **one piece, a review: #262 at `92e839c2` would pass, 0 open findings**
-(review-log `25e82dc8`, `reviews/2026-12-26-loop-vr-site-handoff-262-r2.md`). F1 fix checked by mutation; re-sync delta equals the
-reviewed one. GitHub 8/8 green incl. Lighthouse. Merged nothing. #262's merge yes and the holy-site VR page go to Carter together
-(Needs Carter). Reply `replies/vr/2026-12-25-2336-review-262-r2.md`. **Next: 0 below (a measurement), chained.**
+**As of:** 2026-12-26 ~00:45 UTC. VR run 00:10 (scheduled): **two pieces.** (1) Measurement: `tools/ground-check.js`, the whole list at
+960/390/360 px in **one** browser on `main` `cc61294e`: **all passed, 317 ok, 0 errors**, Chromium peak ~2.3 GB; the out-of-memory is
+gone with #257 (inferred). (2) Built **#263** `loop/vr-entry-check-lift` `6406cbb1`: the lift line in `xr-entry-check.js` reads its
+phase with the frame count (Next 1; harness only). Merged nothing. #254 went live 23:47 (build loop). Reply
+`replies/vr/2026-12-26-0010-ground-check-and-lift-harness.md`. **Next: review #263 (a run that wrote none of it), then "108". Chained.**
 
 ## Done
+- LIVE on `main` `cc61294e` (2026-12-25 23:47, build loop): **#254** teleport and stick walking on floors that slope and stack (D-C (a)).
 - LIVE on `main` `99e2840b` (2026-12-25 ~03:40): **#243** fish, birds, insects and fireflies culled on their own bounds (Carter's yes 12-25).
 - LIVE on `main` `41130ed4` (2026-12-21 ~01:00): **#242** brook and pond beds dug deeper, fish at natural sizes (Carter's "b").
 - LIVE on `main` `0dbd71f9` (2026-12-20 ~20:52): **#237** ground at your feet in all nine Age corridors (D-A).
@@ -16,6 +18,9 @@ reviewed one. GitHub 8/8 green incl. Lighthouse. Merged nothing. #262's merge ye
   the living-ground stack, #166.
 
 ## In progress
+- **#263** `loop/vr-entry-check-lift` `6406cbb1` (from `main` `cc61294e`): Next 1, the lift line in `xr-entry-check.js` reads the phase
+  in the same page call as the frame count; "hold" only once 6 frames have run. Harness only. Built VR run 00:10: xr-entry-check 230 ok,
+  negative control (LIFT 0.01 s) fails the line, 9/0/0 --build, 19/19, 51/51. **Review owed** (a run that wrote none of it). In MERGEABLE, VR per item.
 - (Build loop 18:43 re-synced #250 → #253 → #257 onto `main` `360ddaf4` and stacked them: `replies/2026-12-25-1843-loop-review-259-258-resync-vr.md`; heads below are the reviewed ones.)
 - **#257** `loop/vr-lod-drop` `b11a465a`: a dropped wing's door-sign `LOD` entries go with it (Next 5). Independent review VR run 15:52:
   **would pass, 0 findings** (review-log `5508abeb`, `reviews/2026-12-25-loop-vr-lod-drop-257.md`); GitHub 7/7 green incl. Lighthouse.
@@ -25,10 +30,6 @@ reviewed one. GitHub 8/8 green incl. Lighthouse. Merged nothing. #262's merge ye
 - **#253** `loop/vr-swarm-prime` `e4638f1f` (PR based on `loop/vr-walker-cull`): independent review 08:11 would pass, 0 findings
   (review-log `a19b813c`, `reviews/2026-12-25-loop-vr-swarm-prime-253.md`); GitHub green incl. Lighthouse. In MERGEABLE, VR per item.
   **Carter's per-item merge yes 12-25 15:27**, after #250; the build loop merges it.
-
-- **#254** `loop/vr-floor-height` `938c57fb` (PR based on `loop/vr-swarm-prime`): D-C (a). Fresh independent review VR run 18:13:
-  would pass, 0 findings (review-log `36ed4dfd`). **Carter's per-item merge yes 12-25 ~18:49** (after #250 → #253;
-  `decisions-2026-12-25-carter-yes-254-merge.md`); the build loop merges it (re-sync, cache-key lines only: take the highest).
 
 - **#260** `loop/vr-spine-ground` `b8b0f6a3`: Next 7. Fresh independent review VR run 19:24: **would pass, 0 findings** (review-log
   `23db74fa`, `reviews/2026-12-25-loop-vr-spine-ground-260.md`); GitHub 6/6 green incl. Lighthouse. In MERGEABLE, VR per item.
@@ -48,19 +49,18 @@ reviewed one. GitHub 8/8 green incl. Lighthouse. Merged nothing. #262's merge ye
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Now: re-try `tools/ground-check.js` at 960 px in one browser on `main`** (#257 is live): if it still runs out of memory,
-   the cause is elsewhere (renderer-side; Next 5). A measurement, no site change. Then the small `xr-entry-check.js` harness fix
-   (Next 1: read the phase in the same page call as the frame count), and "108" (Next 8). Still open after D-C (c), each waiting on
-   Carter's answer on #262 (the holy-site VR page) before more is built on it: info cards in the headset; sound during a visit;
-   the lowered view in low passages (comfort, for his headset check); advisories (held-dark doorway path thinly tested; the arch's
-   "pyramid not live" fallback untested; stand-rule frame time needs a headset). xr-portal-check's Wing II bulb negative control
-   failed once in two runs at 23:36 (draw calls +2; harness timing, inferred): whoever next edits it, hold everything else still.
+0. **Now: review #263** (`loop/vr-entry-check-lift` `6406cbb1`, harness only; a run that wrote none of it; file on `review-log`).
+   Then "108" (Next 8), a trace, no site change. Still open after D-C (c), each waiting on Carter's answer on #262 (the holy-site
+   VR page) before more is built on it: info cards in the headset; sound during a visit; the lowered view in low passages (comfort,
+   for his headset check); advisories (held-dark doorway path thinly tested; the arch's "pyramid not live" fallback untested;
+   stand-rule frame time needs a headset). xr-portal-check's Wing II bulb negative control failed once in two runs at 23:36 (draw
+   calls +2; harness timing, inferred): whoever next edits it, hold everything else still.
+0c. ~~Re-try `ground-check.js` at 960 px in one browser~~ done 00:10: whole list, all three widths, one browser, all passed (317 ok), peak ~2.3 GB.
 0a. ~~Fresh review of #262 at `92e839c2`~~ done 23:36: would pass, 0 open findings.
 0b. ~~Review #262~~ done 21:34 (F1); ~~fix #262 F1~~ done 23:11 (`92e839c2`). ~~Review #261's F1 fix~~ done 20:18: would pass, 0 findings. ~~Fix #261 F1~~ done 19:52. ~~Review #260~~ done 19:24.
    ~~Build D-C (c)~~ built 20:50 as **#262**.
-1. ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
-   read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here. Whoever next edits `xr-entry-check.js`: read
-   the phase in the same page call as the frame count (small harness fix, no site change).
+1. ~~Harness fix in `xr-entry-check.js`~~ built 00:10 as **#263** (review owed, Now 0). ~~Review #253~~ done 08:11 (would pass, 0 findings). The "a copy is lifted" line's earlier 2-in-21 failures: harness timing (the
+   read can land on frame 7 of a 6-frame lift; `xr-grab.js` untouched), 0 in 20 here.
 2. **D-B photos (12-21 "a"):** blocked in scheduled runs: `commons.wikimedia.org` (wiki pages and the API) fails for the page
    reader and the shell has no network, so no licence can be confirmed by opening its page. The 11 candidate files are in
    `replies/vr/2026-12-25-0311-bulb-cull-244.md`. Needs a session that can open Commons (a browser); then copy each image small
@@ -78,14 +78,14 @@ reviewed one. GitHub 8/8 green incl. Lighthouse. Merged nothing. #262's merge ye
 4. Bunni in ch03 bigger: only if Carter wants (#242 follow-up).
 5. ~~Heap creep~~ found and fixed 15:11: **#257** (door-sign `LOD` entries kept each dropped wing alive). The "wing title and plate
    canvas textures seen alive twice after a rebuild" are very likely the same retention (inferred, not re-traced). After #257 merges,
-   re-try `ground-check.js` at 960 px in one browser: if it still runs out of memory, the cause is elsewhere (renderer-side).
+   re-tried 00:10: `ground-check.js` whole list at 960/390/360 px in one browser passes, peak ~2.3 GB. Closed.
 6. ~~Walking animals' culling bounds~~ built: #250.
 7. ~~Cut the Spine's ground into ~10 m pieces~~ built: **#260**, reviewed 18:13 (F1, see 0). Looking along the Spine is still
    over (368k, mostly plants): fewer far plants would be a look question for Carter (not asked yet).
 8. "108" (instanced shader quad) still unidentified. ("109", the bulbs, is #244.)
 9. Readings, later steps; day and weather, later steps; more creatures (each needs a source first).
 - Open from #209: dado band with no polygon offset; only if Carter still sees walls shimmer.
-- `tools/ground-check.js` in one browser runs out of memory at 960 px and partway at 360 px (on `main` too); run it in parts.
+- `tools/ground-check.js` runs whole in one browser again since #257 (00:10, ~4 min, peak ~2.3 GB).
 - D-C (b): `xr-move.js` `attach` takes the floor under the head but does not put the rig on it: the host places the rig first.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
