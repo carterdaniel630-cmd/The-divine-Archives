@@ -1,9 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~07:35 UTC. VR run 07:08 (scheduled, chained): **reviewed #273** (fix 0a; this run wrote none of it): would pass,
-0 findings, 2 advisories; GitHub 8/8 green, Lighthouse included; this review's own negative control (#272's head with #273's check) fails
-with the field shape, #273 passes 3 of 3. Merged nothing. `main` = `f89a7e85`. Reply `replies/vr/2026-12-26-0708-review-veil-273.md`
-(review-log `691191be`). **Next: build fix piece 0b (stacked on #273). Chained.**
+**As of:** 2026-12-26 ~15:20 UTC. VR run 13:11 (scheduled; its session was paused twice by container restarts, resumed 14:05 and
+15:05): **reviewed #275** (fix 0b, built by the 11:11 run, which this run wrote none of): would pass, 0 findings, 3 advisories;
+GitHub 9/9 green, Lighthouse included; negative control on #273 fails. This run had also built its own 0b before it saw #275;
+that copy was never pushed (the two matched). Merged nothing. `main` = `965c8580`. Reply `replies/vr/2026-12-26-1311-review-275.md`
+(review-log `7c8931d4`). **Next: 0c, the checks' own timing fixes (tools only). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -23,30 +24,33 @@ with the field shape, #273 passes 3 of 3. Merged nothing. `main` = `f89a7e85`. R
   take the highest), a delta check and green checks on the new head.
 - **#272** `loop/vr-site-stoop` **`3d1cd9ef`** (PR to `main`, stacked on #268): D-C (c) follow-up (iii), the lowered view in low passages,
   only inside a dip to dark. Built VR run 05:45; **reviewed VR run 06:19: would pass, 0 findings** (review-log `94a93e69`); GitHub 9/9 green.
-  **Needs:** Carter's per-item yes (asked 06:19). Re-sync after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
+  **Carter's per-item yes 14:08** (`decisions-2026-12-26-carter-yes-272-merge.md`). Re-sync after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
 - **#273** `loop/vr-handback-veil` **`b0ee5c00`** (PR to `main`, stacked on #272): fix piece 0a. In the headset the museum's view opens once
   after a Pyramid visit (a negative frame step after the hand-back had wound the veil back toward dark). Built VR run 06:43.
-  **Reviewed VR run 07:08: would pass, 0 findings** (review-log `691191be`); GitHub 8/8 green. **Needs:** Carter's per-item yes (asked 07:08, with #272).
+  **Reviewed VR run 07:08: would pass, 0 findings** (review-log `691191be`); GitHub 8/8 green. **Carter's per-item yes 14:08** (`decisions-2026-12-26-carter-yes-272-273-merge.md`).
   Re-sync after #265, #268, #272 merge (key `app.js?v=102`: take the highest).
+
+- **#275** `loop/vr-inspector-flags` **`a7a5483b`** (PR to `main`, stacked on #273): fix piece 0b, the flat relic inspector shows a
+  relic copy's honesty flags (and the museum's inspector shows its "modelled rendition" note as a tag). Built VR run 11:11;
+  **reviewed VR run 13:11: would pass, 0 findings**; GitHub 9/9 green. **Needs:** Carter's per-item yes (asked 15:15). Re-sync after
+  #265, #268, #272, #273 merge (keys `engine.js?v=17`, `app.js?v=103`, `museum.css?v=12`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
-0b. **Fix piece: the flat relic inspector's honesty flags** (#265 review advisory (a)): it never shows a relic copy's "Date debated",
-   "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. Also in
-   `engine.js` (from #273): its frame step can go negative the same way (`last = performance.now()` ~728 when it takes the frames;
-   clamp `dt` at 0; not visible there today, the arrival is held dark). After #272 (stack on #273 if it is still open);
-   not in the same batch as 0a (both bump the `engine.js`/`app.js` cache keys).
+0b. ~~Fix piece: the flat relic inspector's honesty flags, and the frame step clamp~~ built 11:11 → #275, reviewed 13:11 (would pass).
    #272 review advisories (whoever next edits `engine.js`): (a) the duck reach test samples through walls (a low passage behind a thin wall
    on the same floor could start a dip); (b) leaning into a low passage while aiming a teleport keeps full height until the aim ends;
    (c) up to 24 `regionAt` calls per headset frame: check frame time on a headset.
-0c. Harness advisories (whoever next edits these files): xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 (lower to 3,
+0c. **Next piece: the checks' own fixes (tools only, no site change, no cache keys):** xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 (lower to 3,
    or engine time); `xr-site-check`'s "stick walking goes down the passage" is wall-time and fails in a slow container (measure in
    engine time); `xr-site-read-check` does not reach `nfc`, `leaf`. From #268: the site's own page never pauses its sound when the tab is
    hidden (pre-existing). From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not live" fallback is untested;
    the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control fails now and then (harness timing,
    inferred): whoever next edits it, hold everything else still.
    Done 05:45 in #272: the hand-back check now says which part failed.
+   From #275 review: in both inspectors the two Vault links run together as plain text ("Open the Vault entryThe evidence,
+   honestly"): the panel has no `.mu-actions` button style outside a walkthrough (polish, whoever next edits museum.css).
 1. **D-B photos (12-21 "a"):** blocked in scheduled runs. `commons.wikimedia.org` fails for the page reader and the shell has no network,
    so no licence can be confirmed by opening its page. The 11 candidate files are in `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
    Needs a session that can open Commons (a browser). Then copy each image small (WebP) into the site, with credit and licence on the
@@ -77,6 +81,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#275 merge yes?** Reviewed 13:11, would pass, 0 findings, all green. The flat relic inspector now shows "Date debated" /
+  "Modelled copy, not the object"; the museum's own inspector shows its "modelled rendition" note as a tag (pictures
+  `replies/vr/2026-12-26-1311-275-*.webp`). Merge it after #273 (a) yes, (b) not yet.
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
