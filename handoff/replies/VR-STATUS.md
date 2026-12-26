@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~05:25 UTC. VR run 04:32 (scheduled): **build batch of one: #268 F1 fixed** at `86d8b553` (the museum's sound now
-fades before its pause in the headset; new check part with a negative control that fails on the old code). Merged nothing.
-`main` = `3f145384` (#259 live; #265 still not merged, its claim still in place). Reply `replies/vr/2026-12-26-0432-fix-268-f1.md`.
-**Next: re-review #268 at `86d8b553` by a run that wrote none of the fix. Chained.**
+**As of:** 2026-12-26 ~05:55 UTC. VR run 05:16 (scheduled): **review batch of one: #268 re-reviewed at `86d8b553`, would pass, 0 findings**
+(F1 fixed, confirmed with this run's own negative control). Merged nothing. `main` = `3f145384` (#265 still not merged, its claim still in
+place). Reply `replies/vr/2026-12-26-0516-review-268-r2.md`. **Next: build D-C (c) follow-up (iii), stacked on #268. Chained.**
+#268's merge yes asked of Carter.
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -17,20 +17,16 @@ fades before its pause in the headset; new check part with a negative control th
   `decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1). The live session is merging it under `CLAIM-merges-266-265-shop-flags.md`:
   leave `loop/vr-site-cards` alone until that file is gone.
 - **#268** `loop/vr-site-sound` **`86d8b553`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Built VR run 02:38;
-  reviewed VR run 04:12 (1 fixable finding, F1: in the headset the museum's sound was cut at full level, not faded, before its pause;
-  `replies/vr/2026-12-26-0412-review-268.md`). **F1 fixed VR run 04:32** (`replies/vr/2026-12-26-0432-fix-268-f1.md`): `tick()` skips its duck
-  line while `S.away`; `xr-site-sound-check` A2 now reads the museum's level every 40 ms to its pause (passes 0.0086 → 0.0000; negative
-  control on the old code FAILS 0.0068 → 0.0134). On `86d8b553`: sound 35 ok, hosted-site, xr-portal, xr-site-read 33, xr-entry all passed,
-  baseline in budget, 9/0/0, 19/19, 51/0. `xr-site-check` 1 failure that is not this PR's: stick walking 0.74 m against 0.8 m in 1.5 s, same on
-  the old head and on `main` here (frame-rate clamp in this container, inferred). **Needs: re-review by a run that wrote none of the fix**;
+  reviewed 04:12 (F1); F1 fixed 04:32; **re-reviewed VR run 05:16: would pass, 0 findings** (`review-log` `reviews/2026-12-26-loop-vr-site-sound-268-r2.md`;
+  `replies/vr/2026-12-26-0516-review-268-r2.md`). GitHub 7/7 green incl. Lighthouse on `86d8b553`. **Needs:** Carter's per-item yes (asked 05:16);
   after #265 merges, a re-sync onto `main` (expect cache-key lines only: `engine.js?v=15`, `app.js?v=100`; take the highest), then a delta check.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Re-review #268 at `86d8b553`** (review run; this run wrote the fix, the 04:12 run the review): `origin/main...86d8b553` per REVIEWER.md §3–§4,
-   GitHub checks green on that head; file on `review-log`. If #265 is on `main` by then and the claim is gone, re-sync #268 first (a build step;
-   then the re-review covers the merge commit too).
-0b. **D-C (c) follow-up (iii): the lowered view in low passages** (comfort, for Carter's headset check). Buildable under the same yes. Its own
-   PR, after #268 (it touches `engine.js`), stacked on #268 or after it merges.
+0. **D-C (c) follow-up (iii): the lowered view in low passages** (comfort, for Carter's headset check). Buildable under the same yes. Its own
+   PR, after #268 (it touches `engine.js`), stacked on #268 (`86d8b553`) or after it merges.
+   From the 05:16 review (advisories): xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 here (lower to 3, or engine time);
+   xr-site-check's hand-back check folds four conditions into one message (failed once on a first run in 05:16 and 04:32, then passed
+   4 in a row): print which part failed.
    Advisories from the #265 review (02:15): (a) the flat relic inspector never shows a relic copy's honesty flags ("Date debated",
    "Modelled copy, not the object"); the headset now does, and the comment at `engine.js` ~800 wrongly says the inspector shows them:
    a small fix piece (flat site; bug fix, build yes not needed, merge per item), after #268 since it touches `engine.js`;
@@ -71,7 +67,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- (nothing new this run: #268's fix waits for its re-review, so it is not asked.)
+- **#268 merge yes?** (the Great Pyramid's own sound when visited from the museum, headset too). Reviewed, would pass, 0 findings;
+  all green. Merge after #265, after a re-sync onto `main`. Asked 05:16. Recommend yes.
 - ~~#265 merge yes?~~ answered 12-26 ~03:05: "1a", yes (`decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1); the live session merges it.
 - ~~#264 merge yes?~~ answered 12-26 ~01:20: "a", yes (`decisions-2026-12-26-carter-a-264-merge-yes.md`); the build loop merges it.
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.
