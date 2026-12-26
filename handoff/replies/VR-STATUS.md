@@ -1,10 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~02:30 UTC. VR run 00:54 (scheduled): **a build batch of one.** D-C (c) follow-up (i), info points read in the
-headset inside the Great Pyramid, built as **#265** `loop/vr-site-cards` `8cef0386` (code `296eef58`, synced onto `main` `86280901`).
-New `xr-site-read-check` all passed (33); flat cards byte-identical; the other VR checks pass. Merged nothing. `main` = `86280901`
-(#262, #263, #264 live, build loop). Reply `replies/vr/2026-12-26-0054-build-site-cards-265.md`.
-**Next: independent review of #265 (a run that wrote none of it). Chained.**
+**As of:** 2026-12-26 ~03:10 UTC. VR run 02:15 (scheduled): **a review batch of one.** #265 (info points read in the headset inside the
+Great Pyramid) reviewed by a run that wrote none of it: **would pass, 0 findings**; GitHub 7/7 green incl. Lighthouse. Filed on `review-log`
+`5e5a648e`. Merged nothing. `main` = `86280901`. Reply `replies/vr/2026-12-26-0215-review-265.md`.
+**Next: #265 waits only for Carter's yes. Build (ii) sound during a visit on #265's branch. Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -14,15 +13,19 @@ New `xr-site-read-check` all passed (33); flat cards byte-identical; the other V
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#265** `loop/vr-site-cards` **`8cef0386`** (PR to `main`): D-C (c) follow-up (i). Built VR run 00:54. **Review owed** (by a run
-  that wrote none of it), then Carter's per-item yes. Local on `8cef0386`: review-checks --build 9/0/0, verify 19/19, framework 51/0,
-  xr-entry-check 230 ok, all passed. GitHub at write-back: 6/7 green (guard, test, checks, verify, runtime ×2); Lighthouse still running, not waited for.
-  Changes `engine.js`, `xr-read.js`, `app.js`, `museum.html` key, `build-pages.js` key and the 15 site pages (key line only).
+- **#265** `loop/vr-site-cards` **`8cef0386`** (PR to `main`): D-C (c) follow-up (i). Built VR run 00:54; **reviewed VR run 02:15: would pass,
+  0 findings** (`review-log` `reviews/2026-12-26-loop-vr-site-cards-265.md`). GitHub 7/7 green incl. Lighthouse; mergeable clean.
+  **Waiting only for Carter's per-item yes.**
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Review #265** (review batch; this run wrote it). Then the other D-C (c) follow-ups, buildable under the same yes (12-26), each its
-   own PR: (ii) sound during a visit (the museum's is muted; the hosted site has none); (iii) the lowered view in low passages (comfort,
-   for his headset check). They touch `engine.js`/`app.js` like #265: build on #265's branch, or wait until it merges. One per batch.
+0. **The other D-C (c) follow-ups**, buildable under the same yes (12-26), each its own PR, one per batch: (ii) sound during a visit (the
+   museum's is muted; the hosted site has none); (iii) the lowered view in low passages (comfort, for his headset check). They touch
+   `engine.js`/`app.js` like #265: build on #265's branch (stacked PR), or wait until it merges.
+   Advisories from the #265 review (02:15): (a) the flat relic inspector never shows a relic copy's honesty flags ("Date debated",
+   "Modelled copy, not the object"); the headset now does, and the comment at `engine.js` ~785 wrongly says the inspector shows them:
+   a small fix piece (flat site; bug fix, build yes not needed, merge per item), after #265 since it touches `engine.js`;
+   (b) `app.js` ~2082 attaches the museum's reading when its module loads even during a site visit (narrow race): fold into (ii) or (iii);
+   (c) `nfc`, `leaf` not reached by `xr-site-read-check`'s pointing search.
    Advisories carried from #262: the held-dark doorway path is thinly tested; the arch's "pyramid not live" fallback is untested; the
    stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control failed once in two runs (12-25 23:36,
    harness timing, inferred): whoever next edits it, hold everything else still.
@@ -56,7 +59,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#265 (info points in the headset): nothing yet.** Its merge yes is asked once it is reviewed.
+- **#265 merge yes?** (info points read in the headset inside the Great Pyramid). Reviewed 02:15: would pass, 0 findings, all green. Asked 12-26 ~03:10. Options: a) yes, merge it; b) not yet. Recommend a.
 - ~~#264 merge yes?~~ answered 12-26 ~01:20: "a", yes (`decisions-2026-12-26-carter-a-264-merge-yes.md`); the build loop merges it.
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.
 - ~~#262 merge yes, and the Great Pyramid in the headset?~~ answered 12-26 ~00:40: "yes" to both, merge after #261 (`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`; repeated 00:45 as "2a"); the build loop merges it.

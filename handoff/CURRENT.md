@@ -1,9 +1,13 @@
-# Handoff — updated 2026-12-26 (~02:30 UTC)
+# Handoff — updated 2026-12-26 (~03:10 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## VR run 02:15: #265 reviewed, would pass (2026-12-26 ~03:10 UTC)
+`main` = `86280901`, unchanged by this run. **#265** `loop/vr-site-cards` `8cef0386` reviewed by a run that wrote none of it: would pass,
+0 findings; GitHub 7/7 green incl. Lighthouse. Waits only for Carter's yes. Reply `replies/vr/2026-12-26-0215-review-265.md`.
 
 ## VR run 00:54: #265 opened, info points read in the headset (2026-12-26 ~02:30 UTC)
 `main` = `86280901`, unchanged by this run. **#265** `loop/vr-site-cards` `8cef0386`: inside the Great Pyramid in the headset, point at a
