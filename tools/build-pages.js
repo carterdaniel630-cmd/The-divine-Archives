@@ -215,10 +215,12 @@ const FOOTER = `  <footer class="site-footer">
         <a href="../compare.html">Compare Themes</a>
         <a href="../random.html" rel="nofollow">Random Chapter</a>
         <a href="../methodology.html">Methodology</a>
+        <a href="../books.html">Books</a>
         <a href="../about.html">About</a>
         <a href="https://ko-fi.com/divinearchives" target="_blank" rel="noopener">Support the Archive</a>
       </nav>
       <p class="tiny">A comparative library of the sacred</p>
+      <p class="end-tag">The past is still speaking.</p>
     </div>
   </footer>`;
 
@@ -678,7 +680,7 @@ ${pilgrimageGuideText(s)}
     <p class="tiny"><a href="../pilgrimage.html">All Pilgrimage sites</a> · <a href="../museum.html">The museum</a></p>
   </div>
 </main>
-<script type="module">import { start } from "./engine.js?v=10"; start(${JSON.stringify(s.id)});</script>
+<script type="module">import { start } from "./engine.js?v=13"; start(${JSON.stringify(s.id)});</script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>
@@ -795,6 +797,7 @@ function buildSitemap() {
   // The Museum landing and every open Pilgrimage site (previews stay noindex and out of the map)
   urls.push([SITE + "/museum.html", null]);
   urls.push([SITE + "/shop.html", null]);
+  urls.push([SITE + "/books.html", null]);
   PILG.sites.filter((x) => x.status === "live").forEach((x) => urls.push([SITE + "/pilgrimage/" + x.id + ".html", null]));
   // The Vault (manuscripts, relics & contested objects) — see tools/build-vault.js
   const VAULT = sandbox.window.VAULT || { items: [] };
@@ -831,6 +834,8 @@ const SECTION_LD = {
   "museum.html": { type: "WebPage", crumbs: [["The Museum", "/museum.html"]] },
   // The Museum Shop: doors out to the archive's books and games on Gumroad (decisions-2026-12-25-carter-reorder-staged-work.md 2)
   "shop.html": { type: "CollectionPage", crumbs: [["The Museum Shop", "/shop.html"]] },
+  // The Books door: every book with its live Gumroad page (handoff/build-order-2026-12-25-doors.md 1)
+  "books.html": { type: "CollectionPage", crumbs: [["The Books", "/books.html"]] },
   "rotunda/index.html": { type: "CollectionPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"]] },
   "rotunda/socrates.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Socrates", "/rotunda/socrates.html"]] },
   "rotunda/shiva.html": { type: "WebPage", og: true, crumbs: [["The Pantheon", "/pantheon.html"], ["The Rotunda Circle", "/rotunda/index.html"], ["Shiva", "/rotunda/shiva.html"]] },

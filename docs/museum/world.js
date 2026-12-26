@@ -761,7 +761,8 @@ function buildPit(A, q, faunaFn) {
     }
     gg.setAttribute("color", new THREE.BufferAttribute(col, 3)); gg.computeVertexNormals();
     const gm = pitMat({ map: groundTex(B.tex) }, A.LU); A.groundMat = gm;
-    const ground = new THREE.Mesh(gg, gm); ground.receiveShadow = false; g.add(ground);
+    const spans = groundPieces(gg, nx, nz, Math.max(h.x1 - h.x0, h.z1 - h.z0));
+    const ground = new THREE.Mesh(gg, gm); ground.name = "pit-ground"; ground.receiveShadow = false; if (spans) groundSpan(ground, spans); g.add(ground);
   }
   // water
   if (B.water) {
@@ -810,6 +811,43 @@ function buildPit(A, q, faunaFn) {
   if (!feet) addGlass(h, g);
   if (faunaFn) { const F = faunaFn(A, q); if (F) { g.add(F.group); A.fauna = F; } }
   return g;
+}
+// The ground in pieces about PIECE metres long (VR-STATUS Next 7). One strip the length of the Spine (155 m) has a culling
+// sphere 77 m across its middle, so all of it was drawn from anywhere in the Spine, at every heading. The finished grid is
+// kept whole (heights, colours, uv and normals are untouched, so nothing can show a seam); only the order of its triangles
+// changes: they are sorted into pieces along the long axis (a triangle goes to the piece of the lowest grid column, or row,
+// among its three vertices, which is its quad's, so this never depends on the order PlaneGeometry writes its index in), and
+// each piece's box is kept. Before every draw, for each eye, `groundSpan` draws only from the first to the last piece that
+// eye's frustum touches. Separate meshes would do the same cut, but cost a draw call per piece per eye (measured: +34 calls
+// looking along the Spine, over the Quest 2 line); this keeps one call. An area under 1.5 PIECE long stays as it was.
+export const PIECE = 10;
+export function groundPieces(gg, nx, nz, len) {
+  const alongX = nx >= nz, n = alongX ? nx : nz, k = Math.min(n, Math.round(len / PIECE));
+  if (k < 2) return null;
+  const I = gg.index.array, P = gg.attributes.position, row = nx + 1, lines = [];
+  for (let p = 0; p <= k; p++) lines.push(Math.round(n * p / k));
+  const parts = lines.slice(1).map(() => []);
+  for (let f = 0; f < I.length; f += 3) {
+    let c = Infinity; for (let j = 0; j < 3; j++) { const v = I[f + j]; c = Math.min(c, alongX ? v % row : Math.floor(v / row)); }
+    let p = 0; while (c >= lines[p + 1]) p++;
+    parts[p].push(I[f], I[f + 1], I[f + 2]);
+  }
+  const idx = new I.constructor(I.length), spans = []; let at = 0;
+  parts.forEach((L) => { const box = new THREE.Box3(), v3 = new THREE.Vector3(); L.forEach((v) => box.expandByPoint(v3.fromBufferAttribute(P, v)));
+    idx.set(L, at); spans.push({ start: at, count: L.length, box }); at += L.length; });
+  gg.setIndex(new THREE.BufferAttribute(idx, 1));
+  return spans;
+}
+const SPAN_F = new THREE.Frustum(), SPAN_M = new THREE.Matrix4();
+export function groundSpan(mesh, spans) {
+  mesh.onBeforeRender = (r, sc, cam, geo) => {
+    // the eye's frustum in the mesh's own space, so the pieces' boxes are tested as built
+    SPAN_F.setFromProjectionMatrix(SPAN_M.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).multiply(mesh.matrixWorld));
+    let a = -1, b = -1;
+    for (let i = 0; i < spans.length; i++) if (SPAN_F.intersectsBox(spans[i].box)) { if (a < 0) a = i; b = i; }
+    if (a < 0) geo.setDrawRange(0, 0); else geo.setDrawRange(spans[a].start, spans[b].start + spans[b].count - spans[a].start);
+  };
+  mesh.userData.groundSpans = spans;
 }
 // Culling bounds for one scatter (VR-STATUS Next 9). three.js fits a sphere round the placed instances (InstancedMesh
 // .computeBoundingSphere, over `count`); the vertex shader can then move a stem further than that, so the sphere is widened

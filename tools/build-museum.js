@@ -204,7 +204,7 @@ function directory() {
   // the halls between the rooms (museum fix batch item 5): the Directory names the public spaces, not only the
   // chapter rooms, and the Pilgrimage portal. No id on these items: "walk there" buttons are for chapter rooms only.
   let h = `<section class="dir-wing dir-halls"><h3>The halls</h3><ul>` +
-    `<li><span class="dir-room">The entrance hall</span><p class="dir-ex"><span>Portal:</span> <a href="pilgrimage.html">The Pilgrimage: walk the sacred sites</a></p></li>` +
+    `<li><span class="dir-room">The entrance hall</span><p class="dir-ex"><span>Portal:</span> <a href="pilgrimage.html">The Pilgrimage: walk the sacred sites</a></p><p class="dir-ex"><span>Shop:</span> <a href="shop.html">The Museum Shop: copies to own</a> · <a href="books.html">The books</a></p></li>` +
     `<li><span class="dir-room">The planetarium</span><p class="dir-ex">The star projector at the centre of the Rotunda.</p></li>` +
     // statues stand in their rooms, not in the Rotunda (Carter's change of plans, 2026-11-09; docs/museum/statues.js)
     `<li><span class="dir-room">Statues in the rooms</span><p class="dir-ex"><a href="rotunda/shiva.html">Shiva</a> in Global Hinduism &amp; the Guru Movements · Zeus, from a scan of a plaster cast of the Artemision bronze, in <a href="chapters/ch15.html">Classical Greece</a>.</p></li>` +
