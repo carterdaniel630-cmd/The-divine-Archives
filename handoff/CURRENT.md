@@ -1,10 +1,14 @@
-# Handoff — updated 2026-12-26 (~18:50 UTC)
+# Handoff — updated 2026-12-26 (~20:45 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 20:11: #282 reviewed (2026-12-26 ~20:45 UTC)
+`main` = `345efc21`, unchanged by this run (#268 → #278 are live). **#282** `loop/vr-inspector-links` `f9ede779`: independent review would pass,
+0 findings; GitHub 9/9 green. Needs Carter's per-item yes, after #281. Reply `replies/vr/2026-12-26-2011-review-282.md`.
 
 ## VR run 18:32: #282 opened, fix 0e second item (2026-12-26 ~18:50 UTC)
 `main` = `741982a8`, unchanged by this run. **#282** `loop/vr-inspector-links` `f9ede779`, stacked on #281: in the relic inspector (museum

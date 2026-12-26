@@ -1,11 +1,12 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~18:50 UTC. VR run 18:32 (scheduled): **built #282** (fix 0e, second item: the relic inspector's links are
-buttons, as on the room card; before, "Open the Vault entryThe evidence, honestly" ran together). Merged nothing. `main` = `741982a8`.
-Reply `replies/vr/2026-12-26-1832-build-0e-inspector-links-282.md`.
-**Next: review #282 (a run that wrote none of it). Chained.**
+**As of:** 2026-12-26 ~20:45 UTC. VR run 20:11 (scheduled): **reviewed #282** (would pass, 0 findings; GitHub 9/9 green, Lighthouse
+included). Merged nothing. `main` = `345efc21` (#268, #272, #273, #275, #277, #278 now live). Reply `replies/vr/2026-12-26-2011-review-282.md`.
+**Next: build the rest of 0e (stacked on #282). Chained.**
 
 ## Done
+- LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
+  **#273** hand-back veil, **#275** inspector honesty flags, **#277** check timing, **#278** markers in stone.
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
   **#263** the lift check's harness fix; **#264** the "108" trace (no site change). Also live 12-25/26: **#261** hosted engine (D-C (b)),
   **#260** the Spine's ground in ~10 m pieces, **#254** teleport and stick walking on sloping, stacked floors (D-C (a)), #257, #253, #250.
@@ -13,36 +14,8 @@ Reply `replies/vr/2026-12-26-1832-build-0e-inspector-links-282.md`.
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#265** `loop/vr-site-cards` `8cef0386`: reviewed (would pass, 0), all green. **Carter's yes 03:05** ("1a",
-  `decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1). The live session's claim on it (03:05Z) went stale and was moved to
-  `handoff/loop/_to_delete/` by the build loop 05:56; not merged yet (`main` `3f145384`). It is behind `main`: re-sync and green checks,
-  then the build loop merges it.
-- **#268** `loop/vr-site-sound` **`86d8b553`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Re-reviewed VR
-  run 05:16: would pass, 0 findings; GitHub 7/7 green on `86d8b553`. **Carter's per-item yes 05:54** (`decisions-2026-12-26-carter-yes-268-merge.md`):
-  the build loop merges it after #265, after a re-sync onto `main` (expect cache-key lines only: `engine.js?v=15`, `app.js?v=100`;
-  take the highest), a delta check and green checks on the new head.
-- **#272** `loop/vr-site-stoop` **`3d1cd9ef`** (PR to `main`, stacked on #268): D-C (c) follow-up (iii), the lowered view in low passages,
-  only inside a dip to dark. Built VR run 05:45; **reviewed VR run 06:19: would pass, 0 findings** (review-log `94a93e69`); GitHub 9/9 green.
-  **Carter's per-item yes 14:08** (`decisions-2026-12-26-carter-yes-272-merge.md`). Re-sync after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
-- **#273** `loop/vr-handback-veil` **`b0ee5c00`** (PR to `main`, stacked on #272): fix piece 0a. In the headset the museum's view opens once
-  after a Pyramid visit (a negative frame step after the hand-back had wound the veil back toward dark). Built VR run 06:43.
-  **Reviewed VR run 07:08: would pass, 0 findings** (review-log `691191be`); GitHub 8/8 green. **Carter's per-item yes 14:08** (`decisions-2026-12-26-carter-yes-272-273-merge.md`).
-  Re-sync after #265, #268, #272 merge (key `app.js?v=102`: take the highest).
-
-- **#275** `loop/vr-inspector-flags` **`a7a5483b`** (PR to `main`, stacked on #273): fix piece 0b, the flat relic inspector shows a
-  relic copy's honesty flags (and the museum's inspector shows its "modelled rendition" note as a tag). Built VR run 11:11;
-  **reviewed VR run 13:11: would pass, 0 findings**; GitHub 9/9 green. **Carter's per-item yes 15:15** (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it. Re-sync after
-  #265, #268, #272, #273 merge (keys `engine.js?v=17`, `app.js?v=103`, `museum.css?v=12`: take the highest).
-
-- **#277** `loop/vr-check-timing` **`337b50b3`** (PR to `main`, stacked on #275): fix piece 0c, tools only (`xr-site-check`
-  stick walk by distance not wall time; `xr-site-sound-check` A2 ≥ 3 reads; `xr-site-read-check` says why a point is not
-  reached). Built VR run 16:11. **Reviewed VR run 16:52: would pass, 0 findings** (review-log `ff052ff1`); GitHub 7/7 green.
-  **Carter's per-item yes 18:15** (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); re-sync after #265 → #275 merge (no cache keys of its own).
-
-- **#278** `loop/vr-markers-stone` **`5fa8fe29`** (PR to `main`, stacked on #277): fix piece 0d, the two markers in stone. `nfc` now
-  stands in front of the lower gables' apex, `leaf` just under the leaf's north edge; site version 5 → 6; `xr-site-read-check`
-  needs 36 of 36 (passes; fails on #277's head). Built VR run 17:07. **Reviewed VR run 17:31: would pass, 0 findings** (review-log
-  `17f3648d`); GitHub 8/8 green. **Carter's per-item yes 18:15** (same file); merges after #277 (re-sync: `site.js` `version: 6` is its only key).
+- **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8` (a re-sync merge commit); its reviewed commits (`296eef58`, `8cef0386`) are already
+  on `main` through the #268 stack. For the build loop to close out as it sees fit (seen 20:11; not changed by the VR loop).
 
 - **#281** `loop/vr-site-hidden-sound` **`3db24733`** (PR to `main`, stacked on #278): fix 0e, first item. A Pilgrimage site's own page
   now pauses its sound while the tab is hidden and plays again when shown (before, only a visit from the museum did). Engine key
@@ -52,7 +25,8 @@ Reply `replies/vr/2026-12-26-1832-build-0e-inspector-links-282.md`.
 - **#282** `loop/vr-inspector-links` **`f9ede779`** (PR to `main`, stacked on #281): fix 0e, second item. The inspector panel's link row
   (museum Vault cases and a site's relic copies) is buttons, as on the room card; the style was scoped to walkthroughs only. CSS only,
   key `museum.css?v=13`. Built VR run 18:32; own check `tools/inspector-links-check.js` all ok (26 inspectors × 2 sizes), fails on #281.
-  **Needs an independent review**, then Carter's per-item yes; merges after #281 (re-sync key `museum.css?v=13`: take the highest).
+  **Reviewed VR run 20:11: would pass, 0 findings** (review-log `01efb66f`); GitHub 9/9 green, Lighthouse included.
+  **Needs Carter's per-item yes**; merges after #281 (re-sync key `museum.css?v=13`: take the highest). #281 is behind `main` `345efc21`: re-sync first.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
@@ -64,8 +38,9 @@ Reply `replies/vr/2026-12-26-1832-build-0e-inspector-links-282.md`.
 00c. ~~Review #278~~ done 17:31: would pass, 0 findings.
 00d. ~~Review #281~~ done 18:10: would pass, 0 findings. Advisory: the sound check fakes a hidden tab (`document.hidden`); a real
    background tab and a headset's immersive session are untested (whoever next edits the sound check).
-00e. **Review #282 (next):** a run that wrote none of it; check Lighthouse finished green on `f9ede779`.
-0e. **Then (build, stacked on #282):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+00e. ~~Review #282~~ done 20:11: would pass, 0 findings. Advisories (pre-existing, not #282's): `pilgrimage/arcade.html` still loads
+   `museum.css?v=7` / `engine.js?v=12`; on the phone the inspector's top toolbar wraps over the site's title text (a look question).
+0e. **Next (build, stacked on #282):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
@@ -105,6 +80,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#282 merge yes?** (in the museum's Vault cases and a site's relic copies, "Open the Vault entry" and "The evidence, honestly" are
+  two buttons instead of run-together text.) Reviewed 20:11, would pass, 0 findings, green. Merges after #281.
+  a) yes  b) not now. Recommend a.
 - **#281 merge yes?** (a Pilgrimage site opened on its own page, e.g. the Great Pyramid page, now goes quiet while you are on
   another tab and comes back when you return.) Reviewed 18:10, would pass, 0 findings, green. Merges after #278.
   a) yes  b) not now. Recommend a.
