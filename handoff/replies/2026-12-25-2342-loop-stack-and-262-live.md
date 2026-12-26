@@ -1,4 +1,4 @@
-# Build loop run 23:42 (2025-12-25 23:42 → 2026-12-26 01:48 UTC): five merges, then stood down
+# Build loop run 23:42 (2026-12-25 23:42 → 2026-12-26 01:48 UTC): five merges, then stood down
 
 This run took the lock at 23:42 (21:56 lock stale). The session was paused several times between steps, so its lock
 went stale and run 01:43 took it over. This run stops here and writes nothing else (STATUS, MERGEABLE and CURRENT are
