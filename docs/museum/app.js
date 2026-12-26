@@ -1832,7 +1832,10 @@ const museumLoop = (t) => { try { tick(t); } catch (e) { setTimeout(() => { thro
 function tick(now) {
   if (S.paused || document.hidden) { last = now; return; }
   const xr = renderer.xr.isPresenting;   // in a VR headset (xr.js): the head moves the view, and every frame is drawn
-  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  // never a step back in time: a frame's time is when it began, and can come before the moment something on the page last
+  // read the clock (leaveSite sets `last` from the clock; a hand-back that ran past the next frame's start then gave a
+  // negative step, which wound the museum's opening veil back toward dark: a second short dip, VR fix piece 0a)
+  const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
   // not during a visit: in the headset the museum still draws (held dark) until the engine takes the frames, and this
   // would undo visitSite's fade (duck 0) so its pause cut the sound at full level; leaveSite's next frame brings it back up
   if (S.snd && !S.away) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);

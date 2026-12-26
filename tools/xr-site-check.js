@@ -13,7 +13,9 @@
 //     ledge, dark until that section is built;
 //  3. back: the Vestibule's exit portal hands the visitor to the museum, in the headset, a step in front of the arch
 //     facing the hall, dark then open; the controllers are the museum's again (its teleport aims); the GPU memory of the
-//     visit is freed; walking into the arch again opens a second visit, and ending the session during it puts the flat
+//     visit is freed; walking into the arch again opens a second visit, whose hand-back is made late (the museum's first
+//     frame back carries a time before the hand-back ran) and still opens without a second dip (VR fix piece 0a);
+//     a third visit, and ending the session during it puts the flat
 //     museum at that same spot; 0 script errors throughout;
 //  5. on a fresh page with the engine's download refused: walking into the arch hands straight back to the museum, in the
 //     headset, controllers and view the museum's, stick walking still on as its setting says.
@@ -54,6 +56,9 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     if (!ses.__wrapped) {
       ses.__wrapped = true; const raf = ses.requestAnimationFrame.bind(ses);
       ses.requestAnimationFrame = (cb) => raf((t, f) => {
+        // a late hand-back (VR fix piece 0a): the museum's first frame back carries a time 40 ms before the moment the
+        // hand-back ran, as when a heavy hand-back runs past the next frame's start (its veil once dipped again then)
+        if (window.__late === 1 && window.__MU.away() === null) { window.__late = 2; t -= 40; }
         cb(t, f);
         if (!window.__smpOn) return;
         const pg = window.__PG && window.__PG.state(), site = pg && pg.xr, mu = window.__MU.xrMove();
@@ -222,10 +227,11 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
   }
 
   // out through the Vestibule's exit portal: placed facing it, the head steps in until the dip starts, then stands still
-  const exitBack = async () => {
+  const exitBack = async (late) => {
     await page.evaluate(([x, z]) => window.__PG.xrPlace(x, z, Math.PI, 0), [V0.x, V0.z + 3.6]);   // facing the exit portal (+z)
     await frames(30); await sleep(800);
     await startSampler();
+    await page.evaluate((l) => { window.__late = l ? 1 : 0; }, !!late);
     for (let k = 0; k < 30; k++) { await page.evaluate(() => { window.__fx.head.z -= 0.1; }); await page.waitForTimeout(50); if (await page.evaluate(() => { const s = window.__PG.state(); return window.__MU.away() === null || !s.xr || s.xr.move.fade > 0; })) break; }
     await page.waitForFunction(() => window.__MU.away() === null && window.__MU.xrMove().fade === 0, null, { timeout: 20000 }).catch(() => {});
     await frames(5);
@@ -240,6 +246,18 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     return page.evaluate(() => ({ away: window.__MU.away(), pg: window.__PG.state() }));
   };
 
+  // the view through a hand-back: the site's veil reaches its darkest; the museum's first sample is still dark, and it only
+  // opens from there
+  const handBackVeil = (H, what) => {
+    const k1 = H.smp.findIndex((q) => q.away === null), before = H.smp.slice(0, k1), after = H.smp.slice(k1);
+    const peak = Math.max(0, ...before.filter((q) => q.site).map((q) => q.fade)), mono = after.every((q, i) => i === 0 || q.fade <= after[i - 1].fade + 1e-6);
+    // which part failed is said (VR run 05:16 advisory: one message for four conditions)
+    const why = [k1 > 0 ? "" : "no sample with the site still open", peak >= 0.85 ? "" : "the site's veil never reached its darkest",
+      after.length ? "" : "no sample back in the museum", after.length && after[0].fade < 0.3 ? "the museum's first sample was already open" : "",
+      mono ? "" : "the museum's veil went back up"].filter(Boolean);
+    check(!why.length, `${what}dark through the hand-back, then open: the site's veil to ${peak}, the museum's from ${after.length ? after[0].fade : "?"} down to 0, never back up (${H.smp.length} samples${why.length ? "; FAILED: " + why.join("; ") + "; the museum's veil, frame by frame: " + after.map((q) => q.fade).join(" ") : ""})`);
+  };
+
   console.log("3. back to the museum, still in the headset");
   let R1;
   {
@@ -247,14 +265,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     const r = await page.evaluate(() => ({ x: window.__MU.xr(), m: window.__MU.xrMove(), s: window.__MU.state(), pg: window.__PG.state(), u: location.pathname, sessions: window.__fx.sessions }));
     check(r.x.presenting && r.sessions === 1 && ends.length === 0 && /museum\.html$/.test(r.u), "the exit portal hands back to the museum: still in VR, the same session, the same page");
     check(Math.hypot(r.s.x - BACK.x, r.s.z - BACK.z) < 0.05 && angd(r.s.yaw, BACK.yaw) < 0.05, `a step in front of the arch, facing the hall (${r.s.x.toFixed(2)}, ${r.s.z.toFixed(2)}, yaw ${r.s.yaw.toFixed(2)})`);
-    // the view: the site's veil reaches its darkest; the museum's first sample is still dark, and it only opens from there
-    const k1 = H3.smp.findIndex((q) => q.away === null), before = H3.smp.slice(0, k1), after = H3.smp.slice(k1);
-    const peak = Math.max(0, ...before.filter((q) => q.site).map((q) => q.fade)), mono = after.every((q, i) => i === 0 || q.fade <= after[i - 1].fade + 1e-6);
-    // which part failed is said (VR run 05:16 advisory: one message for four conditions)
-    const why = [k1 > 0 ? "" : "no sample with the site still open", peak >= 0.85 ? "" : "the site's veil never reached its darkest",
-      after.length ? "" : "no sample back in the museum", after.length && after[0].fade < 0.3 ? "the museum's first sample was already open" : "",
-      mono ? "" : "the museum's veil went back up"].filter(Boolean);
-    check(!why.length, `dark through the hand-back, then open: the site's veil to ${peak}, the museum's from ${after.length ? after[0].fade : "?"} down to 0, never back up (${H3.smp.length} samples${why.length ? "; FAILED: " + why.join("; ") + "; the museum's veil, frame by frame: " + after.map((q) => q.fade).join(" ") : ""})`);
+    handBackVeil(H3, "");
     check(r.m.ctrlInRig === 2 && r.m.walkOn === true && r.pg.xr === null && r.pg.calls === 0, `the controllers are the museum's again (${r.m.ctrlInRig}), walking still on (${r.m.walkOn}); the engine has let go`);
     // the museum's trigger answers again: its teleport aims
     await aimAt((await page.evaluate(() => window.__MU.xrHeight().rig)), BACK.x, BACK.z + 2.5, 0); await frames(2);
@@ -269,7 +280,10 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
   {
     const v2 = await visit();
     check(v2.away === "great-pyramid" && v2.pg.calls > 0 && v2.pg.xr && v2.pg.xr.ctrlInRig === 2, `walking into the arch again opens a second visit (${v2.away})`);
-    await exitBack();
+    const H4 = await exitBack(true);
+    const late = await page.evaluate(() => window.__late);
+    check(late === 2, `the late hand-back was staged: the museum's first frame back came 40 ms "before" the hand-back (${late})`);
+    handBackVeil(H4, "a late hand-back (its first frame's time before the hand-back ran) is ");
     const r2 = await page.evaluate(() => ({ s: window.__MU.state(), m: window.__MU.xrMove() }));
     check(r2.s.geometries <= R1.geometries && r2.s.textures <= R1.textures, `a visit frees its GPU memory: geometries ${R1.geometries} → ${r2.s.geometries}, textures ${R1.textures} → ${r2.s.textures} (after the first visit and after the second, at the same spot)`);
     check(r2.m.ctrlInRig === 2 && r2.m.controllers === 2, "the controllers are the museum's again");
