@@ -194,8 +194,9 @@ body.mu-in-sky .mu-tag { bottom: 6.2rem; }
    inspector's label panel, launched from a Vault case (data/rituals/*.json with a museum_object) */
 .mu-ritual .mu-insp-hint { display:none; }
 .mu-ritual .mu-insp-panel .mu-cat { margin:0 0 .3rem; color:var(--gold); font-family:var(--font-display); font-size:.62rem; letter-spacing:.16em; text-transform:uppercase; }
-.mu-ritual .mu-insp-panel .mu-flag { display:inline-block; margin:0 .35rem .3rem 0; padding:.14rem .5rem; border:1px solid var(--ember); color:#e2a574; border-radius:2px;
+.mu-insp-panel .mu-flag { display:inline-block; margin:0 .35rem .3rem 0; padding:.14rem .5rem; border:1px solid var(--ember); color:#e2a574; border-radius:2px;
   font-family:var(--font-display); font-size:.6rem; letter-spacing:.1em; text-transform:uppercase; }
+.mu-insp-panel .mu-flag.soft { border-color:var(--line); color:var(--ink-dim); }
 .mu-ritual .mu-insp-panel .rp p { line-height:1.55; }
 .mu-ritual .mu-insp-panel .rp-step { color:var(--parchment); }
 .mu-ritual .mu-insp-panel .rp-step .rp-quote { border-left-color:var(--gold); }
