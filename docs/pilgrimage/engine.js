@@ -560,10 +560,11 @@ function unlock() { if (document.pointerLockElement) document.exitPointerLock();
 function bindInput() {
   const c = renderer.domElement;
   if (HOST && S.snd) {
-    // hosted, the page's own controls are the host's: the site's sound wakes on any tap or key, and pauses while hidden
+    // hosted, the page's own controls are the host's: the site's sound wakes on any tap or key
     ["pointerdown", "keydown", "touchstart"].forEach((ev) => on(document, ev, wakeSnd, { passive: true }));
-    on(document, "visibilitychange", () => { if (S.snd) S.snd.pause(document.hidden); });
   }
+  // a hidden page pauses the site's sound and shown again it runs, hosted or on the site's own page (VR-STATUS 0e)
+  on(document, "visibilitychange", () => { if (S.snd) S.snd.pause(document.hidden); });
   on(document, "pointerlockchange", () => { S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
   on(document, "mousemove", (e) => { if (!S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
   let down = null;
