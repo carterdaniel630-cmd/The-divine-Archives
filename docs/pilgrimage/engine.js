@@ -18,13 +18,14 @@
 
    Hosted mode (VR-STATUS D-C (b)): host(siteId, { renderer, onLeave, keep,
    reduce }) runs a site inside another page (the museum) on that page's own
-   renderer, with no canvas, page controls or sound of its own: walking (keys,
+   renderer, with no canvas or page controls of its own: walking (keys,
    drag, tap the floor), sections loaded and dropped as usual, and the exit
    portal calls onLeave(href) instead of opening a page. It drives the frames
    through renderer.setAnimationLoop; stop() hands the renderer back with its
    settings restored, removes every listener the engine added, and frees the
    GPU memory of everything the site built (except what `keep`, the host's
-   scene, also uses). Info cards are not opened in hosted mode yet.
+   scene, also uses). On a flat screen, info cards are not opened in hosted
+   mode yet (in the headset they are: below).
 
    In the headset (D-C (c)): when the host's renderer is presenting and it passes
    opts.xr = { createMove, sources, rigY, eye, walk, pose }, the site's camera
@@ -33,16 +34,33 @@
    teleport and stick walking on the site's floors (floorAt), which slope and
    stack, with no teleport through stone. The view arrives dark and opens once the
    first section is built; low passages lower the view to their eye height, as
-   stooping does on the flat screen. The site's own golden portals dip to dark and
+   stooping does on the flat screen, and (follow-up (iii)) the view changes height
+   only inside a short dip to dark, never by gliding: at once going down, and going
+   up once the higher ceiling has held for a moment (DUCK, below). The site's own golden portals dip to dark and
    move you (the Vestibule's), or hand you back to the museum (the exit). The
    session itself is the host's: it is never ended or restarted here.
+
+   Info points in the headset (D-C (c) follow-up (i)): when opts.xr also carries
+   read = { create, blocks } (docs/museum/xr-read.js), pointing a hand at a gold
+   marker and tapping the trigger opens its reading: the flat card's own text
+   (cardBody, relicBody: one source for both) on a plaque standing in the stone,
+   paged, with every honesty flag and its sources; what only the flat card can do
+   (an outline to show, objects to turn over, a drawing) is said in a note.
+
+   Sound during a visit (D-C (c) follow-up (ii)): when the host passes
+   opts.sound = { on }, the site plays its own soundscape (sound.js: the stone
+   hush, desert wind outside, the fans), on or off as the host's sound is, with
+   footsteps when walking (on the flat screen as on the site's page; in the
+   headset when stick walking, never for a teleport or the head's own steps). It
+   wakes at once if the page may play sound, else on the next tap, key or trigger,
+   pauses while the page is hidden, and is closed by stop(). The host mutes its own.
 
    Test hook: window.__PG.
    ========================================================================== */
 import * as THREE from "three";
 import { stoneMaterial } from "./stone.js?v=1";
 import { portal } from "./portal.js?v=1";
-import { createSound } from "./sound.js?v=2";
+import { createSound } from "./sound.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -54,6 +72,13 @@ const store = {
 const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 // speeds, field of view and turning follow the museum (docs/museum/app.js) so walking feels the same in both
 const WALK = 3.0, RUN = 6.0, STEP = 0.5, LOAD_NEAR = 26, DROP_FAR = 60, PX = touch ? 512 : 1024;
+// the headset's lowered view in low passages (D-C (c) follow-up (iii)): the view only changes height inside a dip to dark,
+// never by gliding (handoff/vr-comfort-brief.md §6: no forced camera motion; the posture change in xr-height.js does the
+// same). Passage heights near the head count too, at two reaches: a lowering starts when one within IN is lower, and
+// takes the view down to the lowest within SET, so two changes a step apart (the antechamber's 0.92, 0.95, 0.92) are one
+// dip, not several; a rise is judged on SET as well, so it never undoes that. Steps further apart are a dip each (the
+// entrance: the mouth's 1.3 m, then the descending passage's 1.02 m some 0.9 m on).
+const DUCK = { IN: [0.35], SET: [0.35, 0.7], DOWN: 0.02, UP: 0.1, HOLD: 0.6 };
 
 // the engine's whole state; hosted mode starts each visit from a fresh one
 const fresh = () => ({
@@ -74,6 +99,8 @@ let XRM = null;
 const ui = () => !HOST;              // the page controls (cards, guide, bar buttons, sound) are the site page's own
 // addEventListener with the engine's signal
 const on = (t, ev, fn, o) => t.addEventListener(ev, fn, Object.assign({}, o || {}, { signal: S.ac.signal }));
+// hosted: the site's sound, if the host gave it one and it is on, woken (browsers start sound only after a gesture)
+const wakeSnd = () => { if (S.snd && S.snd.on) S.snd.wake(); };
 
 // ---------------------------------------------------------------- renderer
 function initRenderer() {
@@ -461,15 +488,11 @@ function linkBtn(href, label, ghost) { return `<a class="${ghost ? "ghost" : ""}
 // the hover tag belongs to the view: a label or an examined object opening over it takes it down, so it never floats
 // over a different object (museum fix batch item 6). The next frame on the site puts it back.
 function clearHover() { S.hover = null; $("mu-tag").hidden = true; $("mu-reticle").classList.remove("on"); }
-function openCard(info) {
-  if (!info) return;
-  unlock(); clearHover();
-  if (info.relic) { openRelic(info); return; }
-  S.cardInfo = info;
+// the flat card's text for an info point and for a relic copy: one source for the card, the inspector and the headset's reading
+function cardBody(info) {
   const links = (info.links || []).map((l, i) => linkBtn(l.href, l.label, i > 0)).join("");
   const toggles = (info.toggle ? [info.toggle] : []).map((t) => `<button type="button" class="pg-toggle" data-outline="${esc(t.id)}" aria-pressed="${S.outlineOn[t.id] ? "true" : "false"}">${esc(S.outlineOn[t.id] ? t.off : t.on)}</button>`).join("");
-  $("mu-card-body").innerHTML =
-    `<p class="mu-cat">${esc(info.cat || S.site.title)}</p><h2 id="mu-card-h">${esc(info.title)}</h2>` +
+  return `<p class="mu-cat">${esc(info.cat || S.site.title)}</p><h2 id="mu-card-h">${esc(info.title)}</h2>` +
     (info.flags || []).map((f) => `<span class="mu-flag${f.soft ? " soft" : ""}">${esc(f.t)}</span>`).join("") +
     info.html +
     (info.diagram ? `<div class="pg-diagram">${info.diagram}</div>` : "") +
@@ -477,6 +500,22 @@ function openCard(info) {
     (info.objects ? `<div class="mu-actions">${info.objects.map((o, i) => `<button type="button" class="pg-toggle" data-object="${i}">${esc(o.button)}</button>`).join("")}</div>` : "") +
     (links ? `<div class="mu-actions">${links}</div>` : "") +
     (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
+}
+function relicBody(info) {
+  const r = info.relic;
+  return `<p class="mu-cat">${r.slug ? "Vault" : "Modelled copy"} · ${esc(r.category)}</p><h2 id="mu-card-h">${esc(r.title)}</h2>` +
+    `<p class="mu-meta">${esc(r.held)} · ${esc(r.dated)}</p>` + info.html +
+    (r.slug ? `<div class="mu-actions">${linkBtn("../vault/" + r.slug + ".html", "Open the Vault entry")}${linkBtn("../vault/" + r.slug + ".html#evidence", "The evidence, honestly", true)}</div>`
+      : (info.links || []).length ? `<div class="mu-actions">${info.links.map((l, i) => linkBtn(l.href, l.label, i > 0)).join("")}</div>` : "") +
+    (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
+}
+const relicNote = (r) => r.note || "A modelled rendition, after the description in its Vault entry; not a replica. Its writing is illustrative marks. This object is shown here for comparison: it does not come from this site.";
+function openCard(info) {
+  if (!info) return;
+  unlock(); clearHover();
+  if (info.relic) { openRelic(info); return; }
+  S.cardInfo = info;
+  $("mu-card-body").innerHTML = cardBody(info);
   $("mu-card-wrap").hidden = false; S.cardAt = performance.now();
   $("mu-card").focus({ preventScroll: true });
 }
@@ -493,13 +532,9 @@ async function openRelic(info) {
     S.insp = m.createInspector({ renderer, reduce: () => S.reduce, onClose: () => { S.keys.clear(); S.dirty = true; resize(); renderer.domElement.focus(); } });
     const cl = S.insp.el.querySelector('[data-i="close"]'); if (cl) cl.textContent = "Back to the site";
   }
-  const html = `<p class="mu-cat">${r.slug ? "Vault" : "Modelled copy"} · ${esc(r.category)}</p><h2 id="mu-card-h">${esc(r.title)}</h2>` +
-    `<p class="mu-meta">${esc(r.held)} · ${esc(r.dated)}</p>` + info.html +
-    (r.slug ? `<div class="mu-actions">${linkBtn("../vault/" + r.slug + ".html", "Open the Vault entry")}${linkBtn("../vault/" + r.slug + ".html#evidence", "The evidence, honestly", true)}</div>`
-      : (info.links || []).length ? `<div class="mu-actions">${info.links.map((l, i) => linkBtn(l.href, l.label, i > 0)).join("")}</div>` : "") +
-    (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
+  const html = relicBody(info);
   S.cardAt = performance.now();
-  S.insp.open(r.kind || "tablet", html, r.note || "A modelled rendition, after the description in its Vault entry; not a replica. Its writing is illustrative marks. This object is shown here for comparison: it does not come from this site.", r.id);
+  S.insp.open(r.kind || "tablet", html, relicNote(r), r.id);
 }
 
 // ---------------------------------------------------------------- the guide (accessible list)
@@ -522,6 +557,11 @@ function lock() { if (touch || !$("mu-card-wrap").hidden) return; const c = rend
 function unlock() { if (document.pointerLockElement) document.exitPointerLock(); }
 function bindInput() {
   const c = renderer.domElement;
+  if (HOST && S.snd) {
+    // hosted, the page's own controls are the host's: the site's sound wakes on any tap or key, and pauses while hidden
+    ["pointerdown", "keydown", "touchstart"].forEach((ev) => on(document, ev, wakeSnd, { passive: true }));
+    on(document, "visibilitychange", () => { if (S.snd) S.snd.pause(document.hidden); });
+  }
   on(document, "pointerlockchange", () => { S.locked = document.pointerLockElement === c; $("mu-reticle").hidden = !S.locked; });
   on(document, "mousemove", (e) => { if (!S.locked || Math.abs(e.movementX) > 180 || Math.abs(e.movementY) > 180) return; S.yaw -= e.movementX * 0.0024; S.pitch = Math.max(-1.2, Math.min(1.48, S.pitch - e.movementY * 0.0024)); S.dirty = true; });
   let down = null;
@@ -679,6 +719,8 @@ export async function host(siteId, opts) {
   HOST = { renderer: opts.renderer, onLeave: opts.onLeave || (() => {}), keep: opts.keep || null, saved: null, xr: opts.xr || null };
   S = fresh();
   if (opts.reduce != null) S.reduce = !!opts.reduce;   // the host's own reduced-motion setting
+  // the site's own soundscape, on or off as the host's sound is (follow-up (ii)); a host that passes none keeps its own
+  if (opts.sound) { S.snd = createSound({ on: !!opts.sound.on }); if (!document.hidden) wakeSnd(); }
   const mine = S;
   try {
     initRenderer();
@@ -688,7 +730,6 @@ export async function host(siteId, opts) {
     if (mine !== S) return null;   // stopped while loading
     S.site = mod.default; S.site.id = siteId;
     S.regions = S.site.regions; S.outlineOn = {};
-    S.snd = null;                  // the host keeps its own sound
     bindInput();
     const first = S.site.sections[0], st = first.start;
     place(st.x, st.z, st.yaw, st.y);
@@ -711,8 +752,9 @@ export function stop() {
   const h = HOST, st = S;
   if (renderer) renderer.setAnimationLoop(null);
   st.ac.abort(); unlock();
+  if (st.snd) st.snd.close();   // the site's sound ends with the visit
   // the headset: the controllers out of the site's rig (the host takes them back), the site's own move instance gone
-  if (XRM) { XRM.move.dispose(); XRM.rig.removeFromParent(); XRM = null; }
+  if (XRM) { if (XRM.read) XRM.read.dispose(); XRM.move.dispose(); XRM.rig.removeFromParent(); XRM = null; }
   if (scene) {
     // every material and texture the site drew with, while its sections are still in the scene; then drop them
     const keep = new Set();
@@ -749,14 +791,80 @@ function xrCanStand(x, z, fx, fz, y) {
   const hit = xrRay.intersectObjects(S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m)), false)[0];
   return !(hit && hit.distance < len - 0.15);
 }
+// ---- info points in the headset (follow-up (i)): the hand's ray, the reading's text, where its plaque may stand
+// the stone a ray may meet (floors, walls, ceilings of the sections shown), gathered once a frame
+function xrStone() { return XRM.stone || (XRM.stone = S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m))); }
+// the gold marker a hand points at first, not through stone: { ex, dist } (ex is the same object for the same info point)
+const xrPickRay = new THREE.Raycaster();
+function xrPick(o, d, far) {
+  xrPickRay.set(o, d); xrPickRay.far = far; xrPickRay.camera = camera;   // the markers are sprites: they face the head
+  const hits = xrPickRay.intersectObjects(S.hits.filter((m) => m.visible && m.parent && sectionVisible(m)), false);
+  if (!hits.length) return null;
+  const walls = xrPickRay.intersectObjects(xrStone(), false);
+  if (walls.length && walls[0].distance < hits[0].distance - 0.25) return null;   // behind stone, as on the flat screen
+  const info = hits[0].object.userData.info;
+  let ex = XRM.exs.get(info);
+  if (!ex) { ex = { data: { id: info.id, type: info.relic ? "relic" : "info" }, center: new THREE.Vector3(), info }; XRM.exs.set(info, ex); }
+  hits[0].object.getWorldPosition(ex.center);
+  return { ex, dist: hits[0].distance };
+}
+// the plaque's text: the flat card's (or, for a relic copy, the inspector's) own, with the relic's honesty flags, which the
+// inspector shows beside it; what only the flat card can do is said, not dropped silently
+function xrReading(ex) {
+  const info = ex.info, rel = !!info.relic;
+  const { blocks, links } = XRM.blocks(rel ? relicBody(info) : cardBody(info));
+  if (rel && info.flags && info.flags.length) {
+    const at = blocks.findIndex((b) => b.k === "title") + 1;
+    blocks.splice(at, 0, ...info.flags.map((f) => ({ k: "flag", t: f.t })));
+  }
+  const notes = [];
+  if (rel) notes.push(relicNote(info.relic));
+  if (info.diagram) notes.push("Its drawing is on this card on a flat screen.");
+  if (info.toggle) notes.push(`On a flat screen this card can also ${info.toggle.on.charAt(0).toLowerCase() + info.toggle.on.slice(1)}.`);
+  if (info.objects) notes.push(`On a flat screen its ${info.objects.length} objects can be turned over one at a time.`);
+  if (rel) notes.push("On a flat screen it can be turned over and looked at closely.");
+  return { blocks, links, held: false, note: notes.join(" ") || null };
+}
+// the stone at (x, z) around the visitor's height: the walkable floor there (or, off the regions, the stone under the
+// eyes), and the underside of the stone over it (Infinity under open sky); null where there is no floor. A spot inside
+// the masonry gives a floor and a top too: the plaque's sight test then refuses it
+const xrUp = new THREE.Vector3(0, 1, 0), xrDown = new THREE.Vector3(0, -1, 0), xrO = new THREE.Vector3();
+function xrSpot(x, z) {
+  camera.getWorldPosition(xrV);
+  let floor = xrFloorAt(x, z, xrV.y);
+  if (floor == null) { xrO.set(x, xrV.y, z); xrRay.set(xrO, xrDown); xrRay.far = 6; const h = xrRay.intersectObjects(xrStone(), false)[0]; if (!h) return null; floor = h.point.y; }
+  xrO.set(x, floor + 0.3, z); xrRay.set(xrO, xrUp); xrRay.far = 60;   // from a little over the floor, so the floor's own slab is not taken for a ceiling
+  const t = xrRay.intersectObjects(xrStone(), false)[0];
+  return { floor, top: t ? t.point.y : Infinity };
+}
+// is the straight line from a to b free of stone?
+function xrSees(a, b) {
+  xrD.subVectors(b, a); const len = xrD.length(); if (len < 1e-3) return true; xrD.divideScalar(len);
+  xrRay.set(a, xrD); xrRay.far = len;
+  const h = xrRay.intersectObjects(xrStone(), false)[0];
+  return !(h && h.distance < len - 0.02);
+}
 function initXR(o) {
   const rig = new THREE.Group(); rig.name = "pg-xr-rig"; scene.add(rig);
   rig.add(camera);   // the head pose lands relative to the rig (docs/museum/xr.js); the lamp, a child of the camera, follows the head
   if (o.pose) { camera.position.copy(o.pose.p); camera.quaternion.copy(o.pose.q); }   // the head where it is now, until the next frame poses it
   rig.updateMatrixWorld(true);
-  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, inPortal: false };
-  XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved });
+  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, upT: 0, ducks: 0, inPortal: false, read: null, blocks: null, exs: new Map(), stone: null };
+  XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved,
+    onTap: (c) => !!(XRM && XRM.read && XRM.read.tap(c)), onPanel: (c) => !!(XRM && XRM.read && XRM.read.onPanel(c)) });
   XRM.move.attach(); XRM.move.setWalk(!!o.walk);
+  XRM.walked = XRM.move.debug.walked || 0;   // stick walking's distance so far: footsteps count from here
+  // the site's sound also wakes on a trigger or grip (a headset's gestures are its controllers)
+  const ses = renderer.xr.getSession && renderer.xr.getSession();
+  if (ses && S.snd) for (const ev of ["selectstart", "squeezestart"]) on(ses, ev, wakeSnd);
+  // the info points' readings (the museum's reading plaque, its own instance in this scene), when the host offers it
+  if (o.read && o.read.create && o.read.blocks) {
+    XRM.blocks = o.read.blocks;
+    XRM.read = o.read.create({ camera, rig, scene, pick: xrPick, reading: xrReading, posture: o.posture || null,
+      eye: () => { camera.getWorldPosition(xrV); return xrV.y - S.foot; },
+      room: { foot: () => S.foot, at: xrSpot, see: xrSees } });
+    XRM.read.attach(XRM.move.all);
+  }
   XRM.move.darken();   // dark until the first section is built
 }
 // put the head at (x, z) on the floor there, facing yaw
@@ -766,13 +874,36 @@ function xrPlace(x, z, yaw) {
   r.rotation.y += angDiff(yaw, Math.atan2(-xrD.x, -xrD.z)); r.updateMatrixWorld(true);
   camera.getWorldPosition(xrV);
   r.position.x += x - xrV.x; r.position.z += z - xrV.z;
-  XRM.duck = xrDuckWant();
+  XRM.duck = xrDuckWant(); XRM.upT = 0;
   r.position.y = S.foot + XRM.rigY + XRM.duck; r.updateMatrixWorld(true);
+  if (XRM.read) XRM.read.close();   // a reading stays where it was opened
   XRM.move.attach();   // the floor under the head, from here
   xrFollow();
 }
-// in a low passage the view comes down to its eye height (the flat screen's stooping); never up
-function xrDuckWant() { return S.region ? Math.min(0, S.region.eye - XRM.eye) : 0; }
+// in a low passage the view comes down to its eye height (the flat screen's stooping); never up. The lowest passage height
+// at the head or at the given reaches round it (on the floor the visitor stands on)
+function xrDuckWant(reach) {
+  if (!S.region) return 0;
+  let eye = S.region.eye;
+  for (const n of reach || DUCK.SET) for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4, r = regionAt(S.pos.x + Math.cos(a) * n, S.pos.z + Math.sin(a) * n, S.foot);
+    if (r && r.eye < eye) eye = r.eye;
+  }
+  return Math.min(0, eye - XRM.eye);
+}
+// the view to the height wanted here, at once (called only at a dip's darkest moment)
+function xrDuckNow() {
+  if (!XRM) return;
+  const d = xrDuckWant(DUCK.SET); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.upT = 0; XRM.rig.updateMatrixWorld(true);
+  XRM.ducks++;
+}
+// each headset frame: a lowering starts a dip at once; a rise waits until it has held for DUCK.HOLD. A dip refused (a
+// teleport aiming or a dip already running) is asked again next frame; a teleport sets the height itself (xrMoved)
+function xrDuckStep(dt) {
+  if (xrDuckWant(DUCK.IN) - XRM.duck < -DUCK.DOWN) { XRM.upT = 0; XRM.move.dip(xrDuckNow); return; }
+  if (xrDuckWant(DUCK.SET) - XRM.duck > DUCK.UP) { XRM.upT += dt; if (XRM.upT >= DUCK.HOLD) XRM.move.dip(xrDuckNow); }
+  else XRM.upT = 0;
+}
 // where the head is: the visitor's place, floor and region follow it
 function xrFollow() {
   camera.getWorldPosition(xrV); camera.getWorldDirection(xrD);
@@ -783,7 +914,7 @@ function xrFollow() {
 // a teleport or a snap turn, at the dip's darkest moment: the view at the new place's height at once
 function xrMoved() {
   xrFollow();
-  const d = xrDuckWant(); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.rig.updateMatrixWorld(true);
+  const d = xrDuckWant(); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.upT = 0; XRM.rig.updateMatrixWorld(true);
   manageSections(); locate();
 }
 // one headset frame: the controls, then the visitor follows the head; false once the visit has ended here
@@ -792,13 +923,19 @@ function xrStep(dt) {
   XRM.move.update(dt);
   if (HOST !== h || !XRM) return false;
   xrFollow();
-  const want = xrDuckWant();
-  if (Math.abs(want - XRM.duck) > 1e-4) { const d = (want - XRM.duck) * Math.min(1, dt * 2.5); XRM.rig.position.y += d; XRM.duck += d; XRM.rig.updateMatrixWorld(true); }
+  // footsteps while stick walking, a step every 0.7 m as on the flat screen; a teleport or the head's own movement is silent
+  const w = XRM.move.debug.walked || 0; if (!(w >= XRM.walked)) XRM.walked = w;
+  S.stepDist = (S.stepDist || 0) + (w - XRM.walked); XRM.walked = w;
+  if (S.stepDist > 0.7) { S.stepDist = 0; if (S.snd) S.snd.step((S.region && S.region.surface) || "stone"); }
+  XRM.stone = null;   // this frame's stone, gathered once if a ray needs it
+  if (XRM.read) XRM.read.update(dt, XRM.move.inputs);
+  xrDuckStep(dt);
   // the site's golden portals: standing in one (on its floor) dips to dark and goes through; refused while a teleport's own
   // dip is clearing, so the next frame tries again; once through, nothing fires until the head has left every portal
   const pr = S.regions.find((r) => r.portal && r.contains(S.pos.x, S.pos.z) && Math.abs(r.floorAt(S.pos.x, S.pos.z) - S.foot) < STEP);
   if (!pr) XRM.inPortal = false;
   else if (!XRM.inPortal) {
+    if (XRM.read) XRM.read.close();
     if (pr.href) { if (XRM.move.dip(() => { setTimeout(() => { if (HOST === h) h.onLeave(pr.href); }, 0); }, true)) XRM.inPortal = true; }   // back to the host, dark until it has the view
     else if (XRM.move.dip(() => xrGoTo(pr.portal), true)) XRM.inPortal = true;
   }
@@ -813,11 +950,26 @@ function xrGoTo(id) {
 }
 
 window.__PG = {
-  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
+  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), ducks: XRM.ducks, floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
   // the headset (hosted): put the head at (x, z) facing yaw, through the same path as the site's portals; the floors and the stand rule
   xrPlace: (x, z, yaw, foot) => { if (!XRM) return false; place(x, z, yaw, foot); xrPlace(x, z, yaw); manageSections(); return true; },
   floorAt: (x, z, y) => xrFloorAt(x, z, y),
   canStand: (x, z, fx, fz, y) => (XRM ? xrCanStand(x, z, fx, fz, y) : null),
+  // the headset's reading plaque (follow-up (i)): its state, where it stands, its picture; the info points' own positions
+  xrRead: () => (XRM && XRM.read ? Object.assign({}, XRM.read.debug, { shown: XRM.read.panel.visible, pos: XRM.read.panel.position.toArray(), rot: [XRM.read.panel.rotation.x, XRM.read.panel.rotation.y], scale: XRM.read.panel.scale.x, rayCount: XRM.read.rays.length, raysOn: XRM.read.rays.filter((r) => r.line.parent).length }) : null),
+  xrReadImage: () => (XRM && XRM.read ? XRM.read.image() : null),
+  // the site's sound (follow-up (ii)): null when it has none (hosted without opts.sound)
+  sound: () => (S.snd && S.snd.probe ? S.snd.probe() : null),
+  // what a straight line from o towards p meets first: markers and stone, nearest first (the checks' own look from the eyes)
+  xrPickDbg: (o, p) => { const a = new THREE.Vector3(...o), d = new THREE.Vector3(...p).sub(a).normalize(); xrPickRay.set(a, d); xrPickRay.far = 8; xrPickRay.camera = camera; const hs = xrPickRay.intersectObjects(S.hits.filter((m) => m.visible && m.parent && sectionVisible(m)), false); const ws = xrPickRay.intersectObjects(xrStone(), false); return { hits: hs.slice(0, 3).map((h) => [h.object.userData.info.id, +h.distance.toFixed(2)]), walls: ws.slice(0, 3).map((h) => [h.object.name, +h.distance.toFixed(2)]) }; },
+  inPortal: (x, z, y) => S.regions.some((r) => r.portal && r.contains(x, z) && Math.abs(r.floorAt(x, z) - y) < STEP),
+  xrReadPanel: () => (XRM && XRM.read ? XRM.read.panel : null),
+  eyes: () => { const v = new THREE.Vector3(); camera.getWorldPosition(v); return [v.x, v.y, v.z]; },
+  stone: () => S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m)),
+  xrReading: (id) => { const info = S.site.info.find((i) => i.id === id); return XRM && XRM.blocks && info ? xrReading({ info }) : null; },
+  marker: (id) => { const h = S.hits.find((m) => m.userData.info && m.userData.info.id === id && m.parent); if (!h) return null; const v = new THREE.Vector3(); h.getWorldPosition(v); return [v.x, v.y, v.z]; },
+  infoIds: () => S.site.info.map((i) => ({ id: i.id, section: i.section, relic: !!i.relic, pos: i.pos })),
+  card: (id) => { const info = S.site.info.find((i) => i.id === id); return info ? (info.relic ? relicBody(info) : cardBody(info)) : null; },
   go: (id) => new Promise((res) => goTo(id, res)),
   place: (x, z, yaw, foot, pitch) => { place(x, z, yaw, foot); if (pitch != null) S.pitch = pitch; S.dirty = true; },
   look: (yaw, pitch) => { S.yaw = yaw; S.pitch = pitch; S.dirty = true; },
