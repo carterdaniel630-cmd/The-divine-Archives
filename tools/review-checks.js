@@ -25,6 +25,9 @@
                       for it to reviews/cleared.json (Carter's append-only log)
      wikipedia-share  share of unique URLs that are Wikipedia, per changed sources/*.md;
                       over 20% is a warning, never a failure
+     chapter-sync     every chapter whose markdown or content/chapters.js body changed since
+                      --base: the body's visible text matches a fresh md-to-chapter.js
+                      conversion of the markdown (tags, entities, whitespace ignored)
      build            (--build only; slow) runs the CLAUDE.md build steps in order, then
                       fails if anything differs from what is committed
 
@@ -37,6 +40,8 @@
      node tools/review-checks.js --changed-only     links, garbled links and file size look
                                                     only at docs/ files changed since --base
      node tools/review-checks.js --json out.json    also write a machine-readable result
+     node tools/review-checks.js --chapter-drift    list every chapter (changed or not) whose body
+                                                    text differs from its markdown, then exit
      node tools/review-checks.js --only build       run just the named checks (comma-separated
                                                     ids from the list above; naming build runs it)
 
@@ -465,6 +470,57 @@ function checkWikipedia() {
     (changed ? [] : ["(no diff base: " + baseNote + "; measured every source log)"]).concat(rows.length ? ["share  wiki/unique  file"] : [], rows));
 }
 
+// ---- chapter body matches its markdown ---------------------------------------
+// content/chapters.js holds each chapter's body as HTML made from its markdown by tools/md-to-chapter.js.
+// For every chapter whose markdown or body changed in this diff, the body's visible text must match a fresh
+// conversion of the markdown (tags, entities and whitespace ignored), so a markdown fix that never reached
+// content/chapters.js, or an edit made only in content/chapters.js, fails here. Older chapters whose body
+// predates later converter changes are only checked once one of them is changed.
+const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", rsquo: "\u2019", lsquo: "\u2018", rdquo: "\u201d", ldquo: "\u201c", ndash: "\u2013", mdash: "\u2014", hellip: "\u2026" };
+function visibleText(html) {
+  return String(html || "").replace(/<[^>]+>/g, " ")
+    .replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCodePoint(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, n) => (n.toLowerCase() in ENT ? ENT[n.toLowerCase()] : m))
+    .replace(/\s+/g, " ").replace(/(\w)- (\w)/g, "$1-$2").trim();
+}
+function checkChapterSync() {
+  if (!changed) { record("chapter-sync", "Chapter bodies match their markdown", "warn", "skipped: " + baseNote); return; }
+  const { convert } = require("./md-to-chapter.js");
+  const H = headReg();
+  const fails = [], ok = [];
+  const B = changed.has("content/chapters.js") ? registries((p) => readAt(mergeBase, p)).bodies || {} : {};
+  for (const ch of H.chapters || []) {
+    if (!ch.source) continue;
+    const body = H.bodies && H.bodies[ch.id];
+    const bodyChanged = changed.has("content/chapters.js") && (!B[ch.id] || sha((B[ch.id] || {}).html || "") !== sha((body || {}).html || ""));
+    if (!changed.has(ch.source) && !bodyChanged) continue;
+    if (!fs.existsSync(path.join(ROOT, ch.source))) { fails.push(`${ch.id}: markdown ${ch.source} not found`); continue; }
+    if (!body) { fails.push(`${ch.id}: no body in content/chapters.js (run: node tools/md-to-chapter.js ${ch.id} ${ch.source} --write)`); continue; }
+    const block = convert(ch.id, path.join(ROOT, ch.source));
+    const fresh = loadData("window.CHAPTERS = {\n" + block + "\n};").CHAPTERS[ch.id].html;
+    const a = visibleText(body.html), b = visibleText(fresh);
+    if (a === b) { ok.push(ch.id); continue; }
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    fails.push(`${ch.id}: content/chapters.js differs from ${ch.source} near "${b.slice(Math.max(0, i - 30), i + 60)}" (body has "${a.slice(Math.max(0, i - 30), i + 60)}"); run: node tools/md-to-chapter.js ${ch.id} ${ch.source} --write`);
+  }
+  record("chapter-sync", "Chapter bodies match their markdown", fails.length ? "fail" : "pass",
+    fails.length ? `${fails.length} changed chapter(s) out of step with their markdown` : (ok.length ? `${ok.length} changed chapter(s) match their markdown` : "no chapter markdown or body changed"),
+    fails);
+}
+// for the BACKLOG census: every chapter, changed or not (node tools/review-checks.js --chapter-drift)
+if (args.includes("--chapter-drift")) {
+  const { convert } = require("./md-to-chapter.js");
+  const H = headReg();
+  for (const ch of H.chapters || []) {
+    const body = H.bodies && H.bodies[ch.id];
+    if (!ch.source || !body || !fs.existsSync(path.join(ROOT, ch.source))) continue;
+    const fresh = loadData("window.CHAPTERS = {\n" + convert(ch.id, path.join(ROOT, ch.source)) + "\n};").CHAPTERS[ch.id].html;
+    const a = visibleText(body.html), b = visibleText(fresh);
+    if (a !== b) { let i = 0; while (i < a.length && a[i] === b[i]) i++; console.log(`${ch.id}\n  body: ${a.slice(Math.max(0, i - 30), i + 90)}\n  md:   ${b.slice(Math.max(0, i - 30), i + 90)}`); }
+  }
+  process.exit(0);
+}
+
 // ---- build matches committed ----------------------------------------------
 function dirtyMap() {
   const out = new Map();
@@ -502,7 +558,7 @@ function checkBuild() {
 const CHECKS = [
   ["internal-links", checkInternalLinks], ["garbled-links", checkGarbled], ["file-size", checkSizes],
   ["fonts", checkFonts], ["sitemap", checkSitemap], ["pending-label", checkPendingLabel], ["pending-diff", checkPendingDiff],
-  ["wikipedia-share", checkWikipedia]
+  ["wikipedia-share", checkWikipedia], ["chapter-sync", checkChapterSync]
 ];
 const wanted = (id) => !ONLY || ONLY.has(id);
 for (const [id, c] of CHECKS) {
