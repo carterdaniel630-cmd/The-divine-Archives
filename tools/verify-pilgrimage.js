@@ -55,5 +55,30 @@ for (const s of P.sites) {
     checked++;
   }
 }
+// cache keys: every page under docs/pilgrimage/ (the built site pages and the hand-written arcade alike) and the museum's
+// hosted visit load the engine and the two style sheets under the keys tools/build-pages.js writes, so a key bumped on a
+// change reaches every page (the arcade had kept engine v=12 / museum.css v=7 while the others moved on)
+{
+  const bp = fs.readFileSync(path.join(ROOT, "tools", "build-pages.js"), "utf8");
+  const want = {
+    engine: (bp.match(/"\.\/engine\.js\?v=(\d+)"/) || [])[1],
+    museumCss: (bp.match(/\.\.\/museum\/museum\.css\?v=(\d+)"/) || [])[1],
+    pgCss: (bp.match(/href="pilgrimage\.css\?v=(\d+)"/) || [])[1],
+  };
+  for (const k of Object.keys(want)) if (!want[k]) errors.push(`cache keys: no ${k} key found in tools/build-pages.js`);
+  const pages = fs.readdirSync(path.join(DOCS, "pilgrimage")).filter((f) => f.endsWith(".html"));
+  for (const f of pages) {
+    const h = fs.readFileSync(path.join(DOCS, "pilgrimage", f), "utf8");
+    const keyed = [["engine", /engine\.js\?v=(\d+)/g], ["museumCss", /museum\/museum\.css\?v=(\d+)/g], ["pgCss", /"pilgrimage\.css\?v=(\d+)"/g]];
+    for (const [k, re] of keyed) {
+      const got = [...h.matchAll(re)].map((m) => m[1]);
+      if (!got.length) errors.push(`pilgrimage/${f}: no ${k} key`);
+      for (const g of got) if (g !== want[k]) errors.push(`pilgrimage/${f}: ${k} key v=${g}, tools/build-pages.js writes v=${want[k]}`);
+    }
+    checked++;
+  }
+  const app = fs.readFileSync(path.join(DOCS, "museum", "app.js"), "utf8");
+  for (const m of app.matchAll(/pilgrimage\/engine\.js\?v=(\d+)/g)) if (m[1] !== want.engine) errors.push(`museum/app.js: engine key v=${m[1]}, tools/build-pages.js writes v=${want.engine}`);
+}
 if (errors.length) { console.error("verify-pilgrimage: " + errors.length + " problem(s)\n  " + errors.join("\n  ")); process.exit(1); }
 console.log(`verify-pilgrimage: ${P.sites.length} sites, ${P.sites.filter((s) => s.status === "live").length} live, ${P.sites.filter((s) => s.status === "preview").length} preview; ${checked} links, relics and info points checked: OK`);
