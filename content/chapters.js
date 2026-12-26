@@ -3572,7 +3572,7 @@ window.CHAPTERS = {
 
     <p>Shinto is the Japanese member of this era's great pattern: an <strong>indigenous, nature-centered polytheism meeting a universal world religion</strong> — precisely the encounter the neighboring <strong>Norse</strong> chapter describes for northern Europe, though here the two fused rather than one replacing the other. Its partner and near-inseparable other half is the <strong>Buddhism</strong> of the same centuries, especially the esoteric <strong>Shingon</strong> and <strong>Tendai</strong> schools that are the Japanese branches of the <strong>Tantra</strong> of the previous chapter. It absorbed Chinese <strong>Confucian</strong> and <strong>Daoist</strong> cosmology through the same channel that brought its writing system. And its later, modern reinventions — the 1868 separation of kami and buddhas, and State Shinto — belong to a much later era and are noted here only to be kept out of this one.</p>
 
-    <div class="evidence" id="evidence">
+    <div class="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
