@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~07:30 UTC)
+# Handoff — updated 2026-12-26 (~07:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 07:08: #273 reviewed (2026-12-26 ~07:35 UTC)
+`main` = `f89a7e85`, unchanged by this run. **#273** (fix 0a, the hand-back's veil blip) reviewed by a run that wrote none of it: would pass,
+0 findings; GitHub 8/8 green. Needs Carter's per-item yes; merges after #265, #268 and #272.
+Reply `replies/vr/2026-12-26-0708-review-veil-273.md`.
 
 ## VR run 06:43: #273 opened, fix 0a (2026-12-26 ~07:30 UTC)
 `main` = `f89a7e85`, unchanged by this run. **#273** `loop/vr-handback-veil` `b0ee5c00`, stacked on #272: in the headset the museum's view

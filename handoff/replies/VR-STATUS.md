@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~07:30 UTC. VR run 06:43 (scheduled, chained): **built fix piece 0a → PR #273** (the hand-back's veil blip; cause shown
-and fixed; negative control fails without the fix, 3 of 3 passes with it). Merged nothing. `main` = `f89a7e85`.
-Reply `replies/vr/2026-12-26-0643-fix-veil-273.md`. **Next: review #273 (a run that wrote none of it). Chained.**
+**As of:** 2026-12-26 ~07:35 UTC. VR run 07:08 (scheduled, chained): **reviewed #273** (fix 0a; this run wrote none of it): would pass,
+0 findings, 2 advisories; GitHub 8/8 green, Lighthouse included; this review's own negative control (#272's head with #273's check) fails
+with the field shape, #273 passes 3 of 3. Merged nothing. `main` = `f89a7e85`. Reply `replies/vr/2026-12-26-0708-review-veil-273.md`
+(review-log `691191be`). **Next: build fix piece 0b (stacked on #273). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -25,12 +26,11 @@ Reply `replies/vr/2026-12-26-0643-fix-veil-273.md`. **Next: review #273 (a run t
   **Needs:** Carter's per-item yes (asked 06:19). Re-sync after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
 - **#273** `loop/vr-handback-veil` **`b0ee5c00`** (PR to `main`, stacked on #272): fix piece 0a. In the headset the museum's view opens once
   after a Pyramid visit (a negative frame step after the hand-back had wound the veil back toward dark). Built VR run 06:43.
-  **Needs:** an independent review (next run), green checks (Lighthouse was running at write-back), then Carter's per-item yes.
+  **Reviewed VR run 07:08: would pass, 0 findings** (review-log `691191be`); GitHub 8/8 green. **Needs:** Carter's per-item yes (asked 07:08, with #272).
   Re-sync after #265, #268, #272 merge (key `app.js?v=102`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-00. **Review #273** (fix 0a; VR run 06:43 wrote it, so a later run reviews it). Reviewer: run `xr-site-check` more than once (the natural
-   hand-back is timing-dependent; the late one is staged and should fail on #272's head and pass on #273's).
+00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
 0b. **Fix piece: the flat relic inspector's honesty flags** (#265 review advisory (a)): it never shows a relic copy's "Date debated",
    "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. Also in
@@ -77,8 +77,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#273** (fix 0a): not yet: it needs its review first; it will be asked with #272 as one batch.
 - **#272 merge yes?** Reviewed 06:19, would pass, 0 findings, all green. Merge it after #265 and #268 (a) yes, (b) not yet.
+- **#273 merge yes?** Reviewed 07:08, would pass, 0 findings, all green (fix: the museum's view no longer dips a second time after a
+  Pyramid visit). Merge it after #272 (a) yes, (b) not yet. Asked with #272 as one batch.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
   0.9 m on). If that feels like too many, or a glide felt better, say so.
