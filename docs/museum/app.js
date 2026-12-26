@@ -1751,7 +1751,7 @@ async function visitSite(id) {
   if (!xr) { S.paused = true; renderer.setAnimationLoop(null); }   // in the headset the museum draws (dark) until the engine takes over
   $("mu-bar").hidden = true; if (S.snd) S.snd.duck(0);
   try {
-    const m = await import("../pilgrimage/engine.js?v=13");
+    const m = await import("../pilgrimage/engine.js?v=14");
     if (S.away !== a) return false;   // left while the engine was downloading: nothing was started
     a.mod = m;
     let xo = null;
@@ -1764,7 +1764,9 @@ async function visitSite(id) {
       if (S.xrGrab) S.xrGrab.detach();
       S.paused = true;
       camera.getWorldPosition(xrTmp);
-      xo = { createMove: createXRMove, sources: S.xrMove.sources, rigY: S.xr.rig.position.y, eye: xrTmp.y, walk: a.walk, pose: { p: camera.position.clone(), q: camera.quaternion.clone() } };
+      xo = { createMove: createXRMove, sources: S.xrMove.sources, rigY: S.xr.rig.position.y, eye: xrTmp.y, walk: a.walk, pose: { p: camera.position.clone(), q: camera.quaternion.clone() },
+        // the site's info points read on the museum's own reading plaque (its module, a second instance in the site's scene)
+        read: S.xrReadMod ? { create: S.xrReadMod.createXRRead, blocks: S.xrReadMod.blocksFromHTML } : null, posture: () => S.xrHeight.posture };
     }
     const e = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite(), xr: xo });
     if (S.away !== a) return false;   // left while the site was starting: leaveSite already stopped it (host() gave null)
@@ -2070,8 +2072,8 @@ function initXR() {
   // the reading module is fetched only on a device that offers VR (Carter 2026-11-22: performance is a critical gate),
   // so a phone or a computer without a headset never downloads it
   let readLoad = null;
-  const loadRead = () => readLoad || (readLoad = import("./xr-read.js?v=2").then((m) => {
-    S.xrBlocks = m.blocksFromHTML;
+  const loadRead = () => readLoad || (readLoad = import("./xr-read.js?v=3").then((m) => {
+    S.xrBlocks = m.blocksFromHTML; S.xrReadMod = m;
     S.xrRead = m.createXRRead({
       camera, rig: S.xr.rig, scene, floorY: 0, pick: xrPick, reading: xrReading,
       clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz),
