@@ -17,6 +17,12 @@
 // walkthrough; ch02 Egypt is open by his 2026-11-16 ruling): a pending element's reading names it and says it is
 // pending, and holds its text back. app.js decides which elements those are; this module only draws what it is given.
 //
+// Inside a Pilgrimage site in the headset (VR-STATUS D-C (c) follow-up (i)): the site's engine makes its own instance with
+// `room`, because a site's floors slope and stack and its passages are narrow and low. The plaque then stands where it fits
+// in the stone at the spot chosen (between that spot's floor and ceiling, its edges, top and bottom in clear sight of the
+// eyes), at the same distance or, when it does not fit, smaller and nearer by the same ratio (READ.FIT), so its lettering
+// keeps the same angular size; tilted to face the eyes when it is below them. Without `room` (the museum) nothing changes.
+//
 // Left for later pieces (spec §3, not built here): the warm "shaft of light" beam with motes (artistry pass), near-field
 // poke and magnification, grabbing a facsimile, gaze + dwell, the settings stele's dominant-hand choice.
 import * as THREE from "three";
@@ -30,7 +36,12 @@ export const READ = {
   RAY: 3,                        // m: the ray's length when it meets nothing
   WAIST: 0.7,                    // m below the eyes: a hand lower than this hides its ray (§3)
   AWAY: 3.5,                     // m: the plaque closes when the visitor is farther than this from it
-  B: 5                           // xr-standard button index of B (right hand) / Y (left hand)
+  B: 5,                          // xr-standard button index of B (right hand) / Y (left hand)
+  FIT: [1, 0.85, 0.7, 0.6],      // with `room`: the plaque's scale, tried in order; its distance shrinks with it
+  FINE: [-0.1, 0.1, -0.2, 0.2, -0.3, 0.3],   // with `room`: after SIDE, small turns that centre it in a narrow passage
+  GAP: 0.03,                     // m kept clear between the plaque and the stone above and below it (with `room`)
+  MIN: 0.8,                      // m: no part of the plaque nearer the eyes (Comfort §e.22)
+  FACE: 35 * Math.PI / 180       // with `room`: the most it tilts back to face eyes above it
 };
 
 // the angle a cap height subtends at a distance, in degrees
@@ -113,8 +124,11 @@ export function footerText(page, pages) { return pages > 1 && page < pages - 1 ?
 // exhibit a ray meets first, not through a wall ({ ex, dist } or null); reading(ex): { blocks, links, held } for it
 // (null: nothing to read); clear(ax, az, bx, bz): is the line between two floor points free of walls?
 // posture(): "standing" | "seated"; eye(): eye height above the museum floor (null if not yet measured).
-export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, clear, posture, eye }) {
-  const dbg = { open: false, id: null, type: null, held: false, page: 0, pages: 0, lines: null, footer: null, title: null, placed: null, dist: null, y: null, posture: null, hover: null, hoverPanel: false, opens: 0, closes: 0, taps: 0, rays: 0, overflow: null, bodyDeg: null, titleDeg: null, minDist: null, reanchors: 0 };
+// room (a Pilgrimage site, optional): { foot(): the floor under the visitor; at(x, z): { floor, top } of the stone at that
+// spot (top Infinity under open sky), or null where the plaque cannot stand; see(a, b): is the straight line between two
+// world points free of stone? }. With it, eye() is the eyes' height over foot().
+export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, clear, posture, eye, room = null }) {
+  const dbg = { open: false, id: null, type: null, held: false, page: 0, pages: 0, lines: null, footer: null, title: null, placed: null, dist: null, y: null, posture: null, hover: null, hoverPanel: false, opens: 0, closes: 0, taps: 0, rays: 0, overflow: null, bodyDeg: null, titleDeg: null, minDist: null, reanchors: 0, scale: 1, fitted: null, tilt: 0, spot: null };
   const W = Math.round(READ.W * READ.PX), Hh = Math.round(READ.H * READ.PX), pad = 44;
   const capPx = (deg) => 2 * READ.DIST * Math.tan(deg / 2 * Math.PI / 180) * READ.PX;
   const bodyPx = Math.ceil(capPx(1.4) / 0.69), titlePx = Math.ceil(capPx(1.9) / 0.7);
@@ -122,7 +136,8 @@ export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, cl
   dbg.titleDeg = +capAngle(titlePx * 0.7 / READ.PX, READ.DIST).toFixed(2);
 
   const panel = new THREE.Group(); panel.name = "xr-read"; panel.visible = false; scene.add(panel);
-  let canvas = null, tex = null, face = null, rays = [], live = false, cur = null, pagesNow = null, page = 0, placedPosture = null;
+  let canvas = null, tex = null, face = null, rays = [], live = false, cur = null, pagesNow = null, page = 0, placedPosture = null, at = null;
+  const atV = new THREE.Vector3();
   const head = new THREE.Vector3(), o = new THREE.Vector3(), q = new THREE.Quaternion(), d = new THREE.Vector3(), r = new THREE.Raycaster();
 
   // built on the first entry into VR only, so a phone or a computer without a headset never pays for it
@@ -175,6 +190,7 @@ export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, cl
   // the panel's centre height: a little below the eyes, inside the standing (1.35–1.55 m) or seated (0.9–1.1 m) band of
   // Comfort §c.14, re-anchored whenever the posture changes
   function setY() {
+    if (room) { if (at) placeIn(at); return; }
     const p = posture ? posture() : "standing", e = eye ? eye() : null;
     const lo = p === "seated" ? 0.9 : 1.35, hi = p === "seated" ? 1.1 : 1.55, eh = e == null || !isFinite(e) ? (p === "seated" ? 1.2 : 1.62) : e;
     panel.position.y = floorY + Math.min(hi, Math.max(lo, eh - 0.2));
@@ -208,7 +224,67 @@ export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, cl
     dbg.minDist = +m.toFixed(2);
   }
 
-  function open(ex, at) {
+  // inside a site (room): the first scale, distance and side, in that order, where the plaque fits between the floor and the
+  // stone over it at that spot, at the band's height or as near it as fits, with its edges, top and bottom in clear sight
+  const pt = new THREE.Vector3();
+  // the points of the plaque's face that must be in clear sight: a 5 × 5 grid over it, edges and corners a little inside
+  // (centre and edge middles first, so most refusals are quick)
+  const SIGHT = [];
+  for (const u of [0, -0.97, 0.97, -0.485, 0.485]) for (const v of [0, -0.97, 0.97, -0.485, 0.485]) SIGHT.push([u, v]);
+  function nearest() {
+    panel.updateMatrixWorld(true);
+    let m = Infinity; for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]]) { pt.set(u * READ.W / 2, v * READ.H / 2, 0); panel.localToWorld(pt); m = Math.min(m, pt.distanceTo(head)); }
+    return m;
+  }
+  function pose(x, y, z, s) {
+    panel.position.set(x, y, z); panel.scale.setScalar(s);
+    panel.rotation.set(0, 0, 0, "YXZ");
+    panel.rotation.y = Math.atan2(head.x - x, head.z - z);
+    const below = Math.atan2(head.y - y, Math.hypot(head.x - x, head.z - z));
+    panel.rotation.x = below > 0 ? -Math.min(READ.FACE, Math.max(READ.TILT, below)) : 0;
+  }
+  function placeIn(target) {
+    camera.getWorldPosition(head);
+    const p = posture ? posture() : "standing", e = eye ? eye() : null, foot = room.foot();
+    const lo = p === "seated" ? 0.9 : 1.35, hi = p === "seated" ? 1.1 : 1.55, eh = e == null || !isFinite(e) ? (p === "seated" ? 1.2 : 1.62) : e;
+    const want = foot + Math.min(hi, Math.max(lo, eh - 0.2));
+    const yaw0 = Math.atan2(target.x - head.x, target.z - head.z);
+    let got = null, last = null;
+    const why = { stone: 0, low: 0, near: 0, sight: 0 }, tries = [];
+    const note = (k, s, dd, a, sp, y) => { why[k]++; if (tries.length < 24) tries.push([k, s, +dd.toFixed(2), +a.toFixed(2), sp ? +(sp.top - sp.floor).toFixed(2) : null, y == null ? null : +(y - head.y).toFixed(2)]); };
+    for (const s of READ.FIT) {
+      const h = READ.H * s / 2;
+      for (const d0 of [READ.DIST].concat(READ.NEAR)) {
+        const dd = d0 * s;
+        for (const a of READ.SIDE.concat(READ.FINE)) {
+          const yaw = yaw0 + a, x = head.x + Math.sin(yaw) * dd, z = head.z + Math.cos(yaw) * dd, sp = room.at(x, z);
+          if (!sp) { note("stone", s, dd, a); continue; }
+          if (sp.top - sp.floor < 2 * (h + READ.GAP)) { note("low", s, dd, a, sp); continue; }
+          const y = Math.min(sp.top - READ.GAP - h, Math.max(sp.floor + READ.GAP + h, want));
+          pose(x, y, z, s);
+          last = { x, y, z, s, dd, sp };
+          if (nearest() < READ.MIN) { note("near", s, dd, a, sp, y); continue; }
+          let ok = true;
+          for (const [u, v] of SIGHT) { pt.set(u * READ.W / 2, v * READ.H / 2, 0); panel.localToWorld(pt); if (!room.see(head, pt)) { ok = false; break; } }
+          if (ok) { got = last; break; }
+          note("sight", s, dd, a, sp, y);
+        }
+        if (got) break;
+      }
+      if (got) break;
+    }
+    // nowhere it fits whole (not seen at any of the Great Pyramid's info points): the last place tried, else the smallest
+    // straight towards the target; dbg.fitted says so, so the checks catch it
+    const sm = READ.FIT[READ.FIT.length - 1];
+    const g = got || last || { x: head.x + Math.sin(yaw0) * READ.DIST * sm, z: head.z + Math.cos(yaw0) * READ.DIST * sm, y: want, s: sm, dd: READ.DIST * sm, sp: null };
+    pose(g.x, g.y, g.z, g.s);
+    placedPosture = p; dbg.posture = p; dbg.y = +g.y.toFixed(3); dbg.scale = g.s; dbg.fitted = !!got; dbg.dist = +g.dd.toFixed(2);
+    dbg.placed = [+g.x.toFixed(2), +g.z.toFixed(2)]; dbg.tilt = +(-panel.rotation.x * 180 / Math.PI).toFixed(1);
+    dbg.spot = g.sp ? { floor: +g.sp.floor.toFixed(3), top: isFinite(g.sp.top) ? +g.sp.top.toFixed(3) : null } : null;
+    dbg.minDist = +nearest().toFixed(2); dbg.why = why; dbg.tries = tries;
+  }
+
+  function open(ex, at0) {
     const rd = reading ? reading(ex) : null;
     if (!rd || !rd.blocks || !rd.blocks.length) return false;
     const blocks = rd.blocks.slice();
@@ -217,7 +293,7 @@ export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, cl
     pagesNow = layout(blocks, { measure, width: W - pad * 2, height: Hh - pad * 2, body: bodyPx, title: titlePx, footer: bodyPx * 1.6 });
     dbg.overflow = pagesNow.overflow;
     cur = ex; page = 0; dbg.hoverPanel = false;
-    place(at || ex.center);
+    if (room) { at = atV.copy(at0 || ex.center); placeIn(at); } else place(at0 || ex.center);
     panel.visible = true;
     const tb = blocks.find((b) => b.k === "title");
     dbg.open = true; dbg.id = ex.data.id || null; dbg.type = ex.data.type; dbg.held = !!rd.held; dbg.title = tb ? tb.t : null; dbg.opens++;
@@ -226,7 +302,7 @@ export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, cl
   }
   function close() {
     if (!cur) return false;
-    cur = null; pagesNow = null; panel.visible = false; dbg.open = false; dbg.hoverPanel = false; dbg.closes++;
+    cur = null; pagesNow = null; panel.visible = false; at = null; dbg.open = false; dbg.hoverPanel = false; dbg.closes++;
     return true;
   }
 
@@ -283,11 +359,23 @@ export function createXRRead({ camera, rig, scene, floorY = 0, pick, reading, cl
     }
     dbg.rays = shown; dbg.hover = hover;
     if (cur) {
-      if (posture && posture() !== placedPosture) { setY(); panel.updateMatrixWorld(true); dbg.reanchors++; }   // seated ↔ standing (§d.15)
+      if (posture && posture() !== placedPosture) { setY(); panel.updateMatrixWorld(true); dbg.reanchors++; }   // seated ↔ standing (§d.15); in a site, placed afresh
       if (Math.hypot(head.x - panel.position.x, head.z - panel.position.z) > READ.AWAY) close();
     }
     if (hovPanel !== dbg.hoverPanel) { dbg.hoverPanel = hovPanel; draw(); }
   }
 
-  return { attach, detach, update, tap, onPanel: (c) => live && panelHit(c) != null, open, close, panel, debug: dbg, get rays() { return rays; }, image: () => (canvas ? canvas.toDataURL("image/png") : null) };
+  // a site's own instance, at the end of the visit: its rays off the shared controllers and its GPU memory freed (the
+  // museum's instance lives as long as the page and never calls this)
+  function dispose() {
+    detach();
+    const done = new Set(), free = (x) => { if (x && !done.has(x)) { done.add(x); x.dispose(); } };
+    for (const x of rays) { x.line.removeFromParent(); free(x.line.geometry); free(x.line.material); free(x.dot.geometry); free(x.dot.material); }
+    rays = [];
+    panel.removeFromParent();
+    panel.traverse((o) => { if (o.isMesh) { free(o.geometry); free(o.material); } });
+    free(tex); tex = null; canvas = null; face = null; panel.clear();
+  }
+
+  return { attach, detach, dispose, update, tap, onPanel: (c) => live && panelHit(c) != null, open, close, panel, debug: dbg, get rays() { return rays; }, image: () => (canvas ? canvas.toDataURL("image/png") : null) };
 }

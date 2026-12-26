@@ -24,7 +24,8 @@
    through renderer.setAnimationLoop; stop() hands the renderer back with its
    settings restored, removes every listener the engine added, and frees the
    GPU memory of everything the site built (except what `keep`, the host's
-   scene, also uses). Info cards are not opened in hosted mode yet.
+   scene, also uses). On a flat screen, info cards are not opened in hosted
+   mode yet (in the headset they are: below).
 
    In the headset (D-C (c)): when the host's renderer is presenting and it passes
    opts.xr = { createMove, sources, rigY, eye, walk, pose }, the site's camera
@@ -36,6 +37,13 @@
    stooping does on the flat screen. The site's own golden portals dip to dark and
    move you (the Vestibule's), or hand you back to the museum (the exit). The
    session itself is the host's: it is never ended or restarted here.
+
+   Info points in the headset (D-C (c) follow-up (i)): when opts.xr also carries
+   read = { create, blocks } (docs/museum/xr-read.js), pointing a hand at a gold
+   marker and tapping the trigger opens its reading: the flat card's own text
+   (cardBody, relicBody: one source for both) on a plaque standing in the stone,
+   paged, with every honesty flag and its sources; what only the flat card can do
+   (an outline to show, objects to turn over, a drawing) is said in a note.
 
    Test hook: window.__PG.
    ========================================================================== */
@@ -461,15 +469,11 @@ function linkBtn(href, label, ghost) { return `<a class="${ghost ? "ghost" : ""}
 // the hover tag belongs to the view: a label or an examined object opening over it takes it down, so it never floats
 // over a different object (museum fix batch item 6). The next frame on the site puts it back.
 function clearHover() { S.hover = null; $("mu-tag").hidden = true; $("mu-reticle").classList.remove("on"); }
-function openCard(info) {
-  if (!info) return;
-  unlock(); clearHover();
-  if (info.relic) { openRelic(info); return; }
-  S.cardInfo = info;
+// the flat card's text for an info point and for a relic copy: one source for the card, the inspector and the headset's reading
+function cardBody(info) {
   const links = (info.links || []).map((l, i) => linkBtn(l.href, l.label, i > 0)).join("");
   const toggles = (info.toggle ? [info.toggle] : []).map((t) => `<button type="button" class="pg-toggle" data-outline="${esc(t.id)}" aria-pressed="${S.outlineOn[t.id] ? "true" : "false"}">${esc(S.outlineOn[t.id] ? t.off : t.on)}</button>`).join("");
-  $("mu-card-body").innerHTML =
-    `<p class="mu-cat">${esc(info.cat || S.site.title)}</p><h2 id="mu-card-h">${esc(info.title)}</h2>` +
+  return `<p class="mu-cat">${esc(info.cat || S.site.title)}</p><h2 id="mu-card-h">${esc(info.title)}</h2>` +
     (info.flags || []).map((f) => `<span class="mu-flag${f.soft ? " soft" : ""}">${esc(f.t)}</span>`).join("") +
     info.html +
     (info.diagram ? `<div class="pg-diagram">${info.diagram}</div>` : "") +
@@ -477,6 +481,22 @@ function openCard(info) {
     (info.objects ? `<div class="mu-actions">${info.objects.map((o, i) => `<button type="button" class="pg-toggle" data-object="${i}">${esc(o.button)}</button>`).join("")}</div>` : "") +
     (links ? `<div class="mu-actions">${links}</div>` : "") +
     (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
+}
+function relicBody(info) {
+  const r = info.relic;
+  return `<p class="mu-cat">${r.slug ? "Vault" : "Modelled copy"} · ${esc(r.category)}</p><h2 id="mu-card-h">${esc(r.title)}</h2>` +
+    `<p class="mu-meta">${esc(r.held)} · ${esc(r.dated)}</p>` + info.html +
+    (r.slug ? `<div class="mu-actions">${linkBtn("../vault/" + r.slug + ".html", "Open the Vault entry")}${linkBtn("../vault/" + r.slug + ".html#evidence", "The evidence, honestly", true)}</div>`
+      : (info.links || []).length ? `<div class="mu-actions">${info.links.map((l, i) => linkBtn(l.href, l.label, i > 0)).join("")}</div>` : "") +
+    (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
+}
+const relicNote = (r) => r.note || "A modelled rendition, after the description in its Vault entry; not a replica. Its writing is illustrative marks. This object is shown here for comparison: it does not come from this site.";
+function openCard(info) {
+  if (!info) return;
+  unlock(); clearHover();
+  if (info.relic) { openRelic(info); return; }
+  S.cardInfo = info;
+  $("mu-card-body").innerHTML = cardBody(info);
   $("mu-card-wrap").hidden = false; S.cardAt = performance.now();
   $("mu-card").focus({ preventScroll: true });
 }
@@ -493,13 +513,9 @@ async function openRelic(info) {
     S.insp = m.createInspector({ renderer, reduce: () => S.reduce, onClose: () => { S.keys.clear(); S.dirty = true; resize(); renderer.domElement.focus(); } });
     const cl = S.insp.el.querySelector('[data-i="close"]'); if (cl) cl.textContent = "Back to the site";
   }
-  const html = `<p class="mu-cat">${r.slug ? "Vault" : "Modelled copy"} · ${esc(r.category)}</p><h2 id="mu-card-h">${esc(r.title)}</h2>` +
-    `<p class="mu-meta">${esc(r.held)} · ${esc(r.dated)}</p>` + info.html +
-    (r.slug ? `<div class="mu-actions">${linkBtn("../vault/" + r.slug + ".html", "Open the Vault entry")}${linkBtn("../vault/" + r.slug + ".html#evidence", "The evidence, honestly", true)}</div>`
-      : (info.links || []).length ? `<div class="mu-actions">${info.links.map((l, i) => linkBtn(l.href, l.label, i > 0)).join("")}</div>` : "") +
-    (info.sources ? `<p class="pg-src"><strong>Sources:</strong> ${info.sources}</p>` : "");
+  const html = relicBody(info);
   S.cardAt = performance.now();
-  S.insp.open(r.kind || "tablet", html, r.note || "A modelled rendition, after the description in its Vault entry; not a replica. Its writing is illustrative marks. This object is shown here for comparison: it does not come from this site.", r.id);
+  S.insp.open(r.kind || "tablet", html, relicNote(r), r.id);
 }
 
 // ---------------------------------------------------------------- the guide (accessible list)
@@ -712,7 +728,7 @@ export function stop() {
   if (renderer) renderer.setAnimationLoop(null);
   st.ac.abort(); unlock();
   // the headset: the controllers out of the site's rig (the host takes them back), the site's own move instance gone
-  if (XRM) { XRM.move.dispose(); XRM.rig.removeFromParent(); XRM = null; }
+  if (XRM) { if (XRM.read) XRM.read.dispose(); XRM.move.dispose(); XRM.rig.removeFromParent(); XRM = null; }
   if (scene) {
     // every material and texture the site drew with, while its sections are still in the scene; then drop them
     const keep = new Set();
@@ -749,14 +765,76 @@ function xrCanStand(x, z, fx, fz, y) {
   const hit = xrRay.intersectObjects(S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m)), false)[0];
   return !(hit && hit.distance < len - 0.15);
 }
+// ---- info points in the headset (follow-up (i)): the hand's ray, the reading's text, where its plaque may stand
+// the stone a ray may meet (floors, walls, ceilings of the sections shown), gathered once a frame
+function xrStone() { return XRM.stone || (XRM.stone = S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m))); }
+// the gold marker a hand points at first, not through stone: { ex, dist } (ex is the same object for the same info point)
+const xrPickRay = new THREE.Raycaster();
+function xrPick(o, d, far) {
+  xrPickRay.set(o, d); xrPickRay.far = far; xrPickRay.camera = camera;   // the markers are sprites: they face the head
+  const hits = xrPickRay.intersectObjects(S.hits.filter((m) => m.visible && m.parent && sectionVisible(m)), false);
+  if (!hits.length) return null;
+  const walls = xrPickRay.intersectObjects(xrStone(), false);
+  if (walls.length && walls[0].distance < hits[0].distance - 0.25) return null;   // behind stone, as on the flat screen
+  const info = hits[0].object.userData.info;
+  let ex = XRM.exs.get(info);
+  if (!ex) { ex = { data: { id: info.id, type: info.relic ? "relic" : "info" }, center: new THREE.Vector3(), info }; XRM.exs.set(info, ex); }
+  hits[0].object.getWorldPosition(ex.center);
+  return { ex, dist: hits[0].distance };
+}
+// the plaque's text: the flat card's (or, for a relic copy, the inspector's) own, with the relic's honesty flags, which the
+// inspector shows beside it; what only the flat card can do is said, not dropped silently
+function xrReading(ex) {
+  const info = ex.info, rel = !!info.relic;
+  const { blocks, links } = XRM.blocks(rel ? relicBody(info) : cardBody(info));
+  if (rel && info.flags && info.flags.length) {
+    const at = blocks.findIndex((b) => b.k === "title") + 1;
+    blocks.splice(at, 0, ...info.flags.map((f) => ({ k: "flag", t: f.t })));
+  }
+  const notes = [];
+  if (rel) notes.push(relicNote(info.relic));
+  if (info.diagram) notes.push("Its drawing is on this card on a flat screen.");
+  if (info.toggle) notes.push(`On a flat screen this card can also ${info.toggle.on.charAt(0).toLowerCase() + info.toggle.on.slice(1)}.`);
+  if (info.objects) notes.push(`On a flat screen its ${info.objects.length} objects can be turned over one at a time.`);
+  if (rel) notes.push("On a flat screen it can be turned over and looked at closely.");
+  return { blocks, links, held: false, note: notes.join(" ") || null };
+}
+// the stone at (x, z) around the visitor's height: the walkable floor there (or, off the regions, the stone under the
+// eyes), and the underside of the stone over it (Infinity under open sky); null where there is no floor. A spot inside
+// the masonry gives a floor and a top too: the plaque's sight test then refuses it
+const xrUp = new THREE.Vector3(0, 1, 0), xrDown = new THREE.Vector3(0, -1, 0), xrO = new THREE.Vector3();
+function xrSpot(x, z) {
+  camera.getWorldPosition(xrV);
+  let floor = xrFloorAt(x, z, xrV.y);
+  if (floor == null) { xrO.set(x, xrV.y, z); xrRay.set(xrO, xrDown); xrRay.far = 6; const h = xrRay.intersectObjects(xrStone(), false)[0]; if (!h) return null; floor = h.point.y; }
+  xrO.set(x, floor + 0.3, z); xrRay.set(xrO, xrUp); xrRay.far = 60;   // from a little over the floor, so the floor's own slab is not taken for a ceiling
+  const t = xrRay.intersectObjects(xrStone(), false)[0];
+  return { floor, top: t ? t.point.y : Infinity };
+}
+// is the straight line from a to b free of stone?
+function xrSees(a, b) {
+  xrD.subVectors(b, a); const len = xrD.length(); if (len < 1e-3) return true; xrD.divideScalar(len);
+  xrRay.set(a, xrD); xrRay.far = len;
+  const h = xrRay.intersectObjects(xrStone(), false)[0];
+  return !(h && h.distance < len - 0.02);
+}
 function initXR(o) {
   const rig = new THREE.Group(); rig.name = "pg-xr-rig"; scene.add(rig);
   rig.add(camera);   // the head pose lands relative to the rig (docs/museum/xr.js); the lamp, a child of the camera, follows the head
   if (o.pose) { camera.position.copy(o.pose.p); camera.quaternion.copy(o.pose.q); }   // the head where it is now, until the next frame poses it
   rig.updateMatrixWorld(true);
-  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, inPortal: false };
-  XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved });
+  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, inPortal: false, read: null, blocks: null, exs: new Map(), stone: null };
+  XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved,
+    onTap: (c) => !!(XRM && XRM.read && XRM.read.tap(c)), onPanel: (c) => !!(XRM && XRM.read && XRM.read.onPanel(c)) });
   XRM.move.attach(); XRM.move.setWalk(!!o.walk);
+  // the info points' readings (the museum's reading plaque, its own instance in this scene), when the host offers it
+  if (o.read && o.read.create && o.read.blocks) {
+    XRM.blocks = o.read.blocks;
+    XRM.read = o.read.create({ camera, rig, scene, pick: xrPick, reading: xrReading, posture: o.posture || null,
+      eye: () => { camera.getWorldPosition(xrV); return xrV.y - S.foot; },
+      room: { foot: () => S.foot, at: xrSpot, see: xrSees } });
+    XRM.read.attach(XRM.move.all);
+  }
   XRM.move.darken();   // dark until the first section is built
 }
 // put the head at (x, z) on the floor there, facing yaw
@@ -768,6 +846,7 @@ function xrPlace(x, z, yaw) {
   r.position.x += x - xrV.x; r.position.z += z - xrV.z;
   XRM.duck = xrDuckWant();
   r.position.y = S.foot + XRM.rigY + XRM.duck; r.updateMatrixWorld(true);
+  if (XRM.read) XRM.read.close();   // a reading stays where it was opened
   XRM.move.attach();   // the floor under the head, from here
   xrFollow();
 }
@@ -792,6 +871,8 @@ function xrStep(dt) {
   XRM.move.update(dt);
   if (HOST !== h || !XRM) return false;
   xrFollow();
+  XRM.stone = null;   // this frame's stone, gathered once if a ray needs it
+  if (XRM.read) XRM.read.update(dt, XRM.move.inputs);
   const want = xrDuckWant();
   if (Math.abs(want - XRM.duck) > 1e-4) { const d = (want - XRM.duck) * Math.min(1, dt * 2.5); XRM.rig.position.y += d; XRM.duck += d; XRM.rig.updateMatrixWorld(true); }
   // the site's golden portals: standing in one (on its floor) dips to dark and goes through; refused while a teleport's own
@@ -799,6 +880,7 @@ function xrStep(dt) {
   const pr = S.regions.find((r) => r.portal && r.contains(S.pos.x, S.pos.z) && Math.abs(r.floorAt(S.pos.x, S.pos.z) - S.foot) < STEP);
   if (!pr) XRM.inPortal = false;
   else if (!XRM.inPortal) {
+    if (XRM.read) XRM.read.close();
     if (pr.href) { if (XRM.move.dip(() => { setTimeout(() => { if (HOST === h) h.onLeave(pr.href); }, 0); }, true)) XRM.inPortal = true; }   // back to the host, dark until it has the view
     else if (XRM.move.dip(() => xrGoTo(pr.portal), true)) XRM.inPortal = true;
   }
@@ -818,6 +900,19 @@ window.__PG = {
   xrPlace: (x, z, yaw, foot) => { if (!XRM) return false; place(x, z, yaw, foot); xrPlace(x, z, yaw); manageSections(); return true; },
   floorAt: (x, z, y) => xrFloorAt(x, z, y),
   canStand: (x, z, fx, fz, y) => (XRM ? xrCanStand(x, z, fx, fz, y) : null),
+  // the headset's reading plaque (follow-up (i)): its state, where it stands, its picture; the info points' own positions
+  xrRead: () => (XRM && XRM.read ? Object.assign({}, XRM.read.debug, { shown: XRM.read.panel.visible, pos: XRM.read.panel.position.toArray(), rot: [XRM.read.panel.rotation.x, XRM.read.panel.rotation.y], scale: XRM.read.panel.scale.x, rayCount: XRM.read.rays.length, raysOn: XRM.read.rays.filter((r) => r.line.parent).length }) : null),
+  xrReadImage: () => (XRM && XRM.read ? XRM.read.image() : null),
+  // what a straight line from o towards p meets first: markers and stone, nearest first (the checks' own look from the eyes)
+  xrPickDbg: (o, p) => { const a = new THREE.Vector3(...o), d = new THREE.Vector3(...p).sub(a).normalize(); xrPickRay.set(a, d); xrPickRay.far = 8; xrPickRay.camera = camera; const hs = xrPickRay.intersectObjects(S.hits.filter((m) => m.visible && m.parent && sectionVisible(m)), false); const ws = xrPickRay.intersectObjects(xrStone(), false); return { hits: hs.slice(0, 3).map((h) => [h.object.userData.info.id, +h.distance.toFixed(2)]), walls: ws.slice(0, 3).map((h) => [h.object.name, +h.distance.toFixed(2)]) }; },
+  inPortal: (x, z, y) => S.regions.some((r) => r.portal && r.contains(x, z) && Math.abs(r.floorAt(x, z) - y) < STEP),
+  xrReadPanel: () => (XRM && XRM.read ? XRM.read.panel : null),
+  eyes: () => { const v = new THREE.Vector3(); camera.getWorldPosition(v); return [v.x, v.y, v.z]; },
+  stone: () => S.floors.concat(wallMeshes()).filter((m) => sectionVisible(m)),
+  xrReading: (id) => { const info = S.site.info.find((i) => i.id === id); return XRM && XRM.blocks && info ? xrReading({ info }) : null; },
+  marker: (id) => { const h = S.hits.find((m) => m.userData.info && m.userData.info.id === id && m.parent); if (!h) return null; const v = new THREE.Vector3(); h.getWorldPosition(v); return [v.x, v.y, v.z]; },
+  infoIds: () => S.site.info.map((i) => ({ id: i.id, section: i.section, relic: !!i.relic, pos: i.pos })),
+  card: (id) => { const info = S.site.info.find((i) => i.id === id); return info ? (info.relic ? relicBody(info) : cardBody(info)) : null; },
   go: (id) => new Promise((res) => goTo(id, res)),
   place: (x, z, yaw, foot, pitch) => { place(x, z, yaw, foot); if (pitch != null) S.pitch = pitch; S.dirty = true; },
   look: (yaw, pitch) => { S.yaw = yaw; S.pitch = pitch; S.dirty = true; },
