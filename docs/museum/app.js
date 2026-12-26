@@ -1753,7 +1753,7 @@ async function visitSite(id) {
   $("mu-bar").hidden = true;
   if (S.snd) { S.snd.duck(0); setTimeout(() => { if (S.away === a) S.snd.pause(true); }, 900); }   // faded out, then paused for the visit
   try {
-    const m = await import("../pilgrimage/engine.js?v=15");
+    const m = await import("../pilgrimage/engine.js?v=16");
     if (S.away !== a) return false;   // left while the engine was downloading: nothing was started
     a.mod = m;
     let xo = null;

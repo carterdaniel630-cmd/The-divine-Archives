@@ -680,7 +680,7 @@ ${pilgrimageGuideText(s)}
     <p class="tiny"><a href="../pilgrimage.html">All Pilgrimage sites</a> · <a href="../museum.html">The museum</a></p>
   </div>
 </main>
-<script type="module">import { start } from "./engine.js?v=15"; start(${JSON.stringify(s.id)});</script>
+<script type="module">import { start } from "./engine.js?v=16"; start(${JSON.stringify(s.id)});</script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>

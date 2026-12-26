@@ -34,7 +34,9 @@
    teleport and stick walking on the site's floors (floorAt), which slope and
    stack, with no teleport through stone. The view arrives dark and opens once the
    first section is built; low passages lower the view to their eye height, as
-   stooping does on the flat screen. The site's own golden portals dip to dark and
+   stooping does on the flat screen, and (follow-up (iii)) the view changes height
+   only inside a short dip to dark, never by gliding: at once going down, and going
+   up once the higher ceiling has held for a moment (DUCK, below). The site's own golden portals dip to dark and
    move you (the Vestibule's), or hand you back to the museum (the exit). The
    session itself is the host's: it is never ended or restarted here.
 
@@ -70,6 +72,13 @@ const store = {
 const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 // speeds, field of view and turning follow the museum (docs/museum/app.js) so walking feels the same in both
 const WALK = 3.0, RUN = 6.0, STEP = 0.5, LOAD_NEAR = 26, DROP_FAR = 60, PX = touch ? 512 : 1024;
+// the headset's lowered view in low passages (D-C (c) follow-up (iii)): the view only changes height inside a dip to dark,
+// never by gliding (handoff/vr-comfort-brief.md §6: no forced camera motion; the posture change in xr-height.js does the
+// same). Passage heights near the head count too, at two reaches: a lowering starts when one within IN is lower, and
+// takes the view down to the lowest within SET, so two changes a step apart (the antechamber's 0.92, 0.95, 0.92) are one
+// dip, not several; a rise is judged on SET as well, so it never undoes that. Steps further apart are a dip each (the
+// entrance: the mouth's 1.3 m, then the descending passage's 1.02 m some 0.9 m on).
+const DUCK = { IN: [0.35], SET: [0.35, 0.7], DOWN: 0.02, UP: 0.1, HOLD: 0.6 };
 
 // the engine's whole state; hosted mode starts each visit from a fresh one
 const fresh = () => ({
@@ -840,7 +849,7 @@ function initXR(o) {
   rig.add(camera);   // the head pose lands relative to the rig (docs/museum/xr.js); the lamp, a child of the camera, follows the head
   if (o.pose) { camera.position.copy(o.pose.p); camera.quaternion.copy(o.pose.q); }   // the head where it is now, until the next frame poses it
   rig.updateMatrixWorld(true);
-  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, inPortal: false, read: null, blocks: null, exs: new Map(), stone: null };
+  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, upT: 0, ducks: 0, inPortal: false, read: null, blocks: null, exs: new Map(), stone: null };
   XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved,
     onTap: (c) => !!(XRM && XRM.read && XRM.read.tap(c)), onPanel: (c) => !!(XRM && XRM.read && XRM.read.onPanel(c)) });
   XRM.move.attach(); XRM.move.setWalk(!!o.walk);
@@ -865,14 +874,36 @@ function xrPlace(x, z, yaw) {
   r.rotation.y += angDiff(yaw, Math.atan2(-xrD.x, -xrD.z)); r.updateMatrixWorld(true);
   camera.getWorldPosition(xrV);
   r.position.x += x - xrV.x; r.position.z += z - xrV.z;
-  XRM.duck = xrDuckWant();
+  XRM.duck = xrDuckWant(); XRM.upT = 0;
   r.position.y = S.foot + XRM.rigY + XRM.duck; r.updateMatrixWorld(true);
   if (XRM.read) XRM.read.close();   // a reading stays where it was opened
   XRM.move.attach();   // the floor under the head, from here
   xrFollow();
 }
-// in a low passage the view comes down to its eye height (the flat screen's stooping); never up
-function xrDuckWant() { return S.region ? Math.min(0, S.region.eye - XRM.eye) : 0; }
+// in a low passage the view comes down to its eye height (the flat screen's stooping); never up. The lowest passage height
+// at the head or at the given reaches round it (on the floor the visitor stands on)
+function xrDuckWant(reach) {
+  if (!S.region) return 0;
+  let eye = S.region.eye;
+  for (const n of reach || DUCK.SET) for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4, r = regionAt(S.pos.x + Math.cos(a) * n, S.pos.z + Math.sin(a) * n, S.foot);
+    if (r && r.eye < eye) eye = r.eye;
+  }
+  return Math.min(0, eye - XRM.eye);
+}
+// the view to the height wanted here, at once (called only at a dip's darkest moment)
+function xrDuckNow() {
+  if (!XRM) return;
+  const d = xrDuckWant(DUCK.SET); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.upT = 0; XRM.rig.updateMatrixWorld(true);
+  XRM.ducks++;
+}
+// each headset frame: a lowering starts a dip at once; a rise waits until it has held for DUCK.HOLD. A dip refused (a
+// teleport aiming or a dip already running) is asked again next frame; a teleport sets the height itself (xrMoved)
+function xrDuckStep(dt) {
+  if (xrDuckWant(DUCK.IN) - XRM.duck < -DUCK.DOWN) { XRM.upT = 0; XRM.move.dip(xrDuckNow); return; }
+  if (xrDuckWant(DUCK.SET) - XRM.duck > DUCK.UP) { XRM.upT += dt; if (XRM.upT >= DUCK.HOLD) XRM.move.dip(xrDuckNow); }
+  else XRM.upT = 0;
+}
 // where the head is: the visitor's place, floor and region follow it
 function xrFollow() {
   camera.getWorldPosition(xrV); camera.getWorldDirection(xrD);
@@ -883,7 +914,7 @@ function xrFollow() {
 // a teleport or a snap turn, at the dip's darkest moment: the view at the new place's height at once
 function xrMoved() {
   xrFollow();
-  const d = xrDuckWant(); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.rig.updateMatrixWorld(true);
+  const d = xrDuckWant(); XRM.rig.position.y += d - XRM.duck; XRM.duck = d; XRM.upT = 0; XRM.rig.updateMatrixWorld(true);
   manageSections(); locate();
 }
 // one headset frame: the controls, then the visitor follows the head; false once the visit has ended here
@@ -898,8 +929,7 @@ function xrStep(dt) {
   if (S.stepDist > 0.7) { S.stepDist = 0; if (S.snd) S.snd.step((S.region && S.region.surface) || "stone"); }
   XRM.stone = null;   // this frame's stone, gathered once if a ray needs it
   if (XRM.read) XRM.read.update(dt, XRM.move.inputs);
-  const want = xrDuckWant();
-  if (Math.abs(want - XRM.duck) > 1e-4) { const d = (want - XRM.duck) * Math.min(1, dt * 2.5); XRM.rig.position.y += d; XRM.duck += d; XRM.rig.updateMatrixWorld(true); }
+  xrDuckStep(dt);
   // the site's golden portals: standing in one (on its floor) dips to dark and goes through; refused while a teleport's own
   // dip is clearing, so the next frame tries again; once through, nothing fires until the head has left every portal
   const pr = S.regions.find((r) => r.portal && r.contains(S.pos.x, S.pos.z) && Math.abs(r.floorAt(S.pos.x, S.pos.z) - S.foot) < STEP);
@@ -920,7 +950,7 @@ function xrGoTo(id) {
 }
 
 window.__PG = {
-  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
+  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), ducks: XRM.ducks, floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
   // the headset (hosted): put the head at (x, z) facing yaw, through the same path as the site's portals; the floors and the stand rule
   xrPlace: (x, z, yaw, foot) => { if (!XRM) return false; place(x, z, yaw, foot); xrPlace(x, z, yaw); manageSections(); return true; },
   floorAt: (x, z, y) => xrFloorAt(x, z, y),
