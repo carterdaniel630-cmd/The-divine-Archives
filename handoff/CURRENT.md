@@ -1,10 +1,18 @@
-# Handoff — updated 2026-12-26 (~21:25 UTC)
+# Handoff — updated 2026-12-26 (~21:25 UTC, build loop run 20:54)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 20:54: #271 live; #279 and #280 stacked (2026-12-26 ~21:25 UTC)
+`main` = **`e79455e1`**: **#271 is live** (ch32 Witch Trials sources + Carter's four wording fixes; ch32 `pending: true`), fast-forward from
+`345efc21` after a delta review by this run, which wrote none of it (would pass, 0 findings; review-log `f5329eb4`), all GitHub checks green
+incl. Lighthouse, local build no diff; deploy green. **#279** delta-reviewed (0 findings) and, with **#280**, has Carter's per-item yes
+(`decisions-2026-12-26-carter-1a-2ok-279-280-merge.md`): stacked by merge commits, #279 `d6354789` (onto main) → #280 `9dad4812`
+(onto #279); diffs from main are only the reviewed books.html and shop.html lines; local checks clean on both. They fast-forward once
+Lighthouse is green on each head. VR stack #281–#284 is now behind main (VR loop re-syncs). Reply `replies/2026-12-26-2054-review-271-279-delta.md`.
 
 ## VR run 21:01: #283 and #284 reviewed (2026-12-26 ~21:25 UTC)
 `main` = `345efc21`, unchanged by this run. **#283** (arcade keys) and **#284** (no lowering through stone) reviewed by a run that wrote
