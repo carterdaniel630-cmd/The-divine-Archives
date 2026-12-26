@@ -1156,9 +1156,13 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
     const m0 = await mem();
     // a. one grip lifts a copy; the original stays on its plinth; one soft pulse
     await aimAt(target.rc); await frames(3);
-    await page.evaluate(() => { window.__fx.pulses.length = 0; window.__fx.press("squeezestart"); }); await frames(2);
-    let g = await G();
-    check(g.held && g.id === target.id && g.hands === 1 && g.nodes === 1 && g.inScene === 1 && g.phase === "lift", `grip pointing at ${target.id}: a copy is lifted (${g.nodes} copy in the scene, ${g.phase})`);
+    // the phase is read in the same page call that counts the frames since the grip: the copy rises over GRAB.LIFT (0.3 s)
+    // and a frame advances it at most 0.05 s (app.js caps dt), so "hold" is only right once 6 frames have run; a slow
+    // SwiftShader read used to land on frame 7 and fail a lift that was working
+    let g = await page.evaluate(() => new Promise((ok) => { window.__fx.pulses.length = 0; const f0 = window.__fx.frames; window.__fx.press("squeezestart");
+      const w = () => { const n = window.__fx.frames - f0; if (n < 2) return setTimeout(w, 10); ok(Object.assign({}, window.__MU.xrGrab(), { since: n })); }; w(); }));
+    const rising = g.phase === "lift" || (g.phase === "hold" && g.since >= 6);
+    check(g.held && g.id === target.id && g.hands === 1 && g.nodes === 1 && g.inScene === 1 && rising, `grip pointing at ${target.id}: a copy is lifted (${g.nodes} copy in the scene, ${g.phase}, ${g.since} frames after the grip)`);
     const pulses = await page.evaluate(() => window.__fx.pulses.slice());
     check(pulses.length === 1 && pulses[0][0] === "right" && pulses[0][1] <= 0.5 && pulses[0][2] <= 60, `one soft haptic pulse on the grab (${JSON.stringify(pulses)})`);
     await page.waitForTimeout(500); await frames(8);
