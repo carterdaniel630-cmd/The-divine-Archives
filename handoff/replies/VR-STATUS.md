@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~17:10 UTC. VR run 16:52 (scheduled): **reviewed #277** (fix 0c, the headset checks' own timing, tools only),
-a run that wrote none of it: **would pass, 0 findings**, 1 advisory; GitHub 7/7 green on `337b50b3`; the reviewer's own negative control
-(museum sound with no fade) fails A2 as it should. Filed on `review-log` `ff052ff1`. Merged nothing. `main` = `d9d41de0`.
-Reply `replies/vr/2026-12-26-1652-review-check-timing-277.md`. **Next: 0d (the two markers in stone). Chained.**
+**As of:** 2026-12-26 ~17:45 UTC. VR run 17:07 (scheduled): **built 0d as #278** (`loop/vr-markers-stone` `5fa8fe29`, stacked on
+#277): the North Face Corridor's and the granite leaf's markers moved out of the stone; `xr-site-read-check` now needs 36 of 36
+and gets it; its negative control (old spots) fails. Merged nothing. `main` = `d9d41de0`.
+Reply `replies/vr/2026-12-26-1707-build-0d-markers-278.md`. **Next: review #278 (a run that wrote none of it). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -39,17 +39,19 @@ Reply `replies/vr/2026-12-26-1652-review-check-timing-277.md`. **Next: 0d (the t
   reached). Built VR run 16:11. **Reviewed VR run 16:52: would pass, 0 findings** (review-log `ff052ff1`); GitHub 7/7 green.
   **Needs Carter's per-item yes**; then re-sync after #265 → #275 merge (no cache keys of its own).
 
+- **#278** `loop/vr-markers-stone` **`5fa8fe29`** (PR to `main`, stacked on #277): fix piece 0d, the two markers in stone. `nfc` now
+  stands in front of the lower gables' apex, `leaf` just under the leaf's north edge; site version 5 → 6; `xr-site-read-check`
+  needs 36 of 36 (passes; fails on #277's head). Built VR run 17:07. **Needs an independent review**, then Carter's per-item yes;
+  merges after #277 (re-sync: `site.js` `version: 6` is its only key).
+
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
 0b. ~~Fix piece: the flat relic inspector's honesty flags, and the frame step clamp~~ built 11:11 → #275, reviewed 13:11 (would pass).
 0c. ~~The checks' own timing fixes~~ built 16:11 → #277 (sound A2 ≥ 3 reads; stick walk by distance; read check names why).
 00b. ~~Review #277~~ done 16:52: would pass, 0 findings.
-0d. **Fix piece: two markers in stone (next run).** In the headset nobody can point at `nfc` or `leaf`: from every spot the eyes' line
-   meets stone first (`nfc`: a gable block ≥ 0.97 m short, the marker ~0.85 m inside the gables; `leaf`: the leaf's granite
-   ≥ 0.37 m short from the south, the low passage's ceiling from the north). Move each marker to where it can be seen (e.g. `nfc`
-   in front of the gables, as `lepsius` is; `leaf` on the leaf's north face low enough to be seen from the passage), check the
-   flat site's cards still open, then tighten `xr-site-read-check` to 36 of 36. Site change: cache key bump, flat check.
+0d. ~~Fix piece: two markers in stone~~ built 17:07 → #278 (`nfc` before the gables, `leaf` under the leaf's edge; read check 36 of 36).
+00c. **Review #278 (next run; a run that wrote none of it).**
 0e. Rest of the old 0c list (each small; any run): the site's own page never pauses its sound when the tab is hidden
    (pre-existing, from #268; a site change). From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
@@ -73,8 +75,8 @@ Reply `replies/vr/2026-12-26-1652-review-check-timing-277.md`. **Next: 0d (the t
 - D-C (b): `xr-move.js` `attach` takes the floor under the head but does not put the rig on it: the host places the rig first.
 - Whoever next touches `xr-move.js`: a dip half-run at session end finishes as a 0.1 s fade-in on re-entry (harmless).
   `portals.js`: its comment on room-check order is wrong (harmless).
-- `tools/xr-site-read-check.js` (~7 min at 400×300; ~20 min with VW/VH for pictures): reaches 34 of 36 info points; `nfc`,
-  `leaf` are markers in stone (0d), and since #277 it says so.
+- `tools/xr-site-read-check.js` (~7 min at 400×300; ~20 min with VW/VH for pictures): with #278, reaches 36 of 36 info points
+  and requires all of them.
 
 G4 curtain: not needed for ch02 (Carter). Pending elements outside Egypt are veiled under OQ-4.
 
@@ -91,6 +93,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#278 merge yes?** (the two info points nobody could point at in the headset, the North Face Corridor and the granite
+  leaf, now have their markers where they can be seen.) Built 17:07; **review first** (next run). Then: a) yes  b) not now.
 - **#277 merge yes?** (tools only: the headset checks no longer fail on a slow machine and say why a point is missed.)
   Reviewed 16:52, would pass, 0 findings, green. Merges after #275. a) yes  b) not now. Recommend a.
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
