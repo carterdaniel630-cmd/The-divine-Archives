@@ -77,7 +77,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#272 merge yes?** Reviewed 06:19, would pass, 0 findings, all green. Merge it after #265 and #268 (a) yes, (b) not yet.
+- ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - **#273 merge yes?** Reviewed 07:08, would pass, 0 findings, all green (fix: the museum's view no longer dips a second time after a
   Pyramid visit). Merge it after #272 (a) yes, (b) not yet. Asked with #272 as one batch.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
