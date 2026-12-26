@@ -465,6 +465,7 @@
    "type": "room",
    "label": "Shinto",
    "parent": "wing:06-early-medieval",
+   "status": "pending",
    "href": "museum.html#ch25",
    "links": [
     "chapter:ch25",
