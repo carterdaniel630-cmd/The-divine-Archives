@@ -1,9 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~06:45 UTC. VR run 05:45 (scheduled): **built D-C (c) follow-up (iii) as #272**: in the headset the view
-changes height in low passages only inside a dip to dark, never by gliding (comfort brief §6). Merged nothing. `main` = `3f145384`
-(#265 not merged yet; its claim went stale and was moved aside by the build loop 05:56). Carter's yes to #268 came 05:54 (folded below).
-Reply `replies/vr/2026-12-26-0545-build-stoop-272.md`. **Next: review #272. Chained.**
+**As of:** 2026-12-26 ~06:55 UTC. VR run 06:19 (scheduled): **reviewed #272** (wrote none of it): would pass, 0 findings, 3 advisories;
+GitHub 9/9 green incl. Lighthouse. Merged nothing. `main` = `f89a7e85` (#265, #268 not merged yet; the live session handed #265 back to the
+build loop 06:23, `live-session-handback-2026-12-26.md`). Reply `replies/vr/2026-12-26-0619-review-stoop-272.md`. **Next: fix piece 0a. Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -22,19 +21,20 @@ Reply `replies/vr/2026-12-26-0545-build-stoop-272.md`. **Next: review #272. Chai
   the build loop merges it after #265, after a re-sync onto `main` (expect cache-key lines only: `engine.js?v=15`, `app.js?v=100`;
   take the highest), a delta check and green checks on the new head.
 - **#272** `loop/vr-site-stoop` **`3d1cd9ef`** (PR to `main`, stacked on #268): D-C (c) follow-up (iii), the lowered view in low passages,
-  only inside a dip to dark (`replies/vr/2026-12-26-0545-build-stoop-272.md`). Built VR run 05:45; local checks all green incl. a
-  negative control. **Needs:** an independent review by a run that wrote none of it; GitHub green; then Carter's per-item yes. Re-sync
-  after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
+  only inside a dip to dark. Built VR run 05:45; **reviewed VR run 06:19: would pass, 0 findings** (review-log `94a93e69`); GitHub 9/9 green.
+  **Needs:** Carter's per-item yes (asked 06:19). Re-sync after #265 and #268 merge (keys `engine.js?v=16`, `app.js?v=101`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Review #272** (review first: an unreviewed VR PR is waiting). Worth running there too: `xr-site-read-check` (the reading plaque's
-   height in a lowered passage) and `xr-portal-check`, which the build run did not run.
-0a. **Fix piece: the hand-back's veil blip** (bug fix; `app.js`; after #272 since both touch `app.js`). Right after the exit portal
+0a. **Fix piece: the hand-back's veil blip** (bug fix; `app.js`; build it stacked on #272, which only changes `app.js`'s cache key; did not show in VR run 06:19's one xr-site-check run). Right after the exit portal
    hands back, the museum's veil sometimes starts a second short dip (`0.639 0.704 0.295 0`: a brief brighten-then-darken). Seen in
    2 of 4 runs at 05:45, and the 04:32 and 05:16 runs' failures of the same check; `leaveSite` does `darken()` then `release()`, so
    something else dips just after (inferred from the samples). `xr-site-check` now prints the veil frame by frame when it happens.
 0b. **Fix piece: the flat relic inspector's honesty flags** (#265 review advisory (a)): it never shows a relic copy's "Date debated",
-   "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. After #272.
+   "Modelled copy, not the object"; the headset does; the comment at `engine.js` ~800 wrongly says the inspector shows them. After #272;
+   not in the same batch as 0a (both bump the `engine.js`/`app.js` cache keys).
+   #272 review advisories (whoever next edits `engine.js`): (a) the duck reach test samples through walls (a low passage behind a thin wall
+   on the same floor could start a dip); (b) leaning into a low passage while aiming a teleport keeps full height until the aim ends;
+   (c) up to 24 `regionAt` calls per headset frame: check frame time on a headset.
 0c. Harness advisories (whoever next edits these files): xr-site-sound-check A2 needs ≥ 5 reads in 0.9 s and got exactly 5 (lower to 3,
    or engine time); `xr-site-check`'s "stick walking goes down the passage" is wall-time and fails in a slow container (measure in
    engine time); `xr-site-read-check` does not reach `nfc`, `leaf`. From #268: the site's own page never pauses its sound when the tab is
@@ -72,6 +72,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#272 merge yes?** Reviewed 06:19, would pass, 0 findings, all green. Merge it after #265 and #268 (a) yes, (b) not yet.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
   0.9 m on). If that feels like too many, or a glide felt better, say so.
