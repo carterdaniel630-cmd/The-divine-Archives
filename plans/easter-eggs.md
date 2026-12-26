@@ -194,7 +194,7 @@
 ### ch30 · Bhakti
 - **Do:** Tap the lotus symbol plate three times.
 - **See:** The plate's lotus lights petal by petal. A handful of pale petals drift down from the plate onto the river and float away downstream; the kingfisher makes one low pass over them.
-- **Learn:** The Bhakti poet-saints, singing in their mother tongues and not in Sanskrit, did more than anyone to shape the modern Indian languages: Tulsidas made a scripture of Awadhi, Tukaram of Marathi and Mirabai of Rajasthani.
+- **Learn:** The Bhakti poet-saints, singing in their mother tongues and not in Sanskrit, were one of the great forces shaping the modern Indian languages: Tulsidas made a scripture of Awadhi, Tukaram of Marathi and Mirabai of Rajasthani.
 - **Care:** Moderate. The room holds medallions of deities who are worshipped today (Vishnu, Krishna, Ganesha, Lakshmi, Hanuman, Brahma). Petals must land only on the river, never on or in front of a deity medallion, so the effect cannot look like an imitation of puja. Do not use the divine-name chanting (nama-japa) as a sound or mechanic.
 
 ### ch31 · The Reformation
