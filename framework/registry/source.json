@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2082,
+ "count": 2083,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -14868,6 +14868,15 @@
     "chapter:ch75"
    ],
    "from": "sources/ch75-siberian-arctic-shamanism.md"
+  },
+  {
+   "id": "source:publishing-cdlib-org/37ef2b1c9b",
+   "type": "source",
+   "label": "https://publishing.cdlib.org/ucpressebooks/public/book/the-life-of-a-text-performing-the-ramcaritmanas-of-tulsidas.html",
+   "links": [
+    "chapter:ch30"
+   ],
+   "from": "sources/ch30-bhakti.md"
   },
   {
    "id": "source:pubmed-ncbi-nlm-nih-gov/4021e2c892",
