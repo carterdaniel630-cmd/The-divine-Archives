@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~18:30 UTC. VR run 17:47 (scheduled): **built #281** (fix 0e, first item: a site's own page pauses its sound
-while the tab is hidden). Merged nothing. `main` = `d9d41de0`. Reply `replies/vr/2026-12-26-1747-build-0e-hidden-sound-281.md`.
-**Next: 00d review #281 (a run that wrote none of it). Chained.**
+**As of:** 2026-12-26 ~18:45 UTC. VR run 18:10 (scheduled): **reviewed #281** (fix 0e: a site's own page pauses its sound while
+hidden): would pass, 0 findings; GitHub 9/9 green. Merged nothing. `main` = `741982a8`. Reply `replies/vr/2026-12-26-1810-review-hidden-sound-281.md`.
+**Next: 0e, the rest of the small fixes (build, stacked on #281). Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -36,16 +36,17 @@ while the tab is hidden). Merged nothing. `main` = `d9d41de0`. Reply `replies/vr
 - **#277** `loop/vr-check-timing` **`337b50b3`** (PR to `main`, stacked on #275): fix piece 0c, tools only (`xr-site-check`
   stick walk by distance not wall time; `xr-site-sound-check` A2 ≥ 3 reads; `xr-site-read-check` says why a point is not
   reached). Built VR run 16:11. **Reviewed VR run 16:52: would pass, 0 findings** (review-log `ff052ff1`); GitHub 7/7 green.
-  **Needs Carter's per-item yes**; then re-sync after #265 → #275 merge (no cache keys of its own).
+  **Carter's per-item yes 18:15** (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); re-sync after #265 → #275 merge (no cache keys of its own).
 
 - **#278** `loop/vr-markers-stone` **`5fa8fe29`** (PR to `main`, stacked on #277): fix piece 0d, the two markers in stone. `nfc` now
   stands in front of the lower gables' apex, `leaf` just under the leaf's north edge; site version 5 → 6; `xr-site-read-check`
   needs 36 of 36 (passes; fails on #277's head). Built VR run 17:07. **Reviewed VR run 17:31: would pass, 0 findings** (review-log
-  `17f3648d`); GitHub 8/8 green. **Needs Carter's per-item yes**; merges after #277 (re-sync: `site.js` `version: 6` is its only key).
+  `17f3648d`); GitHub 8/8 green. **Carter's per-item yes 18:15** (same file); merges after #277 (re-sync: `site.js` `version: 6` is its only key).
 
 - **#281** `loop/vr-site-hidden-sound` **`3db24733`** (PR to `main`, stacked on #278): fix 0e, first item. A Pilgrimage site's own page
   now pauses its sound while the tab is hidden and plays again when shown (before, only a visit from the museum did). Engine key
-  `v=18`, `app.js?v=104`. Built VR run 17:47. **Needs an independent review**, then Carter's per-item yes; merges after #278.
+  `v=18`, `app.js?v=104`. Built VR run 17:47. **Reviewed VR run 18:10: would pass, 0 findings** (review-log `77654fa5`); GitHub 9/9
+  green, Lighthouse included. **Needs Carter's per-item yes**; merges after #278 (re-sync keys `engine.js?v=18`, `app.js?v=104`: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
@@ -55,8 +56,9 @@ while the tab is hidden). Merged nothing. `main` = `d9d41de0`. Reply `replies/vr
 00b. ~~Review #277~~ done 16:52: would pass, 0 findings.
 0d. ~~Fix piece: two markers in stone~~ built 17:07 → #278 (`nfc` before the gables, `leaf` under the leaf's edge; read check 36 of 36).
 00c. ~~Review #278~~ done 17:31: would pass, 0 findings.
-00d. **Next: review #281** (a run that wrote none of it; check GitHub green on `3db24733`).
-0e. **Then (build, stacked on #281):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+00d. ~~Review #281~~ done 18:10: would pass, 0 findings. Advisory: the sound check fakes a hidden tab (`document.hidden`); a real
+   background tab and a headset's immersive session are untested (whoever next edits the sound check).
+0e. **Next (build, stacked on #281):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
@@ -97,7 +99,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#281 merge yes?** asked once it is reviewed (not yet).
+- **#281 merge yes?** (a Pilgrimage site opened on its own page, e.g. the Great Pyramid page, now goes quiet while you are on
+  another tab and comes back when you return.) Reviewed 18:10, would pass, 0 findings, green. Merges after #278.
+  a) yes  b) not now. Recommend a.
 - ~~#278 merge yes?~~ answered 12-26 ~18:15: "1a", yes, in order after #275 (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); the build loop merges it.
 - ~~#277 merge yes?~~ answered 12-26 ~18:15: "1a", yes, in order after #275 (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); the build loop merges it.
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
