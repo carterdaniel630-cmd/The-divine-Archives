@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-26 (~17:45 UTC)
+# Handoff — updated 2026-12-26 (~18:05 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 17:31: #278 reviewed (2026-12-26 ~18:05 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#278** (fix 0d, the two info markers moved out of the stone) reviewed by a run that wrote none
+of it: would pass, 0 findings; GitHub 8/8 green. Needs Carter's per-item yes; merges after #277. Next VR piece: 0e (small fixes).
+Reply `replies/vr/2026-12-26-1731-review-markers-278.md`.
 
 ## VR run 17:07: #278 opened, fix 0d (2026-12-26 ~17:45 UTC)
 `main` = `d9d41de0`, unchanged by this run. **#278** `loop/vr-markers-stone` `5fa8fe29`, stacked on #277: the North Face Corridor's and
