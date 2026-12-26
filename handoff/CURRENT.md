@@ -1,9 +1,14 @@
-# Handoff — updated 2026-12-26 (~03:20 UTC)
+# Handoff — updated 2026-12-26 (~03:35 UTC)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
+
+## Build loop run 03:03: ch25 Shinto sources, PR #269 (2026-12-26 ~03:35 UTC)
+`main` = `86280901`, unchanged. **#269** `loop/sf31-ch25-shinto` `95802bca`: four ch25 claims left unsourced by the Wikipedia strip get real
+sources (Kojiki translation, Encyclopedia of Shinto, JJRS); text unchanged; one wording question for Carter. Needs review. Dead links and D8 fonts
+blocked here (no artifact download, no font files). Reply `replies/2026-12-26-0303-loop-sf31-ch25.md`.
 
 ## Build loop run 02:52: #259 and #267 reviewed, both would pass (2026-12-26 ~03:10 UTC)
 `main` = `86280901` at the run's start (the live session is merging #266 and #265 on Carter's 03:05 yes). **#259** `8c0b6644` last review: 0
