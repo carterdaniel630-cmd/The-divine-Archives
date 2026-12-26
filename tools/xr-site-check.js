@@ -8,10 +8,14 @@
 //  2. in the site: the head stands in the Vestibule on its floor; a teleport lands on the floor aimed at; the stand rule
 //     refuses a landing through stone (the ascending passage seen from the descending one under it) and allows one along
 //     the same passage; in the descending passage the view comes down to its eye height (1.02 m) and stick walking
-//     follows its slope; the Vestibule's doorway portal moves you to the ledge, dark until that section is built;
+//     follows its slope; stick walking in from the ledge and back out, the view changes height only in a frame drawn at a
+//     dip's darkest (never a glide), at most one dip per height step (follow-up (iii)); the Vestibule's doorway portal moves you to the
+//     ledge, dark until that section is built;
 //  3. back: the Vestibule's exit portal hands the visitor to the museum, in the headset, a step in front of the arch
 //     facing the hall, dark then open; the controllers are the museum's again (its teleport aims); the GPU memory of the
-//     visit is freed; walking into the arch again opens a second visit, and ending the session during it puts the flat
+//     visit is freed; walking into the arch again opens a second visit, whose hand-back is made late (the museum's first
+//     frame back carries a time before the hand-back ran) and still opens without a second dip (VR fix piece 0a);
+//     a third visit, and ending the session during it puts the flat
 //     museum at that same spot; 0 script errors throughout;
 //  5. on a fresh page with the engine's download refused: walking into the arch hands straight back to the museum, in the
 //     headset, controllers and view the museum's, stick walking still on as its setting says.
@@ -52,10 +56,13 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     if (!ses.__wrapped) {
       ses.__wrapped = true; const raf = ses.requestAnimationFrame.bind(ses);
       ses.requestAnimationFrame = (cb) => raf((t, f) => {
+        // a late hand-back (VR fix piece 0a): the museum's first frame back carries a time 40 ms before the moment the
+        // hand-back ran, as when a heavy hand-back runs past the next frame's start (its veil once dipped again then)
+        if (window.__late === 1 && window.__MU.away() === null) { window.__late = 2; t -= 40; }
         cb(t, f);
         if (!window.__smpOn) return;
         const pg = window.__PG && window.__PG.state(), site = pg && pg.xr, mu = window.__MU.xrMove();
-        window.__smp.push({ t: performance.now(), away: window.__MU.away(), site: !!site, fade: site ? site.move.fade : mu.fade, held: site ? site.held : mu.held, built: pg ? pg.built.length : 0 });
+        window.__smp.push({ t: performance.now(), away: window.__MU.away(), site: !!site, fade: site ? site.move.fade : mu.fade, held: site ? site.held : mu.held, built: pg ? pg.built.length : 0, duck: site ? site.duck : null, region: pg ? pg.region : null });
         window.__ft.push(performance.now());
       });
     }
@@ -170,6 +177,39 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     check(w.z - d.z > 0.8 && w.foot < d.foot - 0.3 && Math.abs(fw - w.foot) < 0.02 && w.region === "desc", `stick walking goes down the passage on its floor (${(w.z - d.z).toFixed(2)} m on, ${(d.foot - w.foot).toFixed(2)} m down; floor ${w.foot.toFixed(3)} vs ${fw.toFixed(3)})`);
     check(Math.abs(w.y - w.foot - 1.02) < 0.06, `still at the passage's eye height (${(w.y - w.foot).toFixed(2)} m)`);
   }
+  // b2. the lowered view in low passages (follow-up (iii)): stick walking from the ledge into the descending passage and
+  // back out, the view's height only ever changes in a frame drawn at the dip's darkest (never a glide), going in takes no
+  // more dips than height steps passed, and coming out it rises again once (a rise waits until the low ceiling is behind)
+  {
+    const zL = V0.D.entZ - 2.4;
+    await page.evaluate(([z, f]) => window.__PG.xrPlace(0, z, Math.PI, f), [zL, V0.D.entY]);   // on the ledge, facing the entrance (+z)
+    await frames(10); await sleep(500);
+    const L0 = await page.evaluate(() => window.__PG.state());
+    check(L0.region === "ledge" && L0.xr.duck === 0, `test setup: on the ledge at full height (region ${L0.region}, lowered ${L0.xr.duck} m)`);
+    const stick = (ay) => page.evaluate((ay) => { window.__fx.lsource.gamepad = { axes: [0, 0, 0, ay], buttons: [] }; }, ay);
+    const walkUntil = async (ay, done, arg, ms) => { await stick(ay); const t0 = Date.now(); while (Date.now() - t0 < ms && !(await page.evaluate(done, arg))) await sleep(80); await stick(0); };
+    // a change of height, and whether it was drawn in its dip's darkest frame: the veil at its peak for that dip (no darker
+    // sample just before or after it) and nearly closed (a frame can land a few ms past the peak, as a teleport's does)
+    const changes = (smp) => smp.map((q, i) => (i && q.duck != null && smp[i - 1].duck != null && Math.abs(q.duck - smp[i - 1].duck) > 1e-3 ? Object.assign({ dark: q.fade >= 0.7 && smp.slice(Math.max(0, i - 3), i + 4).every((r) => r.fade <= q.fade + 1e-6) }, q) : null)).filter(Boolean);
+    // in: forward until well down the passage
+    await startSampler();
+    await walkUntil(-1, (z) => window.__PG.state().region === "desc" && window.__PG.state().z > z, V0.D.entZ + 1.2, 15000);
+    await frames(10); await sleep(400);
+    const Hi = await stopSampler(), I = await page.evaluate(() => window.__PG.state());
+    const ci = changes(Hi.smp.filter((q) => q.site));
+    check(I.region === "desc" && Math.abs(I.y - I.foot - 1.02) < 0.06, `walked into the descending passage: the view at its eye height (${(I.y - I.foot).toFixed(2)} m over its floor, region ${I.region})`);
+    check(ci.length >= 1 && ci.every((q) => q.dark), `going in, the view changed height only in the dip's darkest frame (${ci.length} change${ci.length === 1 ? "" : "s"}, veil ${ci.map((q) => q.fade).join(", ")}): no glide`);
+    check(ci.length >= 1 && ci.length <= 2 && ci[ci.length - 1].duck < -0.5, `going in: no more dips than height steps passed (the mouth's 1.3 m, the passage's 1.02 m): ${ci.length}, ${ci.map((q) => q.region + " " + q.duck).join(" → ")} m`);
+    // out: backwards to the ledge, then a moment standing still
+    await page.evaluate(() => { window.__smpOn = true; window.__smp = []; window.__ft = []; });
+    await walkUntil(1, (z) => { const s = window.__PG.state(); return s.region === "ledge" && s.z < z; }, V0.D.entZ - 2.0, 20000);
+    await frames(10); await sleep(1500); await frames(5);
+    const Ho = await stopSampler(), O = await page.evaluate(() => window.__PG.state());
+    const co = changes(Ho.smp.filter((q) => q.site));
+    check(O.region === "ledge" && O.xr.duck === 0 && Math.abs(O.y - O.foot - 1.6) < 0.06, `back on the ledge the view is at full height again (${(O.y - O.foot).toFixed(2)} m, lowered ${O.xr.duck} m)`);
+    check(co.length >= 1 && co.every((q) => q.dark), `coming out, the view rose only in the dip's darkest frame (${co.length} change${co.length === 1 ? "" : "s"}, veil ${co.map((q) => q.fade).join(", ")})`);
+    check(co.length === 1, `coming out it rises once, not step by step (${co.length}: ${co.map((q) => q.duck).join(" → ")} m)`);
+  }
   // c. the Vestibule's doorway portal: to the ledge, dark until it is built
   {
     await page.evaluate(([x, z]) => window.__PG.xrPlace(x, z, 0, 0), [V0.x, V0.z - 3.9]);   // facing the doorway (-z)
@@ -187,10 +227,11 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
   }
 
   // out through the Vestibule's exit portal: placed facing it, the head steps in until the dip starts, then stands still
-  const exitBack = async () => {
+  const exitBack = async (late) => {
     await page.evaluate(([x, z]) => window.__PG.xrPlace(x, z, Math.PI, 0), [V0.x, V0.z + 3.6]);   // facing the exit portal (+z)
     await frames(30); await sleep(800);
     await startSampler();
+    await page.evaluate((l) => { window.__late = l ? 1 : 0; }, !!late);
     for (let k = 0; k < 30; k++) { await page.evaluate(() => { window.__fx.head.z -= 0.1; }); await page.waitForTimeout(50); if (await page.evaluate(() => { const s = window.__PG.state(); return window.__MU.away() === null || !s.xr || s.xr.move.fade > 0; })) break; }
     await page.waitForFunction(() => window.__MU.away() === null && window.__MU.xrMove().fade === 0, null, { timeout: 20000 }).catch(() => {});
     await frames(5);
@@ -205,6 +246,18 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     return page.evaluate(() => ({ away: window.__MU.away(), pg: window.__PG.state() }));
   };
 
+  // the view through a hand-back: the site's veil reaches its darkest; the museum's first sample is still dark, and it only
+  // opens from there
+  const handBackVeil = (H, what) => {
+    const k1 = H.smp.findIndex((q) => q.away === null), before = H.smp.slice(0, k1), after = H.smp.slice(k1);
+    const peak = Math.max(0, ...before.filter((q) => q.site).map((q) => q.fade)), mono = after.every((q, i) => i === 0 || q.fade <= after[i - 1].fade + 1e-6);
+    // which part failed is said (VR run 05:16 advisory: one message for four conditions)
+    const why = [k1 > 0 ? "" : "no sample with the site still open", peak >= 0.85 ? "" : "the site's veil never reached its darkest",
+      after.length ? "" : "no sample back in the museum", after.length && after[0].fade < 0.3 ? "the museum's first sample was already open" : "",
+      mono ? "" : "the museum's veil went back up"].filter(Boolean);
+    check(!why.length, `${what}dark through the hand-back, then open: the site's veil to ${peak}, the museum's from ${after.length ? after[0].fade : "?"} down to 0, never back up (${H.smp.length} samples${why.length ? "; FAILED: " + why.join("; ") + "; the museum's veil, frame by frame: " + after.map((q) => q.fade).join(" ") : ""})`);
+  };
+
   console.log("3. back to the museum, still in the headset");
   let R1;
   {
@@ -212,10 +265,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     const r = await page.evaluate(() => ({ x: window.__MU.xr(), m: window.__MU.xrMove(), s: window.__MU.state(), pg: window.__PG.state(), u: location.pathname, sessions: window.__fx.sessions }));
     check(r.x.presenting && r.sessions === 1 && ends.length === 0 && /museum\.html$/.test(r.u), "the exit portal hands back to the museum: still in VR, the same session, the same page");
     check(Math.hypot(r.s.x - BACK.x, r.s.z - BACK.z) < 0.05 && angd(r.s.yaw, BACK.yaw) < 0.05, `a step in front of the arch, facing the hall (${r.s.x.toFixed(2)}, ${r.s.z.toFixed(2)}, yaw ${r.s.yaw.toFixed(2)})`);
-    // the view: the site's veil reaches its darkest; the museum's first sample is still dark, and it only opens from there
-    const k1 = H3.smp.findIndex((q) => q.away === null), before = H3.smp.slice(0, k1), after = H3.smp.slice(k1);
-    const peak = Math.max(0, ...before.filter((q) => q.site).map((q) => q.fade)), mono = after.every((q, i) => i === 0 || q.fade <= after[i - 1].fade + 1e-6);
-    check(k1 > 0 && peak >= 0.85 && after.length && after[0].fade >= 0.3 && mono, `dark through the hand-back, then open: the site's veil to ${peak}, the museum's from ${after.length ? after[0].fade : "?"} down to 0, never back up`);
+    handBackVeil(H3, "");
     check(r.m.ctrlInRig === 2 && r.m.walkOn === true && r.pg.xr === null && r.pg.calls === 0, `the controllers are the museum's again (${r.m.ctrlInRig}), walking still on (${r.m.walkOn}); the engine has let go`);
     // the museum's trigger answers again: its teleport aims
     await aimAt((await page.evaluate(() => window.__MU.xrHeight().rig)), BACK.x, BACK.z + 2.5, 0); await frames(2);
@@ -230,7 +280,10 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
   {
     const v2 = await visit();
     check(v2.away === "great-pyramid" && v2.pg.calls > 0 && v2.pg.xr && v2.pg.xr.ctrlInRig === 2, `walking into the arch again opens a second visit (${v2.away})`);
-    await exitBack();
+    const H4 = await exitBack(true);
+    const late = await page.evaluate(() => window.__late);
+    check(late === 2, `the late hand-back was staged: the museum's first frame back came 40 ms "before" the hand-back (${late})`);
+    handBackVeil(H4, "a late hand-back (its first frame's time before the hand-back ran) is ");
     const r2 = await page.evaluate(() => ({ s: window.__MU.state(), m: window.__MU.xrMove() }));
     check(r2.s.geometries <= R1.geometries && r2.s.textures <= R1.textures, `a visit frees its GPU memory: geometries ${R1.geometries} → ${r2.s.geometries}, textures ${R1.textures} → ${r2.s.textures} (after the first visit and after the second, at the same spot)`);
     check(r2.m.ctrlInRig === 2 && r2.m.controllers === 2, "the controllers are the museum's again");
