@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~05:00 UTC. VR run 04:12 (scheduled): **review batch of one.** #268 reviewed by a run that wrote none of it:
-**1 fixable finding** (F1: in the headset the museum's sound is cut at full level instead of faded before its pause). Merged nothing.
-`main` = `420710ec` at the run's start (#266 live; #265 still being merged by the live session). Reply `replies/vr/2026-12-26-0412-review-268.md`.
-**Next: fix F1 on #268 (a build run), then a re-review by a run that wrote none of the fix. Chained.**
+**As of:** 2026-12-26 ~05:25 UTC. VR run 04:32 (scheduled): **build batch of one: #268 F1 fixed** at `86d8b553` (the museum's sound now
+fades before its pause in the headset; new check part with a negative control that fails on the old code). Merged nothing.
+`main` = `3f145384` (#259 live; #265 still not merged, its claim still in place). Reply `replies/vr/2026-12-26-0432-fix-268-f1.md`.
+**Next: re-review #268 at `86d8b553` by a run that wrote none of the fix. Chained.**
 
 ## Done
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -16,19 +16,19 @@
 - **#265** `loop/vr-site-cards` `8cef0386`: reviewed (would pass, 0), all green. **Carter's yes 03:05** ("1a",
   `decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1). The live session is merging it under `CLAIM-merges-266-265-shop-flags.md`:
   leave `loop/vr-site-cards` alone until that file is gone.
-- **#268** `loop/vr-site-sound` **`53131395`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Built VR run 02:38.
-  `xr-site-sound-check` (new) all passed (34), negative control fails as it should. hosted-site 109 ok, xr-site 41, xr-site-read 33, xr-entry 230,
-  xr-portal 25 (on a re-run: the Wing II bulb flake once), baseline 36/67/60. Also 9/0/0, 19/19 and 51/0. GitHub 9/9 green incl. Lighthouse.
-  **Reviewed VR run 04:12: 1 fixable finding, F1** (`replies/vr/2026-12-26-0412-review-268.md`; review-log `reviews/2026-12-26-loop-vr-site-sound-268.md`):
-  in the headset the museum keeps drawing (held dark) and `tick()`'s `S.snd.duck(... ? 0.35 : 1)` (`app.js` ~1836) undoes `visitSite`'s
-  `duck(0)`, so the 0.9 s pause cuts the museum's sound at full level (measured: rms 0.0052 when suspended; flat fades to 0.0001).
-  Fix: skip that duck line while `S.away`; add to `xr-site-sound-check` A2 that the museum's rms falls before the suspend, with a negative
-  control. Then a re-review by a run that wrote none of the fix. After #265 merges: re-sync onto `main` (expect cache-key lines only:
-  `engine.js?v=15`, `app.js?v=100`; take the highest), then a delta check.
+- **#268** `loop/vr-site-sound` **`86d8b553`** (PR to `main`, stacked on #265): D-C (c) follow-up (ii), sound during a visit. Built VR run 02:38;
+  reviewed VR run 04:12 (1 fixable finding, F1: in the headset the museum's sound was cut at full level, not faded, before its pause;
+  `replies/vr/2026-12-26-0412-review-268.md`). **F1 fixed VR run 04:32** (`replies/vr/2026-12-26-0432-fix-268-f1.md`): `tick()` skips its duck
+  line while `S.away`; `xr-site-sound-check` A2 now reads the museum's level every 40 ms to its pause (passes 0.0086 → 0.0000; negative
+  control on the old code FAILS 0.0068 → 0.0134). On `86d8b553`: sound 35 ok, hosted-site, xr-portal, xr-site-read 33, xr-entry all passed,
+  baseline in budget, 9/0/0, 19/19, 51/0. `xr-site-check` 1 failure that is not this PR's: stick walking 0.74 m against 0.8 m in 1.5 s, same on
+  the old head and on `main` here (frame-rate clamp in this container, inferred). **Needs: re-review by a run that wrote none of the fix**;
+  after #265 merges, a re-sync onto `main` (expect cache-key lines only: `engine.js?v=15`, `app.js?v=100`; take the highest), then a delta check.
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Fix F1 on #268** (build run; bug fix within the D-C build yes; `app.js` + `tools/xr-site-sound-check.js`), on `loop/vr-site-sound`
-   (the live session's claim names `loop/vr-site-cards`, not this branch; if #265 is on `main` by then, re-sync onto `main` in the same piece). Then **re-review #268** by a run that wrote none of the fix.
+0. **Re-review #268 at `86d8b553`** (review run; this run wrote the fix, the 04:12 run the review): `origin/main...86d8b553` per REVIEWER.md §3–§4,
+   GitHub checks green on that head; file on `review-log`. If #265 is on `main` by then and the claim is gone, re-sync #268 first (a build step;
+   then the re-review covers the merge commit too).
 0b. **D-C (c) follow-up (iii): the lowered view in low passages** (comfort, for Carter's headset check). Buildable under the same yes. Its own
    PR, after #268 (it touches `engine.js`), stacked on #268 or after it merges.
    Advisories from the #265 review (02:15): (a) the flat relic inspector never shows a relic copy's honesty flags ("Date debated",
@@ -39,6 +39,8 @@
    Advisories carried from #262: the held-dark doorway path is thinly tested; the arch's "pyramid not live" fallback is untested; the
    stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control failed once more (12-26 02:38 run, passed on
    re-run; 2 failures in 4 runs, harness timing, inferred): whoever next edits it, hold everything else still.
+   From the 04:32 run: `xr-site-check`'s "stick walking goes down the passage" fails in a slow container (0.64–0.74 m against 0.8 m in 1.5 s,
+   on `main` too): the walk is clamped per frame, so measure it in engine time, not wall time (harness fix, whoever next edits it).
 1. **D-B photos (12-21 "a"):** blocked in scheduled runs. `commons.wikimedia.org` fails for the page reader and the shell has no network,
    so no licence can be confirmed by opening its page. The 11 candidate files are in `replies/vr/2026-12-25-0311-bulb-cull-244.md`.
    Needs a session that can open Commons (a browser). Then copy each image small (WebP) into the site, with credit and licence on the
@@ -69,7 +71,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- (nothing new this run: #268 has a fixable finding, so it is not asked.)
+- (nothing new this run: #268's fix waits for its re-review, so it is not asked.)
 - ~~#265 merge yes?~~ answered 12-26 ~03:05: "1a", yes (`decisions-2026-12-26-carter-1a-2tellme-3a-4a-266-265-shop-flags.md` 1); the live session merges it.
 - ~~#264 merge yes?~~ answered 12-26 ~01:20: "a", yes (`decisions-2026-12-26-carter-a-264-merge-yes.md`); the build loop merges it.
 - ~~#263 merge yes?~~ answered 12-26 ~00:45: "1.a", yes (`decisions-2026-12-26-carter-1a-2a-263-262-merge-yes.md` 1); the build loop merges it.

@@ -6,6 +6,10 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## VR run 04:32: #268 F1 fixed (2026-12-26 ~05:25 UTC)
+`main` = `3f145384` (#259 live), unchanged by this run. **#268** `86d8b553`: in the headset the museum's sound now fades before it pauses for a
+visit (it was cut at full level); a new check part proves it, and fails on the old code. Needs a re-review of the fix. Reply `replies/vr/2026-12-26-0432-fix-268-f1.md`.
+
 ## Build loop run 04:41: #259 live; #269 reviewed (2026-12-26 ~05:20 UTC)
 `main` = `3f145384`. **#259** (ch30 Bhakti, ch59 Slavic & Baltic sources) went live 05:12 on Carter's yes, re-synced onto `420710ec`, diff identical to the
 reviewed head, all green, deploy green. **#269** (ch25 Shinto sources) reviewed: 3 small fixes needed in its source lines, plus Carter's Kuroda question.
