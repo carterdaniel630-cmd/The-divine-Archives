@@ -29,4 +29,6 @@ chapters, matching the diff set.
 ## Next
 Review the drift note, then build A and B (one PR each). #271 review when page reads work. #274/#267 on Carter's yes.
 
-Needs your decision: #274 (asked run 13:41, still open). Nothing new.
+Write-back note (15:4x): Carter answered #274 "a" at ~15:05 and a live session claimed the #274/#267 merges (15:06Z); this run leaves them to it.
+
+Nothing needed.
