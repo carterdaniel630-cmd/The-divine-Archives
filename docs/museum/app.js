@@ -1664,9 +1664,9 @@ function bindInput() {
   // sound: browsers only allow it to start after a click or key press
   const sb = $("mu-sound-btn"), paintSound = () => { sb.setAttribute("aria-pressed", String(S.snd.on)); sb.querySelector(".mu-l").textContent = S.snd.on ? "Sound on" : "Sound off"; };
   sb.addEventListener("click", () => { S.snd.toggle(); paintSound(); }); paintSound();
-  ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, () => S.snd.wake(), { passive: true }));
+  ["pointerdown", "keydown", "touchstart"].forEach((ev) => document.addEventListener(ev, () => { if (!S.away) S.snd.wake(); }, { passive: true }));   // during a site visit the site's sound plays, not the museum's
   window.addEventListener("pagehide", savePos);
-  document.addEventListener("visibilitychange", () => { S.snd.pause(document.hidden); if (document.hidden) savePos(); else S.dirty = true; });
+  document.addEventListener("visibilitychange", () => { S.snd.pause(document.hidden || !!S.away); if (document.hidden) savePos(); else S.dirty = true; });
 }
 function lookAt(v) { const dx = v.x - S.pos.x, dz = v.z - S.pos.z; S.yaw = Math.atan2(-dx, -dz); S.pitch = Math.atan2(v.y - EYE, Math.hypot(dx, dz)) * 0.8; S.dirty = true; }
 function toggleGuide(on) {
@@ -1733,7 +1733,8 @@ function portalTick(dt, xr) {
 // ---------------------------------------------------------------- a Pilgrimage site on this page (VR-STATUS D-C (b), (c))
 // The site's engine (docs/pilgrimage/engine.js, hosted mode) runs on the museum's own renderer, so a headset session
 // stays open across the visit. Flat, it is reached only by __MU.visitSite: nothing a visitor can press opens it; the
-// museum stops drawing, keeps where you stood, mutes its sound, and comes back exactly there when the site's exit portal
+// museum stops drawing, keeps where you stood, hands the sound to the site's own (its soundscape, on or off as the
+// museum's is: D-C (c) follow-up (ii)) and fades and pauses its own, and comes back exactly there when the site's exit portal
 // (or leaveSite) ends the visit. In the headset the golden arch opens it (portalTick): the museum keeps drawing, held
 // dark, while the engine downloads; then the engine takes the frames, the controllers and the view (dark until its first
 // section is built). Back through the site's exit portal, the museum takes them again, dark, and opens the view with
@@ -1749,9 +1750,10 @@ async function visitSite(id) {
     walk: xr && S.xrMove ? S.xrMove.walk : false };   // read now, so a leave before the engine downloads puts back what was set
   S.auto = null; S.keys.clear(); unlock(); S.locked = false; $("mu-reticle").hidden = true;
   if (!xr) { S.paused = true; renderer.setAnimationLoop(null); }   // in the headset the museum draws (dark) until the engine takes over
-  $("mu-bar").hidden = true; if (S.snd) S.snd.duck(0);
+  $("mu-bar").hidden = true;
+  if (S.snd) { S.snd.duck(0); setTimeout(() => { if (S.away === a) S.snd.pause(true); }, 900); }   // faded out, then paused for the visit
   try {
-    const m = await import("../pilgrimage/engine.js?v=13");
+    const m = await import("../pilgrimage/engine.js?v=15");
     if (S.away !== a) return false;   // left while the engine was downloading: nothing was started
     a.mod = m;
     let xo = null;
@@ -1764,9 +1766,11 @@ async function visitSite(id) {
       if (S.xrGrab) S.xrGrab.detach();
       S.paused = true;
       camera.getWorldPosition(xrTmp);
-      xo = { createMove: createXRMove, sources: S.xrMove.sources, rigY: S.xr.rig.position.y, eye: xrTmp.y, walk: a.walk, pose: { p: camera.position.clone(), q: camera.quaternion.clone() } };
+      xo = { createMove: createXRMove, sources: S.xrMove.sources, rigY: S.xr.rig.position.y, eye: xrTmp.y, walk: a.walk, pose: { p: camera.position.clone(), q: camera.quaternion.clone() },
+        // the site's info points read on the museum's own reading plaque (its module, a second instance in the site's scene)
+        read: S.xrReadMod ? { create: S.xrReadMod.createXRRead, blocks: S.xrReadMod.blocksFromHTML } : null, posture: () => S.xrHeight.posture };
     }
-    const e = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite(), xr: xo });
+    const e = await m.host(id, { renderer, keep: scene, reduce: S.reduce, onLeave: () => leaveSite(), xr: xo, sound: { on: !!(S.snd && S.snd.on) } });
     if (S.away !== a) return false;   // left while the site was starting: leaveSite already stopped it (host() gave null)
     if (!e) { leaveSite(); return false; }
     a.engine = e;
@@ -1779,6 +1783,7 @@ function leaveSite() {
   // stop the engine first (its frame loop, listeners, sections and look), even while host() is still starting it;
   // only then does the museum's own frame loop go back on the renderer
   if (a.mod) a.mod.stop();
+  if (S.snd && !document.hidden) S.snd.pause(false);   // the museum's own sound again (its frames bring it back up from the duck)
   $("mu-bar").hidden = a.bar; $("mu-fade").classList.remove("gold", "on");
   S.paused = a.paused; S.dirty = true; S.where = null;
   if (a.xr && renderer.xr.isPresenting) {
@@ -1828,7 +1833,9 @@ function tick(now) {
   if (S.paused || document.hidden) { last = now; return; }
   const xr = renderer.xr.isPresenting;   // in a VR headset (xr.js): the head moves the view, and every frame is drawn
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (S.snd) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
+  // not during a visit: in the headset the museum still draws (held dark) until the engine takes the frames, and this
+  // would undo visitSite's fade (duck 0) so its pause cut the sound at full level; leaveSite's next frame brings it back up
+  if (S.snd && !S.away) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
   if (S.relicQ.length && !(S.insp && S.insp.active)) buildQueuedRelic();
   if (S.insp && S.insp.active && !xr) { S.insp.render(dt); return; }
   if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); if (S.xrGrab) S.xrGrab.update(dt); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
@@ -2070,14 +2077,14 @@ function initXR() {
   // the reading module is fetched only on a device that offers VR (Carter 2026-11-22: performance is a critical gate),
   // so a phone or a computer without a headset never downloads it
   let readLoad = null;
-  const loadRead = () => readLoad || (readLoad = import("./xr-read.js?v=2").then((m) => {
-    S.xrBlocks = m.blocksFromHTML;
+  const loadRead = () => readLoad || (readLoad = import("./xr-read.js?v=3").then((m) => {
+    S.xrBlocks = m.blocksFromHTML; S.xrReadMod = m;
     S.xrRead = m.createXRRead({
       camera, rig: S.xr.rig, scene, floorY: 0, pick: xrPick, reading: xrReading,
       clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz),
       posture: () => S.xrHeight.posture, eye: () => S.xrHeight.debug.eye
     });
-    if (renderer.xr.isPresenting) S.xrRead.attach(S.xrMove.all);
+    if (renderer.xr.isPresenting && !S.away) S.xrRead.attach(S.xrMove.all);   // during a site visit leaveSite attaches it
   }).catch(() => { readLoad = null; }));
   // holding a relic's copy with the grip (Carter's "D-B (a)", 2026-12-12): fetched, like the two above, only on a device
   // that offers VR
@@ -2087,7 +2094,7 @@ function initXR() {
       renderer, camera, scene, pick: xrPick, relic: xrRelic, blocked: xrOnPanel,
       clear: (ax, az, bx, bz) => !wallBetween(ax, az, bx, bz)
     });
-    if (renderer.xr.isPresenting) S.xrGrab.attach();
+    if (renderer.xr.isPresenting && !S.away) S.xrGrab.attach();   // likewise
   }).catch(() => { grabLoad = null; }));
   let was = false;
   const paint = async () => {
