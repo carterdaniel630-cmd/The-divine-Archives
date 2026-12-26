@@ -5,6 +5,9 @@
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+## Carter: yes to #262 (2026-12-26 ~00:40 UTC, live)
+"yes": #262 (the golden arch opens the Great Pyramid in the headset) merges after #261, and the Great Pyramid may be walked in VR
+(`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`). The build loop merges it on green. `main` unchanged here.
 ## VR run 00:31: #263 reviewed, would pass (2026-12-26 ~01:00 UTC)
 `main` = `cc61294e`, unchanged by this run. **#263** `loop/vr-entry-check-lift` `6406cbb1` (harness only): independent review would pass,
 0 findings (review-log `f1005679`); GitHub 4/4 green (Lighthouse does not run: no `docs/` change). In MERGEABLE, VR per item: waits only for

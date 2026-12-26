@@ -38,7 +38,7 @@
 - **#262** `loop/vr-site-handoff` **`92e839c2`** (PR based on `loop/vr-hosted-engine` `15f6bad9`): **D-C (c)**, built VR run 20:50.
   Review 21:34: F1 (fixed 23:11). **Fresh independent review VR run 23:36: would pass, 0 open findings** (review-log `25e82dc8`,
   `reviews/2026-12-26-loop-vr-site-handoff-262-r2.md`); GitHub 8/8 green incl. Lighthouse. In MERGEABLE, VR per item.
-  **Waits for Carter:** per-item merge yes (after #261) and the holy-site VR page answer (Needs Carter). Later re-syncs:
+  **Carter's per-item merge yes 12-26 ~00:40** (after #261), and yes to the Great Pyramid in the headset (`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`); the build loop merges it. Later re-syncs:
   cache-key lines only, take the highest.
 
 - **#261** `loop/vr-hosted-engine` **`ecedb345`** (PR based on `loop/vr-floor-height` `938c57fb`): **D-C (b)**. Review 19:24 at
@@ -49,8 +49,8 @@
   hit it); the "uncached materials" comment is loose (`stone.js` caches too; harmless).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-0. **Now: "108" (Next 8)**, a trace, no site change. ~~Review #263~~ done 00:31: would pass, 0 findings. Still open after D-C (c), each waiting on Carter's answer on #262 (the holy-site
-   VR page) before more is built on it: info cards in the headset; sound during a visit; the lowered view in low passages (comfort,
+0. **Now: "108" (Next 8)**, a trace, no site change. ~~Review #263~~ done 00:31: would pass, 0 findings. Still open after D-C (c), now buildable (Carter's yes to the Great Pyramid in VR,
+   12-26), each its own PR built on #262: info cards in the headset; sound during a visit; the lowered view in low passages (comfort,
    for his headset check); advisories (held-dark doorway path thinly tested; the arch's "pyramid not live" fallback untested;
    stand-rule frame time needs a headset). xr-portal-check's Wing II bulb negative control failed once in two runs at 23:36 (draw
    calls +2; harness timing, inferred): whoever next edits it, hold everything else still.
@@ -106,10 +106,7 @@ names (not in commit trailers either).
 ## Needs Carter
 - **#263 merge yes?** A fix to the headset test only (its "a copy is lifted" line no longer fails by reading a frame late);
   nothing on the site changes. Reviewed: would pass, 0 findings. (a) yes, merge; (b) hold. Recommend (a).
-- **#262 merge yes, and the Great Pyramid in the headset?** In VR, walking into the golden arch opens the Great Pyramid without
-  leaving the headset; its exit brings you back in front of the arch. Reviewed twice; the second review would pass, 0 findings.
-  A holy site's new VR page is your call (12-12). (a) yes to both, merge after #261; (b) hold. Recommend (a). Picture:
-  `handoff/previews/vr-site-handoff/vr-vestibule.webp`.
+- ~~#262 merge yes, and the Great Pyramid in the headset?~~ answered 12-26 ~00:40: "yes" to both, merge after #261 (`decisions-2026-12-26-carter-yes-262-merge-pyramid-vr.md`); the build loop merges it.
 - ~~#261 merge yes?~~ answered 12-25 ~21:00: "a", yes, after #254 (`decisions-2026-12-25-carter-a-261-merge-yes.md`); the build loop merges it.
 - ~~#260 merge yes?~~ answered 12-25 ~19:50: "a", yes, after #250 → #253 → #257 → #254 (`decisions-2026-12-25-carter-a-260-merge-yes.md`); the build loop merges it.
 - ~~#254 merge yes?~~ answered 12-25 ~18:49: "yes", after #250 and #253 (`decisions-2026-12-25-carter-yes-254-merge.md`); the build loop merges it.
