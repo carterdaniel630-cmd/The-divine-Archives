@@ -9,7 +9,7 @@
 //     refuses a landing through stone (the ascending passage seen from the descending one under it) and allows one along
 //     the same passage; in the descending passage the view comes down to its eye height (1.02 m) and stick walking
 //     follows its slope; stick walking in from the ledge and back out, the view changes height only in a frame drawn at a
-//     dip's darkest (never a glide), at most one dip per height step (follow-up (iii)); the Vestibule's doorway portal moves you to the
+//     dip's darkest (never a glide), at most one dip per height step (follow-up (iii)); a low passage behind stone (the mouth seen from the recess beside it, on the diagonal) does not lower the view; the Vestibule's doorway portal moves you to the
 //     ledge, dark until that section is built;
 //  3. back: the Vestibule's exit portal hands the visitor to the museum, in the headset, a step in front of the arch
 //     facing the hall, dark then open; the controllers are the museum's again (its teleport aims); the GPU memory of the
@@ -215,6 +215,32 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     check(O.region === "ledge" && O.xr.duck === 0 && Math.abs(O.y - O.foot - 1.6) < 0.06, `back on the ledge the view is at full height again (${(O.y - O.foot).toFixed(2)} m, lowered ${O.xr.duck} m)`);
     check(co.length >= 1 && co.every((q) => q.dark), `coming out, the view rose only in the dip's darkest frame (${co.length} change${co.length === 1 ? "" : "s"}, veil ${co.map((q) => q.fade).join(", ")})`);
     check(co.length === 1, `coming out it rises once, not step by step (${co.length}: ${co.map((q) => q.duck).join(" → ")} m)`);
+    check(L0.xr.duckWalled === 0 && I.xr.duckWalled === 0 && O.xr.duckWalled === 0, `walking in and out of the open mouth, no reach was taken for walled (${O.xr.duckWalled})`);
+  }
+  // b3. a low passage behind stone does not lower the view (#272 review advisory (a)). In the recess beside the entrance,
+  // 0.7 m to the side of the mouth (1.3 m), the view is lowered: the mouth is in reach in the open. A stand-in wall is then
+  // put up between them (a thin sheet of stone, in the scene for this test only, among the walls the engine casts rays
+  // at): the view stays at full height there, the reaches behind it are counted as walled; taken down, lowered again.
+  // The walk-ins above (b2) count no reach as walled, so no open doorway is taken for stone
+  {
+    const P = { x: -0.7, z: V0.D.entZ - 0.66 };
+    const at = async (p) => { await page.evaluate(([x, z, f]) => window.__PG.xrPlace(x, z, Math.PI, f), [p.x, p.z, V0.D.entY]); await frames(10); await sleep(400); return page.evaluate(() => window.__PG.state()); };
+    const R0 = await at(P);
+    check(R0.region === "recess" && R0.xr.duck < -0.2, `test setup: in the recess 0.7 m beside the mouth, in the open, the view is lowered (region ${R0.region}, lowered ${R0.xr.duck} m)`);
+    const w0 = R0.xr.duckWalled;
+    const up = await page.evaluate(([x, z0, z1, y]) => {
+      const m = window.__PG.stone().find((o) => o.userData.wall); if (!m) return false;
+      const g = new m.geometry.constructor(), A = m.geometry.attributes.position.constructor;
+      g.setAttribute("position", new A(new Float32Array([x, y, z0, x, y, z1, x, y + 3, z1, x, y, z0, x, y + 3, z1, x, y + 3, z0]), 3));
+      const w = new m.constructor(g, new m.material.constructor({ side: 2 })); w.userData = Object.assign({}, m.userData);
+      m.parent.updateMatrixWorld(true); w.applyMatrix4(m.parent.matrixWorld.clone().invert()); m.parent.add(w); w.updateMatrixWorld(true);
+      window.__testWall = w; return true;
+    }, [P.x + 0.12, V0.D.entZ - 1.6, V0.D.entZ + 0.4, V0.D.entY - 0.5]);
+    const R1 = await at(P);
+    check(up && R1.region === "recess" && R1.xr.duck === 0 && R1.xr.duckWalled > w0, `a wall between: the view stays at full height (lowered ${R1.xr.duck} m), the mouth behind it not counted (${R1.xr.duckWalled - w0} reach${R1.xr.duckWalled - w0 === 1 ? "" : "es"} walled)`);
+    await page.evaluate(() => { const w = window.__testWall; if (w) { w.parent.remove(w); w.geometry.dispose(); w.material.dispose(); } delete window.__testWall; });
+    const R2 = await at(P);
+    check(R2.xr.duck < -0.2, `the wall taken down: lowered again (${R2.xr.duck} m)`);
   }
   // c. the Vestibule's doorway portal: to the ledge, dark until it is built
   {

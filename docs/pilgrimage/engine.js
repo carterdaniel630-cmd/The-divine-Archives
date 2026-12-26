@@ -848,7 +848,7 @@ function initXR(o) {
   rig.add(camera);   // the head pose lands relative to the rig (docs/museum/xr.js); the lamp, a child of the camera, follows the head
   if (o.pose) { camera.position.copy(o.pose.p); camera.quaternion.copy(o.pose.q); }   // the head where it is now, until the next frame poses it
   rig.updateMatrixWorld(true);
-  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, upT: 0, ducks: 0, inPortal: false, read: null, blocks: null, exs: new Map(), stone: null };
+  XRM = { rig, rigY: o.rigY || 0, eye: Math.max(0.9, Math.min(2.1, o.eye || 1.6)), duck: 0, upT: 0, ducks: 0, duckWalled: 0, inPortal: false, read: null, blocks: null, exs: new Map(), stone: null };
   XRM.move = o.createMove({ renderer, camera, rig, floorY: 0, floorAt: xrFloorAt, canStand: xrCanStand, sources: o.sources, onMoved: xrMoved,
     onTap: (c) => !!(XRM && XRM.read && XRM.read.tap(c)), onPanel: (c) => !!(XRM && XRM.read && XRM.read.onPanel(c)) });
   XRM.move.attach(); XRM.move.setWalk(!!o.walk);
@@ -880,13 +880,19 @@ function xrPlace(x, z, yaw) {
   xrFollow();
 }
 // in a low passage the view comes down to its eye height (the flat screen's stooping); never up. The lowest passage height
-// at the head or at the given reaches round it (on the floor the visitor stands on)
+// at the head or at the given reaches round it (on the floor the visitor stands on). A lower passage at a reach counts only
+// when no stone stands between it and the head (a low passage just behind a thin wall is not one being stepped into): a
+// line half a metre over the floor here to half a metre over the floor there, which keeps under a low ceiling and over a
+// sloping floor. The line is drawn only for a reach that would lower the view, so most frames draw none
+const xrDuckA = new THREE.Vector3(), xrDuckB = new THREE.Vector3();
 function xrDuckWant(reach) {
   if (!S.region) return 0;
   let eye = S.region.eye;
   for (const n of reach || DUCK.SET) for (let k = 0; k < 8; k++) {
-    const a = k * Math.PI / 4, r = regionAt(S.pos.x + Math.cos(a) * n, S.pos.z + Math.sin(a) * n, S.foot);
-    if (r && r.eye < eye) eye = r.eye;
+    const a = k * Math.PI / 4, x = S.pos.x + Math.cos(a) * n, z = S.pos.z + Math.sin(a) * n, r = regionAt(x, z, S.foot);
+    if (!r || r.eye >= eye) continue;
+    xrDuckA.set(S.pos.x, S.foot + 0.5, S.pos.z); xrDuckB.set(x, r.floorAt(x, z) + 0.5, z);
+    if (xrSees(xrDuckA, xrDuckB)) eye = r.eye; else XRM.duckWalled++;
   }
   return Math.min(0, eye - XRM.eye);
 }
@@ -949,7 +955,7 @@ function xrGoTo(id) {
 }
 
 window.__PG = {
-  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), ducks: XRM.ducks, floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
+  state: () => ({ x: +S.pos.x.toFixed(2), y: +S.pos.y.toFixed(2), z: +S.pos.z.toFixed(2), foot: +S.foot.toFixed(2), yaw: S.yaw, where: S.where, region: S.region && S.region.id, built: S.site ? S.site.sections.filter((s) => s.state === "built").map((s) => s.id) : [], busy: S.busy, ms: S.site ? Object.fromEntries(S.site.sections.filter((s) => s.ms).map((s) => [s.id, s.ms])) : {}, fps: Math.round(S.fps.v), calls: renderer ? renderer.info.render.calls : 0, tris: renderer ? renderer.info.render.triangles : 0, textures: renderer ? renderer.info.memory.textures : 0, geometries: renderer ? renderer.info.memory.geometries : 0, xr: XRM ? { held: XRM.move.held, duck: +XRM.duck.toFixed(3), ducks: XRM.ducks, duckWalled: XRM.duckWalled, floor: +XRM.move.floor.toFixed(3), rig: [XRM.rig.position.x, XRM.rig.position.y, XRM.rig.position.z, XRM.rig.rotation.y], walk: XRM.move.walk, ctrlInRig: XRM.move.all.filter((c) => c.parent === XRM.rig).length, move: Object.assign({}, XRM.move.debug) } : null }),
   // the headset (hosted): put the head at (x, z) facing yaw, through the same path as the site's portals; the floors and the stand rule
   xrPlace: (x, z, yaw, foot) => { if (!XRM) return false; place(x, z, yaw, foot); xrPlace(x, z, yaw); manageSections(); return true; },
   floorAt: (x, z, y) => xrFloorAt(x, z, y),
