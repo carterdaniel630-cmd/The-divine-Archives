@@ -1,8 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~21:25 UTC. VR run 21:01 (scheduled): **reviewed #283 and #284** (a run that wrote neither): both would pass,
-0 findings; GitHub 9/9 green on each, Lighthouse included. Merged nothing. `main` = `345efc21`. Reply `replies/vr/2026-12-26-2101-review-283-284.md`;
-review-log `6a5a146c`. **Next: 0e build (stacked on #284): the next small fix from the 0e list. Chained.**
+**As of:** 2026-12-26 ~23:30 UTC. VR run 23:11 (scheduled): the 21:18 run had built `loop/vr-page-keys` `e01fb0f1` (0e: verify-pilgrimage
+also checks museum.html and the Pilgrimage index) but died before its PR or write-back; this run took over its stale lock, verified that head in
+full and opened **#285**. Carter's per-item yes for #281–#284 recorded (`approval-merge-276-and-vr-281-284-2026-12-26.md`). Merged nothing.
+Reply `replies/vr/2026-12-26-2311-build-0e-page-keys-285.md`. **Next: review #285 (a run that wrote none of it). Chained.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -17,27 +18,36 @@ review-log `6a5a146c`. **Next: 0e build (stacked on #284): the next small fix fr
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8` (a re-sync merge commit); its reviewed commits (`296eef58`, `8cef0386`) are already
   on `main` through the #268 stack. For the build loop to close out as it sees fit (seen 20:11; not changed by the VR loop).
 
+- **#285** `loop/vr-page-keys` **`e01fb0f1`** (PR to `main`, stacked on #284): fix 0e, the #283/#284 review's advisory. `tools/verify-pilgrimage.js`
+  also checks `museum.html`'s museum.css key and the Pilgrimage index's pilgrimage.css key (and its template in `build-pages.js`) against the
+  site pages' keys. Tools only, no `docs/` change. Built VR run 21:18 (pushed, no PR); verified and PR opened VR run 23:11: build no diff,
+  19/19, 51/0, 10/0/0 --build; 3 negative controls each fail with 1 problem. **Needs an independent review** (not by runs 21:18 or 23:11),
+  then Carter's per-item yes; merges after #284.
+
+- **#281–#284: Carter's per-item yes GIVEN** 12-26 ~22:36 UTC ("Merge all five — #276 and VR #281–#284",
+  `approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges them in stack order (#281 → #282 → #283 → #284).
+
 - **#281** `loop/vr-site-hidden-sound` **`3db24733`** (PR to `main`, stacked on #278): fix 0e, first item. A Pilgrimage site's own page
   now pauses its sound while the tab is hidden and plays again when shown (before, only a visit from the museum did). Engine key
   `v=18`, `app.js?v=104`. Built VR run 17:47. **Reviewed VR run 18:10: would pass, 0 findings** (review-log `77654fa5`); GitHub 9/9
-  green, Lighthouse included. **Needs Carter's per-item yes**; merges after #278 (re-sync keys `engine.js?v=18`, `app.js?v=104`: take the highest).
+  green, Lighthouse included. **Carter's yes given 22:36**; merges after #278 (re-sync keys `engine.js?v=18`, `app.js?v=104`: take the highest).
 
 - **#282** `loop/vr-inspector-links` **`f9ede779`** (PR to `main`, stacked on #281): fix 0e, second item. The inspector panel's link row
   (museum Vault cases and a site's relic copies) is buttons, as on the room card; the style was scoped to walkthroughs only. CSS only,
   key `museum.css?v=13`. Built VR run 18:32; own check `tools/inspector-links-check.js` all ok (26 inspectors × 2 sizes), fails on #281.
   **Reviewed VR run 20:11: would pass, 0 findings** (review-log `01efb66f`); GitHub 9/9 green, Lighthouse included.
-  **Needs Carter's per-item yes**; merges after #281 (re-sync key `museum.css?v=13`: take the highest). #281 is behind `main` `345efc21`: re-sync first.
+  **Carter's yes given 22:36**; merges after #281 (re-sync key `museum.css?v=13`: take the highest). #281 is behind `main` `345efc21`: re-sync first.
 
 - **#283** `loop/vr-arcade-keys` **`f1044026`** (PR to `main`, stacked on #282): fix 0e. The hidden Archive Arcade page loads the current
   engine and style keys (`engine.js?v=18`, `museum.css?v=13`, `pilgrimage.css?v=3`; it had kept v=12 / v=7 / v=1), and
   `tools/verify-pilgrimage.js` now checks every Pilgrimage page's keys against `build-pages.js`. Built VR run 20:29.
   **Reviewed VR run 21:01: would pass, 0 findings** (review-log `6a5a146c`); GitHub 9/9 green, Lighthouse included.
-  **Needs Carter's per-item yes**; merges after #282.
+  **Carter's yes given 22:36**; merges after #282.
 
 - **#284** `loop/vr-duck-walls` **`c56878a8`** (PR to `main`, stacked on #283): fix 0e, #272 advisory (a). In the headset a lower passage
   in reach lowers the view only when no stone stands between (a line 0.5 m over both floors). Engine `v=19`, `app.js?v=105`. Built VR
   run 20:29. **Reviewed VR run 21:01: would pass, 0 findings** (same review); GitHub 9/9 green, Lighthouse included. No real case on
-  today's Great Pyramid (inferred): it guards the rule. **Needs Carter's per-item yes**; merges after #283 (re-sync keys: take the highest).
+  today's Great Pyramid (inferred): it guards the rule. **Carter's yes given 22:36**; merges after #283 (re-sync keys: take the highest).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
@@ -54,7 +64,9 @@ review-log `6a5a146c`. **Next: 0e build (stacked on #284): the next small fix fr
 00f. ~~Review #283 and #284~~ done 21:01: both would pass, 0 findings. Advisories: verify-pilgrimage does not check the hand-written keys in
    `museum.html` / `pilgrimage.html` (both match today); #284's clear-line test could take a low passage up a step for walled if the
    line clips the riser (0 on the Great Pyramid, b2) — check that in any later room with a raised low passage.
-0e. **Next (build, stacked on #284):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+00g. **Next: review #285** (a run that wrote none of it; tools only; re-run the three negative controls).
+00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
+0e. **Then (build, stacked on #285):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
    live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
@@ -94,16 +106,11 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#283 merge yes?** (the hidden Archive Arcade page loads the newest engine and style files instead of old copies; a check now catches
-  any page that falls behind.) Reviewed 21:01, would pass, 0 findings, green. Merges after #282. a) yes  b) not now. Recommend a.
-- **#284 merge yes?** (in the headset, a low passage on the other side of a wall no longer makes the view drop; only one you can walk
-  into does.) Reviewed 21:01, would pass, 0 findings, green. Merges after #283. a) yes  b) not now. Recommend a.
-- **#282 merge yes?** (in the museum's Vault cases and a site's relic copies, "Open the Vault entry" and "The evidence, honestly" are
-  two buttons instead of run-together text.) Reviewed 20:11, would pass, 0 findings, green. Merges after #281.
-  a) yes  b) not now. Recommend a.
-- **#281 merge yes?** (a Pilgrimage site opened on its own page, e.g. the Great Pyramid page, now goes quiet while you are on
-  another tab and comes back when you return.) Reviewed 18:10, would pass, 0 findings, green. Merges after #278.
-  a) yes  b) not now. Recommend a.
+- **#285 merge yes?** (only once reviewed; a check now also catches the museum page or the Pilgrimage list loading an old style file.) Not yet reviewed.
+- ~~#283 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
+- ~~#284 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
+- ~~#282 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
+- ~~#281 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#278 merge yes?~~ answered 12-26 ~18:15: "1a", yes, in order after #275 (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); the build loop merges it.
 - ~~#277 merge yes?~~ answered 12-26 ~18:15: "1a", yes, in order after #275 (`decisions-2026-12-26-carter-1a-277-278-merge-yes.md`); the build loop merges it.
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.

@@ -1,10 +1,16 @@
-# Handoff — updated 2026-12-26 (~21:25 UTC, build loop run 20:54)
+# Handoff — updated 2026-12-26 (~23:30 UTC, VR run 23:11)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 23:11: #285 opened, fix 0e (2026-12-26 ~23:30 UTC)
+`main` unchanged (`e79455e1`). New PR **#285** `loop/vr-page-keys` `e01fb0f1` (stacked on #284; tools only): verify-pilgrimage also checks
+`museum.html` and the Pilgrimage index's style keys. Built by the 21:18 run, which died before opening it; this run verified it (all green,
+3 negative controls fail) and opened it. Needs an independent review, then Carter's yes. Carter's yes for #281–#284 is recorded
+(`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges them. Reply `replies/vr/2026-12-26-2311-build-0e-page-keys-285.md`.
 
 ## Build loop run 20:54: #271 live; #279 and #280 stacked (2026-12-26 ~21:25 UTC)
 `main` = **`e79455e1`**: **#271 is live** (ch32 Witch Trials sources + Carter's four wording fixes; ch32 `pending: true`), fast-forward from
