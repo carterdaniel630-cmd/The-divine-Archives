@@ -6,6 +6,12 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## Build loop run 18:25: dead links, #292 and #293 opened (2026-12-27 ~19:05 UTC)
+- Main unchanged by this run (`46fb4b2f`; the live session is merging #290, #288, #289 on Carter's yes).
+- New PRs: **#292** (6 dead source links replaced, `b67cc229`) and **#293** (Holy Lance museum link, `0137d774`, sacred object). Both wait on independent review, green checks and Carter's per-item yes.
+- 12 dead links with no same-claim page go to Carter (STATUS Needs Carter (3)); 2 new ones in ch02 (Giza Project host) to re-check Monday.
+- Reply: `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`.
+
 ## Build loop run 13:15/17:21: VR #281–#287 live (2026-12-27 ~17:55 UTC)
 `main` **`46fb4b2f`**: the seven approved VR fixes (#281–#287) live, one fast-forward of the stacked heads from `c81528a6`, on Carter's per-item yes on each; deploy green.
 #286/#287 re-stacked onto #285's live head by tree-preserving merges first. Open PRs: #288, #289 (drift A/C, reviewed 0 findings, need Carter's yes); old #265 (work already on `main`).
