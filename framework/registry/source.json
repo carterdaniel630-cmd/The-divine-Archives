@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2091,
+ "count": 2090,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -13648,15 +13648,6 @@
    "id": "source:nhm-wien-ac-at/05d96e583c",
    "type": "source",
    "label": "https://www.nhm-wien.ac.at/en/venus_of_willendorf",
-   "links": [
-    "relic:v59"
-   ],
-   "from": "sources/v59-venus-of-willendorf.md"
-  },
-  {
-   "id": "source:nhm-wien-ac-at/79e65c518b",
-   "type": "source",
-   "label": "https://www.nhm-wien.ac.at/en/press/the_stone_the_venus_of_willendorf_is_made_of_the_puzzle_of_the_29500-year-old_figurines_origin_may_be_solved",
    "links": [
     "relic:v59"
    ],
