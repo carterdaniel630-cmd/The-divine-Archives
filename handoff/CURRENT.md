@@ -1,4 +1,4 @@
-# Handoff — updated 2026-12-27 (23:22 UTC, live session: #300 and #299 live; main `6a3a09d1`)
+# Handoff — updated 2026-12-27 (23:25 UTC, live session: #300, #299, #301 live; main `cbe80a43`)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
@@ -6,9 +6,10 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
-## Live session 22:40–23:22: #300 and #299 live (2026-12-27 23:22 UTC, from `date -u`)
+## Live session 22:40–23:25: #300, #299 and #301 live (2026-12-27 23:25 UTC, from `date -u`)
 - **Main `6a3a09d1`** (from `eebdd728`, via `09733714`): #300 (ch43: the 1487 figure of 80,400 shown as disputed, both sides named; Graulich 1991 cited; ch43 stays pending) and #299 (the Museum Shop as a place you walk into: entrance, three rooms, cross-shelves, featured Nebra Sky Disc cap; same stock, links and prices). Carter's "1a 2a" (`decisions-2026-12-27-carter-1a-2a-300-299-merge.md`); reviewed 0 open findings; re-synced and stacked with diffs identical to the reviewed ones; local and GitHub green incl. Lighthouse on each head; deploys green.
-- Open PRs that must now re-sync onto `6a3a09d1` before a merge: #301 (Carter's yes needed; mergeable), #303, VR #291/#295/#302/#265. Reply: `handoff/replies/2026-12-27-2322-live-300-299-live.md`.
+- **Then main `cbe80a43`** (23:24): #301, the status cross-check tool `tools/loop-reconcile.js` (no page changed), on Carter's "a"; diff identical to the reviewed one; all checks green; deploy green.
+- Open PRs that must now re-sync onto `cbe80a43` before a merge: #303, VR #291/#295/#302/#265. Reply: `handoff/replies/2026-12-27-2322-live-300-299-live.md`.
 
 ## Build loop run 23:00: relic fill Pass 1, Crown of Thorns V06 (2026-12-27 23:14 UTC, from `date -u`)
 - Main unchanged (`eebdd728`). New **PR #303**: atlas's Crown of Thorns viewer ported to the site's three.js as `docs/vault/crown-of-thorns-viewer.html`, linked from V06; Pass 1 fixed 4 plaque lines; V06 pending. Needs independent review, GitHub green, Carter's per-item yes.
