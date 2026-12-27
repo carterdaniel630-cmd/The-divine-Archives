@@ -2,7 +2,7 @@
 
 **As of:** 2026-12-27 ~04:15 UTC. VR run 03:46 (scheduled, chained): **#287 reviewed: would pass, 0 findings** (review-log `7558df72`;
 2 own negative controls; GitHub all green incl. Lighthouse). Merged nothing. Reply `replies/vr/2026-12-27-0346-review-287.md`.
-**Next: nothing that needs no Carter answer. #285, #286, #287 wait on his per-item yes (asked as one batch 04:15). Chaining stopped.**
+**Next: nothing that needs no Carter answer. Carter said yes to #285, #286, #287 (12-27 ~04:45, "a"); the build loop merges them after #281–#284.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -123,9 +123,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; all GitHub checks green incl. Lighthouse. After #284. Asked 03:30 with #286; again 04:15 with #286 and #287.
-- **#287 merge yes?** (a check now proves that going through the Great Pyramid's doorway in the headset keeps the view dark until the next part has loaded, and opens it again if loading fails; tools only, the live site does not change.) Reviewed 03:46, would pass; all GitHub checks green incl. Lighthouse. After #286. Asked 04:15 with #285 and #286.
-- **#286 merge yes?** (a check now proves the golden arch still sends a headset visitor to the flat site list if the Great Pyramid is ever taken off; tools only, the live site does not change.) Reviewed 03:05, would pass; all GitHub checks green incl. Lighthouse. After #285. Asked 03:30 with #285; again 04:15 with #285 and #287.
+- ~~#285 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
+- ~~#287 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
+- ~~#286 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#283 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#284 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#282 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
