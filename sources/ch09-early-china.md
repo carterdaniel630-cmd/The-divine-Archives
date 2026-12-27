@@ -33,3 +33,19 @@ carefully *not* read back into the Bronze Age. Written with an educational empha
 on how the evidence works (oracle bones as primary documents; the idealizing bias of
 the transmitted classics). Confucius, Laozi, and the philosophical flowering are
 reserved for the Axial Age chapter in the next era.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/03-early-iron-age/ch09-early-china-early-iron-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 27, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from current scholarship (Keightley on the Shang) and
+standard reference works rather than memory alone, per the project standard. The live
+debates — the nature of Di, the meaning of the taotie, the origins of the ritual
+jades, and the dating of the classics — are flagged rather than resolved, and later
+developments (yin-yang cosmology, philosophical Daoism, the Pangu/Nüwa myths) are
+carefully *not* read back into the Bronze Age. Written with an educational emphasis
+on how the evidence works (oracle bones as primary documents; the idealizing bias of
+the transmitted classics). Confucius, Laozi, and the philosophical flowering are
+reserved for the Axial Age chapter in the next era.

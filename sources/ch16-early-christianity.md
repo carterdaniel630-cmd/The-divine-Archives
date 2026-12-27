@@ -28,3 +28,21 @@ foregrounds the **diversity** of early Christianities, reserves the **Gnostic** 
 Hammadi** texts for the next chapter, and flags the genuinely open questions (the historical Jesus, the
 dating of texts, the parting of the ways). Written to be educational, and to respect both the tradition
 and the historical record without confusing the two.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/05-late-antiquity/ch16-early-christianity-late-antiquity.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 20, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from standard reference and scholarly sources (Britannica, Wikipedia's
+sourced overviews, university biblical-studies resources, and the mainstream historical-critical
+scholarship they summarize) rather than memory alone, per the project standard. Following the archive's
+evidence-honesty rule and the faith-and-history note above, the chapter keeps the **historically
+attested** (Jesus's existence and crucifixion; the early proclamation of the resurrection; Paul; the
+canon's formation; persecution and Constantine) rigorously separate from the **claims of faith** (the
+resurrection, incarnation, and miracles as sacred belief, neither asserted as proven nor dismissed),
+foregrounds the **diversity** of early Christianities, reserves the **Gnostic** movements and the **Nag
+Hammadi** texts for the next chapter, and flags the genuinely open questions (the historical Jesus, the
+dating of texts, the parting of the ways). Written to be educational, and to respect both the tradition
+and the historical record without confusing the two.

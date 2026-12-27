@@ -32,3 +32,18 @@ as interpretations, and the politically charged Indo-Aryan question is reported 
 being adjudicated. Reviewer note: if you'd like the continuity-with-Hinduism material
 expanded here or deferred wholesale to the early-Vedic chapter, say so and I'll adjust
 in place.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/02-bronze-age/ch04-indus-valley-bronze-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 27, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from current scholarship and primary excavation reports
+rather than memory alone, per the project standard. Because the Indus script is
+undeciphered, this chapter deliberately carries more &ldquo;genuinely open&rdquo; than
+any other; interpretations (proto-Shiva, mother-goddess, ritual bathing) are presented
+as interpretations, and the politically charged Indo-Aryan question is reported without
+being adjudicated. Reviewer note: if you'd like the continuity-with-Hinduism material
+expanded here or deferred wholesale to the early-Vedic chapter, say so and I'll adjust
+in place.
