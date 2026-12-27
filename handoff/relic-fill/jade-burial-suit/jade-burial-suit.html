@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jade Burial Suit — Han Dynasty — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0b0805; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Cormorant, Georgia, 'Times New Roman', serif; }
+  #title { position:fixed; top:16px; left:20px; right:20px; z-index:10; pointer-events:none; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { position:fixed; top:16px; right:20px; z-index:10; pointer-events:none; background:rgba(10,6,3,0.82); padding:2px 10px; border-radius:3px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:right; line-height:1.9; }
+  #plaque { position:fixed; left:0; right:0; bottom:0; z-index:10; background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%); border-top:1px solid rgba(217,169,80,0.35); padding:14px 22px calc(16px + env(safe-area-inset-bottom)) 22px; pointer-events:none; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; font-family: Cormorant, Georgia, serif; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  #fail { position:fixed; inset:auto 16px 150px 16px; z-index:20; display:none; color:#e8b4a0; background:rgba(30,8,4,0.92); border:1px solid rgba(217,120,80,0.4); padding:12px 14px; font-size:13px; line-height:1.5; }
+  @media (max-width: 560px) {
+    #hint { top:64px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:15px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>JADE BURIAL SUIT</h1>
+  <p>Han Dynasty &middot; Prince Liu Sheng &middot; d. 113 BCE</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Honest plaque</span>
+  <div class="rule"></div>
+  <p>Han dynasty, China. The burial suit of Prince Liu Sheng (died 113 BCE) was sewn from 2,498 small plaques of nephrite jade laced together with gold wire, covering the body from head to foot &mdash; a head piece, torso, arms, gloves, legs and shoes. It was excavated at Mancheng in 1968. The Han believed jade preserved the body and protected the dead, so a prince was laid to rest inside stone that does not decay. This rendering rebuilds the suit tile by tile, in the deep green to pale celadon range of the original plaques.</p>
+</div>
+<div id="fail" class="serif"></div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var failBox = document.getElementById('fail');
+  function showFail(m) { failBox.style.display = 'block'; failBox.textContent = m; }
+  if (typeof THREE === 'undefined') { showFail('The 3D engine did not load. Reload to try again.'); return; }
+
+  // ---------- seeded random ----------
+  var seed = 1968113;
+  function rnd() { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }); }
+  catch (e) { showFail('This device could not start 3D. The plaque below still tells the story.'); return; }
+  var isPhone = Math.min(window.innerWidth, window.innerHeight) < 700;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isPhone ? 1.5 : 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  if (THREE.SRGBColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0b0805);
+  scene.fog = new THREE.Fog(0x0b0805, 9, 18);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  function isPortrait() { return (window.innerWidth / window.innerHeight) < 0.8; }
+  var camTarget = new THREE.Vector3(0, isPortrait() ? 1.02 : 1.62, 0);
+  var DEF_YAW = 0.32, DEF_PITCH = 0.07;
+  function defDist() { return isPortrait() ? 7.7 : 4.3; }
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = defDist();
+  var tYaw = yaw, tPitch = pitch, tDist = camDist;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(camTarget.x + camDist * cp * Math.sin(yaw), camTarget.y + camDist * sp, camTarget.z + camDist * cp * Math.cos(yaw));
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- environment for reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#33281a'); grad.addColorStop(0.35, '#0d0906'); grad.addColorStop(0.55, '#1c130a'); grad.addColorStop(0.78, '#0d0906'); grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, col.replace('A', a)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(110, 55, 'rgba(255,216,150,A)', '0.95');
+    streak(395, 38, 'rgba(170,220,190,A)', '0.5');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.26');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    if (THREE.SRGBColorSpace !== undefined) tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.AmbientLight(0x40382a, 0.5));
+  var key = new THREE.SpotLight(0xffd9a0, 210, 30, 0.62, 0.55, 1.6);
+  key.position.set(-3.4, 5.6, 4.6); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0004;
+  key.target.position.set(0, 1.6, 0); scene.add(key); scene.add(key.target);
+  var rim = new THREE.PointLight(0x9fd8b4, 58, 20, 1.7); rim.position.set(3.4, 3.4, -2.6); scene.add(rim);
+  var fill = new THREE.PointLight(0xffe2b8, 24, 18, 1.8); fill.position.set(2.2, 1.2, 3.6); scene.add(fill);
+  var under = new THREE.PointLight(0xd9a950, 16, 9, 2); under.position.set(0, 0.15, 1.8); scene.add(under);
+  // presentation / plinth light — a warm wash up from the plinth front
+  // and a cool top light so thin tile edges read translucent against it
+  var plinthGlow = new THREE.SpotLight(0xffd9a0, 28, 10, 0.85, 0.7, 1.5);
+  plinthGlow.position.set(0, 0.35, 2.6); plinthGlow.target.position.set(0, 1.7, 0);
+  scene.add(plinthGlow); scene.add(plinthGlow.target);
+  var edgeLight = new THREE.PointLight(0xcfe8d2, 11, 14, 1.8); edgeLight.position.set(-2.4, 3.1, 2.0); scene.add(edgeLight);
+
+  var suit = new THREE.Group(); scene.add(suit);
+
+  // ---------- silhouette math ----------
+  function inEllipse(x, y, cx, cy, rx, ry) { var dx = (x - cx) / rx, dy = (y - cy) / ry; return dx * dx + dy * dy <= 1; }
+  function inPoly(x, y, pts) {
+    var inside = false;
+    for (var i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      var xi = pts[i][0], yi = pts[i][1], xj = pts[j][0], yj = pts[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  // tapered strip a->b; returns {u:-1..1 across, t:0..1 along} or null
+  function inStrip(x, y, ax, ay, bx, by, w0, w1) {
+    var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    var t = ((x - ax) * dx + (y - ay) * dy) / len2;
+    if (t < 0 || t > 1) return null;
+    var px = ax + dx * t, py = ay + dy * t;
+    var dist = Math.sqrt((x - px) * (x - px) + (y - py) * (y - py));
+    var hw = (w0 + (w1 - w0) * t) / 2;
+    if (dist > hw) return null;
+    var sgn = ((x - px) * -dy + (y - py) * dx) >= 0 ? 1 : -1;
+    return { u: sgn * dist / hw, t: t };
+  }
+  var TORSO = [[-0.47, 2.56], [0.47, 2.56], [0.40, 2.05], [0.36, 1.88], [0.43, 1.60], [0.40, 1.52], [-0.40, 1.52], [-0.43, 1.60], [-0.36, 1.88], [-0.40, 2.05]];
+  function torsoHalf(y) {
+    var pts = [[2.56, 0.47], [2.05, 0.40], [1.88, 0.36], [1.60, 0.43], [1.52, 0.40]];
+    for (var i = 0; i < pts.length - 1; i++) {
+      if (y <= pts[i][0] && y >= pts[i + 1][0]) { var f = (y - pts[i + 1][0]) / (pts[i][0] - pts[i + 1][0]); return pts[i + 1][1] + f * (pts[i][1] - pts[i + 1][1]); }
+    }
+    return 0.44;
+  }
+  // face openings: eyes + nose + mouth excluded from tiling, so the
+  // tile layout itself articulates the face piece (as on the Mancheng
+  // head piece, where openings are left in the plaque grid)
+  function inFaceOpening(x, y) {
+    if (inEllipse(x, y, -0.098, 3.035, 0.066, 0.032)) return true;  // left eye slit
+    if (inEllipse(x, y, 0.098, 3.035, 0.066, 0.032)) return true;   // right eye slit
+    if (inEllipse(x, y, -0.034, 2.878, 0.019, 0.013)) return true;  // left nostril
+    if (inEllipse(x, y, 0.034, 2.878, 0.019, 0.013)) return true;   // right nostril
+    if (inEllipse(x, y, 0, 2.792, 0.080, 0.026)) return true;       // mouth slit
+    return false;
+  }
+  // narrow nose-bridge channel: tiles beside the bridge are kept, the
+  // bridge line itself stays a single-tile spine — handled in classify
+  // by the head dome; openings above are the cut-outs in the grid.
+  // classify a point -> {part,u,v,z,rx,ry} or null
+  function classify(x, y) {
+    var s;
+    // feet (shoes)
+    if (inEllipse(x, y, -0.235, 0.185, 0.115, 0.148)) return { part: 'foot', u: (x + 0.235) / 0.115, v: (y - 0.185) / 0.148, amp: 0.038 };
+    if (inEllipse(x, y, 0.235, 0.185, 0.115, 0.148)) return { part: 'foot', u: (x - 0.235) / 0.115, v: (y - 0.185) / 0.148, amp: 0.038 };
+    // gloves / hands
+    if (inEllipse(x, y, -0.748, 1.335, 0.096, 0.165)) return { part: 'hand', u: (x + 0.748) / 0.096, v: (y - 1.335) / 0.165, amp: 0.036 };
+    if (inEllipse(x, y, 0.748, 1.335, 0.096, 0.165)) return { part: 'hand', u: (x - 0.748) / 0.096, v: (y - 1.335) / 0.165, amp: 0.036 };
+    // arms
+    s = inStrip(x, y, -0.50, 2.48, -0.66, 1.98, 0.205, 0.18); if (s) return { part: 'arm', u: s.u, v: s.t, amp: 0.042 };
+    s = inStrip(x, y, -0.66, 1.99, -0.735, 1.53, 0.175, 0.15); if (s) return { part: 'arm', u: s.u, v: s.t, amp: 0.04 };
+    s = inStrip(x, y, 0.50, 2.48, 0.66, 1.98, 0.205, 0.18); if (s) return { part: 'arm', u: s.u, v: s.t, amp: 0.042 };
+    s = inStrip(x, y, 0.66, 1.99, 0.735, 1.53, 0.175, 0.15); if (s) return { part: 'arm', u: s.u, v: s.t, amp: 0.04 };
+    // legs
+    s = inStrip(x, y, -0.20, 1.55, -0.23, 0.355, 0.30, 0.205); if (s) return { part: 'leg', u: s.u, v: s.t, amp: 0.05 };
+    s = inStrip(x, y, 0.20, 1.55, 0.23, 0.355, 0.30, 0.205); if (s) return { part: 'leg', u: s.u, v: s.t, amp: 0.05 };
+    // head (mask form)
+    if (inEllipse(x, y, 0, 2.93, 0.272, 0.338)) {
+      if (inFaceOpening(x, y)) return null;
+      return { part: 'head', u: x / 0.272, v: (y - 2.93) / 0.338, amp: 0.07 };
+    }
+    // neck
+    if (Math.abs(x) < 0.115 && y > 2.54 && y < 2.70) return { part: 'neck', u: x / 0.115, v: 0, amp: 0.03 };
+    // torso
+    if (inPoly(x, y, TORSO)) { var hw = torsoHalf(y); return { part: 'torso', u: x / hw, v: 0, amp: 0.056 }; }
+    return null;
+  }
+
+  // ---------- gold backing (shows through every seam as gold wire) ----------
+  var goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 1.0, roughness: 0.21, envMapIntensity: 1.7 });
+  var goldDark = new THREE.MeshStandardMaterial({ color: 0x8a6d1e, metalness: 0.98, roughness: 0.30, envMapIntensity: 1.35 });
+  function extrude(shape, mat, z) {
+    var geo = new THREE.ExtrudeGeometry(shape, { depth: 0.024, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 36 });
+    var m = new THREE.Mesh(geo, mat); m.position.z = z; m.castShadow = true; m.receiveShadow = true; suit.add(m); return m;
+  }
+  function ellipseShape(cx, cy, rx, ry) { var s = new THREE.Shape(); s.absellipse(cx, cy, rx, ry, 0, Math.PI * 2, false, 0); return s; }
+  function polyShape(pts, cx, cy, fx, fy) {
+    var s = new THREE.Shape();
+    pts.forEach(function (p, i) { var X = cx + (p[0] - cx) * fx, Y = cy + (p[1] - cy) * fy; if (i === 0) s.moveTo(X, Y); else s.lineTo(X, Y); });
+    s.closePath(); return s;
+  }
+  function stripShape(ax, ay, bx, by, w0, w1, pad) {
+    var dx = bx - ax, dy = by - ay, len = Math.sqrt(dx * dx + dy * dy);
+    var nx = -dy / len, ny = dx / len;
+    var h0 = w0 / 2 + pad, h1 = w1 / 2 + pad;
+    return polyShape([[ax + nx * h0, ay + ny * h0], [bx + nx * h1, by + ny * h1], [bx - nx * h1, by - ny * h1], [ax - nx * h0, ay - ny * h0]], (ax + bx) / 2, (ay + by) / 2, 1, 1);
+  }
+  extrude(ellipseShape(0, 2.93, 0.284, 0.35), goldMat, -0.045);
+  extrude(polyShape(TORSO, 0, 2.04, 1.05, 1.025), goldMat, -0.045);
+  extrude(polyShape([[-0.125, 2.52], [0.125, 2.52], [0.125, 2.72], [-0.125, 2.72]], 0, 2.62, 1, 1), goldMat, -0.045);
+  extrude(stripShape(-0.50, 2.48, -0.66, 1.98, 0.205, 0.18, 0.012), goldMat, -0.045);
+  extrude(stripShape(-0.66, 1.99, -0.735, 1.53, 0.175, 0.15, 0.012), goldMat, -0.045);
+  extrude(stripShape(0.50, 2.48, 0.66, 1.98, 0.205, 0.18, 0.012), goldMat, -0.045);
+  extrude(stripShape(0.66, 1.99, 0.735, 1.53, 0.175, 0.15, 0.012), goldMat, -0.045);
+  extrude(stripShape(-0.20, 1.55, -0.23, 0.355, 0.30, 0.205, 0.012), goldMat, -0.045);
+  extrude(stripShape(0.20, 1.55, 0.23, 0.355, 0.30, 0.205, 0.012), goldMat, -0.045);
+  extrude(ellipseShape(-0.748, 1.335, 0.106, 0.175), goldDark, -0.045);
+  extrude(ellipseShape(0.748, 1.335, 0.106, 0.175), goldDark, -0.045);
+  extrude(ellipseShape(-0.235, 0.185, 0.125, 0.158), goldDark, -0.045);
+  extrude(ellipseShape(0.235, 0.185, 0.125, 0.158), goldDark, -0.045);
+  // dark face recess behind the eye / mouth openings
+  var facePlate = new THREE.Mesh(new THREE.ExtrudeGeometry(ellipseShape(0, 2.925, 0.175, 0.245), { depth: 0.006, bevelEnabled: false, curveSegments: 32 }),
+    new THREE.MeshStandardMaterial({ color: 0x0e0b06, metalness: 0.2, roughness: 0.92 }));
+  facePlate.position.z = -0.016; suit.add(facePlate);
+
+  // ---------- the jade tiles (instanced) ----------
+  var PX = 0.047, PY = 0.0405;
+  var tiles = [];
+  var row = 0;
+  for (var gy = 0.045; gy < 3.30; gy += PY, row++) {
+    var off = (row % 2) ? PX / 2 : 0;
+    for (var gx = -0.98 + off; gx < 0.98; gx += PX) {
+      var jx = gx + (rnd() - 0.5) * 0.0022, jy = gy + (rnd() - 0.5) * 0.0022;
+      var c = classify(jx, jy);
+      if (!c) continue;
+      tiles.push({ x: jx, y: jy, u: c.u, v: c.v || 0, amp: c.amp, part: c.part });
+    }
+  }
+  var palette = [
+    [0x1e5636, 0.30], [0x2c6e46, 0.26], [0x25603c, 0.18], [0x3d7d52, 0.12],
+    [0x5d946e, 0.07], [0x8fb99a, 0.04], [0xb3cdb2, 0.015], [0x173f27, 0.015]
+  ];
+  function pickColor() {
+    var r = rnd(), acc = 0, col = palette[0][0];
+    for (var i = 0; i < palette.length; i++) { acc += palette[i][1]; if (r <= acc) { col = palette[i][0]; break; } }
+    var c = new THREE.Color(col);
+    var f = 0.82 + rnd() * 0.36;
+    c.r = Math.min(1, c.r * f); c.g = Math.min(1, c.g * f); c.b = Math.min(1, c.b * f);
+    // hue drift per plaque — some lean yellow-green, some blue-green
+    var drift = (rnd() - 0.5) * 0.05;
+    c.g = Math.min(1, Math.max(0, c.g + drift)); c.b = Math.min(1, Math.max(0, c.b - drift * 0.6));
+    if (rnd() < 0.09) { c.lerp(new THREE.Color(0xd8e4c8), 0.16 + rnd() * 0.14); } // milky / calcified plaque
+    if (rnd() < 0.05) { c.lerp(new THREE.Color(0x6b7a52), 0.18); } // earth-stained / aged plaque
+    return c;
+  }
+  // ---- per-tile surface texture: veining + cloudy inclusions ----
+  // Drawn near-white so the per-instance colour multiplies through it;
+  // the veins and clouds are luminance detail, not a fixed colour, so
+  // every plaque keeps its own green while sharing nephrite character.
+  // A matching bump canvas gives the veins a faint physical groove.
+  function makeTileTextures() {
+    var S = 128;
+    var cc2 = document.createElement('canvas'); cc2.width = S; cc2.height = S;
+    var g2 = cc2.getContext('2d');
+    g2.fillStyle = '#f2f4ee'; g2.fillRect(0, 0, S, S);
+    // soft cloudy inclusions
+    for (var k = 0; k < 7; k++) {
+      var cx2 = rnd() * S, cy2 = rnd() * S, rr = 12 + rnd() * 30;
+      var cg = g2.createRadialGradient(cx2, cy2, 1, cx2, cy2, rr);
+      var light = rnd() < 0.55;
+      cg.addColorStop(0, light ? 'rgba(255,255,250,0.34)' : 'rgba(88,102,84,0.26)');
+      cg.addColorStop(1, 'rgba(255,255,255,0)');
+      g2.fillStyle = cg; g2.beginPath(); g2.arc(cx2, cy2, rr, 0, Math.PI * 2); g2.fill();
+    }
+    // wandering nephrite veins
+    for (var v2 = 0; v2 < 4; v2++) {
+      g2.strokeStyle = rnd() < 0.6 ? 'rgba(70,92,70,' + (0.14 + rnd() * 0.16).toFixed(2) + ')' : 'rgba(255,255,246,' + (0.16 + rnd() * 0.16).toFixed(2) + ')';
+      g2.lineWidth = 0.8 + rnd() * 1.4;
+      g2.beginPath();
+      var sx2 = rnd() * S, sy2 = rnd() * S;
+      g2.moveTo(sx2, sy2);
+      g2.bezierCurveTo(sx2 + (rnd() - 0.5) * 70, sy2 + (rnd() - 0.5) * 70, sx2 + (rnd() - 0.5) * 90, sy2 + (rnd() - 0.5) * 90, rnd() * S, rnd() * S);
+      g2.stroke();
+    }
+    // fine speckle
+    for (var sp = 0; sp < 90; sp++) {
+      g2.fillStyle = 'rgba(60,76,60,' + (0.05 + rnd() * 0.10).toFixed(2) + ')';
+      g2.fillRect(rnd() * S, rnd() * S, 1.2, 1.2);
+    }
+    // slightly darker worn edge frame — tiles read as separate plaques
+    g2.strokeStyle = 'rgba(52,64,52,0.38)'; g2.lineWidth = 5; g2.strokeRect(0, 0, S, S);
+    g2.strokeStyle = 'rgba(255,255,255,0.30)'; g2.lineWidth = 2; g2.strokeRect(4, 4, S - 8, S - 8);
+    var map = new THREE.CanvasTexture(cc2);
+    if (THREE.SRGBColorSpace !== undefined) map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    // bump from the same drawing (luminance) — veins sit in shallow grooves
+    var bump = new THREE.CanvasTexture(cc2);
+    return { map: map, bump: bump };
+  }
+  var tileTex = makeTileTextures();
+  var tileGeo = new THREE.BoxGeometry(0.0405, 0.0345, 0.020);
+  // Subtle translucency feel: thin nephrite lets a little light through
+  // at the edges — faked with sheen + a low transmission tint and a
+  // brighter clearcoat rim, safe for instancing (no transmission pass).
+  var tileMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, map: tileTex.map, bumpMap: tileTex.bump, bumpScale: 0.6, metalness: 0.02, roughness: 0.34, clearcoat: 0.5, clearcoatRoughness: 0.4, envMapIntensity: 0.58, sheen: 0.22, sheenColor: new THREE.Color(0xbfe3c8), sheenRoughness: 0.6 });
+  var inst = new THREE.InstancedMesh(tileGeo, tileMat, tiles.length);
+  inst.castShadow = true; inst.receiveShadow = true;
+  var dummy = new THREE.Object3D();
+  var holePos = [];
+  tiles.forEach(function (t, i) {
+    var u = Math.max(-1, Math.min(1, t.u)), v = Math.max(-1, Math.min(1, t.v));
+    var z = t.amp * Math.max(0, 1 - 0.62 * u * u - 0.30 * v * v) + 0.012;
+    // body-section shaping: extra volume so sections read as a suit —
+    // chest swells, head domes, limbs stay rounder than the flat panel
+    if (t.part === 'torso') z += 0.020 * Math.max(0, 1 - Math.abs(u)) * (t.y > 1.95 ? 1 : 0.55);
+    if (t.part === 'head') z += 0.016 * Math.max(0, 1 - u * u) * Math.max(0, 1 - Math.abs(v) * 0.6);
+    if (t.part === 'leg' || t.part === 'arm') z += 0.008 * Math.max(0, 1 - u * u);
+    if (t.part === 'hand' || t.part === 'foot') z += 0.006 * Math.max(0, 1 - u * u - v * v * 0.4);
+    // nose spine on the head piece: centre tiles just below the eyes
+    // sit slightly proud, giving the face a nose ridge in tile
+    if (t.part === 'head' && Math.abs(t.x) < 0.045 && t.y > 2.86 && t.y < 3.00) z += 0.014;
+    dummy.position.set(t.x, t.y, z);
+    dummy.rotation.set(v * 0.30, -u * 0.42, (rnd() - 0.5) * 0.03);
+    var s = 0.92 + rnd() * 0.14;
+    dummy.scale.set(s, 0.92 + rnd() * 0.14, 0.94 + rnd() * 0.16);
+    dummy.updateMatrix();
+    inst.setMatrixAt(i, dummy.matrix);
+    inst.setColorAt(i, pickColor());
+    // corner holes where the gold wire passes — two per plaque, at
+    // opposite corners, on (nearly) every tile, as drilled on the originals
+    var hx = 0.0142 * s, hy = 0.0112;
+    holePos.push({ x: t.x + hx, y: t.y + hy, z: z + 0.0108, ry: -u * 0.42, rx: v * 0.30 });
+    holePos.push({ x: t.x - hx, y: t.y - hy, z: z + 0.0108, ry: -u * 0.42, rx: v * 0.30 });
+    if (rnd() < 0.22) holePos.push({ x: t.x - hx, y: t.y + hy, z: z + 0.0108, ry: -u * 0.42, rx: v * 0.30 });
+  });
+  inst.instanceMatrix.needsUpdate = true;
+  if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+  suit.add(inst);
+  // drilled corner holes (dark dots where the gold wire was threaded)
+  var holeGeo = new THREE.CylinderGeometry(0.0031, 0.0031, 0.0035, 8);
+  var holeMat = new THREE.MeshStandardMaterial({ color: 0x08130c, roughness: 0.9, metalness: 0 });
+  var holes = new THREE.InstancedMesh(holeGeo, holeMat, Math.max(1, holePos.length));
+  holePos.forEach(function (h, i) {
+    dummy.position.set(h.x, h.y, h.z);
+    dummy.rotation.set(Math.PI / 2 + h.rx, 0, 0); dummy.rotation.y = h.ry;
+    dummy.scale.set(1, 1, 1); dummy.updateMatrix();
+    holes.setMatrixAt(i, dummy.matrix);
+  });
+  holes.instanceMatrix.needsUpdate = true;
+  suit.add(holes);
+
+  // ---------- display: plinth, support rod, floor ----------
+  var stoneMat = new THREE.MeshStandardMaterial({ color: 0x1c150e, metalness: 0.15, roughness: 0.82, envMapIntensity: 0.4 });
+  var plinth = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.14, 0.92), stoneMat);
+  plinth.position.set(0, -0.055, 0); plinth.castShadow = true; plinth.receiveShadow = true; scene.add(plinth);
+  var trim = new THREE.Mesh(new THREE.BoxGeometry(2.09, 0.022, 0.96), goldDark);
+  trim.position.set(0, 0.022, 0); scene.add(trim);
+  var rodMat = new THREE.MeshStandardMaterial({ color: 0x2a2118, metalness: 0.75, roughness: 0.5 });
+  var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 2.5, 12), rodMat);
+  rod.position.set(0, 1.32, -0.20); scene.add(rod);
+  var rodArm = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 10), rodMat);
+  rodArm.rotation.x = Math.PI / 2; rodArm.position.set(0, 2.42, -0.10); scene.add(rodArm);
+  var floor = new THREE.Mesh(new THREE.CircleGeometry(7, 40), new THREE.MeshStandardMaterial({ color: 0x100b06, roughness: 0.95, metalness: 0 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.126; floor.receiveShadow = true; scene.add(floor);
+  suit.position.y = 0.03;
+
+  // ---------- own orbit controls ----------
+  var dragging = false, lastX = 0, lastY = 0, pinchD = 0;
+  function ptrDist(e) { var a = e.touches[0], b = e.touches[1]; return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); }
+  canvas.addEventListener('pointerdown', function (e) { dragging = true; lastX = e.clientX; lastY = e.clientY; canvas.setPointerCapture(e.pointerId); });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    tYaw += (e.clientX - lastX) * 0.0052; tPitch += (e.clientY - lastY) * 0.0042;
+    tPitch = Math.max(-1.15, Math.min(1.25, tPitch));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('touchstart', function (e) { if (e.touches.length === 2) pinchD = ptrDist(e); }, { passive: true });
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2 && pinchD > 0) { var d = ptrDist(e); tDist = Math.max(2.0, Math.min(9, tDist * pinchD / d)); pinchD = d; }
+  }, { passive: true });
+  canvas.addEventListener('wheel', function (e) { e.preventDefault(); tDist = Math.max(2.0, Math.min(9, tDist * (1 + Math.sign(e.deltaY) * 0.09))); }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var t = clock.getElapsedTime();
+    yaw += (tYaw - yaw) * 0.07; pitch += (tPitch - pitch) * 0.07; camDist += (tDist - camDist) * 0.07;
+    placeCamera();
+    key.intensity = 212 + Math.sin(t * 0.7) * 18; // living glint travelling on the gold seams
+    goldMat.roughness = 0.21 + Math.sin(t * 0.7) * 0.045;
+    rim.intensity = 58 + Math.sin(t * 0.45 + 1.2) * 8;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

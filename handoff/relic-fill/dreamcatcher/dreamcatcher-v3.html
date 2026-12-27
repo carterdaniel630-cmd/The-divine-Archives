@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Dreamcatcher — The Divine Archives</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #0a0805;
+    background: radial-gradient(ellipse 120% 90% at 50% 40%, #241a0e 0%, #120d07 45%, #0a0805 100%);
+    font-family: "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    color: #e8d9b8;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #scene { position: fixed; inset: 0; touch-action: none; cursor: grab; }
+  #scene:active { cursor: grabbing; }
+  .title-block {
+    position: fixed; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0;
+    text-align: center; pointer-events: none; z-index: 5; padding: 0 18px;
+  }
+  .title-block h1 {
+    margin: 0; font-weight: 400; letter-spacing: 0.42em; text-indent: 0.42em;
+    font-size: clamp(19px, 5.2vw, 30px); color: #d9a950;
+    text-shadow: 0 2px 14px rgba(217,169,80,0.25);
+  }
+  .title-block .sub {
+    margin: 7px 0 0; font-style: italic; letter-spacing: 0.08em;
+    font-size: clamp(11px, 3vw, 14px); color: #cbb98f;
+  }
+  .plaque {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+    background: linear-gradient(to top, rgba(6,4,2,0.92) 55%, rgba(6,4,2,0));
+  }
+  .plaque .rule { height: 1px; background: linear-gradient(to right, transparent, #d9a950 22%, #d9a950 78%, transparent); margin-bottom: 10px; }
+  .plaque .label {
+    font-size: 10px; letter-spacing: 0.34em; text-indent: 0.34em; color: #d9a950;
+    text-align: center; margin-bottom: 7px;
+  }
+  .plaque p {
+    margin: 0 auto; max-width: 660px; text-align: center;
+    font-size: clamp(11px, 2.9vw, 13.5px); line-height: 1.55; color: #d9cba4;
+  }
+  .plaque p em { color: #f0e2bd; }
+  .plaque .hintline {
+    margin: 8px 0 0; text-align: center; font-size: 10px;
+    letter-spacing: 0.22em; text-indent: 0.22em; color: #7d6a45;
+  }
+  #fallback {
+    display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center;
+    text-align: center; padding: 30px; color: #d9a950; font-size: 15px; line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+<div class="title-block">
+  <h1>THE DREAMCATCHER</h1>
+  <p class="sub">Asabikeshiinh — “the spider’s web” &nbsp;·&nbsp; Ojibwe (Anishinaabe)</p>
+</div>
+<div class="plaque">
+  <div class="rule"></div>
+  <div class="label">FROM THE PLAQUE</div>
+  <p>Woven by Ojibwe hands for generations: a willow hoop, a web drawn round by round
+  inward, with <em>one hole left open at its heart</em>. Bad dreams snag in the net and
+  burn away with the dawn; good dreams slip through the center and glide down the
+  feathers to the sleeper below. Offered here as a witness to a <em>living craft</em> — not a decoration.</p>
+  <p class="hintline">DRAG TO TURN &nbsp;·&nbsp; PINCH TO ZOOM &nbsp;·&nbsp; DOUBLE-TAP TO RESET</p>
+</div>
+<div id="fallback"><div>The 3D library could not be loaded on this device.<br>The dreamcatcher’s story is in the plaque above.</div></div>
+
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  if (typeof THREE === 'undefined') { document.getElementById('fallback').style.display = 'flex'; return; }
+
+  /* ---------- deterministic random (stable hand-made feel) ---------- */
+  function mulberry32(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var rand = mulberry32(20261019);
+
+  /* ---------- renderer / scene / camera ---------- */
+  var container = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.18;
+  container.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.1, 100);
+
+  /* ---------- lights ---------- */
+  scene.add(new THREE.HemisphereLight(0xffe6c2, 0x191008, 0.55));
+  var key = new THREE.DirectionalLight(0xffd9a4, 2.4); key.position.set(4.5, 6, 6); scene.add(key);
+  var rim = new THREE.DirectionalLight(0x9db4e8, 0.55); rim.position.set(-4, 2.5, -6); scene.add(rim);
+  var under = new THREE.DirectionalLight(0xffb066, 0.5); under.position.set(0, -5, 3); scene.add(under);
+  var glow = new THREE.PointLight(0xffb46b, 14, 0, 1.7); glow.position.set(0, 0.5, 3.4); scene.add(glow);
+
+  /* ---------- canvas texture helpers ---------- */
+  function makeCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+  function toTexture(c, srgb) {
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (srgb !== false) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /* ---------- willow bark texture ---------- */
+  function barkTexture() {
+    var c, x = makeCanvas(512, 128); c = x[0]; x = x[1];
+    x.fillStyle = '#6b4a30'; x.fillRect(0, 0, 512, 128);
+    var i, gx, w, shade;
+    for (i = 0; i < 260; i++) {                       // long bark streaks
+      gx = rand() * 512; w = 1 + rand() * 5;
+      shade = ['#59391f', '#7c5a3a', '#4a3018', '#86643f'][Math.floor(rand() * 4)];
+      x.strokeStyle = shade; x.lineWidth = w; x.globalAlpha = 0.25 + rand() * 0.4;
+      x.beginPath(); x.moveTo(gx, -4);
+      var px = gx;
+      for (var yy = 0; yy <= 128; yy += 16) { px += (rand() - 0.5) * 9; x.lineTo(px, yy); }
+      x.stroke();
+    }
+    x.globalAlpha = 0.55;                              // knots
+    for (i = 0; i < 9; i++) {
+      gx = rand() * 512; var gy = rand() * 128;
+      x.fillStyle = '#3a2412';
+      x.beginPath(); x.ellipse(gx, gy, 4 + rand() * 7, 2 + rand() * 4, rand() * 3, 0, 6.29); x.fill();
+      x.strokeStyle = '#8a6544'; x.lineWidth = 1.5;
+      x.beginPath(); x.ellipse(gx, gy, 8 + rand() * 7, 4 + rand() * 4, 0, 0, 6.29); x.stroke();
+    }
+    x.globalAlpha = 1;
+    return toTexture(c);
+  }
+  function barkBump() {
+    var c, x = makeCanvas(256, 64); c = x[0]; x = x[1];
+    x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 64);
+    for (var i = 0; i < 200; i++) {
+      x.strokeStyle = rand() > 0.5 ? '#a8a8a8' : '#585858';
+      x.lineWidth = 1 + rand() * 3; x.globalAlpha = 0.5;
+      var gx = rand() * 256; x.beginPath(); x.moveTo(gx, 0);
+      x.lineTo(gx + (rand() - 0.5) * 8, 64); x.stroke();
+    }
+    x.globalAlpha = 1;
+    return toTexture(c, false);
+  }
+
+  /* ---------- feather texture (barbed vanes, mottling, barring, edge notches) ---------- */
+  function featherTexture(pal) {
+    var c, x = makeCanvas(256, 512); c = x[0]; x = x[1];
+    var g = x.createLinearGradient(0, 0, 0, 512);      // top = quill base, bottom = tip
+    g.addColorStop(0.00, pal.base);
+    g.addColorStop(0.35, pal.base);
+    g.addColorStop(0.62, pal.mid);
+    g.addColorStop(0.88, pal.tip);
+    g.addColorStop(1.00, pal.tip);
+    x.fillStyle = g; x.fillRect(0, 0, 256, 512);
+    var i, y;
+    for (i = 0; i < 130; i++) {                        // mottling
+      x.globalAlpha = 0.10 + rand() * 0.16;
+      x.fillStyle = rand() > 0.5 ? pal.mottle : pal.base;
+      x.beginPath(); x.ellipse(rand() * 256, rand() * 512, 4 + rand() * 16, 3 + rand() * 10, rand() * 3, 0, 6.29); x.fill();
+    }
+    if (pal.bars) {                                    // barring bands
+      x.globalAlpha = 0.34; x.fillStyle = pal.tip;
+      for (y = 150; y < 430; y += 46 + rand() * 20) {
+        x.beginPath(); x.ellipse(128, y, 120, 9 + rand() * 8, (rand() - 0.5) * 0.3, 0, 6.29); x.fill();
+      }
+    }
+    x.globalAlpha = 0.55; x.lineWidth = 2;             // barbs: diagonal strokes off the shaft
+    for (y = 14; y < 500; y += 7) {
+      var spread = 70 + rand() * 55;
+      x.strokeStyle = (rand() > 0.5) ? pal.mid : pal.tip; x.globalAlpha = 0.30 + rand() * 0.30;
+      x.beginPath(); x.moveTo(128, y); x.lineTo(128 - spread, y + 40 + rand() * 14); x.stroke();
+      x.beginPath(); x.moveTo(128, y); x.lineTo(128 + spread, y + 40 + rand() * 14); x.stroke();
+    }
+    if (pal.band) {                                    // pale band above the dark tip
+      x.globalAlpha = 0.85; x.fillStyle = pal.band;
+      x.beginPath(); x.ellipse(128, 440, 112, 13, 0, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1; x.globalCompositeOperation = 'destination-out';   // edge notches
+    for (i = 0; i < 26; i++) {
+      var ex = rand() > 0.5 ? 0 : 256; var ey = 40 + rand() * 440;
+      x.beginPath(); x.moveTo(ex, ey);
+      x.lineTo(ex === 0 ? 26 + rand() * 30 : 230 - rand() * 30, ey + (rand() - 0.5) * 36);
+      x.lineTo(ex, ey + 10 + rand() * 16); x.closePath(); x.fill();
+    }
+    x.globalCompositeOperation = 'source-over';
+    var t = toTexture(c);
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  }
+
+  function fluffTexture() {
+    var c, x = makeCanvas(128, 128); c = x[0]; x = x[1];
+    x.strokeStyle = '#e9dcc0'; x.lineWidth = 2;
+    for (var i = 0; i < 90; i++) {
+      x.globalAlpha = 0.25 + rand() * 0.5;
+      var a = rand() * 6.29, r0 = 8 + rand() * 10, r1 = r0 + 22 + rand() * 26;
+      x.beginPath();
+      x.moveTo(64 + Math.cos(a) * r0, 64 + Math.sin(a) * r0);
+      x.quadraticCurveTo(64 + Math.cos(a + 0.3) * (r1 * 0.7), 64 + Math.sin(a + 0.3) * (r1 * 0.7),
+                         64 + Math.cos(a) * r1, 64 + Math.sin(a) * r1);
+      x.stroke();
+    }
+    var t = toTexture(c); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+  }
+
+  function woodBeadTexture() {
+    var c, x = makeCanvas(64, 64); c = x[0]; x = x[1];
+    x.fillStyle = '#7a5230'; x.fillRect(0, 0, 64, 64);
+    for (var i = 0; i < 26; i++) {
+      x.strokeStyle = rand() > 0.5 ? '#5e3d22' : '#93704a'; x.lineWidth = 1 + rand() * 2; x.globalAlpha = 0.5;
+      var gy = rand() * 64; x.beginPath(); x.moveTo(0, gy); x.bezierCurveTo(20, gy + (rand() - 0.5) * 10, 44, gy + (rand() - 0.5) * 10, 64, gy); x.stroke();
+    }
+    return toTexture(c);
+  }
+
+  /* ---------- the relic ---------- */
+  var relic = new THREE.Group();
+  scene.add(relic);
+  var HOOP_R = 2.2, HOOP_T = 0.115;
+
+  /* ---- willow hoop: torus with hand-bent irregularity + bark ---- */
+  var hoopGeo = new THREE.TorusGeometry(HOOP_R, HOOP_T, 16, 110);
+  var hp = hoopGeo.attributes.position, hv = new THREE.Vector3();
+  for (var hi = 0; hi < hp.count; hi++) {
+    hv.fromBufferAttribute(hp, hi);
+    var bend = 1 + 0.012 * Math.sin(Math.atan2(hv.y, hv.x) * 3 + 1.2) + 0.008 * Math.sin(Math.atan2(hv.y, hv.x) * 7);
+    hv.x *= bend; hv.y *= bend;
+    hv.z += 0.014 * Math.sin(Math.atan2(hv.y, hv.x) * 5 + 0.6);
+    hp.setXYZ(hi, hv.x, hv.y, hv.z);
+  }
+  hoopGeo.computeVertexNormals();
+  var bark = barkTexture(); bark.repeat.set(6, 1);
+  var barkB = barkBump(); barkB.repeat.set(6, 1);
+  var hoop = new THREE.Mesh(hoopGeo, new THREE.MeshStandardMaterial({
+    map: bark, bumpMap: barkB, bumpScale: 0.6, roughness: 0.92, metalness: 0.0
+  }));
+  relic.add(hoop);
+
+  /* ---- sinew web: true spiderwebbing — 15 radial spokes run from the open
+        center hole out to the hoop, and a spiral catching thread is drawn round
+        by round inward, sagging between spokes and half-hitched onto every spoke
+        it crosses, so the whole web hangs together as one woven piece ---- */
+  function cordBumpTexture() {
+    var c, x = makeCanvas(128, 32); c = x[0]; x = x[1];
+    x.fillStyle = '#808080'; x.fillRect(0, 0, 128, 32);
+    for (var i = 0; i < 64; i++) {                     // twisted sinew fibres
+      x.strokeStyle = i % 2 ? '#a8a8a8' : '#5a5a5a';
+      x.lineWidth = 2; x.globalAlpha = 0.8;
+      var sx = i * 2 - 8;
+      x.beginPath(); x.moveTo(sx, 34); x.lineTo(sx + 18, -2); x.stroke();
+    }
+    x.globalAlpha = 1;
+    return toTexture(c, false);
+  }
+  var cordBump = cordBumpTexture();
+  var sinewMatA = new THREE.MeshStandardMaterial({ color: 0xcbb07f, roughness: 0.82, bumpMap: cordBump, bumpScale: 0.5 });
+  var sinewMatB = new THREE.MeshStandardMaterial({ color: 0xb7976a, roughness: 0.87, bumpMap: cordBump, bumpScale: 0.5 });
+  var knotMat   = new THREE.MeshStandardMaterial({ color: 0xa1835a, roughness: 0.92, bumpMap: cordBump, bumpScale: 0.6 });
+  var sinewDark = new THREE.MeshStandardMaterial({ color: 0xa98f63, roughness: 0.95 });
+  var leatherMat = new THREE.MeshStandardMaterial({ color: 0x5e4128, roughness: 0.85 });
+  var WEB_R = 2.02, ANCHORS = 15, HOLE_R = 0.34;
+  var zAxis = new THREE.Vector3(0, 0, 1);
+
+  function wrapRings(angle, count) {   // thread/leather wrapping around the hoop tube
+    var tangent = new THREE.Vector3(-Math.sin(angle), Math.cos(angle), 0);
+    var q = new THREE.Quaternion().setFromUnitVectors(zAxis, tangent);
+    for (var k = 0; k < count; k++) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(HOOP_T + 0.016, 0.02, 8, 20), sinewDark);
+      ring.position.set(Math.cos(angle) * HOOP_R, Math.sin(angle) * HOOP_R, 0);
+      ring.quaternion.copy(q);
+      ring.translateZ((k - (count - 1) / 2) * 0.05);
+      relic.add(ring);
+    }
+  }
+
+  var webPts = [];
+  for (var ai = 0; ai < ANCHORS; ai++) {
+    var ang = (ai / ANCHORS) * Math.PI * 2 + 0.18 + (rand() - 0.5) * 0.05;  // hand-set anchors
+    webPts.push(new THREE.Vector3(Math.cos(ang) * WEB_R, Math.sin(ang) * WEB_R, (rand() - 0.5) * 0.03));
+    wrapRings(ang, 3);
+  }
+
+  /* ---- radial spokes: the frame of the web — one cord per rim anchor,
+        running from the open center hole straight out to the hoop ---- */
+  var spokeCurves = [];
+  for (var spi = 0; spi < ANCHORS; spi++) {
+    // reuse this spoke's rim anchor angle: spokes land exactly on the hoop wraps
+    var sang = Math.atan2(webPts[spi].y, webPts[spi].x);
+    var bow = (rand() - 0.5) * 0.045;                 // a whisper of hand-laid bow
+    var pIn  = new THREE.Vector3(Math.cos(sang) * HOLE_R, Math.sin(sang) * HOLE_R, (rand() - 0.5) * 0.03);
+    var pMid = new THREE.Vector3(Math.cos(sang + bow) * (HOLE_R + WEB_R) * 0.5,
+                                 Math.sin(sang + bow) * (HOLE_R + WEB_R) * 0.5, (rand() - 0.5) * 0.05);
+    var pOut = webPts[spi].clone();
+    var scurve = new THREE.QuadraticBezierCurve3(pIn, pMid, pOut);
+    spokeCurves.push(scurve);
+    relic.add(new THREE.Mesh(new THREE.TubeGeometry(scurve, 20, 0.020, 6),
+      spi % 2 ? sinewMatB : sinewMatA));
+  }
+  function spokePoint(si, r) {   // the exact point on spoke si at radius r
+    var t = (r - HOLE_R) / (WEB_R - HOLE_R);
+    return spokeCurves[si].getPoint(Math.min(1, Math.max(0, t)));
+  }
+  function spokeTangent(si, r) {
+    var t = (r - HOLE_R) / (WEB_R - HOLE_R);
+    return spokeCurves[si].getTangent(Math.min(1, Math.max(0, t)));
+  }
+
+  /* ---- spiral catching thread: round after round drawn inward, every arc
+        sagging between its spokes and half-hitched onto each spoke it crosses ---- */
+  var knotGeo = new THREE.TorusGeometry(0.034, 0.016, 6, 12);
+  function addKnot(p, dir) {
+    var knot = new THREE.Mesh(knotGeo, knotMat);
+    knot.position.copy(p);
+    knot.quaternion.setFromUnitVectors(zAxis, dir);
+    relic.add(knot);
+  }
+  function addCatch(a, b) {
+    var mid = a.clone().add(b).multiplyScalar(0.5);
+    mid.multiplyScalar(0.970);                        // the arc bellies inward between its spokes
+    mid.z += (rand() - 0.5) * 0.02 - 0.008;           // hand unevenness + a breath of sag
+    var curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    relic.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 6, 0.017, 6),
+      rand() > 0.5 ? sinewMatA : sinewMatB));
+  }
+
+  var ROUNDS = 12, R_OUT = WEB_R - 0.10, R_IN = HOLE_R + 0.08;
+  var spiralPts = [], spiralRad = [];
+  for (var rk = 0; rk < ROUNDS; rk++) {
+    var rr = R_OUT - (rk / (ROUNDS - 1)) * (R_OUT - R_IN);
+    var ring = [], rads = [];
+    for (var sj = 0; sj < ANCHORS; sj++) {
+      var rj = rr + (rand() - 0.5) * 0.03;            // the weaver's pull varies stitch to stitch
+      ring.push(spokePoint(sj, rj));
+      rads.push(rj);
+    }
+    spiralPts.push(ring); spiralRad.push(rads);
+  }
+  for (var k2 = 0; k2 < ROUNDS; k2++) {
+    for (var s3 = 0; s3 < ANCHORS; s3++) {
+      addCatch(spiralPts[k2][s3], spiralPts[k2][(s3 + 1) % ANCHORS]);
+      addKnot(spiralPts[k2][s3], spokeTangent(s3, spiralRad[k2][s3]));
+    }
+    if (k2 < ROUNDS - 1) {   // the thread steps inward along a spoke — rounds stay tied together
+      var stepSpoke = (k2 * 3 + 2) % ANCHORS;
+      addCatch(spiralPts[k2][stepSpoke], spiralPts[k2 + 1][stepSpoke]);
+    }
+  }
+
+  /* reinforcement ring drawn around the sacred center hole */
+  var holeRing = new THREE.Mesh(new THREE.TorusGeometry(HOLE_R + 0.02, 0.022, 8, 40), sinewDark);
+  relic.add(holeRing);
+
+  /* ---- beads ---- */
+  function bead(r, mat, x, y, z) {
+    var b = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 14), mat);
+    b.position.set(x, y, z); b.scale.y = 0.88; relic.add(b); return b;
+  }
+  var woodMat = new THREE.MeshStandardMaterial({ map: woodBeadTexture(), roughness: 0.85 });
+  var turqMat = new THREE.MeshStandardMaterial({ color: 0x3f8f86, roughness: 0.32, metalness: 0.1 });
+  var boneMat = new THREE.MeshStandardMaterial({ color: 0xe6d9b8, roughness: 0.6 });
+  // one wooden bead resting in the web — the spider's mark
+  bead(0.075, woodMat, 0.95, -0.42, 0.03);
+
+  /* ---- hanging loop at the top ---- */
+  var loop = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.034, 10, 40), leatherMat);
+  loop.position.set(0, HOOP_R + 0.24, 0); loop.rotation.x = 0.15; loop.rotation.z = 0.08;
+  relic.add(loop);
+  wrapRings(Math.PI / 2, 4);
+  var thong = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.34, 8), leatherMat);
+  thong.position.set(0, HOOP_R + 0.02, 0); thong.rotation.z = 0.06; relic.add(thong);
+
+  /* ---- feathers: shaped vanes with barbed canvas texture, shaft, downy base ---- */
+  var fluffTex = fluffTexture();
+  function makeFeather(len, wid, pal) {
+    var g = new THREE.Group();
+    var geo = new THREE.PlaneGeometry(1, 1, 8, 26);
+    var pos = geo.attributes.position, v3 = new THREE.Vector3();
+    for (var i = 0; i < pos.count; i++) {
+      v3.fromBufferAttribute(pos, i);
+      var t = 0.5 - v3.y;                            // 0 at quill base (top) → 1 at tip (bottom)
+      var prof = Math.pow(Math.sin(Math.PI * Math.min(t * 1.04, 1)), 0.72);
+      if (t < 0.16) prof = Math.max(prof, (1 - t / 0.16) * 0.07);
+      var nx = v3.x * prof * wid;
+      var ny = -t * len;
+      var nz = 0.10 * Math.sin(t * 2.2) - (nx * nx) * 1.1;   // backward arc + cup across the vane
+      pos.setXYZ(i, nx, ny, nz);
+    }
+    geo.computeVertexNormals();
+    var vane = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      map: featherTexture(pal), transparent: true, alphaTest: 0.38,
+      side: THREE.DoubleSide, roughness: 0.88
+    }));
+    g.add(vane);
+    var shaftCurve = new THREE.QuadraticBezierCurve3(
+      new THREE.Vector3(0, 0.03, 0.01), new THREE.Vector3(0, -len * 0.5, 0.085), new THREE.Vector3(0, -len * 0.97, 0.012));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(shaftCurve, 12, 0.011, 6),
+      new THREE.MeshStandardMaterial({ color: 0xd8c9a3, roughness: 0.7 })));
+    var fluff = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.30),
+      new THREE.MeshStandardMaterial({ map: fluffTex, transparent: true, depthWrite: false, roughness: 1 }));
+    fluff.position.set(0, -0.03, 0.01); g.add(fluff);
+    var fluff2 = fluff.clone(); fluff2.rotation.y = Math.PI / 2; fluff2.position.z = 0.02; g.add(fluff2);
+    return g;
+  }
+
+  var hawkPal = { base: '#e3d3b0', mid: '#8a6844', tip: '#3a2818', mottle: '#6e5136', band: '#d9c391', bars: false };
+  var greyPal = { base: '#cfc4ae', mid: '#7d7160', tip: '#2e2922', mottle: '#5c5347', band: null, bars: true };
+
+  /* ---- hanging strands: sinew cord, beads, feather — pivoted for a natural sway ---- */
+  var swayGroups = [];
+  function hangingStrand(angle, cordLen, featherLen, featherWid, pal, beadSet) {
+    var pivot = new THREE.Group();
+    pivot.position.set(Math.cos(angle) * (HOOP_R - 0.04), Math.sin(angle) * (HOOP_R - 0.04), 0);
+    relic.add(pivot);
+    wrapRings(angle, 4);
+    var cordCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.02, 0), new THREE.Vector3(0.025, -cordLen * 0.38, 0.012),
+      new THREE.Vector3(-0.02, -cordLen * 0.72, -0.012), new THREE.Vector3(0, -cordLen, 0)
+    ]);
+    pivot.add(new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 16, 0.02, 6), sinewDark));
+    beadSet.forEach(function (bs) {
+      var p = cordCurve.getPoint(bs.t);
+      var b = new THREE.Mesh(new THREE.SphereGeometry(bs.r, 16, 12), bs.mat);
+      b.position.copy(p); b.scale.y = 0.88; pivot.add(b);
+    });
+    var f = makeFeather(featherLen, featherWid, pal);
+    f.position.set(0, -cordLen - 0.02, 0);
+    f.rotation.y = (rand() - 0.5) * 0.7; f.rotation.z = (rand() - 0.5) * 0.12;
+    pivot.add(f);
+    swayGroups.push({ g: pivot, phase: rand() * 6.28 });
+  }
+
+  var bA = Math.PI / 2;  // angles measured standard; bottom is -PI/2
+  hangingStrand(-bA, 1.10, 1.22, 0.62, hawkPal, [
+    { t: 0.50, r: 0.088, mat: turqMat }, { t: 0.64, r: 0.096, mat: woodMat }, { t: 0.78, r: 0.070, mat: boneMat }
+  ]);
+  hangingStrand(-bA + 0.52, 0.85, 0.95, 0.50, greyPal, [
+    { t: 0.55, r: 0.080, mat: woodMat }, { t: 0.72, r: 0.064, mat: turqMat }
+  ]);
+  hangingStrand(-bA - 0.52, 0.85, 0.95, 0.50, greyPal, [
+    { t: 0.55, r: 0.080, mat: woodMat }, { t: 0.72, r: 0.064, mat: boneMat }
+  ]);
+
+  /* center the whole span vertically (loop top ≈ +2.7, feather tips ≈ −4.4) */
+  var relicBaseY = 0.85;
+  relic.position.y = relicBaseY;
+
+  /* ---- drifting dust motes ---- */
+  var dustGeo = new THREE.BufferGeometry(), dustN = 130, dustPos = new Float32Array(dustN * 3);
+  for (var di = 0; di < dustN; di++) {
+    dustPos[di * 3] = (rand() - 0.5) * 11; dustPos[di * 3 + 1] = (rand() - 0.5) * 9; dustPos[di * 3 + 2] = (rand() - 0.5) * 6 - 1;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    color: 0xd9a950, size: 0.035, transparent: true, opacity: 0.38, sizeAttenuation: true, depthWrite: false
+  }));
+  scene.add(dust);
+
+  /* ---------- camera framing (fit hoop + web + feathers, portrait-friendly) ---------- */
+  var baseDist = 10, zoomF = 1;
+  function fitCamera() {
+    var a = window.innerWidth / window.innerHeight;
+    camera.aspect = a; camera.updateProjectionMatrix();
+    camera.fov = a < 0.85 ? 52 : 44; camera.updateProjectionMatrix();
+    var t = Math.tan((camera.fov * Math.PI / 180) / 2);
+    baseDist = Math.max(3.85, 2.55 / a) / t + 0.4;
+    relicBaseY = a < 0.85 ? 0.85 : 1.18;   // keep feather tips clear of the plaque on wide screens
+    applyZoom();
+  }
+  function applyZoom() {
+    zoomF = Math.min(2.0, Math.max(0.5, zoomF));
+    camera.position.set(0, 0.35, baseDist * zoomF);
+  }
+  fitCamera();
+  window.addEventListener('resize', function () {
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    fitCamera();
+  });
+
+  /* ---------- drag to turn · wheel / pinch to zoom ---------- */
+  var targetRX = 0.06, targetRY = 0, curRX = 0.06, curRY = 0;
+  var pointers = new Map(), pinchD0 = 0, zoomF0 = 1, lastInteract = 0, autoSpin = true;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var el = renderer.domElement;
+
+  el.addEventListener('pointerdown', function (e) {
+    el.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      pinchD0 = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y); zoomF0 = zoomF;
+    }
+    lastInteract = performance.now(); autoSpin = false;
+  });
+  el.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    var prev = pointers.get(e.pointerId);
+    var dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      targetRY += dx * 0.0085;
+      targetRX = Math.min(1.15, Math.max(-1.15, targetRX + dy * 0.0085));
+    } else if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchD0 > 0) { zoomF = zoomF0 * (pinchD0 / d); applyZoom(); }
+    }
+    lastInteract = performance.now(); autoSpin = false;
+  });
+  function endPointer(e) { pointers.delete(e.pointerId); lastInteract = performance.now(); }
+  el.addEventListener('pointerup', endPointer);
+  el.addEventListener('pointercancel', endPointer);
+  el.addEventListener('wheel', function (e) { e.preventDefault(); zoomF *= (1 + e.deltaY * 0.0011); applyZoom(); lastInteract = performance.now(); autoSpin = false; }, { passive: false });
+  el.addEventListener('dblclick', function () { targetRX = 0.06; targetRY = 0; zoomF = 1; applyZoom(); });
+
+  /* ---------- animate ---------- */
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var t = clock.getElapsedTime();
+    if (!reduceMotion) {
+      if (autoSpin && performance.now() - lastInteract > 2500) targetRY += 0.0022;
+      curRX += (targetRX - curRX) * 0.08; curRY += (targetRY - curRY) * 0.08;
+      relic.rotation.x = curRX; relic.rotation.y = curRY;
+      relic.position.y = relicBaseY + Math.sin(t * 0.55) * 0.045;
+      for (var i = 0; i < swayGroups.length; i++) {
+        var s = swayGroups[i];
+        s.g.rotation.z = Math.sin(t * 0.95 + s.phase) * 0.05;
+        s.g.rotation.x = Math.sin(t * 0.72 + s.phase * 1.7) * 0.035;
+      }
+      dust.rotation.y = t * 0.014;
+    } else { relic.rotation.x = curRX; relic.rotation.y = curRY; }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

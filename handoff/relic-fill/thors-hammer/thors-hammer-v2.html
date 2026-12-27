@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Mj&ouml;lnir — Thor's Hammer — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>MJ&Ouml;LNIR</h1>
+  <p>Thor&rsquo;s hammer &middot; in the Viking-age manner</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Mj&ouml;lnir, Thor&rsquo;s hammer, in the Viking-age manner. Forged iron head, short haft &mdash; the sagas say Loki&rsquo;s mischief left the handle stubby. Hammer pendants were worn across the Norse world; this is a modelled reconstruction, not a specific excavated find.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 3.5, 8);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.20, 0);
+  var camDist = 0.70, camDistMin = 0.5, camDistMax = 2.6;
+  // default view: three-quarter look at the triquetra face (+Z) of the head
+  var camDir = new THREE.Vector3(0.55, 0.72, 1.05).sub(camTarget).normalize();
+  function placeCamera() {
+    camera.position.copy(camTarget).addScaledVector(camDir, camDist);
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for metal reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    // warm window streaks (key) and a cool strip (rim) for iron-edge glints
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.9);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.4; key.shadow.camera.right = 1.4;
+  key.shadow.camera.top = 1.8; key.shadow.camera.bottom = -0.4;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var glint = new THREE.SpotLight(0xffe6c0, 60, 12, 0.5, 0.6, 1.6);
+  glint.position.set(0.9, 2.6, 1.4);
+  glint.target.position.set(0.0, 0.42, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // head lamp: a spot dedicated to the head, so the forged iron reads as
+  // metal with surface instead of a near-silhouette block (bench fix
+  // 2026-10-27 round 2: the head's value sat too close to the black
+  // surround; the triquetra and forge texture were lost in it).
+  // Target is the head's centre in turntable space:
+  // hammerToTurntable(HEAD_CY=0.105) with TILT 0.30, group at y 0.205.
+  var headLamp = new THREE.SpotLight(0xffe3ba, 20, 9, 0.22, 0.8, 1.4);
+  headLamp.position.set(0.45, 0.62, 1.15);
+  headLamp.target.position.set(-0.031, 0.305, 0);
+  scene.add(headLamp); scene.add(headLamp.target);
+
+  // ---------- procedural textures ----------
+  function ironColorTexture() {
+    // forged iron: heavy forge scale, dark patina pooled in the recesses,
+    // mottled hammer work, faint rust blooms
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#3a3a40'; g.fillRect(0, 0, 512, 512);
+    var i, x, y, r, gr, b;
+    for (i = 0; i < 420; i++) {                 // patina mottling (heavier than v1)
+      x = Math.random() * 512; y = Math.random() * 512; r = 6 + Math.random() * 40;
+      var dark = Math.random() < 0.65;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, dark ? 'rgba(14,14,17,0.34)' : 'rgba(104,104,114,0.18)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 70; i++) {                 // forge scale: crusty dark patches,
+      x = Math.random() * 512; y = Math.random() * 512;   // some with a blue-grey cast
+      var blue = Math.random() < 0.35;
+      for (b = 0; b < 7; b++) {
+        var bx = x + (Math.random() - 0.5) * 26, by = y + (Math.random() - 0.5) * 26;
+        r = 4 + Math.random() * 12;
+        g.fillStyle = blue ? 'rgba(30,32,40,0.5)' : 'rgba(13,13,16,0.55)';
+        g.beginPath(); g.arc(bx, by, r, 0, Math.PI * 2); g.fill();
+      }
+    }
+    for (i = 0; i < 260; i++) {                // hammer dents (colour level)
+      x = Math.random() * 512; y = Math.random() * 512; r = 3 + Math.random() * 9;
+      g.fillStyle = 'rgba(12,12,15,0.5)';
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(128,128,138,0.30)';
+      g.beginPath(); g.arc(x - r * 0.25, y - r * 0.3, r * 0.45, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 55; i++) {                 // faint rust blooms in the patina
+      x = Math.random() * 512; y = Math.random() * 512; r = 5 + Math.random() * 18;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(112,66,34,0.22)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function ironBumpTexture() {
+    // dedicated hammered-iron bump: many small dents with offset bright rims
+    // plus shallow facet polygons, so the forging reads in the light
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+    var i, x, y, r, k, a, px, py, rr;
+    for (i = 0; i < 520; i++) {                // shallow facets
+      x = Math.random() * 512; y = Math.random() * 512; r = 4 + Math.random() * 13;
+      var v = 104 + (Math.random() * 48 | 0);
+      g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+      g.beginPath();
+      var n = 3 + (Math.random() * 3 | 0);
+      for (k = 0; k < n; k++) {
+        a = Math.random() * Math.PI * 2; rr = r * (0.6 + Math.random() * 0.6);
+        px = x + Math.cos(a) * rr; py = y + Math.sin(a) * rr;
+        if (k) g.lineTo(px, py); else g.moveTo(px, py);
+      }
+      g.closePath(); g.fill();
+    }
+    for (i = 0; i < 700; i++) {                // hammer dents: dark core, bright rim
+      x = Math.random() * 512; y = Math.random() * 512; r = 2.5 + Math.random() * 7;
+      var gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(28,28,28,0.9)');
+      gr.addColorStop(0.65, 'rgba(72,72,72,0.55)');
+      gr.addColorStop(1, 'rgba(128,128,128,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(215,215,215,0.5)';
+      g.beginPath(); g.arc(x + r * 0.5, y + r * 0.55, r * 0.5, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function strikeFaceTexture() {
+    // the worn striking face: brighter steel, faint circular grind arcs,
+    // a few dings, darkened rim where the bevel turns away
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#8f8f99'; g.fillRect(0, 0, 256, 256);
+    var i, x, y, r;
+    g.strokeStyle = 'rgba(210,210,220,0.16)';
+    for (i = 0; i < 26; i++) {                 // grind arcs
+      x = 128 + (Math.random() - 0.5) * 60; y = 128 + (Math.random() - 0.5) * 60;
+      r = 30 + Math.random() * 110;
+      g.lineWidth = 1 + Math.random() * 2;
+      g.beginPath(); g.arc(x, y, r, Math.random() * 6.28, Math.random() * 6.28 + 1.2); g.stroke();
+    }
+    for (i = 0; i < 60; i++) {                 // small dings
+      x = Math.random() * 256; y = Math.random() * 256; r = 2 + Math.random() * 6;
+      g.fillStyle = 'rgba(40,40,46,0.45)';
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    var gr = g.createRadialGradient(128, 128, 70, 128, 128, 128);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, 'rgba(20,20,24,0.55)'); // darkened rim
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // grip-sleeve layout constants (shared by geometry ridges + texture)
+  var GRIP_BOT = -0.094, GRIP_TOP = 0.041;
+  var SLEEVE_BOT = -0.096, SLEEVE_LEN = 0.139;
+  var WRAP_TURNS = 11;
+  var PITCH = (GRIP_TOP - GRIP_BOT) / WRAP_TURNS;
+
+  function bandV(k, u) {                        // texture-v of wrap edge k at wrap-u
+    return (0.002 + (k + u) * PITCH) / SLEEVE_LEN;
+  }
+
+  function leatherWrapTexture() {
+    // leather thong wound in a spiral: clear strap edges, stitched seams,
+    // per-strap tone variation, darker where the hand grips
+    var c = document.createElement('canvas'); c.width = 256; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#4a2b13'; g.fillRect(0, 0, 256, 512);
+    var k, x, u, y0, y1;
+    function yOf(v) { return (1 - v) * 512; }
+    for (k = 0; k < WRAP_TURNS; k++) {          // per-strap tone variation
+      var hue = 17 + Math.random() * 9, sat = 36 + Math.random() * 14, lit = 15 + Math.random() * 7;
+      g.strokeStyle = 'hsla(' + hue + ',' + sat + '%,' + lit + '%,0.55)';
+      g.lineWidth = 42; g.lineCap = 'butt';
+      g.beginPath();
+      for (x = 0; x <= 256; x += 16) {
+        u = x / 256;
+        var yc = yOf(bandV(k, u) + (PITCH * 0.5) / SLEEVE_LEN);
+        if (x) g.lineTo(x, yc); else g.moveTo(x, yc);
+      }
+      g.stroke();
+    }
+    function edgeLine(k, yOff, style, width) {
+      g.strokeStyle = style; g.lineWidth = width; g.lineCap = 'round';
+      g.beginPath();
+      for (x = 0; x <= 256; x += 16) {
+        u = x / 256;
+        var yc = yOf(bandV(k, u)) + yOff;
+        if (x) g.lineTo(x, yc); else g.moveTo(x, yc);
+      }
+      g.stroke();
+    }
+    for (k = 0; k <= WRAP_TURNS; k++) {         // the strap edges: dark gap + lit lip
+      edgeLine(k, 0, 'rgba(12,6,3,0.92)', 7);
+      edgeLine(k, -5, 'rgba(215,165,105,0.38)', 2.5);
+    }
+    for (k = 0; k < WRAP_TURNS; k++) {          // stitching: small regular saddle-stitches
+      for (x = 8; x < 250; x += 16) {          // riding just above each strap edge
+        u = x / 256;
+        var ys = yOf(bandV(k, u) + 0.028);
+        g.strokeStyle = 'rgba(18,9,3,0.85)'; g.lineWidth = 3.6; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x - 2.6 + 1, ys + 3 + 1); g.lineTo(x + 2.6 + 1, ys - 3 + 1); g.stroke();
+        g.strokeStyle = '#d9b47c'; g.lineWidth = 2.4;
+        g.beginPath(); g.moveTo(x - 2.6, ys + 3); g.lineTo(x + 2.6, ys - 3); g.stroke();
+      }
+    }
+    var wg = g.createLinearGradient(0, 0, 0, 512);   // darker where the hand grips
+    wg.addColorStop(0, 'rgba(0,0,0,0.18)');
+    wg.addColorStop(0.5, 'rgba(8,4,2,0.48)');
+    wg.addColorStop(1, 'rgba(0,0,0,0.18)');
+    g.fillStyle = wg; g.fillRect(0, 0, 256, 512);
+    for (k = 0; k < 900; k++) {                 // worn-grain speckle
+      g.fillStyle = 'rgba(0,0,0,' + (Math.random() * 0.28) + ')';
+      g.fillRect(Math.random() * 256, Math.random() * 512, 1.6, 1.6);
+    }
+    for (k = 0; k < 26; k++) {                 // scuffs
+      x = Math.random() * 256; y0 = Math.random() * 512;
+      g.strokeStyle = 'rgba(220,180,130,' + (0.08 + Math.random() * 0.12) + ')';
+      g.lineWidth = 1 + Math.random();
+      g.beginPath(); g.moveTo(x, y0);
+      g.lineTo(x + (Math.random() - 0.5) * 22, y0 + (Math.random() - 0.5) * 10); g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function leatherBumpTexture() {
+    // bump for the wrap: recessed gaps, raised strap lips
+    var c = document.createElement('canvas'); c.width = 256; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, 256, 512);
+    function yOf(v) { return (1 - v) * 512; }
+    for (var k = 0; k <= WRAP_TURNS; k++) {
+      g.strokeStyle = '#2e2e2e'; g.lineWidth = 7; g.lineCap = 'round';
+      g.beginPath();
+      for (var x = 0; x <= 256; x += 16) {
+        var yc = yOf(bandV(k, x / 256));
+        if (x) g.lineTo(x, yc); else g.moveTo(x, yc);
+      }
+      g.stroke();
+      g.strokeStyle = '#e6e6e6'; g.lineWidth = 4;
+      g.beginPath();
+      for (x = 0; x <= 256; x += 16) {
+        yc = yOf(bandV(k, x / 256)) - 6;
+        if (x) g.lineTo(x, yc); else g.moveTo(x, yc);
+      }
+      g.stroke();
+    }
+    for (k = 0; k < 500; k++) {
+      var v = 100 + (Math.random() * 56 | 0);
+      g.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+      g.fillRect(Math.random() * 256, Math.random() * 512, 2, 2);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function triquetraTexture() {
+    // punched triquetra: three interlocked arcs with a true over-under weave,
+    // incised dark with a raised burr, sunk in a shallow recess, framed by a ring
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var cx = 128, cy = 130, R = 58;
+    var centers = [];
+    for (var k = 0; k < 3; k++) {
+      var a = -Math.PI / 2 + k * (Math.PI * 2 / 3);
+      centers.push([cx + Math.cos(a) * R * 0.95, cy + Math.sin(a) * R * 0.95]);
+    }
+    function strokeAll(style, width) {
+      g.strokeStyle = style; g.lineWidth = width; g.lineCap = 'round';
+      for (var j = 0; j < 3; j++) {
+        g.beginPath(); g.arc(centers[j][0], centers[j][1], R, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    // shallow recess shadow behind the knot
+    var rg = g.createRadialGradient(cx, cy, 12, cx, cy, 104);
+    rg.addColorStop(0, 'rgba(8,8,10,0.6)');
+    rg.addColorStop(1, 'rgba(8,8,10,0)');
+    g.fillStyle = rg;
+    g.beginPath(); g.arc(cx, cy, 104, 0, Math.PI * 2); g.fill();
+    // raised burr around the punch
+    strokeAll('rgba(155,155,165,0.38)', 11);
+    // the incised cut itself
+    strokeAll('#0a0a0c', 6);
+    // over-under weave: at each crossing, erase a gap in the UNDER arc
+    g.globalCompositeOperation = 'destination-out';
+    function eraseGap(ci, angleFromCi) {
+      g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath();
+      g.arc(centers[ci][0], centers[ci][1], R, angleFromCi - 0.11, angleFromCi + 0.11);
+      g.stroke();
+    }
+    var pairs = [[0, 1], [1, 2], [2, 0]];
+    for (var p = 0; p < 3; p++) {
+      var i = pairs[p][0], j = pairs[p][1];
+      var dx = centers[j][0] - centers[i][0], dy = centers[j][1] - centers[i][1];
+      var base = Math.atan2(dy, dx);
+      var d = Math.hypot(dx, dy);
+      var off = Math.acos(Math.min(1, d / (2 * R)));
+      eraseGap(i, base + off);          // crossing A: j passes over i
+      eraseGap(j, base + Math.PI - off); // crossing B: i passes over j
+    }
+    g.globalCompositeOperation = 'source-over';
+    // framing ring: heavy punch + faint burr
+    g.beginPath(); g.arc(cx, cy, 96, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(10,10,12,0.85)'; g.lineWidth = 5; g.stroke();
+    g.save(); g.translate(-1.4, -1.8);
+    g.beginPath(); g.arc(cx, cy, 96, 0, Math.PI * 2);
+    g.strokeStyle = 'rgba(150,150,160,0.3)'; g.lineWidth = 1.8; g.stroke();
+    g.restore();
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ---------- materials ----------
+  var ironColor = ironColorTexture();
+  ironColor.repeat.set(9, 9);
+  var ironBump = ironBumpTexture();
+  ironBump.repeat.set(9, 9);
+  var forgedIron = new THREE.MeshStandardMaterial({   // the head: dark forged iron
+    color: 0x9a9aa2, map: ironColor, bumpMap: ironBump, bumpScale: 1.25,
+    metalness: 0.85, roughness: 0.6, envMapIntensity: 0.75
+  });
+  var wornSteel = new THREE.MeshStandardMaterial({    // striking face: brighter, worn
+    color: 0xd6d6de, map: strikeFaceTexture(),
+    metalness: 0.95, roughness: 0.42, envMapIntensity: 0.9
+  });
+  var darkIron = new THREE.MeshStandardMaterial({     // collar, butt
+    color: 0x35353a, metalness: 0.85, roughness: 0.58, envMapIntensity: 0.7
+  });
+  var rivetIron = new THREE.MeshStandardMaterial({    // rivets: brighter, catch light
+    color: 0x9a9aa5, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.0
+  });
+  var leatherTex = leatherWrapTexture();
+  var leatherBump = leatherBumpTexture();
+  var leatherGrip = new THREE.MeshStandardMaterial({
+    map: leatherTex, bumpMap: leatherBump, bumpScale: 0.6,
+    color: 0xffffff, metalness: 0.0, roughness: 0.85
+  });
+  var plainLeather = new THREE.MeshStandardMaterial({ color: 0x241207, metalness: 0.0, roughness: 0.9 });
+  var darkWood = new THREE.MeshStandardMaterial({ color: 0x2e1c0e, metalness: 0.0, roughness: 0.8 });
+  var bronze = new THREE.MeshStandardMaterial({
+    color: 0x7a5a2e, metalness: 1.0, roughness: 0.5, envMapIntensity: 0.8
+  });
+  var stone = new THREE.MeshStandardMaterial({ color: 0x161210, metalness: 0.0, roughness: 1.0, envMapIntensity: 0.25 });
+
+  // ---------- turntable ----------
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  var TILT = 0.30;                        // display tilt of the hammer (rad about Z)
+  var hammerGroup = new THREE.Group();
+  hammerGroup.rotation.z = TILT;
+  hammerGroup.position.set(0, 0.205, 0);
+  turntable.add(hammerGroup);
+
+  function hammerToTurntable(s) {          // hammer-local axial coordinate -> turntable space
+    return new THREE.Vector3(0, s, 0)
+      .applyEuler(new THREE.Euler(0, 0, TILT))
+      .add(hammerGroup.position);
+  }
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || hammerGroup).add(m);
+    return m;
+  }
+
+  // deterministic pseudo-random from position (keeps split verts consistent)
+  function hash3(x, y, z) {
+    var s = Math.sin(x * 127.1 + y * 311.7 + z * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  }
+
+  // ============================================================
+  // THE HEAD — 12 cm blocky forged-iron war-hammer head, 5 cm
+  // square cross-section, hammered facets worked into the flanks,
+  // forge scale and patina in the recesses
+  // ============================================================
+  function roundedRectShape(w, h, r) {
+    var s = new THREE.Shape();
+    var x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y);
+    s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+    return s;
+  }
+  var HEAD_CY = 0.105;                     // hammer-local height of the head centre
+  (function buildHead() {
+    var geo = new THREE.ExtrudeGeometry(roundedRectShape(0.04, 0.04, 0.012), {
+      depth: 0.11, bevelEnabled: true, bevelThickness: 0.005,
+      bevelSize: 0.005, bevelSegments: 3, curveSegments: 14, steps: 28
+    });
+    geo.translate(0, 0, -0.055);
+    geo.rotateY(Math.PI / 2);              // extrusion axis -> X (the head's long axis)
+    geo.computeVertexNormals();
+    // work hammered facets into the flanks (leave the end faces flat)
+    var p = geo.attributes.position, n = geo.attributes.normal;
+    for (var i = 0; i < p.count; i++) {
+      var nx = n.getX(i), ny = n.getY(i), nz = n.getZ(i);
+      if (Math.abs(nx) > 0.7) continue;
+      var vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);
+      var d = Math.sin(vx * 260 + hash3(vx, vy, vz) * 6.28) *
+              Math.sin(vy * 230 + 1.7) * Math.sin(vz * 250 + 3.1);
+      d = d * 0.00055 + (hash3(vy * 91.3, vz * 57.7, vx * 43.1) - 0.5) * 0.0006;
+      p.setXYZ(i, vx + nx * d, vy + ny * d, vz + nz * d);
+    }
+    p.needsUpdate = true;
+    geo.computeVertexNormals();
+    mesh(geo, forgedIron, 0, HEAD_CY, 0);
+  })();
+
+  // ---- brighter worn steel on the striking face (+X end) ----
+  (function strikeFace() {
+    var s = roundedRectShape(0.038, 0.038, 0.010);
+    var g = new THREE.ShapeGeometry(s, 10);
+    g.rotateY(Math.PI / 2);                // face +X
+    var m = new THREE.Mesh(g, wornSteel);
+    m.position.set(0.0606, HEAD_CY, 0);
+    m.castShadow = false; m.receiveShadow = true;
+    hammerGroup.add(m);
+  })();
+
+  // ---- back peen: short pointed flange, square pyramid, aligned to the head ----
+  (function buildPeen() {
+    var g = new THREE.ConeGeometry(0.017, 0.028, 4);
+    g.rotateY(Math.PI / 4);
+    g.rotateZ(Math.PI / 2);                // tip now points -X
+    g.computeVertexNormals();
+    mesh(g, forgedIron, -0.072, HEAD_CY, 0);
+  })();
+
+  // ---- punched triquetra knotwork on both faces of the head ----
+  (function triquetra() {
+    var mat = new THREE.MeshStandardMaterial({
+      map: triquetraTexture(), transparent: true, metalness: 0.85,
+      roughness: 0.55, envMapIntensity: 0.7,
+      polygonOffset: true, polygonOffsetFactor: -2
+    });
+    var g = new THREE.PlaneGeometry(0.052, 0.052);
+    var front = new THREE.Mesh(g, mat);
+    front.position.set(0, HEAD_CY, 0.0265);
+    front.castShadow = false; front.receiveShadow = true;
+    hammerGroup.add(front);
+    var back = new THREE.Mesh(g, mat);
+    back.position.set(0, HEAD_CY, -0.0265);
+    back.rotation.y = Math.PI;
+    back.castShadow = false; back.receiveShadow = true;
+    hammerGroup.add(back);
+  })();
+
+  // ============================================================
+  // THE HAFT — distinctively SHORT. The sagas say Loki, in the
+  // shape of a fly, bit the smith's neck so the handle came out
+  // stubby: barely 15 cm of leather-wrapped grip below the head.
+  // ============================================================
+  var HAFT_BOTTOM = -0.105, HAFT_TOP = 0.130;
+  var HAFT_LEN = HAFT_TOP - HAFT_BOTTOM;
+  // plain shaft (mostly hidden under the wrap sleeve)
+  mesh(new THREE.CylinderGeometry(0.0095, 0.0115, HAFT_LEN, 18), plainLeather,
+    0, (HAFT_TOP + HAFT_BOTTOM) / 2, 0);
+
+  // ---- the leather wrap sleeve: spiral strap ridges worked into the mesh ----
+  (function gripSleeve() {
+    var geo = new THREE.CylinderGeometry(0.0112, 0.0136, SLEEVE_LEN, 28, 170);
+    var sleeveY = (SLEEVE_BOT + SLEEVE_BOT + SLEEVE_LEN) / 2; // centre in hammer-local y
+    var p = geo.attributes.position;
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      var yw = y + sleeveY;
+      if (yw < SLEEVE_BOT || yw > SLEEVE_BOT + SLEEVE_LEN) continue;
+      var r = Math.hypot(x, z);
+      if (r < 1e-6) continue;
+      var u = (((Math.atan2(x, z) / (Math.PI * 2)) % 1) + 1) % 1;
+      var d = ((((yw - GRIP_BOT) / PITCH - u) % 1) + 1) % 1;  // 0..1 within a wrap
+      var edge = (yw - GRIP_BOT) / (GRIP_TOP - GRIP_BOT);
+      var fade = Math.min(1, Math.min(edge, 1 - edge) * WRAP_TURNS * 2);
+      var ridge = Math.exp(-d * 5.5);       // raised lip at the strap's edge
+      var f = 1 + 0.10 * ridge * fade;
+      p.setX(i, x * f); p.setZ(i, z * f);
+    }
+    p.needsUpdate = true;
+    geo.computeVertexNormals();
+    mesh(geo, leatherGrip, 0, sleeveY, 0);
+  })();
+
+  // ---- iron collar + rivets where the haft meets the head ----
+  (function collar() {
+    var cy = 0.060;
+    mesh(new THREE.CylinderGeometry(0.0175, 0.019, 0.028, 24), darkIron, 0, cy, 0);
+    mesh(new THREE.CylinderGeometry(0.0198, 0.0198, 0.006, 24), darkIron, 0, cy + 0.016, 0); // top lip
+    mesh(new THREE.CylinderGeometry(0.0204, 0.0204, 0.006, 24), darkIron, 0, cy - 0.016, 0); // bottom lip
+    [0.054, 0.066].forEach(function (gy) {   // engraved grooves
+      var t = new THREE.Mesh(new THREE.TorusGeometry(0.0186, 0.0012, 8, 32), darkIron);
+      t.rotation.x = Math.PI / 2;
+      t.position.y = gy;
+      t.castShadow = true;
+      hammerGroup.add(t);
+    });
+    var rg = new THREE.SphereGeometry(0.0042, 12, 10);
+    for (var k = 0; k < 8; k++) {            // eight rivet domes, catching the light
+      var a = k * (Math.PI * 2 / 8) + Math.PI / 8;
+      var rv = new THREE.Mesh(rg, rivetIron);
+      rv.position.set(Math.cos(a) * 0.0182, cy, Math.sin(a) * 0.0182);
+      rv.castShadow = true;
+      hammerGroup.add(rv);
+    }
+  })();
+
+  // ---- the haft's wood tenon through the eye: near-flush, a touch proud
+  // of the head's top face (0.130) — a real haft end, not a peg (bench fix
+  // 2026-10-27 round 2: the shaft used to run 35 mm proud and read as a
+  // separate brown cork stuck on top). Same wood as the haft core.
+  mesh(new THREE.CylinderGeometry(0.0095, 0.0095, 0.0105, 18), darkWood, 0, 0.129, 0);
+
+  // ---- iron washer where the haft exits the top of the head ----
+  mesh(new THREE.CylinderGeometry(0.0135, 0.0135, 0.004, 16), darkIron, 0, 0.132, 0);
+
+  // ---- iron butt cap at the stubby end ----
+  mesh(new THREE.CylinderGeometry(0.014, 0.0125, 0.01, 16), darkIron, 0, HAFT_BOTTOM + 0.004, 0);
+  var buttLip = new THREE.Mesh(new THREE.TorusGeometry(0.0132, 0.0016, 8, 24), darkIron);
+  buttLip.rotation.x = Math.PI / 2;
+  buttLip.position.y = HAFT_BOTTOM + 0.009;
+  buttLip.castShadow = true;
+  hammerGroup.add(buttLip);
+  var dome = mesh(new THREE.SphereGeometry(0.013, 16, 10), darkIron, 0, HAFT_BOTTOM, 0);
+  dome.scale.y = 0.55;
+
+  // ============================================================
+  // MUSEUM MOUNT — stone base, two slim blackened-iron fin supports;
+  // the hammer rests diagonally, head up, nothing gripping it
+  // ============================================================
+  var mount = new THREE.Group();
+  turntable.add(mount);
+
+  var baseTop = 0.10;
+  var stoneBase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.10, 0.28), stone);
+  stoneBase.position.set(-0.02, 0.05, 0);
+  stoneBase.castShadow = stoneBase.receiveShadow = true;
+  mount.add(stoneBase);
+  // plinth lip
+  var lip = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.022, 0.34),
+    new THREE.MeshStandardMaterial({ color: 0x171310, metalness: 0.1, roughness: 0.7 }));
+  lip.position.set(-0.02, 0.011, 0);
+  lip.receiveShadow = true;
+  mount.add(lip);
+
+  function cradle(s, gripR) {               // s = hammer-local axial position
+    // minimal museum mount: one slim blackened-iron fin rising from the
+    // plinth, meeting the piece at a small flat pad — the support serves
+    // the hammer, it does not grip it (presentation fix 2026-10-27: the
+    // old wooden V-cradle + brass strap read as a clamp/vice and filled
+    // the frame; census fault 'swallowed by its furniture')
+    var p = hammerToTurntable(s);
+    var saddleY = p.y - gripR - 0.004;      // hammer floats just above the pad
+    var finH = saddleY - 0.004 - baseTop;
+    var fin = new THREE.Mesh(new THREE.BoxGeometry(0.010, finH, 0.040), darkIron);
+    fin.position.set(p.x, baseTop + finH / 2, 0);
+    fin.castShadow = fin.receiveShadow = true;
+    mount.add(fin);
+    var pad = new THREE.Mesh(new THREE.BoxGeometry(0.030, 0.007, 0.054), darkIron);
+    pad.position.set(p.x, saddleY - 0.004, 0);
+    pad.castShadow = true;
+    mount.add(pad);
+  }
+  cradle(-0.055, 0.0145);                   // under the short haft (wrap ridges)
+  cradle(HEAD_CY, 0.026);                   // under the blocky head
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    turntable.rotation.y += dx * 0.0055;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // detail framing for close inspection (? #detail in the URL)
+  if (window.location.hash === '#detail') {
+    camTarget.copy(hammerToTurntable(HEAD_CY));
+    camDist = 0.62;
+    autoRotate = false;
+    placeCamera();
+  }
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate) turntable.rotation.y += dt * 0.25;
+    // gentle glint sweep so the forged iron catches the light
+    glint.position.x = 0.9 + Math.sin(clock.elapsedTime * 0.35) * 0.7;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

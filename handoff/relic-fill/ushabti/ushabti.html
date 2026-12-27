@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ushabti Figurine — Of Ancient Egypt — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>USHABTI FIGURINE</h1>
+  <p>Of Ancient Egypt &middot; Third Intermediate Period</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Ushabtis &mdash; also called shabtis &mdash; were servant figures placed in Egyptian tombs. By the New Kingdom a full set could number 401: one worker for every day of the year, plus overseers. On a real ushabti, Spell 6 of the Book of the Dead is inscribed down the body, bidding the figure answer &ldquo;Here I am&rdquo; and take on the dead person&rsquo;s labour in the afterlife. The column of glyphs down this figure&rsquo;s body evokes that inscription &mdash; it is not a transcription of the spell. The hoes and seed bag are the tools of that work. This one wears the brilliant blue faience typical of its period, its face glazed blue like its shroud.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 4.5, 10);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, 1.02, 0);
+  var DEF_YAW = 0.34, DEF_PITCH = 0.10, DEF_DIST = portrait ? 3.85 : 3.05;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.4, camDistMax = 7.5;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment (for the glassy glaze) ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.4; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbcd2e0, 1.05);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  // ---------- faience texture: turquoise glaze, mottling, craquelure ----------
+  function faienceTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, 512, 512);
+    base.addColorStop(0, '#176e87');
+    base.addColorStop(0.5, '#0a4e66');
+    base.addColorStop(1, '#115a70');
+    g.fillStyle = base; g.fillRect(0, 0, 512, 512);
+    var i, x, y, r, gr;
+    for (i = 0; i < 340; i++) {                 // mottled glaze pooling, deep and uneven
+      x = Math.random() * 512; y = Math.random() * 512; r = 8 + Math.random() * 60;
+      var tone = Math.random();
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, tone < 0.4 ? 'rgba(3,32,46,0.42)'
+        : (tone < 0.72 ? 'rgba(96,178,192,0.16)' : (tone < 0.88 ? 'rgba(16,96,80,0.26)' : 'rgba(8,64,88,0.34)')));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 60; i++) {                  // dull aged patches where the glaze has gone matte
+      x = Math.random() * 512; y = Math.random() * 512; r = 18 + Math.random() * 60;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(128,146,138,0.13)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 3200; i++) {                // fine speckle in the glaze
+      x = Math.random() * 512; y = Math.random() * 512;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(190,240,255,0.5)' : 'rgba(4,50,90,0.5)';
+      g.globalAlpha = 0.10 + Math.random() * 0.28;
+      g.fillRect(x, y, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+    }
+    g.globalAlpha = 1;
+    // craquelure: a fine web of thin dark cracks through the glaze
+    g.strokeStyle = 'rgba(4,30,40,0.5)'; g.lineWidth = 0.9;
+    for (i = 0; i < 130; i++) {
+      x = Math.random() * 512; y = Math.random() * 512;
+      g.beginPath(); g.moveTo(x, y);
+      var seg = 2 + Math.floor(Math.random() * 3);
+      for (var s = 0; s < seg; s++) {
+        x += (Math.random() - 0.5) * 44; y += (Math.random() - 0.5) * 44;
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(210,248,252,0.20)';
+    for (i = 0; i < 60; i++) {
+      x = Math.random() * 512; y = Math.random() * 512;
+      g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + (Math.random() - 0.5) * 36, y + (Math.random() - 0.5) * 36);
+      g.stroke();
+    }
+    for (i = 0; i < 210; i++) {                 // pale core showing where the glaze has worn through
+      x = Math.random() * 512; y = Math.random() * 512; r = 1 + Math.random() * 3.6;
+      g.fillStyle = 'rgba(226,222,196,0.6)';
+      g.globalAlpha = 0.12 + Math.random() * 0.3;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // ---------- wig texture: deep blue-black with fine striations ----------
+  function wigTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#0e1526'; g.fillRect(0, 0, 256, 256);
+    for (var x = 0; x < 256; x += 5) {
+      g.fillStyle = (x / 5) % 2 === 0 ? 'rgba(3,5,12,0.85)' : 'rgba(44,60,104,0.42)';
+      g.fillRect(x, 0, 2.2, 256);
+    }
+    for (var i = 0; i < 500; i++) {
+      g.fillStyle = 'rgba(120,150,220,0.35)';
+      g.globalAlpha = Math.random() * 0.3;
+      g.fillRect(Math.random() * 256, Math.random() * 256, 1.4, 5 + Math.random() * 14);
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // ---------- worn wood texture: hoe handles — grain, knots, rubbed patches, scratches ----------
+  function woodTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#43301d'; g.fillRect(0, 0, 256, 256);
+    var i, x, y;
+    for (i = 0; i < 90; i++) {                  // long grain streaks running the length of the handle
+      x = Math.random() * 256;
+      g.strokeStyle = Math.random() < 0.55 ? 'rgba(20,12,5,0.5)' : 'rgba(122,90,54,0.4)';
+      g.lineWidth = 0.8 + Math.random() * 2.0;
+      g.beginPath(); g.moveTo(x, -6);
+      g.bezierCurveTo(x + (Math.random() - 0.5) * 9, 80, x + (Math.random() - 0.5) * 9, 170, x + (Math.random() - 0.5) * 6, 262);
+      g.stroke();
+    }
+    for (i = 0; i < 7; i++) {                   // knots
+      x = Math.random() * 256; y = Math.random() * 256;
+      var kr = 3 + Math.random() * 5, kg;
+      kg = g.createRadialGradient(x, y, 0, x, y, kr * 2.2);
+      kg.addColorStop(0, 'rgba(14,8,3,0.85)');
+      kg.addColorStop(0.45, 'rgba(52,34,16,0.55)');
+      kg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = kg;
+      g.beginPath(); g.arc(x, y, kr * 2.2, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 26; i++) {                  // pale rubbed wear where hands and earth have polished it
+      x = Math.random() * 256; y = Math.random() * 256;
+      var wr = 10 + Math.random() * 34, wg;
+      wg = g.createRadialGradient(x, y, 0, x, y, wr);
+      wg.addColorStop(0, 'rgba(168,138,96,0.20)');
+      wg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = wg;
+      g.beginPath(); g.arc(x, y, wr, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(16,10,4,0.55)'; g.lineWidth = 0.8;
+    for (i = 0; i < 34; i++) {                  // nicks and scratches across the grain
+      x = Math.random() * 256; y = Math.random() * 256;
+      g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + (Math.random() - 0.5) * 22, y + (Math.random() - 0.5) * 5);
+      g.stroke();
+    }
+    for (i = 0; i < 500; i++) {                 // grime speckle
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(10,6,2,0.5)' : 'rgba(140,110,70,0.35)';
+      g.globalAlpha = 0.12 + Math.random() * 0.25;
+      g.fillRect(Math.random() * 256, Math.random() * 256, 1.3, 1.3);
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // ---------- dull pitted blade texture: weathered bronze-stone, nothing factory-fresh ----------
+  function bladeTexture() {
+    var c = document.createElement('canvas'); c.width = 128; c.height = 128;
+    var g = c.getContext('2d');
+    g.fillStyle = '#4d4232'; g.fillRect(0, 0, 128, 128);
+    var i, x, y, r, gr;
+    for (i = 0; i < 60; i++) {                  // uneven tonal patches
+      x = Math.random() * 128; y = Math.random() * 128; r = 6 + Math.random() * 26;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, Math.random() < 0.5 ? 'rgba(30,26,18,0.35)' : 'rgba(112,98,72,0.28)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 260; i++) {                 // pitting
+      x = Math.random() * 128; y = Math.random() * 128; r = 0.6 + Math.random() * 1.8;
+      g.fillStyle = 'rgba(12,10,6,0.65)';
+      g.globalAlpha = 0.3 + Math.random() * 0.5;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    g.strokeStyle = 'rgba(150,134,98,0.4)'; g.lineWidth = 0.8;
+    for (i = 0; i < 14; i++) {                  // worn scratches catching a little light
+      x = Math.random() * 128; y = Math.random() * 128;
+      g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + (Math.random() - 0.5) * 30, y + (Math.random() - 0.5) * 8);
+      g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // ---------- inscription texture: one column of hieroglyphs INCISED into the glaze ----------
+  // mode 'color': dark cut core with a pale lip offset on one edge (transparent ground)
+  // mode 'bump':  the same cuts as a height map — dark = recessed, pale = the lit lip
+  function inscriptionTexture(mode) {
+    var c = document.createElement('canvas'); c.width = 220; c.height = 760;
+    var g = c.getContext('2d');
+    var INK = mode === 'bump' ? '#0d0d0d' : '#050f16';
+    var LIP = mode === 'bump' ? '#e8e8e8' : 'rgba(198,233,238,0.62)';
+    var EYEC = mode === 'bump' ? '#7f7f7f' : '#bfe9ef';
+    if (mode === 'bump') { g.fillStyle = '#7f7f7f'; g.fillRect(0, 0, 220, 760); }
+    else g.clearRect(0, 0, 220, 760);
+    // incised line: pale lip offset first, then the dark cut over it
+    function cut(fn) {
+      g.save(); g.translate(2.1, 2.7);
+      g.strokeStyle = LIP; g.fillStyle = LIP; fn();
+      g.restore();
+      g.strokeStyle = INK; g.fillStyle = INK; fn();
+    }
+    // the two thin framing lines, cut the same way
+    g.fillStyle = LIP;
+    g.fillRect(16.1, 10.7, 4, 744);
+    g.fillRect(204.1, 10.7, 4, 744);
+    g.fillStyle = INK;
+    g.fillRect(14, 8, 4, 744);
+    g.fillRect(202, 8, 4, 744);
+    g.lineWidth = 5; g.strokeStyle = INK; g.fillStyle = INK;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    function sun(cx, cy) {
+      g.beginPath(); g.arc(cx, cy, 26, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(cx, cy, 8, 0, Math.PI * 2); g.fill();
+    }
+    function eye(cx, cy) {
+      g.beginPath();                       // almond of the eye
+      g.moveTo(cx - 34, cy);
+      g.quadraticCurveTo(cx, cy - 26, cx + 34, cy);
+      g.quadraticCurveTo(cx, cy + 20, cx - 34, cy);
+      g.stroke();
+      g.beginPath(); g.arc(cx, cy - 2, 10, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 7;                     // brow line above
+      g.beginPath(); g.moveTo(cx - 38, cy - 26);
+      g.quadraticCurveTo(cx, cy - 44, cx + 38, cy - 26); g.stroke();
+      g.lineWidth = 5;                     // teardrop and curl below
+      g.beginPath(); g.moveTo(cx - 8, cy + 14); g.lineTo(cx - 8, cy + 32); g.stroke();
+      g.beginPath(); g.moveTo(cx + 12, cy + 14);
+      g.quadraticCurveTo(cx + 30, cy + 34, cx + 8, cy + 36); g.stroke();
+    }
+    function ankh(cx, cy) {
+      g.beginPath(); g.ellipse(cx, cy - 22, 13, 18, 0, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(cx, cy - 4); g.lineTo(cx, cy + 38); g.stroke();
+      g.beginPath(); g.moveTo(cx - 24, cy + 2); g.lineTo(cx + 24, cy + 2); g.stroke();
+    }
+    function water(cx, cy) {
+      for (var r = -1; r <= 1; r++) {
+        g.beginPath();
+        for (var px = -36; px <= 36; px += 12) {
+          var py = cy + r * 16 + ((px / 12) % 2 === 0 ? -6 : 6);
+          if (px === -36) g.moveTo(cx + px, py); else g.lineTo(cx + px, py);
+        }
+        g.stroke();
+      }
+    }
+    function reed(cx, cy) {
+      g.beginPath();
+      g.moveTo(cx, cy + 38);
+      g.quadraticCurveTo(cx - 20, cy + 4, cx - 4, cy - 38);
+      g.quadraticCurveTo(cx + 14, cy + 2, cx, cy + 38);
+      g.fill();
+      g.beginPath();
+      g.moveTo(cx + 22, cy + 38);
+      g.quadraticCurveTo(cx + 6, cy + 6, cx + 20, cy - 30);
+      g.quadraticCurveTo(cx + 32, cy + 4, cx + 22, cy + 38);
+      g.fill();
+    }
+    function owl(cx, cy) {
+      g.beginPath(); g.ellipse(cx, cy + 6, 20, 28, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(cx, cy - 26, 15, 0, Math.PI * 2); g.fill();
+      g.fillStyle = EYEC;                  // eyes picked out of the black
+      g.beginPath(); g.arc(cx - 6, cy - 27, 3.4, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(cx + 6, cy - 27, 3.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = INK;
+      g.beginPath(); g.moveTo(cx - 12, cy + 34); g.lineTo(cx - 12, cy + 42); g.stroke();
+      g.beginPath(); g.moveTo(cx + 12, cy + 34); g.lineTo(cx + 12, cy + 42); g.stroke();
+    }
+    function basket(cx, cy) {
+      g.beginPath(); g.moveTo(cx - 36, cy - 8); g.lineTo(cx + 36, cy - 8); g.stroke();
+      g.beginPath();
+      g.moveTo(cx - 36, cy - 8);
+      g.quadraticCurveTo(cx, cy + 34, cx + 36, cy - 8);
+      g.fill();
+    }
+    function scarab(cx, cy) {
+      g.beginPath(); g.ellipse(cx, cy, 22, 26, 0, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(cx, cy - 30, 9, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 4;
+      [-1, 1].forEach(function (sgn) {
+        for (var l = 0; l < 3; l++) {
+          g.beginPath();
+          g.moveTo(cx + sgn * 20, cy - 14 + l * 14);
+          g.lineTo(cx + sgn * 38, cy - 22 + l * 16);
+          g.stroke();
+        }
+      });
+      g.lineWidth = 5;
+    }
+    function feather(cx, cy) {
+      g.beginPath();
+      g.moveTo(cx, cy + 40);
+      g.quadraticCurveTo(cx - 17, cy + 6, cx, cy - 40);
+      g.quadraticCurveTo(cx + 17, cy + 6, cx, cy + 40);
+      g.stroke();
+      g.beginPath(); g.moveTo(cx, cy - 36); g.lineTo(cx, cy + 40); g.stroke();
+    }
+    function star(cx, cy) {
+      g.beginPath();
+      for (var k = 0; k < 5; k++) {
+        var a = -Math.PI / 2 + k * (Math.PI * 2 / 5);
+        var a2 = a + Math.PI / 5;
+        g.moveTo(cx, cy);
+        g.lineTo(cx + Math.cos(a) * 30, cy + Math.sin(a) * 30);
+        g.moveTo(cx, cy);
+        g.lineTo(cx + Math.cos(a2) * 30, cy + Math.sin(a2) * 30);
+      }
+      g.stroke();
+      g.beginPath(); g.arc(cx, cy, 5, 0, Math.PI * 2); g.fill();
+    }
+
+    var glyphs = [sun, eye, ankh, water, reed, owl, basket, scarab, feather, star];
+    for (var gi = 0; gi < glyphs.length; gi++) {
+      g.lineWidth = 6.5; g.strokeStyle = INK; g.fillStyle = INK;
+      (function (fn, cy) { cut(function () { fn(110, cy); }); })(glyphs[gi], 44 + gi * 74);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  var faienceTex = faienceTexture();
+  var wigTex = wigTexture();
+
+  // ---------- materials ----------
+  var faience = new THREE.MeshPhysicalMaterial({
+    color: 0xffffff, map: faienceTex, bumpMap: faienceTex, bumpScale: 0.22,
+    metalness: 0.0, roughness: 0.7, clearcoat: 0.05, clearcoatRoughness: 0.85,
+    envMapIntensity: 0.35
+  });
+  var faienceDark = new THREE.MeshPhysicalMaterial({
+    color: 0xe8f0f2, map: faienceTex, bumpMap: faienceTex, bumpScale: 0.22,
+    metalness: 0.0, roughness: 0.76, clearcoat: 0.04, clearcoatRoughness: 0.85,
+    envMapIntensity: 0.3
+  });
+  var wigMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: wigTex, bumpMap: wigTex, bumpScale: 0.08,
+    metalness: 0.05, roughness: 0.8, envMapIntensity: 0.35
+  });
+  var inkMat = new THREE.MeshStandardMaterial({
+    color: 0x0a1018, metalness: 0.0, roughness: 0.62, envMapIntensity: 0.3
+  });
+  var woodTex = woodTexture();
+  var toolMat = new THREE.MeshStandardMaterial({
+    color: 0xd8c4a8, map: woodTex, bumpMap: woodTex, bumpScale: 0.35,
+    metalness: 0.0, roughness: 0.94, envMapIntensity: 0.14
+  });
+  var bladeTex = bladeTexture();
+  var bladeMat = new THREE.MeshStandardMaterial({
+    color: 0xcfc4ae, map: bladeTex, bumpMap: bladeTex, bumpScale: 0.3,
+    metalness: 0.22, roughness: 0.88, envMapIntensity: 0.16
+  });
+  // the bag is faience-formed like the figure itself: same glaze family, a touch
+  // darker and more worn, so it reads as part of the statue, not a prop hung on it
+  var bagMat = new THREE.MeshPhysicalMaterial({
+    color: 0xb9cdd0, map: faienceTex, bumpMap: faienceTex, bumpScale: 0.3,
+    metalness: 0.0, roughness: 0.78, clearcoat: 0.04, clearcoatRoughness: 0.85,
+    envMapIntensity: 0.3
+  });
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function extrude(shape, depth, bevel) {
+    var geo = new THREE.ExtrudeGeometry(shape, {
+      depth: depth, bevelEnabled: true, bevelThickness: bevel,
+      bevelSize: bevel * 0.9, bevelSegments: 3, curveSegments: 14, steps: 1
+    });
+    geo.translate(0, 0, -depth / 2);
+    return geo;
+  }
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ============================================================
+  // BASE PLINTH — a small flat slab of the same blue faience
+  // ============================================================
+  var plinth = mesh(new THREE.BoxGeometry(0.82, 0.10, 0.54), faienceDark, 0, 0.05, 0, turntable);
+  plinth.geometry.translate(0, 0, 0);
+  var PLAT_TOP = 0.10;
+
+  var statue = new THREE.Group();
+  statue.position.y = PLAT_TOP;
+  turntable.add(statue);
+
+  // ============================================================
+  // BACK PILLAR — a shallow slab rising behind the figure
+  // ============================================================
+  mesh(new THREE.BoxGeometry(0.30, 1.78, 0.06), faienceDark, 0, 0.87, -0.225, statue);
+
+  // ============================================================
+  // MUMMIFORM BODY — one smooth wrapped shroud, shoulders to feet
+  // ============================================================
+  (function buildBody() {
+    var sh = new THREE.Shape();
+    sh.moveTo(-0.205, 0.0);
+    sh.lineTo(-0.235, 0.55);
+    sh.quadraticCurveTo(-0.265, 1.05, -0.295, 1.28);   // out to the shoulders
+    sh.quadraticCurveTo(-0.305, 1.42, -0.235, 1.475);  // shoulder curve
+    sh.quadraticCurveTo(-0.16, 1.51, -0.10, 1.51);    // up to the neck
+    sh.lineTo(0.10, 1.51);
+    sh.quadraticCurveTo(0.16, 1.51, 0.235, 1.475);
+    sh.quadraticCurveTo(0.305, 1.42, 0.295, 1.28);
+    sh.quadraticCurveTo(0.265, 1.05, 0.235, 0.55);
+    sh.lineTo(0.205, 0.0);
+    sh.quadraticCurveTo(0.0, -0.02, -0.205, 0.0);      // feet together
+    var geo = extrude(sh, 0.30, 0.055);
+    mesh(geo, faience, 0, 0, 0, statue);
+  })();
+
+  // feet: a small rounded protrusion where the wrapped feet end
+  var feet = mesh(new THREE.SphereGeometry(1, 20, 14), faience, 0, 0.045, 0.155, statue);
+  feet.scale.set(0.165, 0.05, 0.075);
+
+  // ---------- inscription column down the front of the shroud ----------
+  (function inscription() {
+    var geo = new THREE.PlaneGeometry(0.235, 0.72, 8, 1);
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var px = pos.getX(i);
+      pos.setZ(i, -px * px * 0.35);        // hug the shroud's slight curve
+    }
+    geo.computeVertexNormals();
+    var mat = new THREE.MeshStandardMaterial({
+      map: inscriptionTexture('color'), bumpMap: inscriptionTexture('bump'), bumpScale: 0.7,
+      transparent: true,
+      metalness: 0.0, roughness: 0.78, envMapIntensity: 0.3,
+      polygonOffset: true, polygonOffsetFactor: -1
+    });
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(0, 0.545, 0.212);
+    statue.add(m);
+  })();
+
+  // ============================================================
+  // USEKH COLLAR — concentric rows across the chest
+  // ============================================================
+  (function collar() {
+    var bands = [
+      [0.115, 0.150, 0x16355e],
+      [0.154, 0.158, 0x0a1420],
+      [0.158, 0.190, 0x185a63],
+      [0.194, 0.198, 0x0a1420],
+      [0.198, 0.226, 0x4e231a],
+      [0.230, 0.234, 0x0a1420],
+      [0.234, 0.262, 0x12456e]
+    ];
+    for (var i = 0; i < bands.length; i++) {
+      var geo = new THREE.RingGeometry(bands[i][0], bands[i][1], 40, 1, Math.PI, Math.PI);
+      var mat = new THREE.MeshStandardMaterial({
+        color: bands[i][2], metalness: 0.0, roughness: 0.74,
+        envMapIntensity: 0.32, side: THREE.DoubleSide
+      });
+      var ring = new THREE.Mesh(geo, mat);
+      ring.position.set(0, 1.505, 0.219);
+      ring.castShadow = false; ring.receiveShadow = true;
+      statue.add(ring);
+    }
+  })();
+
+  // ============================================================
+  // ARMS CROSSED right-over-left, hands holding hoes
+  // ============================================================
+  function makeHoe() {
+    var grp = new THREE.Group();
+    var handle = mesh(new THREE.CylinderGeometry(0.0095, 0.0125, 0.30, 12), toolMat, 0, 0, 0, grp);
+    handle.rotation.z = 0.0;
+    // A-shaped blade head: two short bars meeting at the top of the handle
+    var b1 = mesh(new THREE.BoxGeometry(0.016, 0.13, 0.012), toolMat, -0.032, 0.175, 0, grp);
+    b1.rotation.z = 0.5;
+    var b2 = mesh(new THREE.BoxGeometry(0.016, 0.13, 0.012), toolMat, 0.032, 0.175, 0, grp);
+    b2.rotation.z = -0.5;
+    var blade = mesh(new THREE.BoxGeometry(0.115, 0.02, 0.012), bladeMat, 0, 0.215, 0, grp);
+    return grp;
+  }
+
+  (function arms() {
+    // the figure's right arm crosses IN FRONT (right over left)
+    var armR = mesh(new THREE.CapsuleGeometry(0.042, 0.27, 6, 14), faience, 0, 1.085, 0.228, statue);
+    armR.rotation.z = Math.PI / 2 - 0.30;
+    armR.scale.set(1, 1, 0.72);
+    var armL = mesh(new THREE.CapsuleGeometry(0.042, 0.27, 6, 14), faience, 0, 1.075, 0.206, statue);
+    armL.rotation.z = Math.PI / 2 + 0.30;
+    armL.scale.set(1, 1, 0.72);
+
+    // fists emerging from the shroud at the ends of the crossed arms
+    var fistR = mesh(new THREE.SphereGeometry(0.050, 16, 12), faience, 0.175, 1.045, 0.248, statue);
+    fistR.scale.set(1, 0.88, 0.9);
+    var fistL = mesh(new THREE.SphereGeometry(0.050, 16, 12), faience, -0.175, 1.115, 0.224, statue);
+    fistL.scale.set(1, 0.88, 0.9);
+
+    // a hoe in each fist, handles angled down, blades up and out
+    var hoeR = makeHoe();
+    hoeR.position.set(0.195, 1.04, 0.266);
+    hoeR.rotation.z = -0.85;
+    hoeR.scale.set(0.72, 0.72, 0.72);
+    statue.add(hoeR);
+    var hoeL = makeHoe();
+    hoeL.position.set(-0.195, 1.11, 0.242);
+    hoeL.rotation.z = 0.85;
+    hoeL.rotation.y = Math.PI;
+    hoeL.scale.set(0.72, 0.72, 0.72);
+    statue.add(hoeL);
+  })();
+
+  // ============================================================
+  // SEED BAG — slung over the left shoulder, hanging at the back
+  // ============================================================
+  (function seedBag() {
+    // cord running diagonally across the back from the shoulder to the bag
+    var cord = mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.62, 6), inkMat, 0.18, 1.05, -0.262, statue);
+    cord.rotation.z = 0.5;
+    cord.castShadow = false;
+    // the bag itself: a hand-formed faience sack at the back-left side —
+    // not a perfect ellipsoid: low lumps break the balloon symmetry, the base
+    // sags flat where its weight settles, and the top pinches into the neck
+    var bagGeo = new THREE.SphereGeometry(1, 26, 20);
+    (function shapeBag(geo) {
+      var p = geo.attributes.position, i, vx, vy, vz, n, t;
+      for (i = 0; i < p.count; i++) {
+        vx = p.getX(i); vy = p.getY(i); vz = p.getZ(i);
+        n = 1 + 0.05 * Math.sin(vx * 4.3 + vy * 2.1) + 0.04 * Math.sin(vy * 5.9 + vz * 3.3) + 0.03 * Math.sin(vz * 6.7 + vx * 1.9);
+        vx *= n; vz *= n;
+        if (vy < -0.35) vy = -0.35 + (vy + 0.35) * 0.5;              // settled, sagging base
+        if (vy > 0.45) {                                             // gather toward the neck
+          t = (vy - 0.45) / 0.55;
+          vx *= (1 - 0.42 * t); vz *= (1 - 0.42 * t);
+        }
+        p.setXYZ(i, vx, vy, vz);
+      }
+      geo.computeVertexNormals();
+    })(bagGeo);
+    var bag = mesh(bagGeo, bagMat, 0.30, 0.70, -0.15, statue);
+    bag.scale.set(0.088, 0.118, 0.058);
+    bag.rotation.z = -0.25;
+    // gathered neck of the bag
+    mesh(new THREE.CylinderGeometry(0.026, 0.038, 0.05, 10), bagMat, 0.285, 0.835, -0.175, statue);
+    // cord tie cinching the gather — the sack is bound, not inflated
+    var tie = mesh(new THREE.TorusGeometry(0.031, 0.0075, 8, 20), inkMat, 0.285, 0.822, -0.175, statue);
+    tie.rotation.x = Math.PI / 2;
+    tie.castShadow = false;
+  })();
+
+  // ============================================================
+  // HEAD — blue-glazed face in a long tripartite wig
+  // ============================================================
+  // neck
+  var neck = mesh(new THREE.CylinderGeometry(0.088, 0.105, 0.16, 18), faience, 0, 1.50, 0, statue);
+
+  var headGroup = new THREE.Group();
+  headGroup.position.set(0, 1.50, 0);
+  statue.add(headGroup);
+
+  (function buildHead() {
+    // wig mass behind and around the face, falling to the shoulders
+    var wigBack = mesh(new THREE.SphereGeometry(1, 24, 18), wigMat, 0, 0.20, -0.045, headGroup);
+    wigBack.scale.set(0.225, 0.30, 0.185);
+    var wigSkirt = mesh(new THREE.CylinderGeometry(0.225, 0.245, 0.30, 24, 1, false), wigMat, 0, -0.02, -0.05, headGroup);
+    wigSkirt.scale.set(1, 1, 0.82);
+
+    // the face itself, glazed blue like the body
+    var face = mesh(new THREE.SphereGeometry(1, 28, 22), faience, 0, 0.205, 0.055, headGroup);
+    face.scale.set(0.148, 0.185, 0.125);
+    var jaw = mesh(new THREE.SphereGeometry(1, 22, 16), faience, 0, 0.075, 0.075, headGroup);
+    jaw.scale.set(0.105, 0.105, 0.095);
+
+    // wig lappets falling in front of the shoulders, either side of the face
+    [-1, 1].forEach(function (sgn) {
+      var lap = mesh(new THREE.CapsuleGeometry(0.058, 0.34, 6, 14), wigMat, sgn * 0.168, -0.11, 0.125, headGroup);
+      lap.scale.set(1.12, 1, 0.78);
+    });
+
+    // ---- facial features, picked out in black ----
+    var faceZ = 0.175;
+    [-1, 1].forEach(function (sgn) {
+      // almond eye
+      var eyeM = mesh(new THREE.SphereGeometry(1, 14, 10), inkMat, sgn * 0.058, 0.245, faceZ + 0.008, headGroup);
+      eyeM.scale.set(0.034, 0.013, 0.008);
+      eyeM.rotation.z = sgn * -0.10;
+      eyeM.castShadow = false;
+      // long brow above it
+      var brow = mesh(new THREE.BoxGeometry(0.082, 0.013, 0.010), inkMat, sgn * 0.060, 0.285, faceZ + 0.006, headGroup);
+      brow.rotation.z = sgn * -0.14;
+      brow.castShadow = false;
+    });
+    // nose: a small tapered bridge running down the centre
+    (function buildNose() {
+      var ns = new THREE.Shape();
+      ns.moveTo(-0.011, 0.228);
+      ns.lineTo(0.011, 0.228);
+      ns.lineTo(0.017, 0.155);
+      ns.quadraticCurveTo(0.020, 0.138, 0.027, 0.132);
+      ns.quadraticCurveTo(0.020, 0.122, 0.012, 0.124);
+      ns.lineTo(-0.012, 0.124);
+      ns.quadraticCurveTo(-0.020, 0.122, -0.027, 0.132);
+      ns.quadraticCurveTo(-0.020, 0.138, -0.017, 0.155);
+      ns.lineTo(-0.011, 0.228);
+      var geo = new THREE.ExtrudeGeometry(ns, {
+        depth: 0.012, bevelEnabled: true, bevelThickness: 0.005,
+        bevelSize: 0.005, bevelSegments: 2, curveSegments: 8
+      });
+      mesh(geo, faience, 0, 0, faceZ - 0.006, headGroup);
+    })();
+    // mouth: one calm dark line, slight lips above and below
+    var mouth = mesh(new THREE.BoxGeometry(0.058, 0.007, 0.008), inkMat, 0, 0.038, 0.171, headGroup);
+    mouth.castShadow = false;
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate (yaw + pitch), pinch / wheel
+  // zoom, double-tap resets, slow idle auto-rotate ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

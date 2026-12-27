@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE KEY OF SOLOMON — CLAVICULA SALOMONIS — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0 0 12px 0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque p:last-child { margin-bottom:0; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE KEY OF SOLOMON &middot; CLAVICULA SALOMONIS</h1>
+  <p>anonymous early-modern grimoire &middot; 14th&ndash;18th c. manuscripts &middot; shown plainly, never glorified</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A document of early-modern ritual magic &middot; shown plainly, never glorified &middot; page lettering evoked, never transcribed</span>
+  <div class="rule"></div>
+  <p><strong>The Key of Solomon (<em>Clavicula Salomonis</em>)</strong> is an anonymous grimoire attributed to King Solomon, surviving in manuscripts from the <strong>14th to the 18th century</strong> in Greek, Latin, French, English, and Hebrew. S. L. MacGregor Mathers' <strong>1889 English edition</strong> — the first in print — was translated from French manuscripts held by the British Museum. It is a pseudepigraphical work: the text claims Solomon wrote it for his son Rehoboam and ordered it buried with him, a claim no evidence supports. It is <strong>not</strong> the <strong>Lesser Key of Solomon (Lemegeton)</strong> — that is a different, later compilation, and the two are often wrongly confused.</p>
+  <p>The two diagrams shown are the book's most documented figures, drawn from Mathers' edition and its manuscript sources. The <strong>left page</strong> evokes the <strong>First Pentacle of the Moon</strong> (Mathers fig. 49): concentric hand-inked circles ringed with Hebrew-letter inscriptions, surrounding a hieroglyphic "door or gate," with the documented divine names <strong>IHVH, IHV, AL, IHH</strong> arranged about it. The <strong>right page</strong> evokes the <strong>great magic circle</strong> (fig. 2, after British Library Add. MS 10862, fol. 14r): three circumferential lines bearing the holy-letter Tau symbols at the four quarters, four hexagonal pentacles between them with the names <strong>IHVH, Eheieh (AHIH), Elion (ALIVN), Eloah (ALH)</strong> at the quarters, two circumscribed squares, and four small circles at the square's corners holding the names <strong>El (AL), Yah (IH), Agla (AGLA), Adonai (ADNI)</strong>.</p>
+  <p>Said plainly: this is an <strong>evocation, not a facsimile</strong>. The page lettering is drawn as original Hebrew-ductus stroke evocations for likeness — no real copy's words are transcribed. Only short public-domain divine-name words, documented in the 1889 edition, are shown. The book rests on a dark wooden cradle as a document of history, never glorified.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // WAVE 18 — KEY OF SOLOMON (Clavicula Salomonis) grimoire.
+  // Near-replica features (verified against Mathers 1889 and the
+  // manuscript sources it cites):
+  //  - open early-modern manuscript on a dark wooden cradle,
+  //    worn dark leather binding, page block with layered edges,
+  //    ribbon marker
+  //  - LEFT PAGE: First Pentacle of the Moon (fig. 49) — concentric
+  //    circles with an evoked Hebrew-ductus inscription ring, central
+  //    "door or gate" hieroglyph, documented divine names IHVH, IHV,
+  //    AL, IHH arranged about it
+  //  - RIGHT PAGE: great magic circle (fig. 2, after Add. MS 10862,
+  //    fol. 14r) — three circumferential lines, Tau symbols at the
+  //    four quarters, four hexagrams with IHVH (E-S), AHIH (S-W),
+  //    ALIVN (W-N), ALH (N-E), two circumscribed squares, four
+  //    one-foot corner circles bearing AL (E), IH (W), AGLA (S),
+  //    ADNI (N), Tetragrammaton band between the squares
+  //  - period iron-gall ink on aged parchment: foxing, worn edges,
+  //    evoked script rows (likeness only, never a transcription)
+  // ============================================================
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const rng = makeRng(16880417);
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.72, fitW: 1.82, fitH: 1.70, fitFloor: 5.75, theta: 0.15, phi: 1.00, minD: 1.4, maxD: 10, exposure: 1.28 };
+  // fix-pass 2026-10-23: tightened fit so the open book (3.04 wide) fills
+  // most of the stage in the top/default views; close view unchanged.
+
+  const INK = 'rgba(38,30,22,0.92)';
+  const INK_SOFT = 'rgba(38,30,22,0.62)';
+
+  // ---------- Hebrew-ductus evocation (original strokes for likeness) ----------
+  // Square-script flavor: stems hung from a roofline, hooks, bowls, legs.
+  // These are original stroke evocations, not real Hebrew letters.
+  function drawHebGlyph(g, x, y, h) {
+    const w = h * (0.55 + rng() * 0.50);
+    g.strokeStyle = INK; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.lineWidth = Math.max(2, h * 0.058);
+    const form = rng();
+    if (form < 0.34) {
+      g.beginPath(); g.moveTo(x + w * 0.12, y); g.lineTo(x + w * 0.95, y); g.stroke();      // roof
+      g.beginPath(); g.moveTo(x + w * 0.38, y); g.lineTo(x + w * 0.38, y + h * 0.95); g.stroke(); // stem
+    } else if (form < 0.52) {
+      g.beginPath(); g.moveTo(x + w * 0.10, y); g.lineTo(x + w * 0.92, y); g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.30, y); g.lineTo(x + w * 0.30, y + h * 0.88); g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.70, y); g.lineTo(x + w * 0.70, y + h * 0.88); g.stroke();
+    } else if (form < 0.68) {
+      g.beginPath(); g.moveTo(x + w * 0.32, y);
+      g.lineTo(x + w * 0.32, y + h * 0.78);
+      g.quadraticCurveTo(x + w * 0.32, y + h * 1.02, x + w * 0.88, y + h * 0.94); g.stroke(); // hook foot
+    } else if (form < 0.84) {
+      g.beginPath(); g.moveTo(x + w * 0.08, y); g.lineTo(x + w * 0.92, y); g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.08, y); g.lineTo(x + w * 0.08, y + h * 0.95); g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.08, y + h * 0.95); g.lineTo(x + w * 0.78, y + h * 0.95); g.stroke();
+    } else {
+      g.beginPath(); g.moveTo(x + w * 0.42, y); g.lineTo(x + w * 0.42, y + h * 0.95); g.stroke();
+      g.beginPath(); g.moveTo(x + w * 0.42, y + h * 0.95); g.lineTo(x + w * 0.78, y + h * 0.95); g.stroke();
+    }
+    return w + h * 0.32;
+  }
+  function drawHebLine(g, x, y, h, maxW) {
+    let cx = x;
+    const end = x + maxW;
+    while (cx < end - h * 0.6) {
+      cx += drawHebGlyph(g, cx, y, h * (0.92 + rng() * 0.16));
+      if (rng() < 0.28) cx += h * (0.4 + rng() * 0.35);
+    }
+  }
+  // ring of evoked glyphs along an arc
+  function glyphArc(g, cx, cy, r, a0, a1, h) {
+    const arc = a1 - a0;
+    const step = h * 0.85 / r;
+    g.save();
+    for (let a = a0; a < a1; a += step) {
+      g.save();
+      g.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+      g.rotate(a + Math.PI / 2);
+      drawHebGlyph(g, -h * 0.4, -h * 0.45, h);
+      g.restore();
+    }
+    g.restore();
+  }
+
+  // ---------- parchment ----------
+  function parchment(g, W, H, tone) {
+    g.fillStyle = tone; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3200; i++) {
+      const v = 150 + rng() * 90 | 0;
+      g.fillStyle = 'rgba(' + v + ',' + (v - 25 - rng() * 25 | 0) + ',' + (v - 70 - rng() * 30 | 0) + ',' + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 5, 1 + rng() * 3);
+    }
+    g.strokeStyle = 'rgba(120,95,60,0.10)'; g.lineWidth = 1;
+    for (let y = 0; y < H; y += 5) { g.beginPath(); g.moveTo(0, y + rng() * 2); g.lineTo(W, y + rng() * 2); g.stroke(); }
+    // foxing: brown age spots
+    for (let i = 0; i < 46; i++) {
+      const fx = rng() * W, fy = rng() * H, fr = 3 + rng() * 22;
+      const fg = g.createRadialGradient(fx, fy, 1, fx, fy, fr);
+      fg.addColorStop(0, 'rgba(120,74,34,' + (0.10 + rng() * 0.16).toFixed(3) + ')');
+      fg.addColorStop(1, 'rgba(120,74,34,0)');
+      g.fillStyle = fg;
+      g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.fill();
+    }
+    // worn, darkened edges
+    const eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(96,66,34,0.35)'); eg.addColorStop(0.06, 'rgba(96,66,34,0)');
+    eg.addColorStop(0.94, 'rgba(96,66,34,0)'); eg.addColorStop(1, 'rgba(96,66,34,0.35)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    const eg2 = g.createLinearGradient(0, 0, 0, H);
+    eg2.addColorStop(0, 'rgba(96,66,34,0.35)'); eg2.addColorStop(0.05, 'rgba(96,66,34,0)');
+    eg2.addColorStop(0.95, 'rgba(96,66,34,0)'); eg2.addColorStop(1, 'rgba(96,66,34,0.38)');
+    g.fillStyle = eg2; g.fillRect(0, 0, W, H);
+  }
+  function nameText(g, text, x, y, size) {
+    g.save();
+    g.fillStyle = INK;
+    g.font = '600 ' + size + 'px Georgia, serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, x, y);
+    g.restore();
+  }
+  function hexagram(g, cx, cy, r, lw) {
+    g.save();
+    g.strokeStyle = INK; g.lineWidth = lw; g.lineJoin = 'round';
+    for (let t = 0; t < 2; t++) {
+      g.beginPath();
+      for (let i = 0; i <= 3; i++) {
+        const a = -Math.PI / 2 + t * Math.PI + i * (TAU / 3);
+        const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.stroke();
+    }
+    g.restore();
+  }
+  // holy-letter Tau: a T-cross form, as drawn in Sloane 1307
+  function tauMark(g, cx, cy, s, lw) {
+    g.save();
+    g.strokeStyle = INK; g.lineWidth = lw; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx - s * 0.5, cy - s * 0.42); g.lineTo(cx + s * 0.5, cy - s * 0.42); g.stroke();
+    g.beginPath(); g.moveTo(cx, cy - s * 0.42); g.lineTo(cx, cy + s * 0.5); g.stroke();
+    g.restore();
+  }
+
+  // ============================================================
+  // LEFT PAGE — First Pentacle of the Moon (Mathers fig. 49)
+  // ============================================================
+  function leftPageCanvas() {
+    const W = 1440, H = 1980;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    parchment(g, W, H, '#cfa76f');
+
+    // evoked chapter heading
+    g.save(); g.strokeStyle = INK_SOFT; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(300, 168); g.lineTo(W - 300, 168); g.stroke(); g.restore();
+    drawHebLine(g, 420, 118, 44, W - 840);
+
+    const cx = 720, cy = 1060;
+
+    // concentric circles
+    g.save();
+    g.strokeStyle = INK; g.lineCap = 'round';
+    g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, 560, 0, TAU); g.stroke();
+    g.lineWidth = 4; g.beginPath(); g.arc(cx, cy, 490, 0, TAU); g.stroke();
+    g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, 300, 0, TAU); g.stroke();
+    // a faint rubric tint on the outer ring
+    g.strokeStyle = 'rgba(150,52,36,0.28)'; g.lineWidth = 16;
+    g.beginPath(); g.arc(cx, cy, 526, 0, TAU); g.stroke();
+    g.restore();
+
+    // inscription ring: evoked Hebrew-ductus letterforms (likeness, not transcription)
+    glyphArc(g, cx, cy, 525, 0, TAU, 52);
+
+    // the "door or gate" hieroglyph at the centre
+    g.save();
+    g.strokeStyle = INK; g.lineWidth = 9; g.lineCap = 'round';
+    const gx0 = cx - 170, gx1 = cx + 170, gy0 = cy - 130, gy1 = cy + 150;
+    g.beginPath(); g.moveTo(gx0, gy1); g.lineTo(gx0, gy0); g.stroke();       // left post
+    g.beginPath(); g.moveTo(gx1, gy1); g.lineTo(gx1, gy0); g.stroke();       // right post
+    g.beginPath(); g.moveTo(gx0 - 46, gy0); g.lineTo(gx1 + 46, gy0); g.stroke(); // lintel
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(gx0 - 46, gy0 - 26); g.lineTo(gx1 + 46, gy0 - 26); g.stroke();
+    // bars across the gate
+    for (let i = 1; i <= 4; i++) {
+      const yy = gy0 + (gy1 - gy0) * i / 5;
+      g.beginPath(); g.moveTo(gx0, yy); g.lineTo(gx1, yy); g.stroke();
+    }
+    // evoked glyphs set within the gate
+    drawHebGlyph(g, cx - 108, cy - 84, 58);
+    drawHebGlyph(g, cx - 28, cy - 84, 58);
+    drawHebGlyph(g, cx + 52, cy - 84, 58);
+    drawHebGlyph(g, cx - 68, cy + 26, 58);
+    drawHebGlyph(g, cx + 12, cy + 26, 58);
+    g.restore();
+
+    // documented divine names: IHVH above the gate; IHV, IHVH, AL, IHH at the right hand
+    nameText(g, 'IHVH', cx, gy0 - 92, 64);
+    nameText(g, 'IHV', 975, cy - 120, 46);
+    nameText(g, 'IHVH', 975, cy - 10, 46);
+    nameText(g, 'AL', 975, cy + 100, 46);
+    nameText(g, 'IHH', 975, cy + 205, 44);
+    // left hand: the angel names evoked as ductus marks, never transcribed
+    g.save();
+    g.strokeStyle = INK_SOFT; g.lineWidth = 4;
+    const lx = 415;
+    [[-130], [-40], [50], [140]].forEach(function (yy, i) {
+      drawHebLine(g, lx, cy + yy[0], 40, 110);
+    });
+    g.restore();
+
+    // evoked script rows beneath the diagram
+    drawHebLine(g, 190, 1700, 42, W - 380);
+    drawHebLine(g, 190, 1768, 42, W - 420);
+    drawHebLine(g, 190, 1836, 42, W - 460);
+    // ink dabbing + blots of a hand-drawn page
+    g.fillStyle = 'rgba(38,30,22,0.25)';
+    for (let i = 0; i < 8; i++) {
+      g.beginPath(); g.arc(120 + rng() * (W - 240), 400 + rng() * 1100, 1.5 + rng() * 3, 0, TAU); g.fill();
+    }
+    return c;
+  }
+
+  // ============================================================
+  // RIGHT PAGE — great magic circle (Mathers fig. 2, after
+  // British Library Add. MS 10862, fol. 14r)
+  // ============================================================
+  function rightPageCanvas() {
+    const W = 1440, H = 1980;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    parchment(g, W, H, '#cba267');
+
+    // evoked chapter heading
+    g.save(); g.strokeStyle = INK_SOFT; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(300, 168); g.lineTo(W - 300, 168); g.stroke(); g.restore();
+    drawHebLine(g, 400, 118, 44, W - 800);
+
+    const cx = 720, cy = 920;
+    const r1 = 270, r2 = 352, r3 = 424;
+
+    // the three circumferential lines
+    g.save();
+    g.strokeStyle = INK; g.lineCap = 'round';
+    g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r1, 0, TAU); g.stroke();
+    g.lineWidth = 5; g.beginPath(); g.arc(cx, cy, r2, 0, TAU); g.stroke();
+    g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r3, 0, TAU); g.stroke();
+    g.restore();
+
+    // inner-disc lettering band, evoked (per Ad. 10862, fol. 13r)
+    glyphArc(g, cx, cy, r1 - 26, 0, TAU, 42);
+
+    // Tau symbols toward the four quarters, between the first and second lines
+    const rm = (r1 + r2) / 2;
+    tauMark(g, cx, cy - rm, 74, 10);
+    tauMark(g, cx + rm, cy, 74, 10);
+    tauMark(g, cx, cy + rm, 74, 10);
+    tauMark(g, cx - rm, cy, 74, 10);
+
+    // four hexagonal pentacles at the diagonal stations, with the
+    // documented divine names between the quarters
+    const d = rm * Math.SQRT1_2;
+    const hexes = [
+      { x: cx + d, y: cy + d, name: 'IHVH',  sub: '(E–S)' },   // between East and South
+      { x: cx - d, y: cy + d, name: 'AHIH',  sub: '(S–W)' },   // between South and West
+      { x: cx - d, y: cy - d, name: 'ALIVN', sub: '(W–N)' },   // between West and North
+      { x: cx + d, y: cy - d, name: 'ALH',   sub: '(N–E)' }    // between North and East
+    ];
+    hexes.forEach(function (s) {
+      hexagram(g, s.x, s.y, 52, 7);
+      nameText(g, s.name, s.x, s.y + (s.y > cy ? 86 : -86), 40);
+    });
+
+    // two squares, angles turned toward the four quarters
+    const hI = 470, hO = 562; // half-diagonals of inner and outer square
+    function diamond(h, lw) {
+      g.save();
+      g.strokeStyle = INK; g.lineWidth = lw;
+      g.beginPath();
+      g.moveTo(cx, cy - h); g.lineTo(cx + h, cy);
+      g.lineTo(cx, cy + h); g.lineTo(cx - h, cy);
+      g.closePath(); g.stroke();
+      g.restore();
+    }
+    diamond(hI, 5);
+    diamond(hO, 6);
+
+    // Tetragrammaton written between the two squares (as in the plate):
+    // evoked band along each side with the Name at the side's middle
+    const sides = [
+      { x0: cx + hI, y0: cy, x1: cx, y1: cy - hI, x2: cx + hO, y2: cy, x3: cx, y3: cy - hO, mx: cx + (hI + hO) / 2, my: cy - (hI + hO) / 2 },
+      { x0: cx, y0: cy - hI, x1: cx - hI, y1: cy, x2: cx, y2: cy - hO, x3: cx - hO, y3: cy, mx: cx - (hI + hO) / 2, my: cy - (hI + hO) / 2 },
+      { x0: cx - hI, y0: cy, x1: cx, y1: cy + hI, x2: cx - hO, y2: cy, x3: cx, y3: cy + hO, mx: cx - (hI + hO) / 2, my: cy + (hI + hO) / 2 },
+      { x0: cx, y0: cy + hI, x1: cx + hI, y1: cy, x2: cx, y2: cy + hO, x3: cx + hO, y3: cy, mx: cx + (hI + hO) / 2, my: cy + (hI + hO) / 2 }
+    ];
+    sides.forEach(function (s) {
+      g.save();
+      g.strokeStyle = INK_SOFT; g.lineWidth = 4; g.lineCap = 'round';
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8;
+        const bx = s.x0 + (s.x1 - s.x0) * t, by = s.y0 + (s.y1 - s.y0) * t;
+        const ex = s.x2 + (s.x3 - s.x2) * t, ey = s.y2 + (s.y3 - s.y2) * t;
+        if (i > 0 && i < 8) drawHebGlyph(g, (bx + ex) / 2 - 14, (by + ey) / 2 - 14, 26);
+      }
+      g.restore();
+      nameText(g, 'IHVH', s.mx, s.my, 38);
+    });
+
+    // four one-foot circles at the outer square's extreme angles
+    const cornerR = 48;
+    const corners = [
+      { x: cx + hO, y: cy, name: 'AL',   label: 'EAST' },
+      { x: cx - hO, y: cy, name: 'IH',   label: 'WEST' },
+      { x: cx, y: cy + hO, name: 'AGLA', label: 'SOUTH' },
+      { x: cx, y: cy - hO, name: 'ADNI', label: 'NORTH' }
+    ];
+    corners.forEach(function (s) {
+      g.save();
+      g.strokeStyle = INK; g.lineWidth = 6;
+      g.beginPath(); g.arc(s.x, s.y, cornerR, 0, TAU); g.stroke();
+      g.restore();
+      nameText(g, s.name, s.x, s.y, s.name.length > 3 ? 34 : 44);
+    });
+
+    // evoked script rows beneath the diagram
+    drawHebLine(g, 190, 1620, 42, W - 380);
+    drawHebLine(g, 190, 1688, 42, W - 430);
+    drawHebLine(g, 190, 1756, 42, W - 480);
+    g.fillStyle = 'rgba(38,30,22,0.25)';
+    for (let i = 0; i < 8; i++) {
+      g.beginPath(); g.arc(120 + rng() * (W - 240), 300 + rng() * 600, 1.5 + rng() * 3, 0, TAU); g.fill();
+    }
+    return c;
+  }
+
+  // ---------- worn dark leather binding ----------
+  function leatherCanvas() {
+    const W = 1024, H = 1024;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2e1e12'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2200; i++) {
+      const v = 30 + rng() * 60 | 0;
+      g.fillStyle = 'rgba(' + v + ',' + (v * 0.62 | 0) + ',' + (v * 0.42 | 0) + ',' + (0.08 + rng() * 0.16).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 2 + rng() * 9, 1 + rng() * 5);
+    }
+    // scratches and scuffs of age
+    g.strokeStyle = 'rgba(150,110,70,0.20)';
+    for (let i = 0; i < 60; i++) {
+      g.lineWidth = 1 + rng() * 1.5;
+      const x = rng() * W, y = rng() * H, a = rng() * TAU, l = 20 + rng() * 90;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+    // tooled border frame
+    g.strokeStyle = 'rgba(190,140,80,0.35)'; g.lineWidth = 6;
+    g.strokeRect(56, 56, W - 112, H - 112);
+    g.strokeStyle = 'rgba(190,140,80,0.22)'; g.lineWidth = 3;
+    g.strokeRect(84, 84, W - 168, H - 168);
+    return c;
+  }
+
+  // layered page-block edges
+  function edgeCanvas() {
+    const W = 1024, H = 96;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c8a26e'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 2) {
+      const a = 0.22 + rng() * 0.45;
+      g.strokeStyle = 'rgba(105,78,45,' + a.toFixed(3) + ')';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, y + rng()); g.lineTo(W, y + rng()); g.stroke();
+    }
+    for (let i = 0; i < 420; i++) {
+      g.fillStyle = 'rgba(90,64,36,' + (0.10 + rng() * 0.2).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 4, 1);
+    }
+    return c;
+  }
+
+  // ---------- crimson ribbon marker ----------
+  function ribbonCanvas() {
+    const W = 128, H = 1024;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#6e1f2a'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 6) {
+      g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(0, y, W, 2);
+    }
+    g.strokeStyle = 'rgba(215,160,110,0.75)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(14, 0); g.lineTo(14, H); g.stroke();
+    g.beginPath(); g.moveTo(W - 14, 0); g.lineTo(W - 14, H); g.stroke();
+    g.strokeStyle = 'rgba(215,160,110,0.9)'; g.lineWidth = 2;
+    for (let x = 8; x < W; x += 8) {
+      g.beginPath(); g.moveTo(x, H - 46); g.lineTo(x + (rng() - 0.5) * 8, H - 4); g.stroke();
+    }
+    return c;
+  }
+
+  // ---------- dark wood for the cradle ----------
+  function woodCanvas() {
+    const W = 512, H = 512;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#332412'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) {
+      const y = rng() * H;
+      g.strokeStyle = 'rgba(' + (rng() < 0.5 ? '18,11,6' : '82,56,32') + ',' + (0.10 + rng() * 0.22).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= W; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 6 * rng());
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const kx = rng() * W, ky = rng() * H;
+      g.strokeStyle = 'rgba(16,9,4,0.5)'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(kx, ky, 10 + rng() * 14, 5 + rng() * 7, 0, 0, TAU); g.stroke();
+    }
+    return c;
+  }
+
+  // ================= scene =================
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(1); // 1.0 DPR cap
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 8, 16);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, col.replace('A', a)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0'); streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30'); streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // chiaroscuro: dark space, one warm spot on the open pages
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffe2b0, 5.4, 10, 0.72, 0.65, 1.1);
+  key.position.set(0.6, 2.0, 1.9);
+  key.target.position.set(0, 0.55, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.2; key.shadow.camera.far = 10;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 1.05);
+  faceLight.position.set(0.2, 1.1, 2.4); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.7);
+  rim.position.set(-1.8, 1.4, -1.8); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.45, 6, 2.0); galleryL.position.set(-1.4, 0.9, 1.0); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 6, 2.0); galleryR.position.set(1.4, 0.8, -0.7); scene.add(galleryR);
+
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+  const book = new THREE.Group();
+  tilt.add(book);
+
+  const leftTex = toTex(leftPageCanvas());
+  const rightTex = toTex(rightPageCanvas());
+  const leatherTex = toTex(leatherCanvas());
+  const edgeTex = toTex(edgeCanvas());
+  const woodTex = toTex(woodCanvas());
+  const ribbonTex = toTex(ribbonCanvas());
+
+  const leftPageMat = new THREE.MeshStandardMaterial({ map: leftTex, roughness: 0.90 });
+  const rightPageMat = new THREE.MeshStandardMaterial({ map: rightTex, roughness: 0.90 });
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.62, metalness: 0.04 });
+  const leatherDark = new THREE.MeshStandardMaterial({ color: 0x241812, roughness: 0.7 });
+  const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.95 });
+  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.55, metalness: 0.05 });
+  const brassMat = new THREE.MeshStandardMaterial({ color: 0x8f6b2f, roughness: 0.35, metalness: 0.85 });
+  const ribbonMat = new THREE.MeshStandardMaterial({ map: ribbonTex, roughness: 0.82, side: THREE.DoubleSide });
+
+  // 1 unit = 10 cm. Page: 14 x 20 cm (1.4 x 2.0). Book slightly larger.
+  const PAGE_W = 1.42, PAGE_D = 1.94, BLOCK_T = 0.13, COVER_W = 1.52, COVER_D = 2.04, COVER_T = 0.055;
+  const BEND = 0.10; // open-book V angle (radians)
+
+  function pageCurl(w, d) {
+    const geo = new THREE.PlaneGeometry(w, d, 24, 24);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const lift = Math.pow(Math.abs(x) / (w / 2), 2.2) * 0.05
+                 + Math.pow(Math.abs(z) / (d / 2), 3) * 0.012
+                 + Math.sin(x * 6.3) * Math.sin(z * 5.1) * 0.0035;
+      pos.setY(i, pos.getY(i) + lift);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function buildHalf(side, pageTex, pageMat) {
+    // side: -1 left, +1 right
+    const half = new THREE.Group();
+    const tiltZ = side * BEND; // fore-edges rise toward the outer edge, spine low
+    half.rotation.z = tiltZ;
+
+    // leather cover slab
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(COVER_W, COVER_T, COVER_D), leatherMat);
+    cover.position.set(side * COVER_W / 2, COVER_T / 2, 0);
+    cover.castShadow = true; cover.receiveShadow = true;
+    half.add(cover);
+
+    // brass corner bosses on the cover's outer corners
+    const bossGeo = new THREE.SphereGeometry(0.045, 12, 10);
+    [-1, 1].forEach(function (sz) {
+      const boss = new THREE.Mesh(bossGeo, brassMat);
+      boss.scale.y = 0.45;
+      boss.position.set(side * (COVER_W - 0.09), COVER_T + 0.01, sz * (COVER_D / 2 - 0.10));
+      boss.castShadow = true;
+      half.add(boss);
+    });
+
+    // page block: layered page edges on the fore-edge and top/bottom
+    const block = new THREE.Mesh(
+      new THREE.BoxGeometry(PAGE_W, BLOCK_T, PAGE_D),
+      [edgeMat, edgeMat, leftPageMat, leatherDark, edgeMat, edgeMat]
+    );
+    block.position.set(side * PAGE_W / 2, COVER_T + BLOCK_T / 2, 0);
+    block.castShadow = true; block.receiveShadow = true;
+    half.add(block);
+
+    // the inked diagram page, gently curled
+    const page = new THREE.Mesh(pageCurl(PAGE_W, PAGE_D), pageMat);
+    page.position.set(side * PAGE_W / 2, COVER_T + BLOCK_T + 0.002, 0);
+    page.castShadow = true; page.receiveShadow = true;
+    half.add(page);
+
+    // leather strap clasp wrapping the fore-edge
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.10, COVER_T + BLOCK_T + 0.05, 0.30), leatherDark);
+    strap.position.set(side * (COVER_W - 0.02), (COVER_T + BLOCK_T) / 2, 0.62);
+    strap.castShadow = true;
+    half.add(strap);
+    const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.02, 0.12), brassMat);
+    buckle.position.set(side * (COVER_W - 0.02), COVER_T + BLOCK_T + 0.03, 0.62);
+    buckle.castShadow = true;
+    half.add(buckle);
+
+    return half;
+  }
+
+  book.add(buildHalf(-1, leftTex, leftPageMat));
+  book.add(buildHalf(+1, rightTex, rightPageMat));
+
+  // spine: rounded leather hump between the halves
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, COVER_D, 20, 1, false, 0, Math.PI), leatherMat);
+  spine.rotation.z = Math.PI / 2;   // axis along... (cylinder axis is Y; rotate to lie along Z)
+  spine.rotation.x = Math.PI / 2;
+  spine.position.y = 0.045;
+  spine.castShadow = true; spine.receiveShadow = true;
+  book.add(spine);
+  book.position.y = 0.42;
+
+  // crimson ribbon marker: hangs from the spine over the right fore-edge
+  function drapeRibbon() {
+    const WID = 0.15, LEN = 4.6, SEG = 60;
+    const geo = new THREE.PlaneGeometry(WID, LEN, 1, SEG);
+    const pos = geo.attributes.position;
+    const A = { z: -0.55, y: 0.62 };
+    const B = { z: 0.75, y: 0.55 };
+    const C = { z: 0.98, y: 0.42 };
+    const D = { z: 1.06, y: 0.06 };
+    for (let i = 0; i < pos.count; i++) {
+      const s = (pos.getY(i) + LEN / 2) / LEN;
+      let z, y;
+      if (s < 0.5) {
+        const t = s / 0.5;
+        z = A.z + (B.z - A.z) * t;
+        y = A.y + (B.y - A.y) * t;
+      } else {
+        const t = (s - 0.5) / 0.5;
+        const u = 1 - t;
+        z = u * u * B.z + 2 * u * t * C.z + t * t * D.z;
+        y = u * u * B.y + 2 * u * t * C.y + t * t * D.y;
+      }
+      const x = pos.getX(i) + Math.sin(s * 8.0) * 0.014;
+      pos.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const ribbon = new THREE.Mesh(drapeRibbon(), ribbonMat);
+  ribbon.position.x = 0.55;
+  ribbon.castShadow = true; ribbon.receiveShadow = true;
+  book.add(ribbon);
+
+  // ---------- dark wooden cradle ----------
+  const cradle = new THREE.Group();
+  function woodBox(w, h, d, x, y, z) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), woodMat);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+    cradle.add(m); return m;
+  }
+  woodBox(3.7, 0.10, 2.5, 0, 0.05, 0);       // base plinth
+  woodBox(3.4, 0.09, 0.13, 0, 0.145, -0.66);  // rails the book rests on
+  woodBox(3.4, 0.09, 0.13, 0, 0.145, 0.66);
+  woodBox(3.4, 0.22, 0.07, 0, 0.21, 1.14);    // front lip
+  woodBox(3.4, 0.30, 0.07, 0, 0.25, -1.14);   // back rest
+  woodBox(2.0, 0.06, 0.09, -1.15, 0.03, 0);   // cross braces
+  woodBox(2.0, 0.06, 0.09, 1.15, 0.03, 0);
+  woodBox(0.16, 0.06, 2.3, -1.65, -0.03, 0);  // feet
+  woodBox(0.16, 0.06, 2.3, 1.65, -0.03, 0);
+  cradle.position.y = 0.03;
+  scene.add(cradle);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.16)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.0, 3.4), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- camera + controls ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.01, 30);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  let theta = CFG.theta, phi = CFG.phi;
+  let camDist = 3.7; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // verification views via ?view=top|close|plaque
+  const qv = (function () { try { return new URLSearchParams(window.location.search).get('view'); } catch (e) { return null; } })();
+  if (qv === 'top') { phi = 0.30; theta = 0; camDist = fitDistance() * 0.95; placeCamera(); }
+  else if (qv === 'close') { theta = 0.52; phi = 1.02; camDist = 2.05; placeCamera(); }
+  else if (qv === 'plaque') {
+    try { document.getElementById('plaque').scrollIntoView(); } catch (e) {}
+  }
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.55 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.06;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

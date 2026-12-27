@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ceremonial Katana — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0805; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Georgia, 'Palatino Linotype', Palatino, 'Times New Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:680px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>CEREMONIAL KATANA</h1>
+  <p>Folded steel, silk &amp; lacquer &middot; modelled in the Japanese manner</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque &mdash; a witness to craftsmanship</span>
+  <div class="rule"></div>
+  <p>Few objects carry so much craft in so small a space. The blade is folded steel, quenched so the hardened edge clouds into the bright temper line called the hamon. Below the pierced iron guard, ray skin is bound in silk cord in the diamond wrap, small gold menuki hidden beneath it. The scabbard is black lacquer, tied with its sageo cord. This piece is a modelled reconstruction, offered in respect to the smiths, polishers and weavers who made such things &mdash; and still do.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.25;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 6, 13);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.27, 0);
+  var camTheta = 0.0, camPhi = 1.13, camDist = 1.8;
+  var camDistMin = 0.65, camDistMax = 3.6;
+  if (window.innerWidth < window.innerHeight) camDist = 2.6;   // fit the full length in portrait
+  function placeCamera() {
+    var sp = Math.sin(camPhi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(camTheta),
+      camTarget.y + camDist * Math.cos(camPhi),
+      camTarget.z + camDist * sp * Math.cos(camTheta));
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for metal reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#3a2c1c');
+    grad.addColorStop(0.35, '#141009');
+    grad.addColorStop(0.55, '#2a1d0e');
+    grad.addColorStop(0.75, '#141009');
+    grad.addColorStop(1.0, '#070402');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 90, 'rgba(255,214,150,A)', '0.99');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,186,120,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x5a452e, 0x0a0603, 0.8));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -0.9; key.shadow.camera.right = 0.9;
+  key.shadow.camera.top = 1.0; key.shadow.camera.bottom = -0.3;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var frontal = new THREE.DirectionalLight(0xffe2b4, 0.9);
+  frontal.position.set(0.3, 0.7, 3.2);
+  scene.add(frontal);
+
+  var glint = new THREE.SpotLight(0xffe6c0, 40, 12, 0.5, 0.6, 1.6);
+  glint.position.set(0.9, 2.6, 1.4);
+  glint.target.position.set(0.1, 0.44, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // ---------- procedural texture: polished steel with hamon temper line ----------
+  // canvas x = along the blade (base -> tip); canvas y: top = spine, bottom = edge
+  function makeHamonTexture() {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#4e545c');   // spine side, darker steel
+    grad.addColorStop(0.45, '#6e757e');
+    grad.addColorStop(0.8, '#878f98');
+    grad.addColorStop(1.0, '#a9b1b9');   // edge side, brightest
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 256);
+    // faint lengthwise polish streaks
+    g.globalAlpha = 0.05;
+    for (var i = 0; i < 130; i++) {
+      g.strokeStyle = (i % 2) ? '#ffffff' : '#767c86';
+      g.lineWidth = 1;
+      var y0 = Math.random() * 256;
+      g.beginPath(); g.moveTo(0, y0);
+      g.bezierCurveTo(300, y0 + (Math.random() * 4 - 2), 700, y0 + (Math.random() * 4 - 2), 1024, y0);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    // the hamon: a wavy temper line (midare — mixed straight and billowing waves)
+    function hamonY(x) {
+      if (x > 880) return 196 + (x - 880) * 0.30;      // boshi: the line sweeps toward the tip
+      return 196 + 13 * Math.sin(x * 0.011 + 1.2) + 7 * Math.sin(x * 0.031 + 0.4) + 4 * Math.sin(x * 0.09);
+    }
+    // brighten the hardened edge zone below the line
+    g.beginPath();
+    g.moveTo(24, hamonY(24));
+    for (var x = 24; x <= 960; x += 8) g.lineTo(x, hamonY(x));
+    g.lineTo(960, 256); g.lineTo(24, 256); g.closePath();
+    var eg = g.createLinearGradient(0, 168, 0, 256);
+    eg.addColorStop(0, 'rgba(242,246,250,0)');
+    eg.addColorStop(1, 'rgba(242,246,250,0.55)');
+    g.fillStyle = eg; g.fill();
+    // the bright nioi line itself, glowing softly
+    g.save();
+    g.shadowColor = 'rgba(255,255,255,0.95)'; g.shadowBlur = 9;
+    g.strokeStyle = '#ffffff'; g.lineWidth = 4.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(24, hamonY(24));
+    for (var x2 = 24; x2 <= 960; x2 += 8) g.lineTo(x2, hamonY(x2));
+    g.stroke(); g.restore();
+    // cloudy kasumi specks drifting above the line
+    for (var j = 0; j < 300; j++) {
+      var sx = 24 + Math.random() * 880, sy = hamonY(sx) - Math.random() * 30;
+      g.fillStyle = 'rgba(246,249,251,' + (0.05 + Math.random() * 0.16) + ')';
+      g.beginPath(); g.arc(sx, sy, 1 + Math.random() * 3.2, 0, 6.2832); g.fill();
+    }
+    // yokote: the crisp diagonal line where the kissaki (tip) begins
+    g.strokeStyle = 'rgba(250,252,255,0.9)'; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(848, 256); g.lineTo(880, 120); g.stroke();
+    g.strokeStyle = 'rgba(70,76,86,0.35)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(852, 256); g.lineTo(884, 120); g.stroke();
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  // ---------- procedural texture: ray skin (samegawa) ----------
+  function makeRaySkinTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#ddd2b4'; g.fillRect(0, 0, 256, 256);
+    // crackled dark creases between the nodules
+    g.strokeStyle = 'rgba(122,106,74,0.5)'; g.lineWidth = 1;
+    for (var i = 0; i < 260; i++) {
+      var x = Math.random() * 256, y = Math.random() * 256, a = Math.random() * 6.2832, l = 4 + Math.random() * 9;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+    }
+    // the pebbled nodules themselves
+    for (var j = 0; j < 1400; j++) {
+      var nx = Math.random() * 256, ny = Math.random() * 256, r = 0.8 + Math.random() * 1.9;
+      g.fillStyle = 'rgba(90,76,50,0.35)';
+      g.beginPath(); g.arc(nx + 0.7, ny + 0.9, r, 0, 6.2832); g.fill();
+      g.fillStyle = 'rgba(248,242,222,0.9)';
+      g.beginPath(); g.arc(nx, ny, r, 0, 6.2832); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  // ---------- materials ----------
+  var hamonTex = makeHamonTexture();
+  var raySkinTex = makeRaySkinTexture();
+  var raySkinBump = raySkinTex;
+
+  var bladeMat = new THREE.MeshStandardMaterial({
+    map: hamonTex, metalness: 0.78, roughness: 0.36,
+    envMapIntensity: 1.0, side: THREE.DoubleSide
+  });
+  var ironMat = new THREE.MeshStandardMaterial({   // dark iron of the tsuba
+    color: 0x35322e, metalness: 0.9, roughness: 0.42, envMapIntensity: 1.1
+  });
+  var brassMat = new THREE.MeshStandardMaterial({ // habaki + tsuba rim
+    color: 0xcfa14a, metalness: 1.0, roughness: 0.30, envMapIntensity: 1.5
+  });
+  var bronzeMat = new THREE.MeshStandardMaterial({ // fuchi / kashira
+    color: 0x4a3a28, metalness: 1.0, roughness: 0.38, envMapIntensity: 1.2
+  });
+  var goldMat = new THREE.MeshStandardMaterial({  // menuki + stand accents
+    color: 0xd9a950, metalness: 1.0, roughness: 0.28, envMapIntensity: 1.6
+  });
+  var hornMat = new THREE.MeshStandardMaterial({
+    color: 0x241b12, metalness: 0.1, roughness: 0.45
+  });
+  var lacquerMat = new THREE.MeshPhysicalMaterial({ // black lacquered saya
+    color: 0x090908, metalness: 0.0, roughness: 0.28,
+    clearcoat: 1.0, clearcoatRoughness: 0.18, envMapIntensity: 0.7,
+    side: THREE.DoubleSide
+  });
+  var standMat = new THREE.MeshPhysicalMaterial({ // katana-kake stand, dark lacquered wood
+    color: 0x120b07, metalness: 0.0, roughness: 0.45,
+    clearcoat: 0.4, clearcoatRoughness: 0.3, envMapIntensity: 0.6
+  });
+  var padMat = new THREE.MeshStandardMaterial({   // cradle padding, dark red silk
+    color: 0x6e1d1d, metalness: 0.0, roughness: 0.85
+  });
+  var raySkinMat = new THREE.MeshStandardMaterial({
+    map: raySkinTex, bumpMap: raySkinBump, bumpScale: 0.6,
+    metalness: 0.05, roughness: 0.7, side: THREE.DoubleSide
+  });
+  var cordMat = new THREE.MeshStandardMaterial({  // silk cord, deep indigo
+    color: 0x27335c, metalness: 0.05, roughness: 0.6
+  });
+
+  // ---------- turntable ----------
+  var turntable = new THREE.Group();
+  turntable.rotation.y = -0.8;          // open on a diagonal read
+  scene.add(turntable);
+
+  var display = new THREE.Group();
+  turntable.add(display);
+
+  function mesh(geo, mat, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || display).add(m);
+    return m;
+  }
+
+  // ---------- sweep helper: lofts a closed profile along stations ----------
+  // profile: array of [u, v] points, a closed loop (u across width, v across thickness)
+  // station: { c:[x,y,z], w:[x,y,z] (width dir, unit), t:[x,y,z] (thickness dir, unit),
+  //            hw, ht, u0 (texture coordinate along length) }
+  function sweep(profile, stations) {
+    var P = profile.length, S = stations.length;
+    var pos = [], uv = [], idx = [];
+    for (var s = 0; s < S; s++) {
+      var st = stations[s];
+      for (var i = 0; i < P; i++) {
+        var pu = profile[i][0], pv = profile[i][1];
+        pos.push(
+          st.c[0] + st.w[0] * pu * st.hw + st.t[0] * pv * st.ht,
+          st.c[1] + st.w[1] * pu * st.hw + st.t[1] * pv * st.ht,
+          st.c[2] + st.w[2] * pu * st.hw + st.t[2] * pv * st.ht);
+        uv.push(st.u0, (pu + 1) / 2);
+      }
+    }
+    for (var s2 = 0; s2 < S - 1; s2++) {
+      for (var i2 = 0; i2 < P; i2++) {
+        var a = s2 * P + i2, b = s2 * P + ((i2 + 1) % P),
+            cc = (s2 + 1) * P + i2, d = (s2 + 1) * P + ((i2 + 1) % P);
+        idx.push(a, cc, b, b, cc, d);
+      }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  // rounded-rectangle profile (for tsuka, saya): exponent 0.6 gives soft corners
+  function roundedRectProfile(n) {
+    var pts = [];
+    for (var k = 0; k < n; k++) {
+      var a = (k / n) * Math.PI * 2;
+      var cu = Math.cos(a), sv = Math.sin(a);
+      var e = 0.6;
+      pts.push([
+        (cu < 0 ? -1 : 1) * Math.pow(Math.abs(cu), e),
+        (sv < 0 ? -1 : 1) * Math.pow(Math.abs(sv), e)]);
+    }
+    return pts;
+  }
+
+  // ============================================================
+  // THE BLADE — 70 cm, shinogi-zukuri cross-section, gentle sori
+  // Edge faces up; the hamon runs along it. Base x = 0 at the habaki.
+  // ============================================================
+  var BLADE_L = 0.70;
+  var BLADE_Y = 0.452;                 // resting height on the upper cradle
+  var BLADE_X0 = -0.242;               // world x where the blade begins (after habaki)
+  var SORI = 0.02;
+
+  function bladeCenterY(x) { return BLADE_Y + SORI * Math.sin(Math.PI * x / BLADE_L); }
+  function bladeWidth(x) {
+    var f = x / BLADE_L, w = 0.034 * (1 - 0.20 * f);
+    if (x > 0.585) { var g = (x - 0.585) / (BLADE_L - 0.585); w *= (1 - 0.72 * Math.pow(g, 1.6)); }
+    return w;
+  }
+  function bladeThick(x) {
+    var f = x / BLADE_L, t = 0.0076 * (1 - 0.30 * f);
+    if (x > 0.585) { var g = (x - 0.585) / (BLADE_L - 0.585); t *= (1 - 0.50 * g); }
+    return t;
+  }
+  // kissaki: the spine line stays near-straight while the edge sweeps up to the tip
+  function bladeShift(x) {
+    if (x <= 0.585) return 0;
+    var g = (x - 0.585) / (BLADE_L - 0.585);
+    var w0 = bladeWidth(0.585), w1 = bladeWidth(x);
+    return 0.85 * (w0 - w1) / 2;       // shift toward the spine (downward)
+  }
+
+  var bladeProfile = [                 // shinogi-zukuri: u=-1 edge, u=+1 spine
+    [-1, 0], [-0.72, 0.62], [-0.15, 1], [0.45, 1], [0.78, 0.55],
+    [1, 0.08], [0.82, -0.5], [0.45, -1], [-0.15, -1], [-0.72, -0.62]
+  ];
+
+  (function buildBlade() {
+    var N = 90, stations = [];
+    for (var i = 0; i <= N; i++) {
+      var x = (i / N) * BLADE_L;
+      var y = bladeCenterY(x);
+      var slope = SORI * Math.PI / BLADE_L * Math.cos(Math.PI * x / BLADE_L);
+      var tlen = Math.sqrt(1 + slope * slope);
+      var tx = 1 / tlen, ty = slope / tlen;            // tangent along the blade
+      var wx = ty, wy = -tx;                            // width dir: toward the spine (down)
+      var cy = y + bladeShift(x) * wy;                  // kissaki shift (wy is negative -> moves down)
+      var cx = BLADE_X0 + x;
+      stations.push({
+        c: [cx, cy, 0], w: [wx, wy, 0], t: [0, 0, 1],
+        hw: bladeWidth(x) / 2, ht: bladeThick(x) / 2, u0: x / BLADE_L
+      });
+    }
+    // near-point cap: collapse the tip
+    var xe = BLADE_L + 0.003;
+    stations.push({ c: [BLADE_X0 + xe, bladeCenterY(BLADE_L) + bladeShift(BLADE_L) * -1, 0],
+      w: [0, -1, 0], t: [0, 0, 1], hw: 0.0006, ht: 0.0006, u0: 1 });
+    mesh(sweep(bladeProfile, stations), bladeMat);
+  })();
+
+  // ---------- habaki: the brass collar at the blade's base ----------
+  (function buildHabaki() {
+    var st = [];
+    var prof = roundedRectProfile(10);
+    var x0 = BLADE_X0 - 0.034, x1 = BLADE_X0 + 0.002;
+    for (var i = 0; i <= 4; i++) {
+      var f = i / 4, x = x0 + (x1 - x0) * f;
+      st.push({ c: [x, bladeCenterY(0), 0], w: [0, -1, 0], t: [0, 0, 1],
+        hw: (0.0365 - 0.0015 * f) / 2, ht: (0.0098 - 0.001 * f) / 2, u0: f });
+    }
+    mesh(sweep(prof, st), brassMat);
+    // slim engraved band near its middle
+    var ring = [];
+    for (var j = 0; j <= 1; j++) {
+      var xj = x0 + 0.014 + j * 0.004;
+      ring.push({ c: [xj, bladeCenterY(0), 0], w: [0, -1, 0], t: [0, 0, 1],
+        hw: 0.0184, ht: 0.0050, u0: j });
+    }
+    mesh(sweep(prof, ring), bronzeMat);
+  })();
+
+  // ============================================================
+  // TSUBA — pierced iron round guard with brass rim.
+  // Built in shape space (X = blade-thickness dir, Y = blade-width dir),
+  // then rotated so the extrusion runs along the blade axis.
+  // ============================================================
+  (function buildTsuba() {
+    var R = 0.0415;
+    var shape = new THREE.Shape();
+    shape.absarc(0, 0, R, 0, Math.PI * 2, false);
+
+    function roundedSlot(cx, cy, hw, hh) {
+      var p = new THREE.Path();
+      p.moveTo(cx - hw + hh, cy - hh);
+      p.lineTo(cx + hw - hh, cy - hh);
+      p.absarc(cx + hw - hh, cy, hh, -Math.PI / 2, Math.PI / 2, false);
+      p.lineTo(cx - hw + hh, cy + hh);
+      p.absarc(cx - hw + hh, cy, hh, Math.PI / 2, Math.PI * 1.5, false);
+      return p;
+    }
+    // nakago-ana: the tang slot (tall along blade width)
+    shape.holes.push(roundedSlot(0, 0, 0.0042, 0.0155));
+    // hitsu-ana: the two small companion slots
+    shape.holes.push(roundedSlot(0.0088, 0, 0.0034, 0.0021));
+    shape.holes.push(roundedSlot(-0.0088, 0, 0.0034, 0.0021));
+    // sukashi: eight pierced petal openings around the rim
+    for (var k = 0; k < 8; k++) {
+      var a = (k / 8) * Math.PI * 2 + Math.PI / 8;
+      var px = Math.cos(a) * 0.027, py = Math.sin(a) * 0.027;
+      var petal = new THREE.Path();
+      petal.absellipse(px, py, 0.0052, 0.0034, a, a + Math.PI * 2, true);
+      shape.holes.push(petal);
+    }
+    var geo = new THREE.ExtrudeGeometry(shape, {
+      depth: 0.0045, bevelEnabled: true, bevelThickness: 0.0009,
+      bevelSize: 0.0009, bevelSegments: 2, curveSegments: 48
+    });
+    geo.translate(0, 0, -0.00225);
+    var grp = new THREE.Group();
+    grp.rotation.y = Math.PI / 2;      // extrusion axis -> world X (blade axis)
+    display.add(grp);
+    var t = new THREE.Mesh(geo, ironMat);
+    t.castShadow = t.receiveShadow = true;
+    grp.add(t);
+    // brass rim ring around the guard
+    var rimT = new THREE.Mesh(new THREE.TorusGeometry(R + 0.0004, 0.0017, 10, 64), brassMat);
+    rimT.castShadow = true;
+    grp.add(rimT);
+    grp.position.set(BLADE_X0 - 0.0415, bladeCenterY(0), 0);
+  })();
+
+  // ============================================================
+  // TSUKA — the hilt: ray-skin core, diamond silk-cord wrap,
+  // gold menuki beneath, bronze fuchi collar and kashira pommel.
+  // ============================================================
+  var TSUKA_X0 = BLADE_X0 - 0.044 - 0.26;   // pommel end (x)
+  var TSUKA_X1 = BLADE_X0 - 0.044;          // fuchi end, just left of the tsuba
+  var TSUKA_L = TSUKA_X1 - TSUKA_X0;
+  var TSUKA_HY = 0.0145, TSUKA_HZ = 0.0115; // handle half height / half depth
+
+  (function buildTsukaCore() {
+    var prof = roundedRectProfile(14);
+    var st = [];
+    var n = 12;
+    for (var i = 0; i <= n; i++) {
+      var f = i / n;
+      var x = TSUKA_X0 + TSUKA_L * f;
+      var taper = 1 - 0.06 * Math.sin(Math.PI * f);   // barely swells mid-grip
+      st.push({ c: [x, BLADE_Y, 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: TSUKA_HY * taper, ht: TSUKA_HZ * taper, u0: f * 4 });
+    }
+    mesh(sweep(prof, st), raySkinMat);
+  })();
+
+  // tsuka-ito: two opposing silk-cord helices forming the diamond wrap
+  (function buildWrap() {
+    var TURNS = 6.5, SAMPLES = 420;
+    function helix(sign) {
+      var pts = [];
+      for (var i = 0; i <= SAMPLES; i++) {
+        var s = i / SAMPLES;
+        var ang = sign * s * TURNS * Math.PI * 2;
+        var x = TSUKA_X0 + 0.004 + (TSUKA_L - 0.008) * s;
+        var y = BLADE_Y + Math.cos(ang) * (TSUKA_HY + 0.0012);
+        var z = Math.sin(ang) * (TSUKA_HZ + 0.0012);
+        pts.push(new THREE.Vector3(x, y, z));
+      }
+      var curve = new THREE.CatmullRomCurve3(pts);
+      var geo = new THREE.TubeGeometry(curve, 560, 0.0021, 8, false);
+      mesh(geo, cordMat);
+    }
+    helix(1); helix(-1);
+    // cord end-knots tucked at the fuchi and kashira ends
+    var knotGeo = new THREE.TorusGeometry(0.0072, 0.0022, 8, 24);
+    var k1 = mesh(knotGeo, cordMat);
+    k1.position.set(TSUKA_X1 - 0.004, BLADE_Y, 0);
+    k1.rotation.y = Math.PI / 2;
+    var k2 = mesh(knotGeo, cordMat);
+    k2.position.set(TSUKA_X0 + 0.004, BLADE_Y, 0);
+    k2.rotation.y = Math.PI / 2;
+  })();
+
+  // menuki: small gold ornaments glimpsed between the cord diamonds
+  (function buildMenuki() {
+    var spots = [0.30, 0.70];
+    for (var i = 0; i < spots.length; i++) {
+      for (var side = -1; side <= 1; side += 2) {
+        var x = TSUKA_X0 + TSUKA_L * spots[i];
+        var m = mesh(new THREE.SphereGeometry(0.0062, 16, 12), goldMat);
+        m.scale.set(1.7, 0.85, 0.55);
+        m.position.set(x, BLADE_Y + (i === 0 ? 0.002 : -0.002), side * (TSUKA_HZ + 0.0008));
+        m.rotation.x = side * 0.15;
+      }
+    }
+  })();
+
+  // fuchi: collar between tsuba and wrap
+  (function buildFuchi() {
+    var prof = roundedRectProfile(12);
+    var st = [];
+    var x0 = TSUKA_X1 - 0.016, x1 = TSUKA_X1;
+    for (var i = 0; i <= 3; i++) {
+      var f = i / 3, x = x0 + (x1 - x0) * f;
+      var s = 1 + 0.05 * Math.sin(Math.PI * f);
+      st.push({ c: [x, BLADE_Y, 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: TSUKA_HY * 1.06 * s, ht: TSUKA_HZ * 1.06 * s, u0: f });
+    }
+    mesh(sweep(prof, st), bronzeMat);
+    // thin gold edge line where the collar meets the wrap
+    var ring = [];
+    for (var j = 0; j <= 1; j++) {
+      var xj = x0 + j * 0.0025;
+      ring.push({ c: [xj, BLADE_Y, 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: TSUKA_HY * 1.10, ht: TSUKA_HZ * 1.10, u0: j });
+    }
+    mesh(sweep(prof, ring), goldMat);
+  })();
+
+  // kashira: domed pommel cap
+  (function buildKashira() {
+    var prof = roundedRectProfile(12);
+    var st = [];
+    var seq = [[0, 1.0], [0.004, 0.94], [0.008, 0.80], [0.011, 0.58], [0.013, 0.32], [0.014, 0.10]];
+    for (var i = 0; i < seq.length; i++) {
+      var dx = TSUKA_X0 - seq[i][0], s = seq[i][1];
+      st.push({ c: [dx, BLADE_Y, 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: TSUKA_HY * s, ht: TSUKA_HZ * s, u0: i / 5 });
+    }
+    mesh(sweep(prof, st), bronzeMat);
+  })();
+
+  // ============================================================
+  // SAYA — the black lacquered scabbard on the lower cradle.
+  // Mouth (koiguchi) at the left, beneath where the tsuba would sit.
+  // ============================================================
+  var SAYA_X0 = -0.44, SAYA_X1 = 0.32, SAYA_L = SAYA_X1 - SAYA_X0;
+  var SAYA_Y = 0.3095;
+  function sayaCenterY(x) {
+    var f = (x - SAYA_X0) / SAYA_L;
+    return SAYA_Y + 0.016 * Math.sin(Math.PI * f);
+  }
+
+  (function buildSaya() {
+    var prof = roundedRectProfile(14);
+    var st = [];
+    var n = 40;
+    for (var i = 0; i <= n; i++) {
+      var f = i / n, x = SAYA_X0 + SAYA_L * f;
+      var taper = 1 - 0.10 * f;                    // narrows slightly toward the butt end
+      st.push({ c: [x, sayaCenterY(x), 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: 0.0215 * taper, ht: 0.0115 * taper, u0: f * 2 });
+    }
+    mesh(sweep(prof, st), lacquerMat);
+
+    // koiguchi: the mouth ring at the left end
+    var ring = [];
+    for (var j = 0; j <= 2; j++) {
+      var fj = j / 2, xj = SAYA_X0 - 0.012 + fj * 0.014;
+      var s = 1 + 0.10 * Math.sin(Math.PI * fj);
+      ring.push({ c: [xj, sayaCenterY(SAYA_X0), 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: 0.0218 * s, ht: 0.0118 * s, u0: fj });
+    }
+    mesh(sweep(prof, ring), hornMat);
+
+    // kojiri: the capped butt end
+    var cap = [];
+    var seq = [[0, 1.0], [0.006, 0.92], [0.012, 0.66], [0.016, 0.34], [0.018, 0.10]];
+    for (var k = 0; k < seq.length; k++) {
+      var xk = SAYA_X1 + seq[k][0], sk = seq[k][1] * 0.90;
+      cap.push({ c: [xk, sayaCenterY(SAYA_X1), 0], w: [0, 1, 0], t: [0, 0, 1],
+        hw: 0.0215 * sk, ht: 0.0115 * sk, u0: k / 4 });
+    }
+    mesh(sweep(prof, cap), hornMat);
+  })();
+
+  // kurikata knob + sageo cord tied near the mouth
+  (function buildSageo() {
+    var kx = SAYA_X0 + 0.115, ky = sayaCenterY(kx);
+    var knob = mesh(new THREE.BoxGeometry(0.016, 0.010, 0.008), hornMat);
+    knob.position.set(kx, ky, 0.0115);
+    // the cord wraps twice around the scabbard, then hangs in a loose loop
+    var wrap1 = mesh(new THREE.TorusGeometry(0.0245, 0.0022, 8, 40), cordMat);
+    wrap1.position.set(kx - 0.012, ky, 0);
+    wrap1.rotation.y = Math.PI / 2;
+    wrap1.scale.z = 1; wrap1.scale.y = 1.18; wrap1.scale.x = 1.18;
+    var wrap2 = mesh(new THREE.TorusGeometry(0.0245, 0.0022, 8, 40), cordMat);
+    wrap2.position.set(kx - 0.019, ky, 0);
+    wrap2.rotation.y = Math.PI / 2;
+    wrap2.scale.y = 1.18; wrap2.scale.x = 1.18;
+    var loopPts = [
+      new THREE.Vector3(kx, ky, 0.014),
+      new THREE.Vector3(kx + 0.006, ky - 0.045, 0.022),
+      new THREE.Vector3(kx - 0.004, ky - 0.078, 0.018),
+      new THREE.Vector3(kx - 0.016, ky - 0.045, 0.022),
+      new THREE.Vector3(kx - 0.010, ky, 0.014)
+    ];
+    var loopCurve = new THREE.CatmullRomCurve3(loopPts);
+    mesh(new THREE.TubeGeometry(loopCurve, 80, 0.0022, 8, false), cordMat);
+    var knot = mesh(new THREE.TorusGeometry(0.0058, 0.0022, 8, 20), cordMat);
+    knot.position.set(kx - 0.005, ky + 0.002, 0.015);
+  })();
+
+  // ============================================================
+  // KATANA-KAKE — the display stand: black lacquered base, two
+  // posts, gold-tipped cradle arms with dark-red silk padding.
+  // ============================================================
+  (function buildStand() {
+    // base plank + gold seam line
+    var base = mesh(new THREE.BoxGeometry(0.98, 0.045, 0.20), standMat);
+    base.position.set(-0.03, 0.0225, 0);
+    var seam = mesh(new THREE.BoxGeometry(0.985, 0.008, 0.205), goldMat);
+    seam.position.set(-0.03, 0.040, 0);
+
+    var armYs = [0.27, 0.42];                      // lower (saya) and upper (blade) cradles
+    [-0.33, 0.27].forEach(function (px) {
+      // upright post
+      var post = mesh(new THREE.BoxGeometry(0.035, 0.39, 0.05), standMat);
+      post.position.set(px, 0.045 + 0.195, 0);
+      // gold foot collar
+      var foot = mesh(new THREE.BoxGeometry(0.042, 0.012, 0.057), goldMat);
+      foot.position.set(px, 0.051, 0);
+      armYs.forEach(function (ay) {
+        // horizontal arm reaching toward the viewer
+        var arm = mesh(new THREE.BoxGeometry(0.045, 0.016, 0.13), standMat);
+        arm.position.set(px, ay, 0);
+        // gold tip cap on the front end
+        var tip = mesh(new THREE.BoxGeometry(0.046, 0.017, 0.014), goldMat);
+        tip.position.set(px, ay, 0.062);
+        // dark-red silk pad where the blade / scabbard rests
+        var pad = mesh(new THREE.BoxGeometry(0.05, 0.010, 0.038), padMat);
+        pad.position.set(px, ay + 0.013, 0);
+      });
+      // gold post cap
+      var cap = mesh(new THREE.BoxGeometry(0.040, 0.012, 0.055), goldMat);
+      cap.position.set(px, 0.441, 0);
+    });
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (e.pointerType === 'touch' && e.isPrimary === false) return;
+    turntable.rotation.y += dx * 0.0055;
+    camPhi = Math.min(1.45, Math.max(0.35, camPhi - dy * 0.004));
+    placeCamera();
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate) turntable.rotation.y += dt * 0.22;
+    // gentle glint sweep so the blade's edge catches the light
+    glint.position.x = 0.9 + Math.sin(clock.elapsedTime * 0.35) * 0.7;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

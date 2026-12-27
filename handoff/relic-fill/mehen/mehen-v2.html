@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<link rel="icon" href="data:,">
+<title>Mehen</title>
+<style>
+:root{
+  color-scheme:dark light;--ink:#f6edd6;--muted:#d3c5a5;--sand:#e3c078;--gold:#d5a84a;
+  --lapis:#176b7d;--night:#2b2010;--stone:#332818;--panel:#382c19;--line:#8a6c38;
+  --red:#a64e32;--blue:#36a2ad;--shadow:#000;--focus:#f3c866;
+}
+@media(prefers-color-scheme:light){:root{--ink:#251d12;--muted:#685b48;--night:#d8c6a2;--stone:#efe4ca;--panel:#f8efd9;--line:#9e7d3e;--shadow:#6f5834}}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--night);color:var(--ink);font-family:Georgia,'Times New Roman',serif}button,select{font:inherit}
+body{overflow-x:hidden;background:
+ radial-gradient(circle at 50% 9%,rgba(221,158,61,.24),transparent 34rem),
+ linear-gradient(120deg,rgba(255,255,255,.018),transparent 30%),var(--night)}
+#dust{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.dust{position:absolute;width:2px;height:2px;border-radius:50%;background:#eacb8a;opacity:.13;animation:drift var(--d) linear infinite;animation-delay:var(--delay)}
+@keyframes drift{0%{transform:translate3d(0,105vh,0)}100%{transform:translate3d(var(--x),-8vh,0)}}
+.shell{position:relative;z-index:1;width:min(1180px,100%);margin:auto;padding:clamp(12px,2vw,24px)}
+.statusbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;margin-bottom:12px}
+.player{position:relative;min-width:0;padding:9px 12px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 92%,white 2%),color-mix(in srgb,var(--panel) 94%,black 6%));box-shadow:inset 0 1px rgba(255,255,255,.07),0 9px 25px rgba(0,0,0,.3)}
+.player:last-child{text-align:right}.player.active{border-color:var(--gold);box-shadow:inset 0 1px rgba(255,255,255,.12),0 0 24px rgba(209,155,60,.15)}
+.player strong{display:block;font-size:clamp(.9rem,2.6vw,1.06rem);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.player small{color:var(--muted)}
+.turn-seal{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;text-align:center;font-size:.72rem;line-height:1.1;color:#171006;background:radial-gradient(circle at 37% 30%,#ffe4a1 0 7%,#c69737 35%,#785018 72%,#2f1b09);border:2px solid #d5ad5e;box-shadow:0 7px 20px #0009,inset 0 0 0 4px #53330e,inset 0 0 16px #fff5;transform:perspective(100px) rotateX(10deg)}
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.stage{position:relative;isolation:isolate;min-width:0;aspect-ratio:1/1;background:radial-gradient(circle at 52% 42%,#8a6a38 0,#5d4724 52%,#33270f 100%);border:1px solid #473619;box-shadow:inset 0 0 34px rgba(0,0,0,.38),0 24px 65px #000a;overflow:hidden;touch-action:manipulation}
+.stage:before{content:"";position:absolute;inset:2.4%;border:1px solid rgba(205,160,74,.4);box-shadow:inset 0 0 20px rgba(0,0,0,.35);pointer-events:none;z-index:2}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#board{z-index:1;cursor:pointer}#fx{z-index:2;pointer-events:none}
+.board-caption{position:absolute;left:50%;bottom:2.5%;transform:translateX(-50%);z-index:3;pointer-events:none;color:#e8d194;font-size:.72rem;letter-spacing:.08em;text-align:center;white-space:nowrap;text-shadow:0 2px 4px #000}
+.rail{display:flex;flex-direction:column;gap:12px}
+.panel{background:linear-gradient(145deg,color-mix(in srgb,var(--panel) 95%,white 2%),color-mix(in srgb,var(--panel) 96%,black 5%));border:1px solid color-mix(in srgb,var(--line) 72%,transparent);box-shadow:inset 0 1px rgba(255,255,255,.05),0 14px 35px rgba(0,0,0,.27);padding:14px}
+.cast-zone{text-align:center}.sticks{height:78px;display:flex;align-items:center;justify-content:center;gap:8px;perspective:500px;margin:3px 0 11px}
+.stick{width:13px;height:68px;border-radius:8px;background:linear-gradient(90deg,#2c160a,#d3a85e 16%,#f3d18a 47%,#7a4a20 77%,#1a0d06);box-shadow:3px 7px 10px #000b,inset 0 0 2px #fff8;transform:rotate(var(--r)) rotateY(var(--face));transition:transform .85s cubic-bezier(.2,.8,.2,1)}
+.sticks.casting .stick{animation:toss .72s cubic-bezier(.15,.8,.25,1)}
+@keyframes toss{0%{transform:translateY(0) rotate(var(--r)) rotateY(0)}45%{transform:translateY(-24px) rotate(calc(var(--r) + 160deg)) rotateY(230deg)}100%{transform:translateY(0) rotate(calc(var(--r) + 360deg)) rotateY(var(--face))}}
+.result{min-height:1.25rem;color:var(--sand);font-weight:bold}.action{width:100%;border:1px solid #9d752f;color:#1b1205;background:linear-gradient(#e4bf69,#a57426);padding:12px 14px;cursor:pointer;box-shadow:inset 0 1px #fff8,0 5px 12px #0008;transition:filter .2s,transform .2s}.action:hover{filter:brightness(1.08)}.action:active{transform:translateY(1px)}.action:disabled{filter:grayscale(.75) brightness(.55);cursor:not-allowed}
+.subactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.quiet{border:1px solid var(--line);background:linear-gradient(#4a3a20,#2b2010);color:var(--ink);padding:9px;cursor:pointer}.quiet[aria-pressed="true"]{border-color:var(--gold);color:#f3c866}
+legend{padding:0 5px;color:var(--sand)}fieldset{border:1px solid var(--line);margin:0;padding:10px}select{width:100%;padding:8px;background:var(--stone);color:var(--ink);border:1px solid var(--line);margin-top:6px}
+.log{font-size:.83rem;line-height:1.45;color:var(--muted);min-height:76px}.log b{color:var(--ink)}
+.bottom{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}.bottom h2{font-size:1.05rem;color:var(--sand);margin:0 0 8px;font-weight:normal;letter-spacing:.04em}.bottom p,.bottom li{font-size:.88rem;line-height:1.55;color:var(--muted)}.bottom p:last-child{margin-bottom:0}.bottom ul{padding-left:18px;margin-bottom:0}
+.overlay{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:18px;background:rgba(16,11,4,.30);opacity:0;pointer-events:none;transition:opacity .35s}.overlay.open{opacity:1;pointer-events:auto}.tablet{width:min(590px,100%);max-height:min(690px,90vh);overflow:auto;background:linear-gradient(145deg,#4d3a1e,#32250f);border:1px solid #8b6c34;color:#f2e6c8;box-shadow:0 30px 100px #000,inset 0 0 50px #0003;padding:clamp(20px,5vw,38px);position:relative}.tablet:before{content:"";position:absolute;inset:7px;border:1px solid #5e4622;pointer-events:none}.tablet h1{font-weight:normal;font-size:clamp(1.8rem,7vw,3rem);margin:0 0 4px;color:#eec26e;letter-spacing:.08em}.tablet .era{color:#cbb27e;font-size:.76rem;letter-spacing:.12em;text-transform:uppercase}.tablet h2{font-weight:normal;color:#eec987}.tablet p,.tablet li{line-height:1.58;color:#ead9b5}.tablet nav{display:flex;gap:7px;margin:16px 0}.dot{width:28px;min-width:0!important;height:4px;border:0;background:#584526}.dot.on{background:#d4a54b}.tablet footer{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px}.tablet footer .action{width:auto;flex:1}.tablet footer .quiet{color:#ead8b5}.tablet button{min-width:110px}
+.lore-drawer{position:fixed;inset:0;z-index:25;background:rgba(10,7,3,.5);display:none;place-items:center;padding:16px}.lore-drawer.open{display:grid}.lore-sheet{position:relative;width:min(720px,100%);max-height:88vh;overflow:auto;background:var(--panel);border:1px solid var(--line);padding:clamp(20px,4vw,38px);box-shadow:0 30px 80px #000}.lore-sheet h2{font-weight:normal;color:var(--sand);font-size:1.5rem}.close{position:absolute;right:12px;top:12px;width:38px;height:38px;border:1px solid var(--line);background:var(--stone);color:var(--ink);cursor:pointer}.fact{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.fact strong{color:var(--sand)}
+.toast{position:fixed;z-index:30;left:50%;bottom:24px;transform:translate(-50%,20px);background:#2b2010;border:1px solid #9b7434;color:#ead8b5;padding:11px 16px;opacity:0;pointer-events:none;transition:.28s}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){.game-grid{grid-template-columns:1fr}.rail{display:grid;grid-template-columns:1fr 1fr}.bottom{grid-template-columns:1fr}.stage{aspect-ratio:1/1}.board-caption{font-size:.62rem}}
+@media(max-width:560px){.shell{padding:8px}.statusbar{gap:6px}.turn-seal{width:54px;height:54px;font-size:.63rem}.player{padding:7px 8px}.player strong{font-size:.78rem}.player small{font-size:.66rem}.rail{grid-template-columns:1fr}.stage{margin-inline:-1px}.bottom{gap:8px;margin-top:8px}.sticks{height:62px}.stick{height:54px}.overlay{padding:8px}.tablet{max-height:96vh}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.001ms!important}.dust{display:none}}
+</style>
+</head>
+<body>
+<div id="dust" aria-hidden="true"></div>
+<main class="shell">
+  <section class="statusbar" aria-label="Game status">
+    <div class="player active" id="p0"><strong>Gold Lions</strong><small><span id="p0home">3</span> waiting · <span id="p0head">0</span> at head</small></div>
+    <div class="turn-seal" id="turnSeal">GOLD<br>TO CAST</div>
+    <div class="player" id="p1"><strong id="p1name">Blue Lionesses</strong><small><span id="p1home">3</span> waiting · <span id="p1head">0</span> at head</small></div>
+  </section>
+
+  <div class="game-grid">
+    <section class="stage" aria-label="Mehen spiral game board">
+      <canvas id="board"></canvas><canvas id="fx"></canvas>
+      <div class="board-caption">THE COILS OF MEHEN · SELECT A LIT LION AFTER CASTING</div>
+    </section>
+    <aside class="rail">
+      <section class="panel cast-zone">
+        <div class="sticks" id="sticks" aria-hidden="true">
+          <i class="stick" style="--r:-7deg;--face:0deg"></i><i class="stick" style="--r:4deg;--face:180deg"></i><i class="stick" style="--r:-2deg;--face:0deg"></i><i class="stick" style="--r:8deg;--face:180deg"></i>
+        </div>
+        <div class="result" id="result" aria-live="polite">Cast the four throwing sticks.</div>
+        <button class="action" id="cast">CAST THE STICKS</button>
+        <div class="subactions"><button class="quiet" id="sound" aria-pressed="false">Sound off</button><button class="quiet" id="restart">New game</button></div>
+      </section>
+      <section class="panel">
+        <fieldset><legend>Keeper of the coils</legend>
+          <label for="mode">Opponent</label><select id="mode"><option value="ai">The Keeper (AI)</option><option value="local">Local two-player</option></select>
+          <label for="difficulty">Keeper strength</label><select id="difficulty"><option value="1">Initiate</option><option value="2" selected>Scribe</option><option value="3">High Priest</option></select>
+        </fieldset>
+      </section>
+      <section class="panel log" id="log"><b>The board waits.</b><br>Gold begins outside the serpent's tail.</section>
+      <button class="quiet" id="how">How to play</button>
+      <button class="quiet" id="history">History & evidence</button>
+    </aside>
+  </div>
+
+  <section class="bottom">
+    <article class="panel"><h2>Reading the coil</h2><p>The illuminated rings are legal destinations. Land on an opposing piece to return it beyond the tail. A lion must reach the serpent's head by an exact cast; the first player to bring all three there wins.</p></article>
+    <article class="panel"><h2>Reconstruction, not recovered law</h2><p>No ancient rulebook survives. This playable ruleset is a modern, transparent race-game reconstruction inspired by Timothy Kendall's study of Egyptian serpent games—not a claim about exactly how Mehen was played.</p></article>
+  </section>
+</main>
+
+<div class="overlay open" id="tutorial" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+ <div class="tablet">
+  <div class="era">Egypt · Early Dynastic period</div><h1 id="tutTitle">Enter the coils</h1>
+  <nav aria-label="Tutorial progress"><button class="dot on" data-page="0" aria-label="Page 1"></button><button class="dot" data-page="1" aria-label="Page 2"></button><button class="dot" data-page="2" aria-label="Page 3"></button><button class="dot" data-page="3" aria-label="Page 4"></button></nav>
+  <div id="tutBody"></div>
+  <footer><button class="quiet" id="skip">Skip</button><button class="action" id="next">Continue</button></footer>
+ </div>
+</div>
+<div class="lore-drawer" id="lore" role="dialog" aria-modal="true" aria-labelledby="loreTitle"><div class="lore-sheet"><button class="close" id="closeLore" aria-label="Close history">×</button><h2 id="loreTitle">Mehen: record and reconstruction</h2><div class="fact"><strong>What survives</strong><p>Stone boards shaped as a coiled serpent, small spherical counters, and lion or lioness pieces survive from Egypt's Predynastic and Early Dynastic periods. Images in Old Kingdom tombs also show people beside coiled-serpent boards.</p></div><div class="fact"><strong>What the serpent meant</strong><p>Mehen—“the Coiled One”—appears in Egyptian religious texts as a protective serpent surrounding the solar god Ra during his nocturnal journey. The relation between the deity and every rule of the board game cannot be proven.</p></div><div class="fact"><strong>What is lost</strong><p>No Egyptian instructions are known. Scholars including Timothy Kendall have proposed playable reconstructions from boards, piece sets, and comparative game structures. This version simplifies that scholarship into an inward race with captures and an exact finish. Its certainty ends where the evidence ends.</p></div><div class="fact"><strong>Chronology</strong><p>Mehen is attested by the late fourth and third millennia BCE. It flourished before disappearing from the archaeological record around the end of the Old Kingdom.</p></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+<script src="three.min.js"></script>
+<script>
+/* MEHEN — THE FORM ROUTE (curator's commission, 2026-10-27).
+   Three canvas rounds hit the 2D realism ceiling: a drawing of a head, however
+   carefully shaded, still reads as a drawing. This module replaces the drawn
+   head with a RENDERED 3D object — a lofted skull with a carved scale coat,
+   inlaid eyes, an incised mouth seam and a flicking tongue, lit by a real
+   lamp rig and casting a real shadow — composited into the board canvas at
+   the coil centre. Board, spiral, pieces and game behaviour are untouched.
+   If Three.js or WebGL is unavailable, the game falls back to the old
+   canvas-drawn head and still plays. */
+window.MehenHead3D=(function(){
+'use strict';
+if(typeof THREE==='undefined')return null;
+let renderer;
+try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'})}
+catch(e){return null}
+renderer.setClearColor(0x000000,0);
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.02;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+/* lamp-room environment for specular life (procedural, the armory's pattern) */
+(function(){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+const gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3a2a16');gr.addColorStop(.45,'#120b04');gr.addColorStop(.62,'#241708');gr.addColorStop(1,'#060302');g.fillStyle=gr;g.fillRect(0,0,512,256);
+function streak(x,wd,col,a){const sg=g.createLinearGradient(x-wd,0,x+wd,0);sg.addColorStop(0,'rgba(0,0,0,0)');sg.addColorStop(.5,col.replace('A',a));sg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=sg;g.fillRect(x-wd,0,wd*2,256)}
+streak(110,55,'rgba(255,214,150,A)','0.95');streak(390,36,'rgba(200,210,235,A)','0.4');streak(255,120,'rgba(255,180,110,A)','0.25');
+const tex=new THREE.CanvasTexture(c);tex.mapping=THREE.EquirectangularReflectionMapping;tex.colorSpace=THREE.SRGBColorSpace;
+const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromEquirectangular(tex).texture;tex.dispose();pm.dispose()})();
+/* camera: near-top-down with a slight tilt toward the lamp side, so the head
+   shows height against the board instead of a flat plan silhouette.
+   World: +X = toward the snout, +Y = lateral, +Z = up off the board.
+   The frustum box is the composite footprint in head-local units (bw = 1). */
+const camera=new THREE.OrthographicCamera(-1.8,2.9,1.42,-1.42,0.1,40);
+camera.position.set(0.55,2.0,11.6);camera.lookAt(0.55,0,0.05);
+scene.add(new THREE.HemisphereLight(0xffe2b0,0x201204,0.38));
+const key=new THREE.DirectionalLight(0xffd9a0,1.75);
+key.position.set(-2.4,3.1,5.2);key.castShadow=true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.camera.left=-2.6;key.shadow.camera.right=2.6;key.shadow.camera.top=2.4;key.shadow.camera.bottom=-2.4;key.shadow.camera.near=1;key.shadow.camera.far=18;key.shadow.bias=-0.0005;key.shadow.radius=4;
+key.target.position.set(0.55,0,0.1);scene.add(key);scene.add(key.target);
+const fill=new THREE.DirectionalLight(0xffc98a,0.35);fill.position.set(3.4,-2.6,2.6);scene.add(fill);
+const lamp=new THREE.PointLight(0xffbe6e,3.5,10,1.8);lamp.position.set(0.4,0.6,2.8);scene.add(lamp);
+/* ---- skull profile: half-width and height along the length ----
+   Neck narrow, skull widest at the jaw angle behind the eyes, long blunt
+   taper to the snout — the silhouette of a real serpent head, top view. */
+const profCurve=new THREE.CatmullRomCurve3([
+ [-1.46,.46,.28],[-1.30,.53,.33],[-1.05,.65,.40],[-0.70,.81,.47],[-0.35,.94,.53],
+ [-0.05,1.06,.55],[0.25,1.01,.53],[0.60,.90,.49],[0.95,.72,.43],[1.25,.58,.36],
+ [1.48,.38,.27],[1.62,.22,.19],[1.70,.07,.08]
+].map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+const profPts=profCurve.getPoints(240);
+function prof(x){
+ if(x<=profPts[0].x)return[profPts[0].y,profPts[0].z];
+ const last=profPts[profPts.length-1];
+ if(x>=last.x)return[last.y,last.z];
+ let lo=0,hi=profPts.length-1;
+ while(hi-lo>1){const mid=(lo+hi)>>1;if(profPts[mid].x<x)lo=mid;else hi=mid}
+ const a=profPts[lo],b=profPts[hi],f=(x-a.x)/Math.max(1e-5,b.x-a.x);
+ return[a.y+(b.y-a.y)*f,a.z+(b.z-a.z)*f];
+}
+function headGeometry(){
+ const NX=64,NR=64,pos=[],uv=[],idx=[];
+ for(let i=0;i<=NX;i++){
+  const x=-1.46+3.16*i/NX,[hw,hh]=prof(x),cz=0.45*hh+0.015;
+  for(let j=0;j<=NR;j++){
+   const th=j/NR*Math.PI*2,sn=Math.sin(th),cs=Math.cos(th);
+   pos.push(x,hw*sn,cz+(cs>=0?hh*cs:hh*cs*0.45));
+   uv.push((x+1.46)/3.16,j/NR);
+  }
+ }
+ for(let i=0;i<NX;i++)for(let j=0;j<NR;j++){
+  const a=i*(NR+1)+j,b=a+NR+1;
+  idx.push(a,b,a+1,b,b+1,a+1);
+ }
+ const neckC=pos.length/3;pos.push(-1.46,0,0.45*prof(-1.46)[1]+0.015);uv.push(0,0.5);
+ for(let j=0;j<NR;j++)idx.push(neckC,j+1,j);
+ const tipBase=NX*(NR+1),tipC=pos.length/3;pos.push(1.74,0,0.45*prof(1.70)[1]+0.015);uv.push(1,0.5);
+ for(let j=0;j<NR;j++)idx.push(tipC,tipBase+j,tipBase+j+1);
+ const g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+ g.setIndex(idx);g.computeVertexNormals();
+ return g;
+}
+/* ---- carved scale coat: colour + bump painted together ----
+   Texture layout (v around the skull): crown plates at the v seam,
+   overlapping scale rows on both flanks, pale throat at v = .5,
+   mouth groove and nostrils placed on the flanks. Bilaterally symmetric,
+   so texture flip is harmless. */
+function hsh(a,b){const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)}
+function rr2(c,x,y,w2,h2,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w2,y,x+w2,y+h2,r);c.arcTo(x+w2,y+h2,x,y+h2,r);c.arcTo(x,y+h2,x,y,r);c.arcTo(x,y,x+w2,y,r);c.closePath()}
+function scalePath(c,x,y,sw,sh){c.beginPath();c.moveTo(x,y+sh*.5);c.quadraticCurveTo(x+sw*.5,y-sh*.45,x+sw,y+sh*.5);c.quadraticCurveTo(x+sw*.5,y+sh*1.25,x,y+sh*.5);c.closePath()}
+function paintTextures(){
+ const W=1024,H=512;
+ const col=document.createElement('canvas');col.width=W;col.height=H;const g=col.getContext('2d');
+ const bmp=document.createElement('canvas');bmp.width=W;bmp.height=H;const b=bmp.getContext('2d');
+ const lg=g.createLinearGradient(0,0,W,0);
+ lg.addColorStop(0,'#6d4c26');lg.addColorStop(.35,'#7f5c30');lg.addColorStop(.7,'#8a6836');lg.addColorStop(1,'#7a5830');
+ g.fillStyle=lg;g.fillRect(0,0,W,H);
+ b.fillStyle='#7a7a7a';b.fillRect(0,0,W,H);
+ for(let i=0;i<260;i++){const x=hsh(i,1.7)*W,y=hsh(i,2.9)*H,r=14+hsh(i,4.1)*70,dk=hsh(i,5.3)>.5;
+  const rg=g.createRadialGradient(x,y,1,x,y,r);rg.addColorStop(0,dk?'rgba(52,34,12,0.13)':'rgba(255,238,196,0.08)');rg.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=rg;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ for(const bx of[.05,.13,.21]){const x=bx*W;const bg2=g.createLinearGradient(x-16,0,x+16,0);bg2.addColorStop(0,'rgba(70,42,14,0)');bg2.addColorStop(.5,'rgba(70,42,14,0.34)');bg2.addColorStop(1,'rgba(70,42,14,0)');g.fillStyle=bg2;g.fillRect(x-16,0,32,H)}
+ /* flank scales: overlapping rows, each a domed facet in the bump map */
+ for(const region of[[0.05,0.40],[0.60,0.95]]){
+  const sw=23,sh=21;let row=0;
+  for(let y=region[0]*H;y<region[1]*H;y+=sh*0.82,row++){
+   for(let x=-sw+(row%2?sw/2:0);x<W+sw;x+=sw){
+    const jx=x+hsh(x*.13,y*.29)*4,jy=y+hsh(x*.29,y*.13)*3,tone=.86+hsh(x*.7,y*1.3)*.3;
+    scalePath(g,jx,jy,sw,sh);
+    g.fillStyle='rgb('+Math.round(138*tone)+','+Math.round(100*tone)+','+Math.round(54*tone)+')';g.fill();
+    g.strokeStyle='rgba(40,24,7,0.6)';g.lineWidth=1.6;g.stroke();
+    const grd=b.createLinearGradient(0,jy-sh*.4,0,jy+sh*1.2);grd.addColorStop(0,'#c8c8c8');grd.addColorStop(.7,'#8a8a8a');grd.addColorStop(1,'#2e2e2e');
+    scalePath(b,jx,jy,sw,sh);b.fillStyle=grd;b.fill();
+   }
+  }
+ }
+ /* throat: pale, smooth, faintly striated */
+ g.fillStyle='#c2ab7e';g.fillRect(0,0.415*H,W,0.17*H);
+ b.fillStyle='#8c8c8c';b.fillRect(0,0.415*H,W,0.17*H);
+ g.strokeStyle='rgba(90,66,32,0.25)';b.strokeStyle='rgba(60,60,60,0.5)';
+ for(let y=0.43*H;y<0.58*H;y+=7){g.lineWidth=1.4;g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke();b.lineWidth=1.2;b.beginPath();b.moveTo(0,y);b.lineTo(W,y);b.stroke()}
+ /* crown plates: a serpent's crown is NOT a uniform file of plates.
+    Scale rows run from the neck and under everything; a few large plates
+    carry the skull — a central frontal, paired parietals over the eyes,
+    smaller plates again toward the snout. */
+ function plate(cx,cy,wpx,ph,rot,seed){
+  const tone=0.88+hsh(seed,8)*0.28;
+  for(const yy of[cy,cy-H,cy+H]){
+   g.save();g.translate(cx,yy);g.rotate(rot);
+   rr2(g,-wpx/2+3,-ph/2+3,wpx-6,ph-6,16);
+   g.fillStyle='rgb('+Math.round(126*tone)+','+Math.round(90*tone)+','+Math.round(46*tone)+')';g.fill();
+   g.strokeStyle='rgba(43,26,8,0.5)';g.lineWidth=3;g.stroke();
+   rr2(g,-wpx/2+9,-ph/2+8,wpx-18,ph-16,11);
+   g.strokeStyle='rgba(255,240,200,0.10)';g.lineWidth=2;g.stroke();
+   g.restore();
+   /* weathering speckle so the plates share the head's patina */
+   for(let k=0;k<22;k++){
+    const sx=cx+(hsh(seed*31+k*7,2)-0.5)*wpx*0.8,sy=yy+(hsh(seed*17+k*11,4)-0.5)*ph*0.8;
+    g.fillStyle=k%3?'rgba(40,24,8,0.16)':'rgba(255,238,200,0.09)';
+    g.beginPath();g.arc(sx,sy,0.8+hsh(k,seed)*1.4,0,6.2832);g.fill();
+   }
+   b.save();b.translate(cx,yy);b.rotate(rot);
+   rr2(b,-wpx/2+3,-ph/2+3,wpx-6,ph-6,13);
+   b.fillStyle='#a2a2a2';b.fill();b.strokeStyle='#262626';b.lineWidth=4;b.stroke();
+   b.restore();
+  }
+ }
+ plate(0.40*W,0,64,38,-0.05,14);            /* interparietal */
+ plate(0.50*W,-30,86,44,0.06,11);           /* parietal pair, over the eyes */
+ plate(0.50*W,30,86,44,-0.06,12);
+ plate(0.61*W,0,74,46,0.03,13);             /* frontal */
+ plate(0.71*W,-22,58,34,0.08,15);           /* post-frontal pair */
+ plate(0.71*W,22,58,34,-0.08,16);
+ plate(0.82*W,0,50,30,0.02,17);             /* snout plate */
+ plate(0.90*W,0,40,24,-0.04,18);            /* rostral */
+ /* eye socket shading */
+ for(const ey of[117,H-117]){const eg=g.createRadialGradient(0.46*W,ey,2,0.46*W,ey,48);eg.addColorStop(0,'rgba(30,18,4,0.20)');eg.addColorStop(1,'rgba(30,18,4,0)');g.fillStyle=eg;g.fillRect(0.46*W-48,ey-48,96,96)}
+ /* mouth groove: dark incised cut with a lit lip toward the throat */
+ for(const ym of[142,H-142]){
+  const off=ym<H/2?4:-4;
+  b.strokeStyle='#0a0a0a';b.lineWidth=8;b.beginPath();b.moveTo(.995*W,ym);b.quadraticCurveTo(.65*W,ym+6,.30*W,ym+2);b.stroke();
+  g.strokeStyle='rgba(30,17,5,0.9)';g.lineWidth=5;g.beginPath();g.moveTo(.995*W,ym);g.quadraticCurveTo(.65*W,ym+6,.30*W,ym+2);g.stroke();
+  g.strokeStyle='rgba(255,240,200,0.30)';g.lineWidth=2;g.beginPath();g.moveTo(.995*W,ym+off);g.quadraticCurveTo(.65*W,ym+6+off,.30*W,ym+2+off);g.stroke();
+ }
+ /* nostril pits */
+ for(const ny of[16,H-16]){
+  g.fillStyle='rgba(18,10,2,0.85)';g.beginPath();g.ellipse(.925*W,ny,7,4,0,0,7);g.fill();
+  b.fillStyle='#050505';b.beginPath();b.ellipse(.925*W,ny,8,5,0,0,7);b.fill();
+ }
+ /* grain & patina speckle */
+ for(let i=0;i<3800;i++){const x=hsh(i,71.3)*W,y=hsh(i,73.7)*H,dk=hsh(i,79.1)>.42;
+  g.fillStyle=dk?'rgba(40,24,6,'+(0.04+hsh(i,83.3)*0.08)+')':'rgba(255,240,200,'+(0.03+hsh(i,89.7)*0.05)+')';
+  g.beginPath();g.arc(x,y,.5+hsh(i,97.1)*1.1,0,7);g.fill()}
+ const map=new THREE.CanvasTexture(col);map.colorSpace=THREE.SRGBColorSpace;map.anisotropy=8;
+ const bump=new THREE.CanvasTexture(bmp);bump.anisotropy=8;
+ return{map:map,bump:bump};
+}
+const tex=paintTextures();
+const headMat=new THREE.MeshStandardMaterial({map:tex.map,bumpMap:tex.bump,bumpScale:3.1,roughness:.85,metalness:.02,envMapIntensity:.22});
+const head=new THREE.Mesh(headGeometry(),headMat);
+head.castShadow=true;head.receiveShadow=true;scene.add(head);
+/* shadow catcher: the board plane inside the 3D scene, so the composite
+   carries a real cast shadow, not a painted one */
+const catcher=new THREE.Mesh(new THREE.PlaneGeometry(6.4,4.4),new THREE.ShadowMaterial({opacity:.36}));
+catcher.position.set(0.55,0,0);catcher.receiveShadow=true;scene.add(catcher);
+/* inlaid eyes: dark polished stone, set laterally at the skull's widest
+   point, half sunk into the rim — orbs on the silhouette edge, never a face */
+const eyeMat=new THREE.MeshStandardMaterial({color:0x120a04,roughness:.08,metalness:.15,envMapIntensity:1.5});
+for(const e of[-1,1]){
+ const ex=-0.06,[hw,hh]=prof(ex),cz=0.45*hh+0.015;
+ const eye=new THREE.Mesh(new THREE.SphereGeometry(.19,24,18),eyeMat);
+ eye.position.set(ex,e*(hw-0.03),cz+0.42*hh);eye.scale.set(1.1,0.58,0.95);scene.add(eye);
+ const brow=new THREE.Mesh(new THREE.SphereGeometry(1,20,14),headMat);
+ brow.position.set(ex-0.01,e*(hw-0.20),cz+0.60*hh);brow.scale.set(0.30,0.17,0.045);brow.rotation.x=e*0.55;brow.castShadow=true;scene.add(brow);
+}
+/* mouth seam: a near-sunk dark cord in the groove, half embedded, so the
+   jaw line is a real seam with its own shadow — not piping on the surface */
+const mouthMat=new THREE.MeshStandardMaterial({color:0x201306,roughness:.92,metalness:0});
+for(const e of[-1,1]){
+ const pts=[];
+ for(let k=0;k<=10;k++){const x=1.58-2.18*k/10,[hw,hh]=prof(x);pts.push(new THREE.Vector3(x,e*(hw*0.995-0.006),0.35*hh+0.015))}
+ const tube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),32,0.02,6),mouthMat);
+ scene.add(tube);
+}
+/* tongue: forked, dark red, flicks on the same pulse as the old drawing */
+const tongue=new THREE.Group();
+const tMat=new THREE.MeshStandardMaterial({color:0x8e1f16,roughness:.35,metalness:0,envMapIntensity:.7});
+function tTube(pts,r){tongue.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2]))),20,r,6),tMat))}
+tTube([[0,0,0],[.3,0,-.005],[.55,0,-.01]],.021);
+tTube([[.52,0,-.01],[.7,.05,-.015],[.88,.10,-.02]],.013);
+tTube([[.52,0,-.01],[.7,-.05,-.015],[.88,-.10,-.02]],.013);
+tongue.position.set(1.58,0,0.10);tongue.scale.set(.001,1,1);scene.add(tongue);
+let curW=0,curH=0;
+function setSize(bwCss,dpr){
+ const sc=Math.min(2,dpr||1)*1.7;
+ const W=Math.max(64,Math.round(4.7*bwCss*sc)),H=Math.max(48,Math.round(2.84*bwCss*sc));
+ if(W!==curW||H!==curH){renderer.setSize(W,H,false);curW=W;curH=H}
+}
+function draw(c,s,t,bwCss,time){
+ setSize(bwCss,window.devicePixelRatio||1);
+ const flick=Math.pow(Math.max(0,Math.sin(time*.00085)),8);
+ tongue.scale.x=flick>.04?flick:.001;
+ tongue.rotation.z=Math.sin(time*.021)*.05*flick;
+ renderer.render(scene,camera);
+ c.save();c.translate(s.x,s.y);c.rotate(t);
+ c.drawImage(renderer.domElement,-1.8*bwCss,-1.42*bwCss,4.7*bwCss,2.84*bwCss);
+ c.restore();
+ return true;
+}
+return{draw:draw,dispose:function(){try{renderer.dispose()}catch(e){}}};
+})();
+</script>
+<script>
+(function(){'use strict';
+const TAU=Math.PI*2, TRACK=49, PIECES=3;
+const board=document.getElementById('board'), fx=document.getElementById('fx');
+const ctx=board.getContext('2d',{alpha:false}), fctx=fx.getContext('2d');
+const stage=board.parentElement, castBtn=document.getElementById('cast'), sticksEl=document.getElementById('sticks');
+const resultEl=document.getElementById('result'), logEl=document.getElementById('log'), turnSeal=document.getElementById('turnSeal');
+const modeEl=document.getElementById('mode'), diffEl=document.getElementById('difficulty'), soundBtn=document.getElementById('sound');
+let dpr=1,w=0,h=0,raf=0,last=0,alive=true,turn=0,roll=null,busy=false,winner=null,hover=-1;
+let pieces=[],spaces=[],embers=[],audio=null,soundOn=false;let bodyArt=null;
+const colors=[{name:'Gold',light:'#f2cf74',mid:'#b67620',dark:'#4b2608'},{name:'Blue',light:'#72d4d2',mid:'#187e91',dark:'#07323d'}];
+const tutorials=[
+ '<h2>The serpent board</h2><p>Mehen is among the earliest known Egyptian board games. Its path is the body of a coiled serpent: tail at the rim, protected head at the center. Spare lions wait in the side tab’s trays beside their marble counters.</p><p>This board is an original procedural study, not a copy of an artifact.</p>',
+ '<h2>Cast and enter</h2><p>Four two-sided sticks give a cast of 1–4 light faces; four dark faces count as 5. No chance device of any kind is attested for Mehen — the casting sticks are a modern reconstruction choice. A waiting lion may enter on the first segment, or a lion already in play may advance inward.</p>',
+ '<h2>Capture on the coil</h2><p>Land exactly on an opposing lioness or lion to send it back beyond the tail. Lit destinations show every legal move. Your own pieces cannot share a segment.</p>',
+ '<h2>Reach the head exactly</h2><p>An exact cast is required to enter the serpent’s head. Bring all three of your pieces to the head first.</p><p><b>Evidence note:</b> the ancient rules are lost. These rules are a modern race-game reconstruction inspired by published scholarship.</p>'
+];
+let tutPage=0;
+function initDust(){const host=document.getElementById('dust');for(let i=0;i<34;i++){const p=document.createElement('i');p.className='dust';p.style.left=Math.random()*100+'%';p.style.setProperty('--d',(12+Math.random()*24)+'s');p.style.setProperty('--delay',(-Math.random()*30)+'s');p.style.setProperty('--x',(-90+Math.random()*180)+'px');host.appendChild(p)}}
+function reset(){turn=0;roll=null;busy=false;winner=null;pieces=[];for(let p=0;p<2;p++)for(let i=0;i<PIECES;i++)pieces.push({player:p,id:i,pos:-1,drawX:0,drawY:0,fromX:0,fromY:0,toX:0,toY:0,t:1});resultEl.textContent='Cast the four throwing sticks.';logEl.innerHTML='<b>The board waits.</b><br>Gold begins outside the serpent’s tail.';castBtn.disabled=false;updateUI();if(w>0&&h>0)draw(performance.now())}
+function resize(){const r=stage.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);w=Math.max(320,Math.round(r.width));h=Math.max(320,Math.round(r.height));for(const c of[board,fx]){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.width=w+'px';c.style.height=h+'px'}ctx.setTransform(dpr,0,0,dpr,0,0);fctx.setTransform(dpr,0,0,dpr,0,0);buildTrack();renderBodyArt();draw(performance.now())}
+function buildTrack(){spaces=[];const cx=w*.5,cy=h*.485;for(let i=0;i<TRACK;i++){const u=i/(TRACK-1),ang=-.25+u*TAU*3.05,r=(Math.min(w,h)*.43)*(1-u*.86);spaces.push({x:cx+Math.cos(ang)*r,y:cy+Math.sin(ang)*r,ang:ang+Math.PI/2,r:Math.max(7,Math.min(w,h)*(.026-u*.006))})}}
+function rr(c,x,y,wd,ht,rad){c.beginPath();c.moveTo(x+rad,y);c.arcTo(x+wd,y,x+wd,y+ht,rad);c.arcTo(x+wd,y+ht,x,y+ht,rad);c.arcTo(x,y+ht,x,y,rad);c.arcTo(x,y,x+wd,y,rad);c.closePath()}
+function tangentAt(i){const a=spaces[Math.max(0,i-1)],b=spaces[Math.min(TRACK-1,i+1)];return Math.atan2(b.y-a.y,b.x-a.x)}
+function bodyW(u){const m=Math.min(w,h);return m*(.03+.054*Math.min(1,u*2.4))*(1-u*.16)}
+function bodyColor(u){const b=skinRGB(u,0);return 'rgb('+b[0]+','+b[1]+','+b[2]+')'}
+function bandAt(u){const f=Math.min(1,Math.max(0,(u-.04)/.3))*Math.min(1,Math.max(0,(1-u)/.18+.15));const b=.5+.5*Math.sin(u*Math.PI*13+1.1);return b*b*b*f}
+function skinRGB(u,zone){let r,g,bl;if(u<.5){const k=u/.5;r=108+(158-108)*k;g=74+(112-74)*k;bl=36+(50-36)*k}else{const k=(u-.5)/.5;r=158+(176-158)*k;g=112+(130-112)*k;bl=50+(64-50)*k}const dk=1-.33*bandAt(u);r*=dk;g*=dk;bl*=dk;if(zone<0){const k=-zone;r+=(233-r)*k*.8;g+=(207-g)*k*.8;bl+=(159-bl)*k*.8}else if(zone>0){const k=zone;r+=(208-r)*k*.5;g+=(166-g)*k*.5;bl+=(102-bl)*k*.5}return[Math.round(r),Math.round(g),Math.round(bl)]}
+function skinStr(u,zone,jit){const c=skinRGB(u,zone),f=jit||1;return 'rgb('+Math.min(255,Math.round(c[0]*f))+','+Math.min(255,Math.round(c[1]*f))+','+Math.min(255,Math.round(c[2]*f))+')'}
+function hsh(a,b){const x=Math.sin(a*127.1+b*311.7)*43758.5453;return x-Math.floor(x)}
+function tabGeom(){const R=Math.min(w,h)*.47,tw=Math.min(w*.86,460),th=Math.max(56,Math.min(w,h)*.1),tx=w*.5-tw/2,ty=Math.max(6,h*.505-R-th-14);return{tx:tx,ty:ty,tw:tw,th:th,cx:w*.5,cy:ty+th/2}}
+function drawTrackCells(){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';for(let i=0;i<TRACK-1;i++){ctx.beginPath();ctx.moveTo(spaces[i].x,spaces[i].y);ctx.lineTo(spaces[i+1].x,spaces[i+1].y);ctx.strokeStyle=i%2?'#d9bc82':'#ecd09c';ctx.lineWidth=(bodyW(i/(TRACK-1))+bodyW((i+1)/(TRACK-1)))*.5*1.42;ctx.stroke()}ctx.strokeStyle='rgba(8,6,3,.85)';ctx.lineWidth=Math.max(1.4,Math.min(w,h)*.004);for(let i=0;i<TRACK-1;i++){const t=tangentAt(i),nx=-Math.sin(t),ny=Math.cos(t),hw=(bodyW(i/(TRACK-1))+bodyW((i+1)/(TRACK-1)))*.5*.71,mx=(spaces[i].x+spaces[i+1].x)/2,my=(spaces[i].y+spaces[i+1].y)/2;ctx.beginPath();ctx.moveTo(mx-nx*hw,my-ny*hw);ctx.lineTo(mx+nx*hw,my+ny*hw);ctx.stroke()}for(let i=0;i<TRACK;i++){const s=spaces[i],u=i/(TRACK-1),t=tangentAt(i),nx=-Math.sin(t),ny=Math.cos(t),off=bodyW(u)*.62,pr=Math.max(1.6,Math.min(w,h)*.005);ctx.beginPath();ctx.arc(s.x+nx*off,s.y+ny*off,pr,0,TAU);ctx.fillStyle='#ffedb8';ctx.fill();ctx.beginPath();ctx.arc(s.x-nx*off,s.y-ny*off,pr,0,TAU);ctx.fill()}ctx.restore()}
+function drawSideTab(){const g=tabGeom();ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=7;ctx.shadowOffsetY=4;const bg=ctx.createLinearGradient(0,g.ty,0,g.ty+g.th);bg.addColorStop(0,'#6b5228');bg.addColorStop(.5,'#4a3717');bg.addColorStop(1,'#2e2110');ctx.fillStyle=bg;rr(ctx,g.tx,g.ty,g.tw,g.th,10);ctx.fill();ctx.shadowColor='transparent';ctx.shadowOffsetY=0;ctx.strokeStyle='#8a6a34';ctx.lineWidth=1.5;rr(ctx,g.tx+5,g.ty+5,g.tw-10,g.th-10,7);ctx.stroke();ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1;rr(ctx,g.tx+7.5,g.ty+7.5,g.tw-15,g.th-15,6);ctx.stroke();const bx=g.cx,by=g.ty+15;ctx.beginPath();ctx.arc(bx,by,13,0,TAU);ctx.fillStyle='#54401f';ctx.fill();ctx.strokeStyle='#c99b4a';ctx.lineWidth=1.5;ctx.stroke();for(const e of[-1,1]){ctx.beginPath();ctx.moveTo(bx+e*5,by-7);ctx.lineTo(bx+e*8,by-14);ctx.lineTo(bx+e*10.5,by-5.5);ctx.closePath();ctx.fillStyle='#c99b4a';ctx.fill()}const fg=ctx.createRadialGradient(bx-3,by-3,1,bx,by,9);fg.addColorStop(0,'#eec76e');fg.addColorStop(1,'#6f521f');ctx.beginPath();ctx.arc(bx,by,8,0,TAU);ctx.fillStyle=fg;ctx.fill();ctx.fillStyle='#170e05';for(const e of[-1,1]){ctx.beginPath();ctx.arc(bx+e*3.2,by-1,1.5,0,TAU);ctx.fill()}ctx.strokeStyle='rgba(201,155,74,.32)';ctx.lineWidth=1;for(let x=g.tx+16;x<bx-26;x+=14){ctx.beginPath();ctx.moveTo(x,g.ty+g.th-12);ctx.lineTo(x+5,g.ty+g.th-19);ctx.stroke()}for(let x=bx+26;x<g.tx+g.tw-15;x+=14){ctx.beginPath();ctx.moveTo(x,g.ty+g.th-12);ctx.lineTo(x+5,g.ty+g.th-19);ctx.stroke()}ctx.restore()}
+function drawTrays(){const g=tabGeom(),sp=Math.min(34,g.tw*.075);for(let p=0;p<2;p++){const cx=g.cx+(p===0?-g.tw*.25:g.tw*.25);ctx.save();ctx.fillStyle='rgba(0,0,0,.35)';rr(ctx,cx-g.tw*.17,g.cy-15,g.tw*.34,32,9);ctx.fill();ctx.strokeStyle='rgba(201,155,74,.38)';ctx.lineWidth=1;rr(ctx,cx-g.tw*.17,g.cy-15,g.tw*.34,32,9);ctx.stroke();for(let i=0;i<3;i++){const x=cx+(i-1)*sp,y=g.cy+1;const rg=ctx.createRadialGradient(x-2,y-2,1,x,y,13);rg.addColorStop(0,'rgba(0,0,0,.85)');rg.addColorStop(.75,'rgba(0,0,0,.45)');rg.addColorStop(1,'rgba(201,155,74,.28)');ctx.fillStyle=rg;ctx.beginPath();ctx.arc(x,y,12.5,0,TAU);ctx.fill()}ctx.restore()}}
+function marble(x,y,r,c1,c2){const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,'#fffbe8');g.addColorStop(.35,c1);g.addColorStop(1,c2);ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill();ctx.strokeStyle='rgba(0,0,0,.4)';ctx.lineWidth=1;ctx.stroke()}
+function drawMarbles(){const g=tabGeom(),sp=Math.min(34,g.tw*.075),tones=[['#efe3c2','#8a7648'],['#c96a4a','#5e2313'],['#4fa3b0','#123f47']];for(let p=0;p<2;p++){const cx=g.cx+(p===0?-g.tw*.25:g.tw*.25),dir=p===0?1:-1,mx=cx+dir*(1.5*sp+26),my=g.cy+1,off=[[-7,3],[7,4],[0,-7]];for(let i=0;i<3;i++){const t=tones[(p+i)%3];marble(mx+off[i][0],my+off[i][1],6,t[0],t[1])}}}
+function paintSnakeBody(c){const n=TRACK;c.save();c.lineCap='round';c.lineJoin='round';
+c.beginPath();spaces.forEach((sp,i)=>i?c.lineTo(sp.x,sp.y+2.5):c.moveTo(sp.x,sp.y+2.5));c.strokeStyle='rgba(24,14,4,.5)';c.lineWidth=bodyW(.5)*1.3;c.stroke();
+const layers=[[1.07,-1],[.86,.55],[.6,0]];
+for(const lay of layers){const wf=lay[0],zone=lay[1];for(let i=0;i<n-1;i++){const u0=i/(n-1),u1=(i+1)/(n-1),g=c.createLinearGradient(spaces[i].x,spaces[i].y,spaces[i+1].x,spaces[i+1].y);g.addColorStop(0,skinStr(u0,zone));g.addColorStop(1,skinStr(u1,zone));c.beginPath();c.moveTo(spaces[i].x,spaces[i].y);c.lineTo(spaces[i+1].x,spaces[i+1].y);c.strokeStyle=g;c.lineWidth=(bodyW(u0)+bodyW(u1))/2*wf;c.stroke()}}
+const sil=new Path2D();for(let i=0;i<n;i++){const sp=spaces[i],u=i/(n-1),t=tangentAt(i),nx=-Math.sin(t),ny=Math.cos(t),hw=bodyW(u)*.53;i?sil.lineTo(sp.x+nx*hw,sp.y+ny*hw):sil.moveTo(sp.x+nx*hw,sp.y+ny*hw)}for(let i=n-1;i>=0;i--){const sp=spaces[i],u=i/(n-1),t=tangentAt(i),nx=-Math.sin(t),ny=Math.cos(t),hw=bodyW(u)*.53;sil.lineTo(sp.x-nx*hw,sp.y-ny*hw)}sil.closePath();
+c.save();c.clip(sil);
+for(let i=2;i<n-2;i++){const u=i/(n-1);if(bandAt(u)>.5){const sp=spaces[i],rad=bodyW(u)*.66,rg=c.createRadialGradient(sp.x,sp.y,1,sp.x,sp.y,rad);rg.addColorStop(0,'rgba(80,50,20,.30)');rg.addColorStop(1,'rgba(80,50,20,0)');c.fillStyle=rg;c.beginPath();c.arc(sp.x,sp.y,rad,0,TAU);c.fill()}}
+const mS=Math.min(w,h),sLen=Math.max(3.8,mS*.0135);let st=0;
+for(let i=0;i<n-1;i++){const a=spaces[i],b=spaces[i+1],segLen=Math.hypot(b.x-a.x,b.y-a.y),steps=Math.max(1,Math.round(segLen/sLen)),t=tangentAt(i),dx=Math.cos(t),dy=Math.sin(t),nx=-dy,ny=dx;
+for(let k=0;k<steps;k++){const f=k/steps,px=a.x+(b.x-a.x)*f,py=a.y+(b.y-a.y)*f,u=(i+f)/(n-1),bw2=bodyW(u),across=Math.max(3,Math.round(bw2/(sLen*.92))),shift=(st%2)?.5:0;st++;
+for(let j=0;j<across;j++){let fr=(j+.5+shift*.6)/(across+.3);if(fr>1)fr-=1;const off=-.84+1.68*fr,ox=px+nx*off*bw2/2,oy=py+ny*off*bw2/2,zone=Math.abs(off)<.42?0:(off<0?-.9:.55),sr=sLen*.68,jit=.9+.2*hsh(st,j*3.7);
+c.beginPath();c.moveTo(ox-dx*sr*1.05,oy-dy*sr*1.05);c.quadraticCurveTo(ox-dx*sr*.1+nx*sr*.95,oy-dy*sr*.1+ny*sr*.95,ox+dx*sr*.42,oy+dy*sr*.42);c.quadraticCurveTo(ox-dx*sr*.1-nx*sr*.95,oy-dy*sr*.1-ny*sr*.95,ox-dx*sr*1.05,oy-dy*sr*1.05);c.closePath();c.fillStyle=skinStr(u,zone,jit);c.fill();c.strokeStyle='rgba(74,46,18,.42)';c.lineWidth=.7;c.stroke();
+c.beginPath();c.moveTo(ox+dx*sr*.02-nx*sr*.42,oy+dy*sr*.02-ny*sr*.42);c.lineTo(ox+dx*sr*.36,oy+dy*sr*.36);c.lineTo(ox+dx*sr*.02+nx*sr*.42,oy+dy*sr*.02+ny*sr*.42);c.strokeStyle='rgba(255,242,205,.13)';c.lineWidth=.8;c.stroke()}}}
+for(let i=0;i<n-1;i++){const mx=(spaces[i].x+spaces[i+1].x)/2,my=(spaces[i].y+spaces[i+1].y)/2,u=(i+.5)/(n-1),t=tangentAt(i),nx=-Math.sin(t),ny=Math.cos(t),side=(nx*(w*.5-mx)+ny*(h*.485-my))>0?1:-1,bw2=bodyW(u);c.beginPath();c.moveTo(spaces[i].x+nx*side*bw2*.3,spaces[i].y+ny*side*bw2*.3);c.lineTo(spaces[i+1].x+nx*side*bw2*.3,spaces[i+1].y+ny*side*bw2*.3);c.strokeStyle='rgba(70,42,14,.17)';c.lineWidth=bw2*.34;c.stroke()}
+c.restore();
+c.beginPath();spaces.forEach((sp,i)=>i?c.lineTo(sp.x,sp.y):c.moveTo(sp.x,sp.y));c.strokeStyle='rgba(255,240,205,.15)';c.lineWidth=bodyW(.5)*.32;c.stroke();
+for(let i=1;i<n-1;i++){const sp=spaces[i],u=i/(n-1),t=tangentAt(i),hw=bodyW(u)/2,nx=-Math.sin(t),ny=Math.cos(t),strong=i%7===0;c.beginPath();c.moveTo(sp.x-nx*hw,sp.y-ny*hw);c.lineTo(sp.x+nx*hw,sp.y+ny*hw);c.strokeStyle=strong?'rgba(146,66,30,.8)':'rgba(110,52,24,.55)';c.lineWidth=strong?2.8:2.1;c.stroke()}
+c.restore()}
+function paintTail(c){const s=spaces[0],t=tangentAt(0)+Math.PI;let x=s.x,y=s.y;c.save();c.lineCap='round';const w0=bodyW(0);for(let k=0;k<4;k++){const nx2=x+Math.cos(t)*s.r*.85,ny2=y+Math.sin(t)*s.r*.85;c.beginPath();c.moveTo(x,y);c.lineTo(nx2,ny2);c.strokeStyle=skinStr(0,-1);c.lineWidth=Math.max(1.6,w0*1.07*(1-k/4.5));c.stroke();c.beginPath();c.moveTo(x,y);c.lineTo(nx2,ny2);c.strokeStyle=bodyColor(0);c.lineWidth=Math.max(1.2,w0*.68*(1-k/4.5));c.stroke();x=nx2;y=ny2}c.beginPath();c.moveTo(x,y);c.lineTo(x+Math.cos(t)*9,y+Math.sin(t)*9);c.strokeStyle='#5f4020';c.lineWidth=2;c.stroke();c.restore()}
+function renderBodyArt(){bodyArt=document.createElement('canvas');bodyArt.width=Math.round(w*dpr);bodyArt.height=Math.round(h*dpr);const c=bodyArt.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);paintSnakeBody(c);paintTail(c)}
+function drawBoardBase(time){ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.48,h*.35,5,w*.5,h*.5,w*.68);bg.addColorStop(0,'#96742f');bg.addColorStop(.34,'#5f4720');bg.addColorStop(1,'#2e2110');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+ // carved limestone dais with beveled depth
+ ctx.save();ctx.translate(w*.5,h*.505);const R=Math.min(w,h)*.47;for(let z=11;z>=0;z--){ctx.beginPath();ctx.arc(0,z*.34,R-z*.42,0,TAU);ctx.fillStyle=z>7?'#4a3a20':z>3?'#7d6234':'#b08d4e';ctx.fill()}ctx.beginPath();ctx.arc(0,0,R*.97,0,TAU);ctx.strokeStyle='#e0b45e';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+ drawTrackCells();drawSideTab();drawTrays();if(bodyArt)ctx.drawImage(bodyArt,0,0,w,h);else{paintSnakeBody(ctx);paintTail(ctx)}drawHead(time);drawMarbles();
+ // pool of lamplight over the board + a warm spot on the serpent's head at the coil centre
+ ctx.save();ctx.globalCompositeOperation='lighter';const R2=Math.min(w,h)*.47;let pool=ctx.createRadialGradient(w*.5,h*.505,5,w*.5,h*.505,R2*1.08);pool.addColorStop(0,'rgba(255,216,140,.20)');pool.addColorStop(.6,'rgba(255,205,120,.10)');pool.addColorStop(1,'rgba(255,205,120,0)');ctx.fillStyle=pool;ctx.fillRect(0,0,w,h);const hd=spaces[TRACK-1],hr=bodyW(1)*3.4;let spot=ctx.createRadialGradient(hd.x,hd.y,2,hd.x,hd.y,hr);spot.addColorStop(0,'rgba(255,228,160,.30)');spot.addColorStop(1,'rgba(255,228,160,0)');ctx.fillStyle=spot;ctx.fillRect(hd.x-hr,hd.y-hr,hr*2,hr*2);ctx.restore();}
+function drawHeadCanvas(time){const s=spaces[TRACK-1],t=tangentAt(TRACK-1),bw=bodyW(1),L=bw*2.8,Wd=bw*1.02;ctx.save();ctx.translate(s.x,s.y);ctx.rotate(t);
+// head outline, top view: narrow neck, skull widest at the jaw angle behind
+// the eyes, long taper to a blunt rounded snout — serpent, not a ball
+const headPath=()=>{ctx.beginPath();ctx.moveTo(-L*.52,-Wd*.5);ctx.bezierCurveTo(-L*.5,-Wd*.86,-L*.3,-Wd*1.0,-L*.08,-Wd*1.02);ctx.bezierCurveTo(L*.14,-Wd*1.0,L*.3,-Wd*.86,L*.44,-Wd*.6);ctx.bezierCurveTo(L*.54,-Wd*.36,L*.6,-Wd*.16,L*.6,0);ctx.bezierCurveTo(L*.6,Wd*.16,L*.54,Wd*.36,L*.44,Wd*.6);ctx.bezierCurveTo(L*.3,Wd*.86,L*.14,Wd,-L*.08,Wd*1.02);ctx.bezierCurveTo(-L*.3,Wd,-L*.5,Wd*.86,-L*.52,Wd*.5);ctx.bezierCurveTo(-L*.54,Wd*.2,-L*.54,-Wd*.2,-L*.52,-Wd*.5);ctx.closePath()};
+// CAST SHADOW: the head is a solid carved object resting in the lamp pool,
+// not a sticker on the board — a soft shadow falls away from the light
+// (down-right in head space), and a tight contact occlusion hugs the rim
+// where the head meets the coil
+ctx.save();ctx.translate(L*.09,Wd*.3);ctx.shadowColor='rgba(22,12,2,.6)';ctx.shadowBlur=L*.24;headPath();ctx.fillStyle='rgba(22,12,2,.48)';ctx.fill();ctx.restore();
+ctx.save();ctx.translate(L*.025,Wd*.06);ctx.scale(1.05,1.08);headPath();ctx.fillStyle='rgba(24,13,2,.20)';ctx.fill();ctx.restore();
+// tongue first, beneath the head rim: flicks out in brief pulses
+const flick=Math.pow(Math.max(0,Math.sin(time*.00085)),8);if(flick>.04){const tl=L*.36*flick;ctx.save();ctx.strokeStyle='#9c1f16';ctx.lineCap='round';ctx.lineWidth=Math.max(1.1,Wd*.07);ctx.beginPath();ctx.moveTo(L*.56,0);ctx.quadraticCurveTo(L*.6+tl*.3,Wd*.015,L*.58+tl*.55,0);ctx.stroke();ctx.lineWidth=Math.max(.8,Wd*.05);for(const e of[-1,1]){ctx.beginPath();ctx.moveTo(L*.58+tl*.55,0);ctx.quadraticCurveTo(L*.58+tl*.8,e*Wd*.07,L*.58+tl,e*Wd*.17);ctx.stroke()}ctx.restore()}
+// BASE: a domed skull lit from the upper-left — radial falloff from a lit
+// crown to a shadowed rim, in the body's own skin family, a shade deeper
+// than the neck
+const dg=ctx.createRadialGradient(-L*.06,-Wd*.38,L*.06,-L*.02,-Wd*.02,L*1.02);
+dg.addColorStop(0,skinStr(1,-.22,.94));dg.addColorStop(.38,skinStr(1,0,.82));dg.addColorStop(.72,skinStr(1,.16,.66));dg.addColorStop(1,skinStr(1,.36,.5));
+headPath();ctx.fillStyle=dg;ctx.fill();
+ctx.save();headPath();ctx.clip();
+// SCALE COAT AS CARVED RELIEF — finer and denser than rounds 1-2. Every
+// scale is a tiny facet with three reads: a lit upper edge toward the
+// lamp, a shadowed lower lip where it laps over the row beneath, and a
+// value set by the skull's dome (bright on the crown, falling away down
+// both flanks and toward the neck) so the coat itself models the volume
+const sr0=L*.056;let row=0;
+for(let bx=-L*.58;bx<L*.54;bx+=sr0*.88,row++){const sr=sr0*(1-.3*Math.max(0,bx)/L),off=(row%2)?sr*.5:0;
+for(let by=-Wd*1.06+off;by<Wd*1.1;by+=sr*.98){const dome=1-.34*Math.pow(Math.min(1,Math.abs(by)/(Wd*1.04)),1.7)-.10*Math.max(0,-bx/L-.32),crown=Math.max(0,1-Math.hypot((bx+L*.02)/(L*.62),by/(Wd*1.05)));
+const jit=(.68+.44*hsh(row*7.3,by*13.1))*(0.66+0.38*dome)*(0.88+0.16*crown),zn=Math.abs(by)<Wd*.4?-.02:(by<0?-.26:.26);
+const sp=()=>{ctx.beginPath();ctx.moveTo(bx-sr*1.02,by);ctx.quadraticCurveTo(bx-sr*.1,by-sr*.92,bx+sr*.4,by);ctx.quadraticCurveTo(bx-sr*.1,by+sr*.92,bx-sr*1.02,by);ctx.closePath()};
+sp();ctx.fillStyle=skinStr(.985,zn,jit);ctx.fill();
+ctx.beginPath();ctx.moveTo(bx-sr*.98,by+sr*.18);ctx.quadraticCurveTo(bx-sr*.1,by+sr*.95,bx+sr*.36,by+sr*.1);ctx.quadraticCurveTo(bx-sr*.1,by+sr*.6,bx-sr*.98,by+sr*.18);ctx.closePath();ctx.fillStyle='rgba(43,25,6,'+(0.16+0.38*dome)+')';ctx.fill();
+ctx.beginPath();ctx.moveTo(bx-sr*1.0,by-sr*.06);ctx.quadraticCurveTo(bx-sr*.1,by-sr*.94,bx+sr*.38,by-sr*.04);ctx.strokeStyle='rgba(255,243,208,'+(0.10+0.30*dome)+')';ctx.lineWidth=Math.max(.5,sr*.16);ctx.stroke();
+sp();ctx.strokeStyle='rgba(52,31,9,.55)';ctx.lineWidth=.7;ctx.stroke()}}
+// banding echoes the body's dark bands as they run onto the skull
+ctx.strokeStyle='rgba(80,50,20,.18)';ctx.lineWidth=L*.05;
+for(const bx of[-L*.34,-L*.1]){ctx.beginPath();ctx.moveTo(bx,-Wd*1.02);ctx.quadraticCurveTo(bx+L*.03,0,bx,Wd*1.02);ctx.stroke()}
+// GRAIN & PATINA: carved stone is never clean — fine speckle, soft
+// mineral mottling and a few worn scratches break up every flat area
+for(let i=0;i<340;i++){const gx=-L*.58+hsh(i,3.1)*L*1.22,gy=-Wd*1.06+hsh(i,7.7)*Wd*2.12,gr=.4+hsh(i,11.3)*1.05,dk=hsh(i,17.9)>.42;ctx.beginPath();ctx.arc(gx,gy,gr,0,TAU);ctx.fillStyle=dk?'rgba(40,24,6,'+(0.05+hsh(i,23.1)*0.09)+')':'rgba(255,240,200,'+(0.03+hsh(i,29.7)*0.06)+')';ctx.fill()}
+for(let i=0;i<7;i++){const mx=-L*.5+hsh(i,41.3)*L*1.05,my=-Wd*.9+hsh(i,43.7)*Wd*1.8,mr=L*(.14+hsh(i,47.9)*.2),mg=ctx.createRadialGradient(mx,my,1,mx,my,mr);mg.addColorStop(0,i%2===0?'rgba(38,22,5,.10)':'rgba(255,238,196,.06)');mg.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=mg;ctx.fillRect(mx-mr,my-mr,mr*2,mr*2)}
+ctx.strokeStyle='rgba(52,32,9,.16)';ctx.lineWidth=.6;
+for(let i=0;i<6;i++){const sx=-L*.45+hsh(i,53.1)*L*.95,sy=-Wd*.85+hsh(i,59.3)*Wd*1.7,sa=hsh(i,61.7)*TAU,sl=L*(.05+hsh(i,67.3)*.09);ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx+Math.cos(sa)*sl,sy+Math.sin(sa)*sl);ctx.stroke()}
+// PLATE SEAMS AS INCISED CARVING: a dark groove plus its lit wall offset
+// toward the shadow side is what makes a line read as CUT IN, not drawn on
+const groove=(pf,wd)=>{ctx.save();ctx.translate(.55,.7);ctx.strokeStyle='rgba(255,240,200,.09)';ctx.lineWidth=wd;pf();ctx.stroke();ctx.restore();ctx.strokeStyle='rgba(40,23,7,.42)';ctx.lineWidth=wd;pf();ctx.stroke()};
+ctx.lineCap='round';
+groove(()=>{ctx.beginPath();ctx.moveTo(-L*.06,-Wd*.27);ctx.quadraticCurveTo(L*.12,-Wd*.31,L*.34,-Wd*.2);ctx.quadraticCurveTo(L*.52,-Wd*.1,L*.56,0);ctx.quadraticCurveTo(L*.52,Wd*.1,L*.34,Wd*.2);ctx.quadraticCurveTo(L*.12,Wd*.31,-L*.06,Wd*.27);ctx.quadraticCurveTo(-L*.12,0,-L*.06,-Wd*.27)},1.0);
+groove(()=>{ctx.beginPath();ctx.moveTo(-L*.02,0);ctx.quadraticCurveTo(L*.24,Wd*.012,L*.52,0)},.8);
+for(const e of[-1,1]){groove(()=>{ctx.beginPath();ctx.moveTo(-L*.36,e*Wd*.3);ctx.quadraticCurveTo(-L*.12,e*Wd*.42,-L*.03,e*Wd*.76);ctx.quadraticCurveTo(-L*.18,e*Wd*.99,-L*.42,e*Wd*.92);ctx.quadraticCurveTo(-L*.5,e*Wd*.58,-L*.36,e*Wd*.3)},.9)}
+// VOLUME PASS: crown light pooling on top of the skull, flank falloff on
+// both sides, and ambient occlusion darkening the neck where the head
+// rises out of the coil
+const cg=ctx.createRadialGradient(-L*.05,-Wd*.42,2,-L*.02,-Wd*.1,L*.95);cg.addColorStop(0,'rgba(255,241,203,.09)');cg.addColorStop(.5,'rgba(255,241,203,.02)');cg.addColorStop(1,'rgba(255,241,203,0)');ctx.fillStyle=cg;ctx.fillRect(-L*.6,-Wd*1.12,L*1.3,Wd*2.24);
+const fg=ctx.createLinearGradient(0,-Wd*1.08,0,Wd*1.08);fg.addColorStop(0,'rgba(26,15,3,.44)');fg.addColorStop(.2,'rgba(26,15,3,0)');fg.addColorStop(.82,'rgba(26,15,3,0)');fg.addColorStop(1,'rgba(26,15,3,.55)');ctx.fillStyle=fg;ctx.fillRect(-L*.6,-Wd*1.12,L*1.3,Wd*2.24);
+const pg=ctx.createLinearGradient(-L*.34,-Wd*1.1,L*.3,Wd*1.1);pg.addColorStop(0,'rgba(255,238,196,.10)');pg.addColorStop(.48,'rgba(255,238,196,0)');pg.addColorStop(1,'rgba(22,12,2,.36)');ctx.fillStyle=pg;ctx.fillRect(-L*.6,-Wd*1.12,L*1.3,Wd*2.24);
+const ng=ctx.createLinearGradient(-L*.6,0,-L*.08,0);ng.addColorStop(0,'rgba(18,10,2,.38)');ng.addColorStop(1,'rgba(18,10,2,0)');ctx.fillStyle=ng;ctx.fillRect(-L*.6,-Wd*1.12,L*.55,Wd*2.24);
+ctx.restore();
+// MOUTH SEAM wrapping the jaw: an incised groove — dark cut with its
+// lamp-side wall lit — running from the snout tip back to the jaw corner
+ctx.lineCap='round';
+for(const e of[-1,1]){ctx.strokeStyle='rgba(255,238,196,.15)';ctx.lineWidth=.85;ctx.beginPath();ctx.moveTo(L*.585,e*Wd*.1+.7);ctx.quadraticCurveTo(L*.46,e*Wd*.52+.7,L*.1,e*Wd*.88+.7);ctx.quadraticCurveTo(-L*.12,e*Wd*.99+.7,-L*.3,e*Wd*.9+.7);ctx.stroke();
+ctx.strokeStyle='rgba(43,25,6,.66)';ctx.lineWidth=1.25;ctx.beginPath();ctx.moveTo(L*.585,e*Wd*.1);ctx.quadraticCurveTo(L*.46,e*Wd*.52,L*.1,e*Wd*.88);ctx.quadraticCurveTo(-L*.12,e*Wd*.99,-L*.3,e*Wd*.9);ctx.stroke()}
+// serpent eyes set LATERALLY — on the flanks of the skull at its widest
+// point, half sunk into the skull rim and clipped by the outline, so from
+// above they register as dark orbs on the silhouette edge, never as a
+// frontal face: no oval patches, no amber crescent, no highlight dots
+ctx.save();headPath();ctx.clip();
+for(const e of[-1,1]){const ex=-L*.02,ey=e*Wd*.93,tilt=e*.08;
+ctx.beginPath();ctx.ellipse(ex,ey,Wd*.17,Wd*.085,tilt,0,TAU);ctx.fillStyle='rgba(20,11,2,.92)';ctx.fill();
+const eg=ctx.createRadialGradient(ex-Wd*.02,ey-e*Wd*.02,Wd*.01,ex,ey,Wd*.13);eg.addColorStop(0,'#2a1a07');eg.addColorStop(.65,'#1c1003');eg.addColorStop(1,'#0d0601');ctx.beginPath();ctx.ellipse(ex,ey,Wd*.135,Wd*.062,tilt,0,TAU);ctx.fillStyle=eg;ctx.fill();
+ctx.beginPath();ctx.ellipse(ex,ey,Wd*.05,Wd*.018,tilt,0,TAU);ctx.fillStyle='rgba(0,0,0,.85)';ctx.fill();
+ctx.strokeStyle='rgba(74,46,18,.4)';ctx.lineWidth=.65;
+for(const off of[-Wd*.1,-Wd*.03,Wd*.05]){ctx.beginPath();ctx.moveTo(ex+off,ey-e*Wd*.115);ctx.quadraticCurveTo(ex+off+Wd*.03,ey,ex+off,ey+e*Wd*.115);ctx.stroke()}
+ctx.beginPath();ctx.ellipse(ex,ey,Wd*.135,Wd*.062,tilt,0,TAU);ctx.strokeStyle='rgba(16,8,1,.55)';ctx.lineWidth=.7;ctx.stroke()}
+ctx.restore();
+// supraocular seam: one carved arc just inside each eye, following the rim
+ctx.strokeStyle='rgba(43,26,10,.4)';ctx.lineWidth=.9;
+for(const e of[-1,1]){ctx.beginPath();ctx.moveTo(-L*.2,e*Wd*.68);ctx.quadraticCurveTo(-L*.02,e*Wd*.8,L*.16,e*Wd*.64);ctx.stroke()}
+// nostril pits near the snout tip: small carved holes with a lit lower rim
+for(const e of[-1,1]){ctx.beginPath();ctx.arc(L*.5,e*Wd*.15,Math.max(.85,Wd*.04),0,TAU);ctx.fillStyle='rgba(16,9,2,.78)';ctx.fill();ctx.beginPath();ctx.arc(L*.5,e*Wd*.15,Math.max(.8,Wd*.036),Math.PI*.15,Math.PI*.85);ctx.strokeStyle='rgba(255,240,200,.20)';ctx.lineWidth=.6;ctx.stroke()}
+// RIM: a bevelled edge — the lamp side catches a bright rim, the shadow
+// side falls to a dark edge — so the silhouette itself has thickness
+const rg=ctx.createLinearGradient(-L*.3,-Wd*1.05,L*.3,Wd*1.05);rg.addColorStop(0,'rgba(255,236,190,.62)');rg.addColorStop(.45,'rgba(120,84,38,.5)');rg.addColorStop(1,'rgba(30,18,4,.92)');
+headPath();ctx.lineWidth=1.6;ctx.strokeStyle=rg;ctx.stroke();
+ctx.restore()}
+function drawHead(time){const s=spaces[TRACK-1],t=tangentAt(TRACK-1),bw=bodyW(1);
+ // THE FORM ROUTE: the rendered 3D head replaces the drawing entirely;
+ // the canvas head remains only as a fallback if WebGL is unavailable
+ if(window.MehenHead3D&&MehenHead3D.draw(ctx,s,t,bw,time))return;
+ drawHeadCanvas(time)}
+function homePoint(p,i){const g=tabGeom(),sp=Math.min(34,g.tw*.075);return{x:g.cx+(p===0?-g.tw*.25:g.tw*.25)+(i-1)*sp,y:g.cy+1}}
+function piecePoint(pc){if(pc.pos<0)return homePoint(pc.player,pc.id);if(pc.pos>=TRACK)return{x:w*.5+(pc.player?15:-15),y:h*.485+(pc.id-1)*12};return spaces[pc.pos]}
+function drawLion(c,pc,x,y,scale,highlight,time){const col=colors[pc.player],r=Math.min(w,h)*.022*scale;c.save();c.translate(x,y);c.shadowColor=highlight?col.light:'#000';c.shadowBlur=highlight?9:5;c.shadowOffsetY=4;
+ // oval plinth, modeled body, chest, head, legs and tail silhouette
+ const base=c.createRadialGradient(-r*.2,-r*.4,1,0,0,r*1.5);base.addColorStop(0,col.light);base.addColorStop(.42,col.mid);base.addColorStop(1,col.dark);c.fillStyle=base;c.strokeStyle=pc.player?'#8ce0d7':'#f3d17b';c.lineWidth=Math.max(1,r*.07);
+ c.beginPath();c.ellipse(0,r*.64,r*1.05,r*.33,0,0,TAU);c.fill();c.stroke();
+ c.beginPath();c.ellipse(-r*.12,-r*.05,r*.76,r*.43,-.15,0,TAU);c.fill();
+ c.beginPath();c.arc(r*.56,-r*.3,r*.36,0,TAU);c.fill();
+ c.beginPath();c.moveTo(r*.4,-r*.56);c.lineTo(r*.52,-r*.9);c.lineTo(r*.68,-r*.58);c.closePath();c.fill();c.beginPath();c.moveTo(r*.7,-r*.53);c.lineTo(r*.87,-r*.82);c.lineTo(r*.91,-r*.42);c.closePath();c.fill();
+ for(const lx of[-.52,-.18,.24,.54]){c.fillRect(r*lx,r*.2,r*.14,r*.55)}
+ c.beginPath();c.moveTo(-r*.74,-r*.05);c.bezierCurveTo(-r*1.3,-r*.68,-r*1.45,r*.3,-r*1.08,r*.45);c.strokeStyle=col.mid;c.lineWidth=r*.14;c.lineCap='round';c.stroke();
+ c.beginPath();c.arc(r*.69,-r*.36,r*.035,0,TAU);c.fillStyle='#111';c.fill();c.restore()}
+function legalMoves(player=turn,value=roll){if(value==null)return[];const out=[];pieces.filter(p=>p.player===player&&p.pos<TRACK).forEach(pc=>{const dest=pc.pos<0?0:pc.pos+value;if(dest>TRACK)return;const own=pieces.some(q=>q!==pc&&q.player===player&&q.pos===dest&&dest<TRACK);if(!own)out.push({pc,dest,capture:pieces.find(q=>q.player!==player&&q.pos===dest&&dest<TRACK)})});return out}
+function drawPieces(time){const legal=new Set(legalMoves().map(m=>m.pc));pieces.forEach(pc=>{const t=Math.min(1,pc.t);let pt=piecePoint(pc),x=pt.x,y=pt.y;if(t<1){const e=1-Math.pow(1-t,3);x=pc.fromX+(pc.toX-pc.fromX)*e;y=pc.fromY+(pc.toY-pc.fromY)*e-ripple(t)*Math.min(w,h)*.035}pc.drawX=x;pc.drawY=y;drawLion(ctx,pc,x,y,1,legal.has(pc),time)});if(roll!=null&&!busy){legalMoves().forEach(m=>{const p=m.dest===TRACK?spaces[TRACK-1]:spaces[m.dest];ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,p.r*1.25,0,TAU);ctx.strokeStyle=m.capture?'#e57646':'#f0d47a';ctx.globalAlpha=.65+.25*Math.sin(time*.006);ctx.lineWidth=2;ctx.stroke();ctx.restore()})}}
+function ripple(t){return Math.sin(Math.PI*t)}
+function draw(time){if(!alive)return;drawBoardBase(time);drawPieces(time);fctx.clearRect(0,0,w,h);embers.forEach((e,i)=>{e.y-=e.v;e.x+=Math.sin(time*.001+i)*.08;e.life-=.009;if(e.life<=0){e.x=Math.random()*w;e.y=h;e.life=1}fctx.globalAlpha=e.life*.24;fctx.fillStyle='#e3b158';fctx.beginPath();fctx.arc(e.x,e.y,e.s,0,TAU);fctx.fill()});fctx.globalAlpha=1;}
+function loop(t){if(!alive)return;if(t-last>33){draw(t);last=t;pieces.forEach(p=>{if(p.t<1)p.t=Math.min(1,p.t+.052)})}raf=requestAnimationFrame(loop)}
+function cast(){if(busy||roll!=null||winner)return;busy=true;castBtn.disabled=true;play('cast');sticksEl.classList.remove('casting');void sticksEl.offsetWidth;sticksEl.classList.add('casting');let lights=0;[...sticksEl.children].forEach((s,i)=>{const light=Math.random()>.5;if(light)lights++;s.style.setProperty('--face',light?'0deg':'180deg');s.style.setProperty('--r',(-9+Math.random()*18)+'deg')});roll=lights||5;resultEl.textContent='The sticks turn…';setTimeout(()=>{busy=false;sticksEl.classList.remove('casting');const lm=legalMoves();resultEl.textContent=`Cast: ${roll} · ${lm.length?'Choose a lit lion.':'No legal move.'}`;logEl.innerHTML=`<b>${colors[turn].name} casts ${roll}.</b><br>${lm.length?'The open path glows.':'The coil is closed; turn passes.'}`;if(!lm.length)setTimeout(endTurn,650);else if(turn===1&&modeEl.value==='ai')setTimeout(aiMove,480);},760)}
+function chooseAt(x,y){if(busy||roll==null||winner||(turn===1&&modeEl.value==='ai'))return;const move=legalMoves().map(m=>({m,d:Math.hypot(m.pc.drawX-x,m.pc.drawY-y)})).sort((a,b)=>a.d-b.d)[0];if(move&&move.d<Math.max(28,w*.055))execute(move.m)}
+function execute(m){busy=true;const start={x:m.pc.drawX,y:m.pc.drawY};if(m.capture){m.capture.pos=-1;const hp=homePoint(m.capture.player,m.capture.id);m.capture.fromX=m.capture.drawX;m.capture.fromY=m.capture.drawY;m.capture.toX=hp.x;m.capture.toY=hp.y;m.capture.t=0;play('capture')}
+ m.pc.pos=m.dest;const dp=piecePoint(m.pc);m.pc.fromX=start.x;m.pc.fromY=start.y;m.pc.toX=dp.x;m.pc.toY=dp.y;m.pc.t=0;play('move');logEl.innerHTML=`<b>${colors[turn].name} prowls ${roll} segment${roll===1?'':'s'}.</b><br>${m.capture?'An opposing piece is driven beyond the tail.':m.dest===TRACK?'The serpent’s head receives a lion.':'The inward path narrows.'}`;roll=null;resultEl.textContent=m.dest===TRACK?'A lion reaches the head.':'The coil turns onward.';setTimeout(()=>{busy=false;const finished=pieces.filter(p=>p.player===turn&&p.pos>=TRACK).length;if(finished===PIECES){winner=turn;castBtn.disabled=true;resultEl.textContent=`${colors[turn].name} has mastered the coil.`;turnSeal.innerHTML=`${colors[turn].name.toUpperCase()}<br>VICTORIOUS`;toast(`${colors[turn].name} brings all three lions to Mehen’s head.`);play('win');updateUI()}else endTurn()},720)}
+function aiMove(){const moves=legalMoves(1,roll);if(!moves.length)return endTurn();const level=+diffEl.value;const scored=moves.map(m=>{let s=m.dest+(m.capture?level*28:0)+(m.dest===TRACK?100:0);if(level>1){const danger=pieces.some(q=>q.player===0&&q.pos>=0&&q.pos<m.dest&&m.dest-q.pos<=5);if(danger)s-=7;const block=pieces.some(q=>q.player===0&&q.pos>=0&&Math.abs(q.pos-m.dest)<=2);if(block)s+=6}if(level===1)s+=Math.random()*45;else if(level===2)s+=Math.random()*12;else s+=m.pc.pos<0?4:0;return{m,s}}).sort((a,b)=>b.s-a.s);execute(scored[0].m)}
+function endTurn(){roll=null;turn=1-turn;busy=false;castBtn.disabled=false;resultEl.textContent=`${colors[turn].name} to cast.`;updateUI();if(turn===1&&modeEl.value==='ai')setTimeout(cast,620)}
+function updateUI(){for(let p=0;p<2;p++){const mine=pieces.filter(q=>q.player===p);document.getElementById('p'+p+'home').textContent=mine.filter(q=>q.pos<0).length;document.getElementById('p'+p+'head').textContent=mine.filter(q=>q.pos>=TRACK).length;document.getElementById('p'+p).classList.toggle('active',turn===p&&!winner)}document.getElementById('p1name').textContent=modeEl.value==='ai'?'Blue Lionesses · Keeper':'Blue Lionesses';if(!winner)turnSeal.innerHTML=`${colors[turn].name.toUpperCase()}<br>${roll==null?'TO CAST':'TO MOVE'}`;diffEl.disabled=modeEl.value==='local'}
+function audioInit(){if(audio)return;audio=new (window.AudioContext||window.webkitAudioContext)()}
+function play(type){if(!soundOn)return;audioInit();if(audio.state==='suspended')audio.resume();const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.connect(g);g.connect(audio.destination);if(type==='cast'){o.type='triangle';o.frequency.setValueAtTime(150,now);o.frequency.exponentialRampToValueAtTime(70,now+.18);g.gain.setValueAtTime(.035,now);g.gain.exponentialRampToValueAtTime(.001,now+.2)}else if(type==='capture'){o.type='sawtooth';o.frequency.setValueAtTime(95,now);g.gain.setValueAtTime(.03,now);g.gain.exponentialRampToValueAtTime(.001,now+.3)}else if(type==='win'){o.type='sine';o.frequency.setValueAtTime(220,now);o.frequency.exponentialRampToValueAtTime(440,now+.6);g.gain.setValueAtTime(.04,now);g.gain.exponentialRampToValueAtTime(.001,now+.8)}else{o.type='sine';o.frequency.setValueAtTime(120,now);o.frequency.exponentialRampToValueAtTime(165,now+.16);g.gain.setValueAtTime(.024,now);g.gain.exponentialRampToValueAtTime(.001,now+.2)}o.start(now);o.stop(now+.85)}
+function toggleSound(){soundOn=!soundOn;soundBtn.setAttribute('aria-pressed',soundOn);soundBtn.textContent=soundOn?'Sound on':'Sound off';if(soundOn){audioInit();audio.resume();play('move')}}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3200)}
+function showTutorial(page=0){tutPage=page;document.getElementById('tutorial').classList.add('open');renderTut()}
+function renderTut(){document.getElementById('tutBody').innerHTML=tutorials[tutPage];document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===tutPage));document.getElementById('next').textContent=tutPage===tutorials.length-1?'Begin the game':'Continue'}
+function nextTut(){if(tutPage<tutorials.length-1){tutPage++;renderTut()}else document.getElementById('tutorial').classList.remove('open')}
+function closeTut(){document.getElementById('tutorial').classList.remove('open')}
+function openLore(){document.getElementById('lore').classList.add('open');document.getElementById('closeLore').focus()}
+function closeLore(){document.getElementById('lore').classList.remove('open');document.getElementById('history').focus()}
+function onPointer(e){const r=board.getBoundingClientRect();chooseAt((e.clientX-r.left)*w/r.width,(e.clientY-r.top)*h/r.height)}
+function keyBoard(e){if(e.key==='Enter'||e.key===' '){const lm=legalMoves();if(lm.length){e.preventDefault();execute(lm[0])}}}
+function dispose(){if(window.MehenHead3D){try{MehenHead3D.dispose()}catch(e){}}alive=false;cancelAnimationFrame(raf);removeEventListener('resize',resize);board.removeEventListener('pointerup',onPointer);board.removeEventListener('keydown',keyBoard);if(audio){audio.close();audio=null}ctx.clearRect(0,0,board.width,board.height);fctx.clearRect(0,0,fx.width,fx.height);pieces=[];spaces=[];embers=[]}
+castBtn.addEventListener('click',cast);board.tabIndex=0;board.addEventListener('pointerup',onPointer);board.addEventListener('keydown',keyBoard);soundBtn.addEventListener('click',toggleSound);document.getElementById('restart').addEventListener('click',()=>{reset();toast('A new passage through the coils begins.')});modeEl.addEventListener('change',()=>{reset();updateUI()});diffEl.addEventListener('change',()=>toast('The Keeper changes its counsel.'));document.getElementById('how').addEventListener('click',()=>showTutorial(0));document.getElementById('history').addEventListener('click',openLore);document.getElementById('closeLore').addEventListener('click',closeLore);document.getElementById('lore').addEventListener('click',e=>{if(e.target.id==='lore')closeLore()});document.getElementById('next').addEventListener('click',nextTut);document.getElementById('skip').addEventListener('click',closeTut);document.querySelectorAll('.dot').forEach(d=>d.addEventListener('click',()=>{tutPage=+d.dataset.page;renderTut()}));addEventListener('resize',resize,{passive:true});addEventListener('pagehide',dispose,{once:true});
+initDust();for(let i=0;i<22;i++)embers.push({x:Math.random()*innerWidth,y:Math.random()*innerHeight,v:.08+Math.random()*.19,s:.4+Math.random()*1.2,life:Math.random()});reset();resize();renderTut();raf=requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

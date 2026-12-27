@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Singing Bowl — The Divine Archives</title>
+<style>
+  :root{
+    --gold:#d9a950; --gold-hi:#eec987; --bg:#0a0603; --parchment:#e8d5a8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);overflow:hidden}
+  body{font-family:Georgia,'Times New Roman',serif;color:var(--parchment)}
+  #stage{position:fixed;inset:0}
+  #stage canvas{display:block}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(ellipse at 50% 40%, transparent 38%, rgba(0,0,0,.5) 76%, rgba(0,0,0,.88) 100%);}
+  .plaque{position:fixed;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:5;width:min(92vw,560px)}
+  .plaque.top{top:20px}
+  .kicker{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.42em;color:var(--gold);opacity:.9}
+  h1{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:clamp(21px,5vw,38px);
+     letter-spacing:.2em;color:var(--gold-hi);margin-top:8px;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  .rule{width:130px;height:1px;margin:11px auto;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+  .honesty{font-style:italic;font-size:clamp(12px,2.6vw,14px);color:#cdbb93;line-height:1.55}
+  .hint{position:fixed;bottom:172px;left:50%;transform:translateX(-50%);z-index:5;pointer-events:none;white-space:nowrap;
+    font-size:11px;letter-spacing:.3em;color:#8f7c55;font-family:Cinzel,Georgia,serif}
+  /* bottom FROM THE PLAQUE bar */
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;pointer-events:none;text-align:center;
+    padding:14px 18px 16px;background:linear-gradient(180deg,rgba(10,6,3,0) 0%,rgba(10,6,3,.88) 26%,rgba(6,3,1,.97) 100%)}
+  .bar .grule{width:min(680px,86vw);height:1px;margin:0 auto 10px;
+    background:linear-gradient(90deg,transparent,var(--gold) 22%,var(--gold) 78%,transparent)}
+  .bar .bk{font-family:Cinzel,Georgia,serif;font-size:10px;letter-spacing:.44em;color:var(--gold);opacity:.95}
+  .bar p{font-style:italic;font-size:clamp(12px,2.7vw,14.5px);color:#d8c69c;line-height:1.6;
+    max-width:640px;margin:7px auto 0}
+  @media (max-height:560px){ .hint{display:none} }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vignette"></div>
+<div class="plaque top">
+  <div class="kicker">THE DIVINE ARCHIVES &middot; RELIC</div>
+  <h1>THE SINGING BOWL</h1>
+  <div class="rule"></div>
+  <p class="honesty">Hand-hammered bronze from the Himalayas &mdash; no two bowls are alike.<br>
+  Every blow of its making is still written on its skin.</p>
+</div>
+<div class="hint">DRAG TO TURN &middot; PINCH OR SCROLL TO ZOOM</div>
+<div class="bar">
+  <div class="grule"></div>
+  <div class="bk">FROM THE PLAQUE</div>
+  <p>A singing bowl, sounded in meditation and ritual as such bowls are used today &mdash;
+  struck, or sung by drawing the striker around its rim &mdash; to open and close a time of silence.
+  Honestly told, though: bowls made and used for singing are largely a modern phenomenon &mdash; no reliable evidence places singing bowls in ancient Himalayan ritual. Shown in witness only; here, the bowl rests unplayed.</p>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var stage = document.getElementById('stage');
+var renderer;
+try{
+  renderer = new THREE.WebGLRenderer({antialias:true, alpha:false});
+}catch(e){
+  stage.innerHTML = '<p style="padding:40px;text-align:center">This relic needs WebGL.</p>';
+  return;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+if('outputColorSpace' in renderer && THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+else if('outputEncoding' in renderer && THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+if('useLegacyLights' in renderer) renderer.useLegacyLights = true;
+if(THREE.ACESFilmicToneMapping) { renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; }
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0603);
+scene.fog = new THREE.FogExp2(0x0a0603, 0.028);
+
+var camera = new THREE.PerspectiveCamera(38, window.innerWidth/window.innerHeight, 0.1, 100);
+
+/* ---------- deterministic pseudo-random ---------- */
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+var rnd = mulberry(71119);
+
+function setSRGB(tex){
+  if('colorSpace' in tex && THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+  else if('encoding' in tex && THREE.sRGBEncoding) tex.encoding = THREE.sRGBEncoding;
+  return tex;
+}
+function canvasTex(w,h,draw,srgb){
+  var c=document.createElement('canvas'); c.width=w; c.height=h;
+  draw(c.getContext('2d'), w, h);
+  var t=new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  t.anisotropy = 8;
+  if(srgb) setSRGB(t);
+  return t;
+}
+
+/* ---------- lights : candlelit museum ---------- */
+scene.add(new THREE.AmbientLight(0x6a5238, 0.85));
+var front = new THREE.DirectionalLight(0xffe6c0, 1.15);
+front.position.set(-1.5, 2.5, 8);
+scene.add(front);
+var key = new THREE.SpotLight(0xffe0b0, 2.4, 40, 0.52, 0.5, 1.0);
+key.position.set(-4.5, 6.5, 5.5);
+key.castShadow = true;
+key.shadow.mapSize.set(1024,1024);
+key.shadow.bias = -0.0004;
+scene.add(key); scene.add(key.target);
+var rimL = new THREE.DirectionalLight(0x9fb0da, 0.3);
+rimL.position.set(5, 2.5, -4);
+scene.add(rimL);
+var warm = new THREE.PointLight(0xd9a950, 0.55, 18);
+warm.position.set(2.5, -0.5, 4);
+scene.add(warm);
+
+/* ---------- environment : a dim candlelit room for the bronze to mirror ---------- */
+(function(){
+  var envTex = canvasTex(1024, 512, function(g,W,H){
+    var grad = g.createLinearGradient(0,0,0,H);
+    grad.addColorStop(0,'#241407'); grad.addColorStop(0.45,'#120a04');
+    grad.addColorStop(0.75,'#070402'); grad.addColorStop(1,'#030201');
+    g.fillStyle = grad; g.fillRect(0,0,W,H);
+    function glow(x,y,r,color,a){
+      var rg = g.createRadialGradient(x,y,0,x,y,r);
+      rg.addColorStop(0,color.replace('A',a)); rg.addColorStop(1,color.replace('A','0'));
+      g.fillStyle = rg; g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+    }
+    glow(W*0.30, H*0.34, 210, 'rgba(255,196,110,A)', '0.95');
+    glow(W*0.72, H*0.30, 150, 'rgba(255,170,90,A)', '0.6');
+    glow(W*0.55, H*0.22, 90,  'rgba(255,230,180,A)', '0.8');
+    glow(W*0.10, H*0.55, 120, 'rgba(150,120,80,A)', '0.3');
+    glow(W*0.62, H*0.60, 130, 'rgba(120,140,200,A)', '0.22');
+    glow(W*0.50, H*0.95, 320, 'rgba(160,95,40,A)', '0.4');
+  }, true);
+  envTex.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = envTex;
+})();
+
+/* ================================================================
+   BRONZE SKIN — one canvas laid along the bowl's profile.
+   v runs the length of the profile: 0 at the underside centre,
+   up the outer wall, over the rim crown (v≈0.59), and down the
+   inside to the floor centre (v=1). Canvas row y = (1-v)*H.
+   ================================================================ */
+var RIM_V = 13/22;               // profile index of the rim crown
+var py = function(v,H){ return (1-v)*H; };
+
+/* shared hammer-dent field so colour and bump agree */
+var DENTS = [];
+for(var dI=0; dI<340; dI++){
+  DENTS.push({ u:rnd(), v:0.03+rnd()*0.94, r:0.012+rnd()*0.045, s:(rnd()<0.62?-1:1), a:0.25+rnd()*0.6 });
+}
+function dentAt(u, v){
+  var sum = 0;
+  for(var i=0;i<DENTS.length;i++){
+    var dn = DENTS[i];
+    var du = Math.abs(u-dn.u); if(du>0.5) du = 1-du;
+    var dv = v-dn.v;
+    var dist2 = (du*du + dv*dv*3.2) / (dn.r*dn.r);
+    if(dist2 < 4) sum += dn.s * dn.a * Math.exp(-dist2*1.6);
+  }
+  return sum;
+}
+
+var bronzeMap = canvasTex(2048, 1024, function(g,W,H){
+  /* base patina : dark bronze-gold, banded along the profile */
+  var grad = g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0.00,'#17100a');  // inner floor centre — patina pooled darkest
+  grad.addColorStop(0.16,'#332416');
+  grad.addColorStop(0.30,'#4a341f');
+  grad.addColorStop(0.385,'#6d4f2a'); // just inside the rim
+  grad.addColorStop(0.41,'#a97f3e');  // rim crown — worn bright
+  grad.addColorStop(0.44,'#7d5c2c');  // outer lip
+  grad.addColorStop(0.52,'#5f4423');  // engraved band zone
+  grad.addColorStop(0.62,'#54401f');
+  grad.addColorStop(0.80,'#46351b');
+  grad.addColorStop(0.93,'#3a2b15');
+  grad.addColorStop(1.00,'#2c2010');  // underside
+  g.fillStyle = grad; g.fillRect(0,0,W,H);
+
+  /* broad tonal clouds — aged, uneven oxidation */
+  for(var i=0;i<900;i++){
+    var x=rnd()*W, y=rnd()*H, r=20+rnd()*130;
+    var dark = rnd()<0.6;
+    g.fillStyle = dark ? 'rgba(16,9,4,'+(0.03+rnd()*0.09)+')'
+                       : 'rgba(190,140,70,'+(0.02+rnd()*0.06)+')';
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill();
+  }
+  /* faint green-brown oxidation freckles, heavier inside */
+  for(var f=0; f<700; f++){
+    var fx=rnd()*W, fv=rnd(), fy=py(fv,H);
+    if(fv<0.55 && rnd()<0.6) continue;
+    g.fillStyle='rgba(74,84,52,'+(0.05+rnd()*0.12)+')';
+    g.beginPath(); g.arc(fx,fy,1+rnd()*4,0,7); g.fill();
+  }
+
+  /* concentric turning / hammering rings — fine lines along the profile */
+  for(var v=0.012; v<0.995; v+=0.006){
+    var y = py(v,H);
+    var a = 0.05 + rnd()*0.13;
+    g.strokeStyle = (rnd()<0.5?'rgba(20,12,5,':'rgba(235,195,120,') + a + ')';
+    g.lineWidth = 1 + rnd()*2.2;
+    g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke();
+  }
+  /* stronger lathe grooves at a few honest depths */
+  [0.20,0.34,0.47,0.68,0.86].forEach(function(vv){
+    var y=py(vv,H);
+    g.strokeStyle='rgba(15,8,3,0.4)'; g.lineWidth=4;
+    g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke();
+    g.strokeStyle='rgba(240,205,130,0.16)'; g.lineWidth=2;
+    g.beginPath(); g.moveTo(0,y+4); g.lineTo(W,y+4); g.stroke();
+  });
+
+  /* hammer dents — soft facets of light and shade */
+  DENTS.forEach(function(dn){
+    var cx=dn.u*W, cy=py(dn.v,H), rr=dn.r*W*0.55;
+    var rg=g.createRadialGradient(cx,cy,0,cx,cy,rr);
+    if(dn.s<0){ rg.addColorStop(0,'rgba(12,6,2,'+(0.34*dn.a)+')'); rg.addColorStop(0.75,'rgba(12,6,2,'+(0.12*dn.a)+')'); }
+    else      { rg.addColorStop(0,'rgba(255,214,140,'+(0.26*dn.a)+')'); rg.addColorStop(0.75,'rgba(255,214,140,'+(0.08*dn.a)+')'); }
+    rg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,rr,0,7); g.fill();
+  });
+
+  /* ---- engraved decorative band on the outer wall, just below the rim ---- */
+  var bandTop = py(0.545,H), bandBot = py(0.455,H), bandH = bandBot-bandTop;
+  g.fillStyle='rgba(24,14,5,0.20)'; g.fillRect(0,bandTop,W,bandH);
+  function incise(yTop, wdt){
+    g.strokeStyle='rgba(18,9,3,0.62)'; g.lineWidth=wdt;
+    g.beginPath(); g.moveTo(0,yTop); g.lineTo(W,yTop); g.stroke();
+    g.strokeStyle='rgba(255,222,150,0.20)'; g.lineWidth=1.4;
+    g.beginPath(); g.moveTo(0,yTop+wdt); g.lineTo(W,yTop+wdt); g.stroke();
+  }
+  incise(bandTop+3, 3); incise(bandBot-4, 3);
+  /* repeating lotus-petal + diamond motif, hand-worn */
+  var reps = 36, step = W/reps, midY = (bandTop+bandBot)/2, petal = bandH*0.34;
+  for(var m=0; m<reps; m++){
+    var cxm = m*step + step/2;
+    g.strokeStyle='rgba(20,10,3,0.55)'; g.lineWidth=2.6;
+    g.beginPath(); // petal
+    g.moveTo(cxm-petal*0.55, midY+petal*0.55);
+    g.quadraticCurveTo(cxm, midY-petal*1.05, cxm+petal*0.55, midY+petal*0.55);
+    g.quadraticCurveTo(cxm, midY+petal*0.12, cxm-petal*0.55, midY+petal*0.55);
+    g.stroke();
+    g.strokeStyle='rgba(255,222,150,0.14)'; g.lineWidth=1.2;
+    g.beginPath();
+    g.moveTo(cxm-petal*0.55, midY+petal*0.55+2);
+    g.quadraticCurveTo(cxm, midY-petal*1.05+2, cxm+petal*0.55, midY+petal*0.55+2);
+    g.stroke();
+    g.fillStyle='rgba(20,10,3,0.5)';
+    g.beginPath(); g.arc(cxm, midY+petal*0.28, 2.4, 0, 7); g.fill();
+    /* diamond between petals */
+    var dxm = m*step;
+    g.strokeStyle='rgba(20,10,3,0.5)'; g.lineWidth=2.2;
+    g.beginPath();
+    g.moveTo(dxm, midY-petal*0.42); g.lineTo(dxm+petal*0.34, midY);
+    g.lineTo(dxm, midY+petal*0.42); g.lineTo(dxm-petal*0.34, midY); g.closePath(); g.stroke();
+  }
+
+  /* ---- rim wear : a bright, hand-polished crown ---- */
+  var rimGrad = g.createLinearGradient(0, py(RIM_V+0.055,H), 0, py(RIM_V-0.055,H));
+  rimGrad.addColorStop(0,'rgba(255,226,160,0)');
+  rimGrad.addColorStop(0.5,'rgba(255,230,170,0.5)');
+  rimGrad.addColorStop(1,'rgba(255,226,160,0)');
+  g.fillStyle = rimGrad; g.fillRect(0, py(RIM_V+0.055,H), W, py(RIM_V-0.055,H)-py(RIM_V+0.055,H));
+  for(var s2=0;s2<160;s2++){ // fine scratches in the polish
+    var sx=rnd()*W, sy=py(RIM_V+(rnd()-0.5)*0.07, H);
+    g.strokeStyle='rgba(60,40,14,'+(0.10+rnd()*0.2)+')'; g.lineWidth=1;
+    g.beginPath(); g.moveTo(sx,sy); g.lineTo(sx+6+rnd()*22, sy+(rnd()-0.5)*2); g.stroke();
+  }
+
+  /* ---- patina pooling deep in the bowl ---- */
+  var pool = g.createLinearGradient(0, py(0.72,H), 0, py(1.0,H));
+  pool.addColorStop(0,'rgba(10,6,3,0)');
+  pool.addColorStop(1,'rgba(8,5,2,0.55)');
+  g.fillStyle = pool; g.fillRect(0, py(1.0,H), W, py(0.72,H)-py(1.0,H));
+  for(var p2=0;p2<130;p2++){ // tide-marks where stillness settled
+    var pv2 = 0.78 + rnd()*0.2, py2 = py(pv2,H);
+    g.strokeStyle='rgba(12,7,3,'+(0.08+rnd()*0.14)+')'; g.lineWidth=1+rnd()*2;
+    g.beginPath(); g.moveTo(rnd()*W, py2); g.lineTo(rnd()*W, py2+(rnd()-0.5)*3); g.stroke();
+  }
+}, true);
+bronzeMap.wrapT = THREE.ClampToEdgeWrapping;
+
+var bronzeBump = canvasTex(1024, 512, function(g,W,H){
+  g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+  for(var v=0.012; v<0.995; v+=0.007){
+    var y=py(v,H);
+    g.strokeStyle=(rnd()<0.5?'rgba(40,40,40,':'rgba(200,200,200,')+(0.10+rnd()*0.22)+')';
+    g.lineWidth=1+rnd()*2;
+    g.beginPath(); g.moveTo(0,y); g.lineTo(W,y); g.stroke();
+  }
+  DENTS.forEach(function(dn){
+    var cx=dn.u*W, cy=py(dn.v,H), rr=dn.r*W*0.55;
+    var rg=g.createRadialGradient(cx,cy,0,cx,cy,rr);
+    var col = dn.s<0 ? '0,0,0' : '255,255,255';
+    rg.addColorStop(0,'rgba('+col+','+(0.5*dn.a)+')');
+    rg.addColorStop(1,'rgba('+col+',0)');
+    g.fillStyle=rg; g.beginPath(); g.arc(cx,cy,rr,0,7); g.fill();
+  });
+  /* engraved band grooves */
+  var bT=py(0.545,H), bB=py(0.455,H);
+  g.strokeStyle='rgba(0,0,0,0.7)'; g.lineWidth=3;
+  g.beginPath(); g.moveTo(0,bT+2); g.lineTo(W,bT+2); g.stroke();
+  g.beginPath(); g.moveTo(0,bB-2); g.lineTo(W,bB-2); g.stroke();
+  g.strokeStyle='rgba(0,0,0,0.4)'; g.lineWidth=2;
+  var reps2=36, st2=W/reps2, mY2=(bT+bB)/2, pt2=(bB-bT)*0.34;
+  for(var m2=0;m2<reps2;m2++){
+    var cx2=m2*st2+st2/2;
+    g.beginPath();
+    g.moveTo(cx2-pt2*0.55, mY2+pt2*0.55);
+    g.quadraticCurveTo(cx2, mY2-pt2*1.05, cx2+pt2*0.55, mY2+pt2*0.55);
+    g.stroke();
+  }
+  /* rim crown polished smooth */
+  var rg2=g.createLinearGradient(0,py(RIM_V+0.05,H),0,py(RIM_V-0.05,H));
+  rg2.addColorStop(0,'rgba(128,128,128,0)'); rg2.addColorStop(0.5,'rgba(128,128,128,0.9)'); rg2.addColorStop(1,'rgba(128,128,128,0)');
+  g.fillStyle=rg2; g.fillRect(0,py(RIM_V+0.05,H),W,py(RIM_V-0.05,H)-py(RIM_V+0.05,H));
+}, false);
+bronzeBump.wrapT = THREE.ClampToEdgeWrapping;
+
+var bronzeRough = canvasTex(1024, 512, function(g,W,H){
+  var grad=g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#8c8c8c');   // pooled interior — mid rough
+  grad.addColorStop(0.385,'#7a7a7a');
+  grad.addColorStop(0.41,'#2e2e2e'); // rim crown — polished smooth
+  grad.addColorStop(0.44,'#6a6a6a');
+  grad.addColorStop(1,'#9a9a9a');   // underside — roughest
+  g.fillStyle=grad; g.fillRect(0,0,W,H);
+  for(var i=0;i<500;i++){
+    g.fillStyle=(rnd()<0.5?'rgba(40,40,40,':'rgba(210,210,210,')+(0.04+rnd()*0.1)+')';
+    g.beginPath(); g.arc(rnd()*W, rnd()*H, 4+rnd()*40, 0, 7); g.fill();
+  }
+}, false);
+bronzeRough.wrapT = THREE.ClampToEdgeWrapping;
+
+/* ---------- wood for the striker ---------- */
+function drawWood(g,W,H,base, streak){
+  var grad=g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,base[0]); grad.addColorStop(0.5,base[1]); grad.addColorStop(1,base[0]);
+  g.fillStyle=grad; g.fillRect(0,0,W,H);
+  for(var i=0;i<130;i++){ // long grain, running the length of the stick
+    var x=rnd()*W, wdt=0.6+rnd()*2.4, dark=rnd()<0.65;
+    g.strokeStyle = dark? 'rgba(46,26,10,'+(0.10+rnd()*0.22)+')' : 'rgba(226,180,110,'+(0.06+rnd()*0.12)+')';
+    g.lineWidth=wdt;
+    g.beginPath(); g.moveTo(x,-10);
+    for(var yy=0; yy<=H; yy+=H/6){ g.lineTo(x + Math.sin(yy*0.02+i)*5 + (rnd()-0.5)*3, yy); }
+    g.stroke();
+  }
+  for(var k=0;k<5;k++){ // knots
+    var kx=rnd()*W, ky=rnd()*H;
+    for(var rr=7; rr>0; rr-=2){
+      g.strokeStyle='rgba(40,22,8,'+(0.16+ (7-rr)*0.03)+')'; g.lineWidth=1.4;
+      g.beginPath(); g.ellipse(kx,ky,rr*0.7,rr*1.5,0,0,7); g.stroke();
+    }
+  }
+  if(streak){ g.fillStyle='rgba(0,0,0,0.16)'; g.fillRect(0,0,W,H*0.06); g.fillRect(0,H*0.94,W,H*0.06); }
+}
+var woodMap = canvasTex(512, 512, function(g,W,H){ drawWood(g,W,H,['#6e4a26','#835c30'], false); }, true);
+var woodBump = canvasTex(512, 512, function(g,W,H){
+  g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+  for(var i=0;i<130;i++){
+    var x=rnd()*W;
+    g.strokeStyle=(rnd()<0.6?'rgba(30,30,30,':'rgba(215,215,215,')+(0.12+rnd()*0.25)+')';
+    g.lineWidth=0.7+rnd()*2;
+    g.beginPath(); g.moveTo(x,-10);
+    for(var yy=0; yy<=H; yy+=H/6){ g.lineTo(x + Math.sin(yy*0.02+i)*5, yy); }
+    g.stroke();
+  }
+}, false);
+
+/* ---------- leather wrap for the striker's grip end ---------- */
+var wrapMap = canvasTex(512, 512, function(g,W,H){
+  var grad=g.createLinearGradient(0,0,W,0);
+  grad.addColorStop(0,'#57281c'); grad.addColorStop(0.5,'#6b3423'); grad.addColorStop(1,'#4e2417');
+  g.fillStyle=grad; g.fillRect(0,0,W,H);
+  for(var i=0;i<2600;i++){ // leather pores
+    g.fillStyle=(rnd()<0.5?'rgba(20,8,4,':'rgba(190,120,80,')+(0.05+rnd()*0.12)+')';
+    g.fillRect(rnd()*W, rnd()*H, 1.6, 1.6);
+  }
+  /* spiral wrap seams — diagonal bands crossing the grip */
+  g.save(); g.translate(W/2,H/2); g.rotate(-0.42); g.translate(-W,-H);
+  for(var bx=0; bx<W*2; bx+=44){
+    g.fillStyle='rgba(30,12,6,0.5)'; g.fillRect(bx,0,7,H*2);
+    g.fillStyle='rgba(235,170,120,0.16)'; g.fillRect(bx+7,0,3,H*2);
+    g.fillStyle='rgba(120,70,44,0.25)'; g.fillRect(bx+22,0,10,H*2);
+  }
+  g.restore();
+}, true);
+var wrapBump = canvasTex(512, 512, function(g,W,H){
+  g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+  g.save(); g.translate(W/2,H/2); g.rotate(-0.42); g.translate(-W,-H);
+  for(var bx=0; bx<W*2; bx+=44){
+    g.fillStyle='rgba(0,0,0,0.75)'; g.fillRect(bx,0,7,H*2);
+    g.fillStyle='rgba(255,255,255,0.3)'; g.fillRect(bx+7,0,3,H*2);
+  }
+  g.restore();
+  for(var i=0;i<1600;i++){ g.fillStyle='rgba(60,60,60,'+(0.1+rnd()*0.2)+')'; g.fillRect(rnd()*W,rnd()*H,1.5,1.5); }
+}, false);
+
+/* ---------- cushion brocade : deep crimson, worn gold lattice ---------- */
+var cushionMap = canvasTex(1024, 512, function(g,W,H){
+  var grad=g.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'#7c1a24'); grad.addColorStop(0.5,'#8e2129'); grad.addColorStop(1,'#671520');
+  g.fillStyle=grad; g.fillRect(0,0,W,H);
+  for(var y=0;y<H;y+=4){ g.fillStyle='rgba(0,0,0,'+(0.05+((y/4)%2)*0.05)+')'; g.fillRect(0,y,W,2); } // weave
+  for(var x=0;x<W;x+=4){ g.fillStyle='rgba(255,200,150,'+(0.02+((x/4)%2)*0.02)+')'; g.fillRect(x,0,2,H); }
+  g.strokeStyle='rgba(217,169,80,0.34)'; g.lineWidth=2; // gold diamond lattice
+  var cell=64;
+  for(var cx=-1; cx<W/cell+1; cx++) for(var cy=-1; cy<H/cell+1; cy++){
+    var px2=cx*cell, py2=cy*cell;
+    g.beginPath();
+    g.moveTo(px2+cell/2,py2+6); g.lineTo(px2+cell-6,py2+cell/2); g.lineTo(px2+cell/2,py2+cell-6); g.lineTo(px2+6,py2+cell/2);
+    g.closePath(); g.stroke();
+    g.fillStyle='rgba(217,169,80,0.4)';
+    g.beginPath(); g.arc(px2+cell/2,py2+cell/2,2.6,0,7); g.fill();
+  }
+  for(var i=0;i<400;i++){ // wear
+    g.fillStyle=(rnd()<0.5?'rgba(20,4,4,':'rgba(255,190,140,')+(0.03+rnd()*0.07)+')';
+    g.beginPath(); g.arc(rnd()*W,rnd()*H,2+rnd()*16,0,7); g.fill();
+  }
+}, true);
+cushionMap.repeat.set(3,1);
+var cushionBump = canvasTex(512, 256, function(g,W,H){
+  g.fillStyle='#808080'; g.fillRect(0,0,W,H);
+  for(var y=0;y<H;y+=4){ g.fillStyle='rgba(40,40,40,0.35)'; g.fillRect(0,y,W,2); }
+  for(var x=0;x<W;x+=4){ g.fillStyle='rgba(190,190,190,0.2)'; g.fillRect(x,0,2,H); }
+}, false);
+cushionBump.repeat.set(3,1);
+
+/* ---------- dark wood of the display disc ---------- */
+var discMap = canvasTex(1024, 1024, function(g,W,H){ drawWood(g,W,H,['#2e1c0e','#3a2412'], true); }, true);
+
+/* ================================================================
+   THE BOWL — a lathed profile with real wall thickness:
+   up the outside, over the rim crown, down the inside.
+   ================================================================ */
+var PROFILE = [
+  [0.00,0.060],[0.30,0.015],[0.62,0.000],[0.70,0.050],[0.78,0.100],
+  [0.95,0.140],[1.12,0.240],[1.28,0.400],[1.40,0.600],[1.49,0.800],
+  [1.545,0.970],[1.560,1.020],[1.575,1.090],[1.530,1.115],[1.485,1.090],
+  [1.460,1.000],[1.400,0.820],[1.300,0.600],[1.160,0.400],[0.970,0.260],
+  [0.70,0.185],[0.35,0.160],[0.00,0.155]
+];
+var profPts = PROFILE.map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+var bowlGeo = new THREE.LatheGeometry(profPts, 168);
+
+(function hammerTheBowl(){
+  var pos = bowlGeo.attributes.position;
+  var uv = bowlGeo.attributes.uv;
+  bowlGeo.computeVertexNormals();
+  var nrm = bowlGeo.attributes.normal;
+  var vx, vy, vz, u, v, i;
+  for(i=0;i<pos.count;i++) pos.setY(i, pos.getY(i)); // (no-op anchor for clarity)
+  for(i=0;i<pos.count;i++){
+    vx = pos.getX(i); vy = pos.getY(i); vz = pos.getZ(i);
+    u = uv.getX(i); v = uv.getY(i);
+    /* hammer facets, sampled from the same field the skin was painted with */
+    var amp = dentAt(u, v) * 0.020;
+    /* broad hand-made undulation — no machine-perfect surface anywhere */
+    var theta = Math.atan2(vz, vx);
+    amp += 0.0065*Math.sin(theta*3 + v*9.0) + 0.004*Math.sin(theta*7 - v*22.0) + 0.0025*Math.sin(theta*13 + v*40.0);
+    /* the rim was finished by hand: its crown wanders, gently */
+    var rimBand = Math.exp(-Math.pow((v - RIM_V)/0.028, 2));
+    amp += rimBand * (0.010*Math.sin(theta*2 + 0.6) + 0.006*Math.sin(theta*5 + 2.1));
+    pos.setXYZ(i,
+      vx + nrm.getX(i)*amp,
+      vy + nrm.getY(i)*amp,
+      vz + nrm.getZ(i)*amp);
+  }
+  bowlGeo.computeVertexNormals();
+})();
+
+var bronzeMat = new THREE.MeshStandardMaterial({
+  map: bronzeMap, bumpMap: bronzeBump, bumpScale: 0.9,
+  roughnessMap: bronzeRough, roughness: 1.0,
+  metalness: 0.82, envMapIntensity: 0.95,
+  side: THREE.DoubleSide
+});
+var bowl = new THREE.Mesh(bowlGeo, bronzeMat);
+bowl.castShadow = true; bowl.receiveShadow = true;
+
+/* ================================================================
+   DISPLAY — cushion ring, wooden disc, floor
+   ================================================================ */
+var group = new THREE.Group();
+scene.add(group);
+var DISC_TOP = 0.14;
+
+var disc = new THREE.Mesh(
+  new THREE.CylinderGeometry(2.45, 2.58, DISC_TOP, 72),
+  new THREE.MeshStandardMaterial({ map: discMap, roughness: 0.82, metalness: 0.04 })
+);
+disc.position.y = DISC_TOP/2;
+disc.castShadow = true; disc.receiveShadow = true;
+group.add(disc);
+
+var discEdge = new THREE.Mesh(
+  new THREE.TorusGeometry(2.45, 0.028, 10, 90),
+  new THREE.MeshStandardMaterial({ color: 0x8a6a2e, roughness: 0.4, metalness: 0.7 })
+);
+discEdge.rotation.x = Math.PI/2;
+discEdge.position.y = DISC_TOP - 0.01;
+group.add(discEdge);
+
+var floor = new THREE.Mesh(
+  new THREE.CircleGeometry(16, 48),
+  new THREE.MeshStandardMaterial({ color: 0x0d0803, roughness: 1.0, metalness: 0.0 })
+);
+floor.rotation.x = -Math.PI/2;
+floor.position.y = -0.001;
+floor.receiveShadow = true;
+group.add(floor);
+
+/* cushion ring — a squashed torus of crimson brocade */
+var cushion = new THREE.Mesh(
+  new THREE.TorusGeometry(0.98, 0.335, 26, 72),
+  new THREE.MeshStandardMaterial({
+    map: cushionMap, bumpMap: cushionBump, bumpScale: 0.5,
+    roughness: 0.94, metalness: 0.0
+  })
+);
+cushion.rotation.x = Math.PI/2;
+cushion.scale.set(1, 1, 0.58);
+cushion.position.y = DISC_TOP + 0.335*0.58 - 0.035;
+cushion.castShadow = true; cushion.receiveShadow = true;
+group.add(cushion);
+
+/* gold piping around the cushion's outer seam */
+var piping = new THREE.Mesh(
+  new THREE.TorusGeometry(1.30, 0.02, 8, 80),
+  new THREE.MeshStandardMaterial({ color: 0xa8832f, roughness: 0.5, metalness: 0.6 })
+);
+piping.rotation.x = Math.PI/2;
+piping.position.y = cushion.position.y + 0.01;
+group.add(piping);
+
+/* the bowl nestles into the ring */
+bowl.position.y = DISC_TOP + 0.335*0.58 + 0.115;
+group.add(bowl);
+
+/* ================================================================
+   THE STRIKER — turned wooden puja stick, leather-wrapped grip,
+   resting on the disc in front of the bowl
+   ================================================================ */
+var striker = new THREE.Group();
+
+var stickProfile = [
+  [0.000,-1.10],[0.055,-1.085],[0.082,-1.03],[0.090,-0.92],[0.088,-0.55],
+  [0.084,-0.10],[0.082,0.35],[0.084,0.70],[0.088,0.95],[0.080,1.05],
+  [0.055,1.09],[0.000,1.10]
+].map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+var stick = new THREE.Mesh(
+  new THREE.LatheGeometry(stickProfile, 40),
+  new THREE.MeshStandardMaterial({
+    map: woodMap, bumpMap: woodBump, bumpScale: 0.6,
+    roughness: 0.62, metalness: 0.0
+  })
+);
+stick.castShadow = true; stick.receiveShadow = true;
+striker.add(stick);
+
+/* the wrap: a slightly proud sleeve over the grip end */
+var wrapProfile = [
+  [0.000,-1.135],[0.070,-1.125],[0.100,-1.06],[0.108,-0.92],[0.106,-0.62],
+  [0.103,-0.40],[0.096,-0.315],[0.070,-0.29],[0.000,-0.285]
+].map(function(p){ return new THREE.Vector2(p[0], p[1]); });
+var wrap = new THREE.Mesh(
+  new THREE.LatheGeometry(wrapProfile, 40),
+  new THREE.MeshStandardMaterial({
+    map: wrapMap, bumpMap: wrapBump, bumpScale: 0.8,
+    roughness: 0.9, metalness: 0.0
+  })
+);
+wrap.castShadow = true; wrap.receiveShadow = true;
+striker.add(wrap);
+
+/* lying on the disc, angled toward the viewer, bare striking end forward */
+striker.rotation.set(Math.PI/2 - 0.015, 0, 0.62);
+striker.position.set(1.52, DISC_TOP + 0.102, 1.28);
+group.add(striker);
+
+/* ---------- dust motes in the candlelight ---------- */
+var moteGeo = new THREE.BufferGeometry();
+var moteCount = 130, motePos = new Float32Array(moteCount*3);
+for(var mI=0; mI<moteCount; mI++){
+  motePos[mI*3]=(rnd()-0.5)*10; motePos[mI*3+1]=rnd()*6; motePos[mI*3+2]=(rnd()-0.5)*6;
+}
+moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos,3));
+var motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({color:0xd9b96a, size:0.03, transparent:true, opacity:0.5}));
+scene.add(motes);
+
+/* ================================================================
+   CONTROLS — drag to turn, wheel / pinch to zoom
+   ================================================================ */
+function baseDist(){
+  var a = window.innerWidth/Math.max(1,window.innerHeight);
+  var d = 2.42 / (Math.tan(19*Math.PI/180) * a);
+  return Math.max(5.4, Math.min(15.0, d));
+}
+var camDir = new THREE.Vector3(0, 0.44, 1).normalize();
+var camTarget = new THREE.Vector3(0, 0.62, 0);
+var dist = baseDist(), targetDist = dist;
+var targetRY = -0.5, targetRX = 0.10, curRY = -0.5, curRX = 0.10;
+var idle = 0;
+var pointers = {};
+var pinchD = 0;
+
+var el = renderer.domElement;
+el.style.touchAction = 'none';
+function nPointers(){ var n=0; for(var k in pointers) n++; return n; }
+el.addEventListener('pointerdown', function(e){
+  pointers[e.pointerId] = {x:e.clientX, y:e.clientY};
+  try{ el.setPointerCapture(e.pointerId); }catch(_){}
+  if(nPointers()===2){
+    var ps = Object.values(pointers);
+    pinchD = Math.hypot(ps[0].x-ps[1].x, ps[0].y-ps[1].y);
+  }
+  idle = 0;
+});
+el.addEventListener('pointermove', function(e){
+  var p = pointers[e.pointerId];
+  if(!p) return;
+  var dx = e.clientX - p.x, dy = e.clientY - p.y;
+  p.x = e.clientX; p.y = e.clientY;
+  if(nPointers()===1){
+    targetRY += dx*0.008;
+    targetRX += dy*0.005;
+    targetRX = Math.max(-0.45, Math.min(0.55, targetRX));
+  } else if(nPointers()===2){
+    var ps = Object.values(pointers);
+    var nd = Math.hypot(ps[0].x-ps[1].x, ps[0].y-ps[1].y);
+    if(pinchD > 0 && nd > 0) targetDist = clampDist(targetDist * pinchD/nd);
+    pinchD = nd;
+  }
+  idle = 0;
+});
+function endPointer(e){ delete pointers[e.pointerId]; pinchD = 0; }
+el.addEventListener('pointerup', endPointer);
+el.addEventListener('pointercancel', endPointer);
+el.addEventListener('wheel', function(e){
+  e.preventDefault();
+  targetDist = clampDist(targetDist * (1 + e.deltaY*0.0011));
+  idle = 0;
+}, {passive:false});
+function clampDist(d){
+  var b = baseDist();
+  return Math.max(b*0.5, Math.min(b*1.7, d));
+}
+window.__relicDrag = function(dRY){ targetRY += dRY; };
+
+var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var flick = 0;
+function animate(){
+  requestAnimationFrame(animate);
+  idle += 1/60;
+  if(nPointers()===0 && !reduceMotion && idle > 4){ targetRY += 0.0016; }
+  curRY += (targetRY-curRY)*0.08;
+  curRX += (targetRX-curRX)*0.08;
+  dist += (targetDist-dist)*0.09;
+  group.rotation.y = curRY;
+  group.rotation.x = curRX*0.55;
+  camera.position.copy(camTarget).addScaledVector(camDir, dist);
+  camera.lookAt(camTarget);
+  flick += 0.05;
+  key.intensity = 2.4 + Math.sin(flick*1.7)*0.08 + Math.sin(flick*3.9)*0.05;
+  motes.rotation.y += 0.0006;
+  renderer.render(scene, camera);
+}
+animate();
+
+window.addEventListener('resize', function(){
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  targetDist = clampDist(targetDist);
+});
+})();
+</script>
+</body>
+</html>

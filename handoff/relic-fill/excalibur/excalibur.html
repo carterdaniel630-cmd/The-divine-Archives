@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Excalibur — The Sword in the Stone — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>EXCALIBUR</h1>
+  <p>The sword in the stone &middot; Arthurian legend</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Excalibur, the sword in the stone. In the Arthurian tales, the boy Arthur drew a sword from a stone &mdash; proof he was the rightful king. Excalibur is a figure of legend: no such sword exists, or ever did, outside the stories. This piece renders the sword as centuries of storytellers described it.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- deterministic pseudo-random (stable build, same every load) ----------
+  var seed = 1234567;
+  function rnd() {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  }
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 3.5, 8);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+
+  // ---------- custom orbit: yaw / pitch / distance ----------
+  var camTarget = new THREE.Vector3(0, 0.94, 0);
+  var DEF_YAW = 0.62, DEF_PITCH = 0.30;
+  var DEF_DIST = (window.innerWidth / window.innerHeight < 0.8) ? 4.15 : 3.35;
+  var camYaw = DEF_YAW, camPitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.6, camDistMax = 6.0;
+  function placeCamera() {
+    camPitch = Math.max(0.04, Math.min(1.25, camPitch));
+    camDist = Math.max(camDistMin, Math.min(camDistMax, camDist));
+    var cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(camYaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(camYaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for metal reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6;
+  key.shadow.camera.top = 2.4; key.shadow.camera.bottom = -0.5;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  // narrow warm spot raking down the blade so the steel gleams
+  var glint = new THREE.SpotLight(0xffe6c0, 70, 14, 0.38, 0.65, 1.6);
+  glint.position.set(1.1, 2.9, 1.5);
+  glint.target.position.set(0, 1.42, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // ---------- procedural textures ----------
+  function canvasTex(w, h, draw, rx, ry) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    if (rx) tex.repeat.set(rx, ry || rx);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function graniteTexture() {
+    return canvasTex(512, 512, function (g) {
+      var i, x, y, r, gr;
+      g.fillStyle = '#67676c'; g.fillRect(0, 0, 512, 512);
+      for (i = 0; i < 300; i++) {              // weathered tonal patches
+        x = rnd() * 512; y = rnd() * 512; r = 14 + rnd() * 60;
+        gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, rnd() < 0.55 ? 'rgba(38,38,42,0.25)' : 'rgba(150,150,155,0.18)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      for (i = 0; i < 5200; i++) {             // granite speckle
+        var v = rnd();
+        g.fillStyle = v < 0.45 ? 'rgba(20,20,24,0.55)' : (v < 0.8 ? 'rgba(205,205,210,0.5)' : 'rgba(120,110,95,0.45)');
+        g.fillRect(rnd() * 512, rnd() * 512, 1.6, 1.6);
+      }
+      for (i = 0; i < 26; i++) {              // cracks: dark jagged walks
+        x = rnd() * 512; y = rnd() * 512;
+        g.strokeStyle = 'rgba(18,18,20,0.75)'; g.lineWidth = 1.4 + rnd() * 1.4;
+        g.beginPath(); g.moveTo(x, y);
+        var steps = 5 + Math.floor(rnd() * 6), k;
+        for (k = 0; k < steps; k++) { x += (rnd() - 0.5) * 46; y += rnd() * 30 - 8; g.lineTo(x, y); }
+        g.stroke();
+      }
+      for (i = 0; i < 34; i++) {              // rain-weathering streaks
+        x = rnd() * 512; y = rnd() * 300;
+        g.fillStyle = 'rgba(30,28,26,0.13)';
+        g.fillRect(x, y, 2 + rnd() * 4, 50 + rnd() * 110);
+      }
+    }, 1, 1);
+  }
+
+  function steelTexture() {
+    return canvasTex(256, 512, function (g) {
+      var i, x;
+      g.fillStyle = '#dde2e8'; g.fillRect(0, 0, 256, 512);
+      for (i = 0; i < 260; i++) {             // vertical brushing
+        x = rnd() * 256;
+        g.strokeStyle = rnd() < 0.5 ? 'rgba(255,255,255,0.16)' : 'rgba(110,118,128,0.16)';
+        g.lineWidth = 0.8 + rnd() * 1.6;
+        g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rnd() - 0.5) * 6, 512); g.stroke();
+      }
+      for (i = 0; i < 22; i++) {              // faint polish clouds
+        x = rnd() * 256;
+        var y = rnd() * 512, r = 20 + rnd() * 55;
+        var gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, 'rgba(255,255,255,0.10)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+    }, 1, 1);
+  }
+
+  function goldTexture() {
+    return canvasTex(256, 256, function (g) {
+      var i, x, y, r, gr;
+      g.fillStyle = '#b28c3e'; g.fillRect(0, 0, 256, 256);
+      for (i = 0; i < 200; i++) {             // aged patina in the recesses
+        x = rnd() * 256; y = rnd() * 256; r = 5 + rnd() * 26;
+        gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, rnd() < 0.6 ? 'rgba(70,48,16,0.32)' : 'rgba(255,226,150,0.20)');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr;
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      for (i = 0; i < 900; i++) {
+        g.fillStyle = 'rgba(52,36,10,' + (rnd() * 0.3) + ')';
+        g.fillRect(rnd() * 256, rnd() * 256, 1.5, 1.5);
+      }
+    }, 1, 1);
+  }
+
+  function leatherTexture() {
+    return canvasTex(256, 512, function (g) {
+      var i;
+      g.fillStyle = '#2b180b'; g.fillRect(0, 0, 256, 512);
+      for (i = 0; i < 30; i++) {              // spiral wrap bands
+        var y = i * 19 - 12;
+        g.strokeStyle = 'rgba(8,4,1,0.9)'; g.lineWidth = 6;
+        g.beginPath();
+        g.moveTo(-20, y); g.lineTo(140, y + 40); g.lineTo(280, y + 80);
+        g.stroke();
+        g.strokeStyle = 'rgba(122,78,38,0.55)'; g.lineWidth = 2.2;
+        g.beginPath();
+        g.moveTo(-20, y - 4.5); g.lineTo(140, y + 35.5); g.lineTo(280, y + 75.5);
+        g.stroke();
+      }
+      for (i = 0; i < 800; i++) {             // worn grain
+        g.fillStyle = 'rgba(0,0,0,' + (rnd() * 0.28) + ')';
+        g.fillRect(rnd() * 256, rnd() * 512, 1.6, 1.6);
+      }
+    }, 2, 2);
+  }
+
+  function earthTexture() {
+    return canvasTex(512, 512, function (g) {
+      var i;
+      g.fillStyle = '#241709'; g.fillRect(0, 0, 512, 512);
+      for (i = 0; i < 2600; i++) {
+        var v = rnd();
+        g.fillStyle = v < 0.5 ? 'rgba(8,5,2,0.5)' : (v < 0.85 ? 'rgba(96,66,34,0.35)' : 'rgba(140,130,110,0.28)');
+        g.fillRect(rnd() * 512, rnd() * 512, 2, 2);
+      }
+      for (i = 0; i < 60; i++) {              // tiny embedded pebbles
+        g.fillStyle = 'rgba(130,128,124,0.5)';
+        g.beginPath(); g.arc(rnd() * 512, rnd() * 512, 1.5 + rnd() * 3, 0, Math.PI * 2); g.fill();
+      }
+    }, 3, 3);
+  }
+
+  // ---------- materials ----------
+  var graniteTex = graniteTexture();
+  var granite = new THREE.MeshStandardMaterial({
+    color: 0xa6a6ac, map: graniteTex, bumpMap: graniteTex, bumpScale: 0.7,
+    metalness: 0.02, roughness: 0.96, envMapIntensity: 0.3
+  });
+  var graniteDark = new THREE.MeshStandardMaterial({
+    color: 0x7c7c82, map: graniteTex, bumpMap: graniteTex, bumpScale: 0.7,
+    metalness: 0.02, roughness: 0.98, envMapIntensity: 0.22
+  });
+  var steelTex = steelTexture();
+  var steel = new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: steelTex, metalness: 1.0, roughness: 0.21, envMapIntensity: 1.5
+  });
+  var steelDark = new THREE.MeshStandardMaterial({
+    color: 0x596069, metalness: 1.0, roughness: 0.46, envMapIntensity: 0.9
+  });
+  var steelEdge = new THREE.MeshStandardMaterial({
+    color: 0xf2f5f8, metalness: 1.0, roughness: 0.16, envMapIntensity: 1.5
+  });
+  var goldTex = goldTexture();
+  var gold = new THREE.MeshStandardMaterial({
+    color: 0xe8c877, map: goldTex, metalness: 1.0, roughness: 0.38, envMapIntensity: 1.1
+  });
+  var goldDark = new THREE.MeshStandardMaterial({
+    color: 0x74571f, metalness: 1.0, roughness: 0.55, envMapIntensity: 0.7
+  });
+  var leather = new THREE.MeshStandardMaterial({
+    map: leatherTexture(), color: 0xffffff, metalness: 0.0, roughness: 0.9, envMapIntensity: 0.25
+  });
+  var leatherCord = new THREE.MeshStandardMaterial({ color: 0x38200e, metalness: 0.0, roughness: 0.82 });
+  var darkInset = new THREE.MeshStandardMaterial({ color: 0x0c0a08, metalness: 0.3, roughness: 0.8 });
+  var crackMat = new THREE.MeshStandardMaterial({ color: 0x0a0a0c, metalness: 0.0, roughness: 1.0 });
+  var earth = new THREE.MeshStandardMaterial({
+    map: earthTexture(), color: 0xffffff, metalness: 0.0, roughness: 1.0, envMapIntensity: 0.15
+  });
+  var plinthMat = new THREE.MeshStandardMaterial({ color: 0x191008, metalness: 0.0, roughness: 0.92, envMapIntensity: 0.2 });
+  var leafMats = [
+    new THREE.MeshStandardMaterial({ color: 0x6e4a1c, metalness: 0.0, roughness: 0.95, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0x8a6a24, metalness: 0.0, roughness: 0.95, side: THREE.DoubleSide }),
+    new THREE.MeshStandardMaterial({ color: 0x54331a, metalness: 0.0, roughness: 0.95, side: THREE.DoubleSide })
+  ];
+
+  // ---------- helpers ----------
+  var world = new THREE.Group();
+  scene.add(world);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || world).add(m);
+    return m;
+  }
+
+  // craggy rock: displaced box, waist pinched in the middle, flat top & bottom
+  function rockGeometry(w, h, d, waistAmt, rough) {
+    var geo = new THREE.BoxGeometry(w, h, d, 12, 10, 10);
+    var pos = geo.attributes.position;
+    var v = new THREE.Vector3();
+    var i;
+    for (i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      var t = (v.y + h / 2) / h;                       // 0 bottom -> 1 top
+      var waist = 1 - waistAmt * Math.sin(t * Math.PI);
+      var isCap = (v.y > h / 2 - 0.001) || (v.y < -h / 2 + 0.001);
+      var n1 = Math.sin(v.x * 13.7 + v.y * 9.1 + v.z * 5.3) * Math.cos(v.z * 11.3 - v.y * 7.9);
+      var n2 = Math.sin(v.x * 29.0 - v.z * 23.0 + v.y * 17.0);
+      var disp = rough * (n1 * 0.7 + n2 * 0.3);
+      v.x *= waist; v.z *= waist;
+      if (!isCap) {
+        if (Math.abs(v.x) > 0.01) v.x += Math.sign(v.x) * disp;
+        if (Math.abs(v.z) > 0.01) v.z += Math.sign(v.z) * disp * 0.8;
+        v.y += disp * 0.35;
+      } else {
+        v.x += disp * 0.15; v.z += disp * 0.15;        // keep caps near-planar
+      }
+      pos.setXYZ(i, v.x, v.y, v.z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  // ============================================================
+  // BASE — dark museum plinth, low mound of dark earth
+  // ============================================================
+  var STONE_TOP = 1.28;
+
+  mesh(new THREE.BoxGeometry(2.1, 0.16, 1.6), plinthMat, 0, 0.08, 0);
+  mesh(new THREE.BoxGeometry(2.16, 0.022, 1.66), goldDark, 0, 0.148, 0);   // thin brass trim line
+
+  var mound = mesh(new THREE.CylinderGeometry(0.84, 0.98, 0.17, 30), earth, 0, 0.235, 0);
+  mound.scale.z = 0.78;
+
+  // scattered small rocks on the mound and plinth
+  (function scatterRocks() {
+    var i;
+    for (i = 0; i < 12; i++) {
+      var a = rnd() * Math.PI * 2;
+      var rr = 0.62 + rnd() * 0.3;
+      var s = 0.028 + rnd() * 0.05;
+      var rock = mesh(new THREE.DodecahedronGeometry(s, 0), rnd() < 0.5 ? granite : graniteDark,
+        Math.cos(a) * rr, 0.315, Math.sin(a) * rr * 0.74);
+      rock.scale.y = 0.62;
+      rock.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+    }
+    for (i = 0; i < 5; i++) {                 // a few spilled onto the plinth
+      var px = (rnd() < 0.5 ? -1 : 1) * (0.82 + rnd() * 0.16);
+      var pz = (rnd() - 0.5) * 1.25;
+      var s2 = 0.02 + rnd() * 0.032;
+      var r2 = mesh(new THREE.DodecahedronGeometry(s2, 0), graniteDark, px, 0.168, pz);
+      r2.scale.y = 0.6;
+      r2.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+    }
+  })();
+
+  // a few fallen leaves, kept restrained
+  (function leaves() {
+    var spots = [[-0.9, 0.58], [0.93, -0.5], [0.86, 0.62], [-0.94, -0.42], [0.55, 0.7]];
+    for (var i = 0; i < spots.length; i++) {
+      var leaf = mesh(new THREE.CircleGeometry(0.036, 9), leafMats[i % 3], spots[i][0], 0.163, spots[i][1]);
+      leaf.rotation.x = -Math.PI / 2;
+      leaf.rotation.z = rnd() * Math.PI * 2;
+      leaf.scale.set(1, 0.55, 1);
+      leaf.castShadow = false;
+    }
+  })();
+
+  // ============================================================
+  // THE STONE — classic two-tier anvil-stone: a broader craggy
+  // lower slab and a squarish upper block, waist pinched
+  // ============================================================
+  mesh(rockGeometry(1.32, 0.26, 1.06, 0.05, 0.03), graniteDark, 0, 0.39, 0);   // lower tier
+  mesh(rockGeometry(1.08, 0.78, 0.86, 0.17, 0.042), granite, 0, 0.89, 0);      // upper block -> top at 1.28
+
+  // crag chunks fused into the silhouette
+  (function chunks() {
+    var defs = [
+      [-0.52, 0.62, 0.3, 0.13], [0.55, 0.98, 0.28, 0.11], [-0.56, 1.08, -0.22, 0.1],
+      [0.5, 0.5, -0.36, 0.14], [-0.44, 0.95, -0.4, 0.09], [0.6, 0.34, 0.42, 0.12]
+    ];
+    for (var i = 0; i < defs.length; i++) {
+      var d = defs[i];
+      var ch = mesh(new THREE.DodecahedronGeometry(d[3], 0), i % 2 ? granite : graniteDark, d[0], d[1], d[2]);
+      ch.scale.set(1, 0.78, 0.9);
+      ch.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+    }
+  })();
+
+  // dark slit + radiating cracks where the blade enters the stone
+  mesh(new THREE.BoxGeometry(0.19, 0.014, 0.075), crackMat, 0, STONE_TOP + 0.002, 0);
+  (function topCracks() {
+    var angs = [0.5, 2.2, 3.6, 5.3];
+    for (var i = 0; i < angs.length; i++) {
+      var len = 0.16 + rnd() * 0.14;
+      var cr = mesh(new THREE.BoxGeometry(len, 0.006, 0.008), crackMat,
+        Math.cos(angs[i]) * (0.1 + len / 2), STONE_TOP + 0.002, Math.sin(angs[i]) * (0.05 + len / 2));
+      cr.rotation.y = -angs[i];
+      cr.castShadow = false;
+    }
+  })();
+
+  // ============================================================
+  // THE SWORD — point down into the stone. Only ~20% of the blade
+  // shows above the stone, then crossguard, grip and pommel.
+  // ============================================================
+  var sword = new THREE.Group();
+  world.add(sword);
+
+  // ---- blade: tapered hexagonal prism (flat faces, bevelled edges) ----
+  function bladeGeometry(wT, wB, tT, tB, len) {
+    function ring(w, t, y) {
+      return [
+        [-w * 0.22, y, t / 2], [w * 0.22, y, t / 2], [w / 2, y, 0],
+        [w * 0.22, y, -t / 2], [-w * 0.22, y, -t / 2], [-w / 2, y, 0]
+      ];
+    }
+    var top = ring(wT, tT, len / 2), bot = ring(wB, tB, -len / 2);
+    var positions = [], uvs = [], i, j;
+    for (i = 0; i < 6; i++) {
+      j = (i + 1) % 6;
+      var quad = [bot[i], bot[j], top[j], bot[i], top[j], top[i]];
+      var quv = [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]];
+      for (var k = 0; k < 6; k++) { positions.push(quad[k][0], quad[k][1], quad[k][2]); uvs.push(quv[k][0], quv[k][1]); }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  var BLADE_LEN = 0.22;                                        // the visible fifth of the blade
+  var blade = mesh(bladeGeometry(0.118, 0.109, 0.027, 0.025, BLADE_LEN), steel, 0, STONE_TOP + BLADE_LEN / 2 - 0.01, 0, sword);
+
+  // central fuller: a dark channel strip down each flat, edged with a bright line
+  (function fuller() {
+    var zF = 0.0142, zB = -0.0142;
+    var fg = new THREE.PlaneGeometry(0.023, BLADE_LEN * 0.86);
+    var f1 = mesh(fg, steelDark, 0, blade.position.y, zF, sword); f1.castShadow = false;
+    var f2 = mesh(fg, steelDark, 0, blade.position.y, zB, sword); f2.rotation.y = Math.PI; f2.castShadow = false;
+    var eg = new THREE.PlaneGeometry(0.0035, BLADE_LEN * 0.86);
+    [-0.015, 0.015].forEach(function (dx) {
+      var e1 = mesh(eg, steelEdge, dx, blade.position.y, zF + 0.0004, sword); e1.castShadow = false;
+      var e2 = mesh(eg, steelEdge, dx, blade.position.y, zB - 0.0004, sword); e2.rotation.y = Math.PI; e2.castShadow = false;
+    });
+  })();
+
+  // ---- crossguard: brass, slightly downturned quillons ----
+  var GUARD_Y = STONE_TOP + BLADE_LEN + 0.015;                 // ~1.515
+  mesh(new THREE.BoxGeometry(0.145, 0.052, 0.058), gold, 0, GUARD_Y, 0, sword);            // centre block
+  mesh(new THREE.BoxGeometry(0.15, 0.014, 0.062), goldDark, 0, GUARD_Y - 0.026, 0, sword); // dark line under the block
+  (function quillons() {
+    [-1, 1].forEach(function (sgn) {
+      var armGeo = new THREE.CylinderGeometry(0.0145, 0.024, 0.155, 14);
+      var arm = mesh(armGeo, gold, sgn * 0.138, GUARD_Y - 0.013, 0, sword);
+      arm.rotation.z = sgn * (-Math.PI / 2 - 0.15);          // axis outwards, tips downturned
+      var tip = mesh(new THREE.SphereGeometry(0.021, 14, 10), gold, sgn * 0.212, GUARD_Y - 0.036, 0, sword);
+      tip.scale.set(1.15, 0.85, 1);
+      var bud = mesh(new THREE.ConeGeometry(0.011, 0.03, 10), gold, sgn * 0.228, GUARD_Y - 0.044, 0, sword);
+      bud.rotation.z = sgn * (-Math.PI / 2 - 0.35);
+      var ring = mesh(new THREE.TorusGeometry(0.0255, 0.0045, 8, 20), goldDark, sgn * 0.072, GUARD_Y - 0.004, 0, sword);
+      ring.rotation.y = Math.PI / 2;
+    });
+    // engraved grooves on the front of the centre block
+    for (var i = -1; i <= 1; i++) {
+      var groove = mesh(new THREE.BoxGeometry(0.005, 0.034, 0.003), darkInset, i * 0.028, GUARD_Y, 0.0295, sword);
+      groove.castShadow = false;
+      var groove2 = mesh(new THREE.BoxGeometry(0.005, 0.034, 0.003), darkInset, i * 0.028, GUARD_Y, -0.0295, sword);
+      groove2.castShadow = false;
+    }
+  })();
+
+  // ---- grip: dark leather, spiral-wrapped ----
+  var GRIP_BOT = GUARD_Y + 0.026, GRIP_TOP = GRIP_BOT + 0.26, GRIP_MID = (GRIP_BOT + GRIP_TOP) / 2;
+  mesh(new THREE.CylinderGeometry(0.028, 0.031, GRIP_TOP - GRIP_BOT, 20), leather, 0, GRIP_MID, 0, sword);
+  mesh(new THREE.CylinderGeometry(0.034, 0.036, 0.016, 18), goldDark, 0, GRIP_BOT + 0.004, 0, sword);  // ferrule at the guard
+  (function spiralWrap() {
+    var pts = [], turns = 9, steps = 160, i;
+    for (i = 0; i <= steps; i++) {
+      var f = i / steps, a = f * turns * Math.PI * 2;
+      var r = 0.0315 - f * 0.0025;
+      pts.push(new THREE.Vector3(Math.cos(a) * r, GRIP_BOT + 0.012 + f * (GRIP_TOP - GRIP_BOT - 0.024), Math.sin(a) * r));
+    }
+    var curve = new THREE.CatmullRomCurve3(pts);
+    mesh(new THREE.TubeGeometry(curve, 220, 0.0029, 6, false), leatherCord, 0, 0, 0, sword);
+    // a fine gold wire wound the other way, sparingly
+    var pts2 = [];
+    for (i = 0; i <= steps; i++) {
+      var f2 = i / steps, a2 = -f2 * turns * Math.PI * 2 + 0.5;
+      var r2 = 0.031 - f2 * 0.0025;
+      pts2.push(new THREE.Vector3(Math.cos(a2) * r2, GRIP_BOT + 0.012 + f2 * (GRIP_TOP - GRIP_BOT - 0.024), Math.sin(a2) * r2));
+    }
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2), 220, 0.0016, 5, false), goldDark, 0, 0, 0, sword);
+  })();
+
+  // ---- pommel: gold wheel/disc with an engraved cross ----
+  var POM_Y = GRIP_TOP + 0.052;
+  mesh(new THREE.CylinderGeometry(0.02, 0.024, 0.026, 14), goldDark, 0, GRIP_TOP + 0.012, 0, sword);  // neck collar
+  (function pommel() {
+    var discGeo = new THREE.CylinderGeometry(0.062, 0.062, 0.027, 36);
+    var disc = mesh(discGeo, gold, 0, POM_Y, 0, sword);
+    disc.rotation.x = Math.PI / 2;                            // flat faces front/back, like the blade
+    var rimRing = mesh(new THREE.TorusGeometry(0.062, 0.005, 10, 40), goldDark, 0, POM_Y, 0, sword);
+    rimRing.rotation.x = 0;                                   // torus already lies in the XY plane
+    // engraved cross on both faces, with a small central boss
+    [1, -1].forEach(function (sgn) {
+      var z = sgn * 0.0155;
+      var vbar = mesh(new THREE.BoxGeometry(0.013, 0.076, 0.003), darkInset, 0, POM_Y, z, sword);
+      var hbar = mesh(new THREE.BoxGeometry(0.076, 0.013, 0.003), darkInset, 0, POM_Y, z, sword);
+      vbar.castShadow = hbar.castShadow = false;
+      var boss = mesh(new THREE.SphereGeometry(0.013, 12, 10), gold, 0, POM_Y, sgn * 0.014, sword);
+      boss.scale.z = 0.55;
+    });
+    // tang peen on top of the wheel
+    var peen = mesh(new THREE.SphereGeometry(0.011, 10, 8), goldDark, 0, POM_Y + 0.062, 0, sword);
+    peen.scale.y = 0.6;
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.002;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, double-tap reset ----------
+  var lastInteract = -10;
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0, downX = 0, downY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { camYaw = DEF_YAW; camPitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); markInteract(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY; downX = e.clientX; downY = e.clientY;
+    pinchDist = 0;
+    markInteract();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      camYaw -= dx * 0.0055;
+      camPitch += dy * 0.005;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var ids = Object.keys(pointers);
+      var p1 = pointers[ids[0]], p2 = pointers[ids[1]];
+      var d = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+      if (pinchDist > 0 && d > 0) { camDist *= (pinchDist / d); placeCamera(); }
+      pinchDist = d;
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    pinchDist = 0;
+    // double-tap detection (small, quick, near-stationary tap)
+    if (e.type === 'pointerup' && Math.hypot(e.clientX - downX, e.clientY - downY) < 8) {
+      var now = performance.now();
+      if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+        resetView();
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+    }
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist *= (1 + e.deltaY * 0.001);
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  if (window.location.hash === '#detail') {
+    camTarget.set(0, 1.55, 0);
+    camDist = 1.9;
+    placeCamera();
+  }
+
+  // ---------- animate ----------
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.elapsedTime;
+    if (pointerCount === 0 && t - lastInteract > 2.5) {
+      camYaw += dt * 0.18;                                   // slow idle turn
+      placeCamera();
+    }
+    glint.position.x = 1.1 + Math.sin(t * 0.35) * 0.55;      // gentle gleam sweep across the blade
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Jade Mask of Pakal — Palenque, Maya — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    background:rgba(10,6,3,0.82); padding:2px 10px; border-radius:3px;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>JADE MASK OF PAKAL</h1>
+  <p>Palenque, Maya &middot; 683 CE</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>The funerary mask of K&rsquo;inich Janaab&rsquo; Pakal, king of Palenque, was laid over his face in his tomb in 683 CE. More than two hundred thin pieces of jade &mdash; the most precious stone in the Maya world, the stone of breath, maize and eternal life &mdash; were fitted together over a form modelled on the king&rsquo;s own face, so that he would keep a living face in death. His eyes are shell and obsidian, turned very slightly inward, the Maya ideal of beauty. Found in the Temple of the Inscriptions in 1952, the mask rests today in Mexico City.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.20;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 3.5, 9);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 0.72 : 1.02, 0);
+  var DEF_YAW = 0.28, DEF_PITCH = 0.16, DEF_DIST = portrait ? 4.35 : 3.30;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.4, camDistMax = 7.5;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x5a4630, 0x0a0603, 0.62));
+  var key = new THREE.DirectionalLight(0xffdfae, 2.95);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.4; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.95);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.68);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+  // low warm glint light — rakes across the tesserae so polished tiles
+  // catch differently from matte ones and grout seams fall into shadow
+  var glint = new THREE.PointLight(0xffd9a0, 6, 7, 1.8);
+  glint.position.set(-1.15, 1.55, 1.35);
+  scene.add(glint);
+  var topSpot = new THREE.SpotLight(0xfff0c8, 18, 12, 0.55, 0.65, 1.4);
+  topSpot.position.set(0.4, 3.6, 2.2);
+  topSpot.target.position.set(0, 1.28, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  // ============================================================
+  // FACE PROFILE — sculpted form modelled on the king's face.
+  // nx, ny in [-1,1]: nx left/right, ny down(chin,-1)/up(forehead,+1).
+  // Real mask: 25.6 cm high x 18.8 cm wide -> half 0.59 x 0.8035.
+  // ============================================================
+  var HW = 0.59, HH = 0.8035;
+
+  function gauss(x, y, cx, cy, sx, sy) {
+    var dx = (x - cx) / sx, dy = (y - cy) / sy;
+    return Math.exp(-(dx * dx + dy * dy));
+  }
+  function faceZ(nx, ny) {
+    var r2 = nx * nx + ny * ny;
+    var z = 0.24 * Math.sqrt(Math.max(0, 1 - nx * nx * 0.55 - ny * ny * 0.40)); // broad dome
+    z += 0.055 * gauss(nx, ny, 0, 0.60, 0.78, 0.40);      // broad forehead
+    z += 0.030 * gauss(nx, ny, 0, 0.31, 0.85, 0.13);      // brow ridge
+    z -= 0.030 * gauss(nx, ny,  0.33, 0.17, 0.21, 0.14);  // eye sockets
+    z -= 0.030 * gauss(nx, ny, -0.33, 0.17, 0.21, 0.14);
+    z += 0.165 * gauss(nx, ny, 0, -0.01, 0.135, 0.36);    // straight prominent nose, bridge to tip
+    z += 0.070 * gauss(nx, ny, 0, -0.13, 0.13, 0.13);     // nose tip
+    z += 0.028 * gauss(nx, ny,  0.15, -0.205, 0.10, 0.075); // nostril wings
+    z += 0.028 * gauss(nx, ny, -0.15, -0.205, 0.10, 0.075);
+    z += 0.055 * gauss(nx, ny,  0.52, -0.03, 0.27, 0.27); // high cheekbones
+    z += 0.055 * gauss(nx, ny, -0.52, -0.03, 0.27, 0.27);
+    z += 0.030 * gauss(nx, ny, 0, -0.335, 0.20, 0.065);    // upper lip
+    z += 0.034 * gauss(nx, ny, 0, -0.465, 0.185, 0.075);   // lower lip
+    z -= 0.032 * gauss(nx, ny, 0, -0.398, 0.23, 0.028);    // parted mouth groove
+    z += 0.036 * gauss(nx, ny, 0, -0.68, 0.34, 0.20);      // chin
+    z -= 0.16 * Math.pow(Math.min(1, r2), 3);              // rim curves back
+    return z;
+  }
+
+  // ============================================================
+  // MOSAIC TEXTURE — hundreds of irregular jade tesserae.
+  // One jittered grid of cells is drawn three ways: colour,
+  // bump (tile relief) and roughness (uneven glint per tile).
+  // Canvas 1024 x 1408 matches the mask's oval proportion.
+  // ============================================================
+  var CW = 1024, CH = 1408;
+
+  function seededRand(seed) {
+    return function () {
+      seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+      var t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  var rand = seededRand(6831952);
+
+  function jadeColour() {
+    var t = rand();
+    var h = 122 + rand() * 42;              // green, a little toward teal or leaf / yellow-green
+    var s, l;
+    if (t < 0.16)      { s = 58 + rand() * 20; l = 12 + rand() * 6; }   // deep emerald, almost black-green
+    else if (t < 0.30) { s = 52 + rand() * 18; l = 18 + rand() * 6; }   // deep green
+    else if (t < 0.62) { s = 46 + rand() * 22; l = 26 + rand() * 9; }   // mid jade
+    else if (t < 0.86) { s = 38 + rand() * 18; l = 37 + rand() * 9; }   // bright jade
+    else if (t < 0.96) { s = 28 + rand() * 14; l = 50 + rand() * 9; }   // pale celadon
+    else               { s = 22 + rand() * 12; l = 60 + rand() * 7; }   // palest celadon / milky inclusion tile
+    return { css: 'hsl(' + h.toFixed(0) + ',' + s.toFixed(0) + '%,' + l.toFixed(0) + '%)', l: l, h: h, s: s };
+  }
+
+  var COLS = 20, ROWS = 28;
+  var cellW = CW / COLS, cellH = CH / ROWS;
+  var gridPts = [];
+  (function buildGrid() {
+    for (var r = 0; r <= ROWS; r++) {
+      var row = [];
+      for (var c = 0; c <= COLS; c++) {
+        var interior = (c > 0 && c < COLS && r > 0 && r < ROWS);
+        row.push({
+          x: c * cellW + (interior ? (rand() - 0.5) * cellW * 0.62 : 0),
+          y: r * cellH + (interior ? (rand() - 0.5) * cellH * 0.62 : 0)
+        });
+      }
+      gridPts.push(row);
+    }
+  })();
+
+  var cells = [];
+  (function buildCells() {
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        var quad = [gridPts[r][c], gridPts[r][c + 1], gridPts[r + 1][c + 1], gridPts[r + 1][c]];
+        var cx = 0, cy = 0, i;
+        for (i = 0; i < 4; i++) { cx += quad[i].x; cy += quad[i].y; }
+        cx /= 4; cy /= 4;
+        var jc = jadeColour();
+        cells.push({
+          quad: quad, cx: cx, cy: cy,
+          colour: jc.css, lightness: jc.l,
+          bump: 118 + Math.floor(rand() * 138),
+          rough: 48 + Math.floor(rand() * 112),
+          polish: rand(),                    // 0 = matte / aged, 1 = high polish — drives glint
+          glossAngle: rand() * Math.PI,
+          mottleX: (rand() - 0.5) * cellW * 0.8,
+          mottleY: (rand() - 0.5) * cellH * 0.8,
+          mottleLight: rand() < 0.55,
+          mottleA: 0.06 + rand() * 0.13,
+          mottle2X: (rand() - 0.5) * cellW * 0.9,
+          mottle2Y: (rand() - 0.5) * cellH * 0.9,
+          vein: rand() < 0.22,
+          veinA: 0.10 + rand() * 0.16,
+          vein2: rand() < 0.10,
+          cloud: rand() < 0.18,              // cloudy white inclusion patch
+          speckle: 2 + Math.floor(rand() * 5),
+          chip: rand() < 0.14                // tiny worn / chipped corner
+        });
+      }
+    }
+  })();
+
+  function traceCell(g, cell, shrink) {
+    g.beginPath();
+    for (var i = 0; i < 4; i++) {
+      var p = cell.quad[i];
+      var x = cell.cx + (p.x - cell.cx) * shrink;
+      var y = cell.cy + (p.y - cell.cy) * shrink;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.closePath();
+  }
+
+  function makeMosaicTextures() {
+    // ---- colour ----
+    var cc = document.createElement('canvas'); cc.width = CW; cc.height = CH;
+    var g = cc.getContext('2d');
+    // aged grout: near-black green-brown, darker than any tile, so seams read first
+    g.fillStyle = '#0a120b'; g.fillRect(0, 0, CW, CH);
+    // grout age speckle / darkening pooled at grid intersections (drawn under tiles, shows in gaps)
+    var gi, gj;
+    for (gi = 0; gi < 260; gi++) {
+      var gx2 = rand() * CW, gy2 = rand() * CH;
+      g.fillStyle = rand() < 0.6 ? 'rgba(28,20,8,' + (0.10 + rand() * 0.22).toFixed(2) + ')' : 'rgba(0,0,0,' + (0.14 + rand() * 0.24).toFixed(2) + ')';
+      g.beginPath(); g.ellipse(gx2, gy2, 3 + rand() * 11, 2 + rand() * 7, rand() * 3, 0, Math.PI * 2); g.fill();
+    }
+    var i, cell;
+    for (i = 0; i < cells.length; i++) {
+      cell = cells[i];
+      // grout line: a slightly larger dark halo under each tile = crisp seam + age shadow
+      traceCell(g, cell, 0.965);
+      g.fillStyle = 'rgba(4,8,4,0.92)'; g.fill();
+      traceCell(g, cell, 0.885);
+      g.fillStyle = cell.colour; g.fill();
+      // per-tile polish gradient — light falls differently tile to tile
+      g.save();
+      traceCell(g, cell, 0.885); g.clip();
+      var pgx = cell.cx + Math.cos(cell.glossAngle) * cellW * 0.5;
+      var pgy = cell.cy + Math.sin(cell.glossAngle) * cellH * 0.5;
+      var pgrad = g.createRadialGradient(pgx, pgy, 2, cell.cx, cell.cy, cellW * 0.85);
+      var hiA = (0.05 + cell.polish * 0.20).toFixed(3);
+      pgrad.addColorStop(0, 'rgba(255,255,240,' + hiA + ')');
+      pgrad.addColorStop(0.55, 'rgba(255,255,255,0)');
+      pgrad.addColorStop(1, 'rgba(0,10,4,' + (0.10 + (1 - cell.polish) * 0.16).toFixed(3) + ')');
+      g.fillStyle = pgrad; g.fillRect(cell.cx - cellW, cell.cy - cellH, cellW * 2, cellH * 2);
+      // mineral mottling inside the tile — two overlapping clouds
+      g.fillStyle = cell.mottleLight
+        ? 'rgba(235,255,238,' + cell.mottleA.toFixed(3) + ')'
+        : 'rgba(2,12,5,' + cell.mottleA.toFixed(3) + ')';
+      g.beginPath();
+      g.ellipse(cell.cx + cell.mottleX, cell.cy + cell.mottleY, cellW * 0.42, cellH * 0.30, 0.6, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(6,20,10,' + (cell.mottleA * 0.7).toFixed(3) + ')';
+      g.beginPath();
+      g.ellipse(cell.cx + cell.mottle2X, cell.cy + cell.mottle2Y, cellW * 0.30, cellH * 0.22, -0.4, 0, Math.PI * 2);
+      g.fill();
+      if (cell.cloud) {
+        g.fillStyle = 'rgba(232,242,222,0.16)';
+        g.beginPath();
+        g.ellipse(cell.cx + cell.mottleX * 0.5, cell.cy - cell.mottleY * 0.4, cellW * 0.26, cellH * 0.18, 0.3, 0, Math.PI * 2);
+        g.fill();
+      }
+      if (cell.vein) {
+        g.strokeStyle = 'rgba(230,245,225,' + cell.veinA.toFixed(3) + ')';
+        g.lineWidth = 1.7;
+        g.beginPath();
+        g.moveTo(cell.cx - cellW * 0.36, cell.cy + cellH * 0.2);
+        g.quadraticCurveTo(cell.cx, cell.cy - cellH * 0.18, cell.cx + cellW * 0.34, cell.cy + cellH * 0.08);
+        g.stroke();
+      }
+      if (cell.vein2) {
+        g.strokeStyle = 'rgba(12,28,16,0.28)';
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.moveTo(cell.cx - cellW * 0.3, cell.cy - cellH * 0.28);
+        g.quadraticCurveTo(cell.cx + cellW * 0.05, cell.cy, cell.cx + cellW * 0.28, cell.cy - cellH * 0.22);
+        g.stroke();
+      }
+      // fine dark speckles — mineral inclusions / age pits
+      for (gj = 0; gj < cell.speckle; gj++) {
+        g.fillStyle = 'rgba(4,10,5,' + (0.10 + rand() * 0.16).toFixed(2) + ')';
+        g.beginPath(); g.arc(cell.cx + (rand() - 0.5) * cellW * 0.7, cell.cy + (rand() - 0.5) * cellH * 0.7, 0.8 + rand() * 1.6, 0, Math.PI * 2); g.fill();
+      }
+      if (cell.chip) {
+        g.fillStyle = 'rgba(8,12,7,0.42)';
+        g.beginPath(); g.ellipse(cell.cx + cellW * 0.30, cell.cy - cellH * 0.28, 3.4, 2.2, 0.5, 0, Math.PI * 2); g.fill();
+      }
+      g.restore();
+      // bevel read: bright top edge, dark bottom edge — tile sits proud of the grout
+      traceCell(g, cell, 0.885);
+      g.strokeStyle = 'rgba(255,255,244,' + (0.07 + cell.polish * 0.13).toFixed(3) + ')'; g.lineWidth = 1.4; g.stroke();
+      // age darkening pooled along the lower seam of each tile
+      g.save(); traceCell(g, cell, 0.885); g.clip();
+      g.fillStyle = 'rgba(10,8,2,0.20)';
+      g.fillRect(cell.cx - cellW * 0.6, cell.cy + cellH * 0.26, cellW * 1.2, cellH * 0.24);
+      g.restore();
+    }
+    // explicit grout network — re-stroke every seam dark so no seam washes out
+    g.strokeStyle = 'rgba(3,6,3,0.55)'; g.lineWidth = 2.2;
+    for (i = 0; i < cells.length; i++) { traceCell(g, cells[i], 0.90); g.stroke(); }
+    g.strokeStyle = 'rgba(38,28,10,0.28)'; g.lineWidth = 1;
+    for (i = 0; i < cells.length; i += 3) { traceCell(g, cells[i], 0.93); g.stroke(); }
+    // gentle falloff toward the rim of the face
+    var vg = g.createRadialGradient(CW / 2, CH * 0.46, CH * 0.18, CW / 2, CH * 0.50, CH * 0.62);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.30)');
+    g.fillStyle = vg; g.fillRect(0, 0, CW, CH);
+    // ---- carved details over the mosaic ----
+    // nose / mouth tile articulation: short seam shadows that follow the
+    // form, so tiles read as cut to fit the nose bridge, wings and lips
+    g.strokeStyle = 'rgba(4,9,5,0.34)'; g.lineWidth = 2.4; g.lineCap = 'round';
+    // nose bridge sides
+    g.beginPath(); g.moveTo(CW / 2 - 42, CH * 0.475); g.quadraticCurveTo(CW / 2 - 50, CH * 0.545, CW / 2 - 58, CH * 0.588); g.stroke();
+    g.beginPath(); g.moveTo(CW / 2 + 42, CH * 0.475); g.quadraticCurveTo(CW / 2 + 50, CH * 0.545, CW / 2 + 58, CH * 0.588); g.stroke();
+    // under the nose tip / above the nostril wings
+    g.beginPath(); g.moveTo(CW / 2 - 78, CH * 0.592); g.quadraticCurveTo(CW / 2, CH * 0.612, CW / 2 + 78, CH * 0.592); g.stroke();
+    // nasolabial folds — tile seams curving from nose wings toward mouth corners
+    g.strokeStyle = 'rgba(4,9,5,0.22)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(CW / 2 - 84, CH * 0.60); g.quadraticCurveTo(CW / 2 - 104, CH * 0.65, CW / 2 - 98, CH * 0.685); g.stroke();
+    g.beginPath(); g.moveTo(CW / 2 + 84, CH * 0.60); g.quadraticCurveTo(CW / 2 + 104, CH * 0.65, CW / 2 + 98, CH * 0.685); g.stroke();
+    // highlight ridge down the bridge so the straight nose reads in tile
+    g.strokeStyle = 'rgba(255,255,238,0.14)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(CW / 2, CH * 0.47); g.quadraticCurveTo(CW / 2 + 2, CH * 0.53, CW / 2, CH * 0.585); g.stroke();
+    // nostrils (nose base sits at ny ~ -0.21 -> canvas y ~ 0.605 * CH)
+    g.fillStyle = 'rgba(4,9,5,0.88)';
+    g.beginPath(); g.ellipse(CW / 2 - 54, CH * 0.605, 12, 7, -0.25, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(CW / 2 + 54, CH * 0.605, 12, 7, 0.25, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,240,0.10)';
+    g.beginPath(); g.ellipse(CW / 2 - 54, CH * 0.598, 9, 3.4, -0.25, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(CW / 2 + 54, CH * 0.598, 9, 3.4, 0.25, 0, Math.PI * 2); g.fill();
+    // the parted mouth: a fine dark line (mouth at ny ~ -0.40 -> canvas y ~ 0.70 * CH)
+    g.strokeStyle = 'rgba(3,7,4,0.94)';
+    g.lineWidth = 9; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(CW / 2 - 100, CH * 0.698);
+    g.quadraticCurveTo(CW / 2, CH * 0.707, CW / 2 + 100, CH * 0.698);
+    g.stroke();
+    // upper-lip shadow and lower-lip tile highlight articulate the mouth in the mosaic
+    g.strokeStyle = 'rgba(4,9,5,0.30)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(CW / 2 - 88, CH * 0.684); g.quadraticCurveTo(CW / 2, CH * 0.690, CW / 2 + 88, CH * 0.684); g.stroke();
+    g.strokeStyle = 'rgba(255,255,240,0.17)';
+    g.lineWidth = 3.5;
+    g.beginPath();
+    g.moveTo(CW / 2 - 72, CH * 0.715);
+    g.quadraticCurveTo(CW / 2, CH * 0.721, CW / 2 + 72, CH * 0.715);
+    g.stroke();
+    // brow / eye-surround articulation: a soft seam shadow hugging each
+    // inset eye (eyes themselves untouched — only surrounding tile detail)
+    g.strokeStyle = 'rgba(4,9,5,0.26)'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(CW / 2 - 169, CH * 0.415, 66, 26, 0, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.ellipse(CW / 2 + 169, CH * 0.415, 66, 26, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(255,255,238,0.09)'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(CW / 2 - 169, CH * 0.408, 68, 27, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+    g.beginPath(); g.ellipse(CW / 2 + 169, CH * 0.408, 68, 27, 0, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+    var colorTex = new THREE.CanvasTexture(cc);
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    colorTex.anisotropy = 8;
+
+    // ---- bump: bright domed tiles, black grout — each tile crowned ----
+    var bc = document.createElement('canvas'); bc.width = CW; bc.height = CH;
+    var bg2 = bc.getContext('2d');
+    bg2.fillStyle = '#000000'; bg2.fillRect(0, 0, CW, CH);
+    for (i = 0; i < cells.length; i++) {
+      cell = cells[i];
+      traceCell(bg2, cell, 0.885);
+      bg2.fillStyle = 'rgb(' + cell.bump + ',' + cell.bump + ',' + cell.bump + ')';
+      bg2.fill();
+      // domed crown: brighter centre in bump = tile centre sits highest
+      bg2.save(); traceCell(bg2, cell, 0.885); bg2.clip();
+      var bgr = bg2.createRadialGradient(cell.cx, cell.cy, 2, cell.cx, cell.cy, cellW * 0.62);
+      bgr.addColorStop(0, 'rgba(255,255,255,0.55)');
+      bgr.addColorStop(1, 'rgba(0,0,0,0.45)');
+      bg2.fillStyle = bgr; bg2.fillRect(cell.cx - cellW, cell.cy - cellH, cellW * 2, cellH * 2);
+      bg2.restore();
+    }
+    var bumpTex = new THREE.CanvasTexture(bc);
+    bumpTex.anisotropy = 8;
+
+    // ---- roughness: grout is rough, tiles vary matte ↔ high polish ----
+    var rc = document.createElement('canvas'); rc.width = CW; rc.height = CH;
+    var rg = rc.getContext('2d');
+    rg.fillStyle = '#c2c2c2'; rg.fillRect(0, 0, CW, CH);
+    for (i = 0; i < cells.length; i++) {
+      cell = cells[i];
+      // polish drives roughness inversely: polished tiles ~55, aged/matte ~160
+      var rv = Math.round(165 - cell.polish * 110 + (rand() - 0.5) * 22);
+      rv = Math.max(42, Math.min(185, rv));
+      traceCell(rg, cell, 0.885);
+      rg.fillStyle = 'rgb(' + rv + ',' + rv + ',' + rv + ')';
+      rg.fill();
+      // soft worn patch inside some tiles raises roughness locally
+      if (cell.polish < 0.35) {
+        rg.save(); traceCell(rg, cell, 0.885); rg.clip();
+        rg.fillStyle = 'rgba(210,210,210,0.35)';
+        rg.beginPath(); rg.ellipse(cell.cx + cell.mottleX, cell.cy + cell.mottleY, cellW * 0.3, cellH * 0.2, 0.5, 0, Math.PI * 2); rg.fill();
+        rg.restore();
+      }
+    }
+    var roughTex = new THREE.CanvasTexture(rc);
+
+    return { color: colorTex, bump: bumpTex, rough: roughTex };
+  }
+  var mosaic = makeMosaicTextures();
+
+  // ---------- materials ----------
+  var jadeMat = new THREE.MeshPhysicalMaterial({
+    map: mosaic.color, bumpMap: mosaic.bump, bumpScale: 0.55,
+    roughnessMap: mosaic.rough, roughness: 1.0, metalness: 0.0,
+    clearcoat: 0.62, clearcoatRoughness: 0.38, envMapIntensity: 1.0
+  });
+  var jadeSolidMat = new THREE.MeshPhysicalMaterial({
+    color: 0x2a7a4b, roughness: 0.52, metalness: 0.0,
+    clearcoat: 0.22, clearcoatRoughness: 0.5, envMapIntensity: 0.8
+  });
+  var jadeDarkMat = new THREE.MeshPhysicalMaterial({
+    color: 0x1a5c33, roughness: 0.5, metalness: 0.0,
+    clearcoat: 0.25, clearcoatRoughness: 0.5, envMapIntensity: 0.75
+  });
+  // conch shell grain: weathered grey-tan, heavily mottled with growth
+  // speckle — toned down toward the jade's value so the inlay sits in
+  // its socket as part of the face, never a pale sticker on it
+  function makeShellTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    var g = c.getContext('2d');
+    g.fillStyle = '#7d6742'; g.fillRect(0, 0, 256, 128);
+    var i;
+    for (i = 0; i < 60; i++) {
+      g.fillStyle = (rand() < 0.5 ? 'rgba(178,158,116,' : 'rgba(84,66,38,') +
+        (0.06 + rand() * 0.16).toFixed(2) + ')';
+      g.beginPath();
+      g.ellipse(rand() * 256, rand() * 128, 12 + rand() * 30, 5 + rand() * 11, rand() * 0.6 - 0.3, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (i = 0; i < 240; i++) {
+      g.fillStyle = 'rgba(56,42,22,' + (0.08 + rand() * 0.16).toFixed(2) + ')';
+      g.beginPath(); g.arc(rand() * 256, rand() * 128, 0.6 + rand() * 1.4, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(60,46,24,0.20)'; g.lineWidth = 1.1;
+    for (i = 0; i < 7; i++) {
+      var y0 = 12 + i * 16 + rand() * 5;
+      g.beginPath(); g.moveTo(0, y0);
+      g.bezierCurveTo(80, y0 + 4 - rand() * 8, 176, y0 + 4 - rand() * 8, 256, y0);
+      g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  var shellMat = new THREE.MeshPhysicalMaterial({
+    map: makeShellTexture(),
+    color: 0xb3a284, roughness: 0.68, metalness: 0.0,
+    clearcoat: 0.03, clearcoatRoughness: 0.85, envMapIntensity: 0.14,
+    sheen: 0.0, sheenColor: new THREE.Color(0xfff4d6), sheenRoughness: 0.55
+  });
+  var socketMat = new THREE.MeshStandardMaterial({
+    color: 0x050604, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.08
+  });
+  var obsidianMat = new THREE.MeshPhysicalMaterial({
+    color: 0x050505, roughness: 0.12, metalness: 0.15,
+    clearcoat: 0.8, clearcoatRoughness: 0.12, envMapIntensity: 1.0
+  });
+  var backMat = new THREE.MeshStandardMaterial({
+    color: 0x14231a, roughness: 0.55, metalness: 0.05, envMapIntensity: 0.4
+  });
+  var standMat = new THREE.MeshStandardMaterial({
+    color: 0x1c150e, roughness: 0.55, metalness: 0.35, envMapIntensity: 0.5
+  });
+  var plinthMat = new THREE.MeshStandardMaterial({
+    color: 0x261b10, roughness: 0.5, metalness: 0.3, envMapIntensity: 0.55
+  });
+
+  // ---------- ear-spool mosaic: same tesserae family as the face ----------
+  // The spools are jade mosaic too — small jittered tiles in grout, in the
+  // face's own palette, so the discs read as matte fitted stone, never as
+  // solid glossy plastic.
+  function makeSpoolTextures() {
+    var S = 256, N = 7, cw = S / N;
+    var cc = document.createElement('canvas'); cc.width = S; cc.height = S;
+    var g = cc.getContext('2d');
+    g.fillStyle = '#0a120b'; g.fillRect(0, 0, S, S);
+    var bc = document.createElement('canvas'); bc.width = S; bc.height = S;
+    var bg2 = bc.getContext('2d');
+    bg2.fillStyle = '#000000'; bg2.fillRect(0, 0, S, S);
+    var pts = [];
+    var r, c, i, j;
+    for (r = 0; r <= N; r++) {
+      var rowP = [];
+      for (c = 0; c <= N; c++) {
+        var inner = (c > 0 && c < N && r > 0 && r < N);
+        rowP.push({
+          x: c * cw + (inner ? (rand() - 0.5) * cw * 0.5 : 0),
+          y: r * cw + (inner ? (rand() - 0.5) * cw * 0.5 : 0)
+        });
+      }
+      pts.push(rowP);
+    }
+    function trace(gg, r2, c2, sh) {
+      var cell = [pts[r2][c2], pts[r2][c2 + 1], pts[r2 + 1][c2 + 1], pts[r2 + 1][c2]];
+      var cx = 0, cy = 0;
+      for (var k = 0; k < 4; k++) { cx += cell[k].x; cy += cell[k].y; }
+      cx /= 4; cy /= 4;
+      gg.beginPath();
+      for (var m = 0; m < 4; m++) {
+        var x = cx + (cell[m].x - cx) * sh, y = cy + (cell[m].y - cy) * sh;
+        if (m === 0) gg.moveTo(x, y); else gg.lineTo(x, y);
+      }
+      gg.closePath();
+      return { cx: cx, cy: cy };
+    }
+    for (r = 0; r < N; r++) {
+      for (c = 0; c < N; c++) {
+        var jc = jadeColour();
+        var cen = trace(g, r, c, 0.88);
+        g.fillStyle = jc.css; g.fill();
+        g.save(); trace(g, r, c, 0.88); g.clip();
+        var pg = g.createRadialGradient(cen.cx - 6, cen.cy - 6, 2, cen.cx, cen.cy, cw * 0.8);
+        pg.addColorStop(0, 'rgba(255,255,240,0.10)');
+        pg.addColorStop(1, 'rgba(0,10,4,0.16)');
+        g.fillStyle = pg; g.fillRect(cen.cx - cw, cen.cy - cw, cw * 2, cw * 2);
+        g.restore();
+        trace(bg2, r, c, 0.88);
+        var bv = 120 + Math.floor(rand() * 120);
+        bg2.fillStyle = 'rgb(' + bv + ',' + bv + ',' + bv + ')'; bg2.fill();
+      }
+    }
+    var colorTex = new THREE.CanvasTexture(cc);
+    colorTex.colorSpace = THREE.SRGBColorSpace;
+    colorTex.anisotropy = 4;
+    return { color: colorTex, bump: new THREE.CanvasTexture(bc) };
+  }
+  var spoolTex = makeSpoolTextures();
+  var jadeSpoolMat = new THREE.MeshPhysicalMaterial({
+    map: spoolTex.color, bumpMap: spoolTex.bump, bumpScale: 0.3,
+    roughness: 0.55, metalness: 0.0,
+    clearcoat: 0.25, clearcoatRoughness: 0.5, envMapIntensity: 0.8
+  });
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ============================================================
+  // THE MASK — sculpted face shell on a dark museum stand,
+  // tilted very slightly back. Centre at y = 1.28.
+  // ============================================================
+  var MASK_Y = 1.28;
+  var maskGroup = new THREE.Group();
+  maskGroup.position.set(0, MASK_Y, 0);
+  maskGroup.rotation.x = -0.055;   // tilted very slightly back
+  turntable.add(maskGroup);
+
+  (function buildFace() {
+    // Plane grid mapped square -> disc (elliptical grid mapping),
+    // so the mosaic canvas wraps the whole oval with no seams.
+    var geo = new THREE.PlaneGeometry(2, 2, 120, 150);
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var a = pos.getX(i), b = pos.getY(i);
+      var xd = a * Math.sqrt(1 - (b * b) / 2);
+      var yd = b * Math.sqrt(1 - (a * a) / 2);
+      // gentle taper: the jaw narrows toward the chin, as on the real mask
+      var taper = 1 - 0.10 * Math.max(0, -yd) - 0.03 * Math.max(0, yd - 0.7);
+      pos.setXYZ(i, xd * HW * taper, yd * HH, faceZ(xd, yd));
+    }
+    geo.computeVertexNormals();
+    var face = new THREE.Mesh(geo, jadeMat);
+    face.castShadow = true; face.receiveShadow = true;
+    maskGroup.add(face);
+
+    // dark backing shell so the mask reads solid from the side
+    var back = mesh(new THREE.SphereGeometry(1, 48, 32), backMat, 0, 0, -0.145, maskGroup);
+    back.scale.set(0.58, 0.795, 0.16);
+  })();
+
+  // ---------- eyes: shell insets seated deep in dark sockets, obsidian pupils centred ----------
+  (function buildEyes() {
+    var eyeGeo = new THREE.SphereGeometry(1, 36, 24);
+    var p = eyeGeo.attributes.position;
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      var ax = Math.abs(x);
+      // taper the ends hard so the sphere reads as a narrow almond
+      // slit, as on the real mask — not a wide oval
+      p.setXYZ(i, x, y * (1 - 0.58 * Math.pow(ax, 1.35)), z * (1 - 0.38 * ax));
+    }
+    eyeGeo.computeVertexNormals();
+
+    [-1, 1].forEach(function (side) {
+      var nx = 0.33 * side, ny = 0.17;
+      var grp = new THREE.Group();
+      grp.position.set(nx * HW, ny * HH, faceZ(nx, ny) - 0.0095);
+      grp.rotation.y = side * 0.22;
+      grp.rotation.x = -0.08;
+      maskGroup.add(grp);
+      // dark socket plate behind the shell: the shadow gap between the
+      // inlay and the mosaic, so the eye reads as set into the face.
+      // The plate stands proud of the shell's rim by a clear margin
+      // (0.018 across, 0.0115 down) — a deep seam ring, not a hairline,
+      // and the whole group sits 0.0095 behind the face surface so the
+      // inlay reads recessed into its socket, in shadow.
+      var socket = new THREE.Mesh(eyeGeo, socketMat);
+      socket.scale.set(0.126, 0.038, 0.0105);
+      socket.position.z = -0.003;
+      socket.receiveShadow = true;
+      grp.add(socket);
+      // shell inlay: markedly narrower and smaller than a natural eye,
+      // as on the real mask — a slit of shell sunk into the mosaic
+      var eye = new THREE.Mesh(eyeGeo, shellMat);
+      eye.scale.set(0.108, 0.0265, 0.012);
+      eye.castShadow = true; eye.receiveShadow = true;
+      grp.add(eye);
+      // obsidian pupil: a small inlay patch curved WITH the shell
+      // dome. Its offset is view-calibrated, not geometric: seated
+      // deep and turned with the face, the dome's lit span projects
+      // off-centre, and a pupil at the geometric centre renders at
+      // the slit's ear-side end in the default view (measured on
+      // captures with the patch flagged in emissive red). -0.035
+      // toward the nose centres it in the visible slit at the
+      // default front view — left pupil measured at 0% of slit
+      // width from centre, right at -9% — and restores the slight
+      // inward turn the plaque describes. A flat
+      // disc cannot sit flush on a curved dome — it buries at the
+      // centre and pokes out at one rim — so the patch is a fine
+      // polar grid, every vertex laid on the dome's own surface with
+      // a hair of clearance (a touch less at the rim, so the edge
+      // hugs and catches no light): flush everywhere, nothing buried.
+      var pdx = -side * 0.035, pdy = 0.0;
+      var PR = 0.0102, RINGS = [0, 0.35, 0.7, 1.0], SPOKES = 28;
+      var pverts = [], pidx = [];
+      function domeZ(wx, wy) {
+        var sx = wx / 0.108, sy = wy / 0.0265;
+        var sz = Math.sqrt(Math.max(0.05, 1 - sx * sx - sy * sy));
+        return 0.012 * sz * (1 - 0.38 * Math.abs(sx));
+      }
+      pverts.push(pdx, pdy, domeZ(pdx, pdy) + 0.0011);
+      for (var ri = 1; ri < RINGS.length; ri++) {
+        for (var si = 0; si < SPOKES; si++) {
+          var ang = (si / SPOKES) * Math.PI * 2;
+          var rr = PR * RINGS[ri];
+          var wx = pdx + rr * Math.cos(ang), wy = pdy + rr * Math.sin(ang);
+          pverts.push(wx, wy, domeZ(wx, wy) + 0.0011 - 0.0004 * RINGS[ri]);
+        }
+      }
+      for (var si2 = 0; si2 < SPOKES; si2++) {
+        pidx.push(0, 1 + si2, 1 + (si2 + 1) % SPOKES);
+      }
+      for (var rj = 0; rj < RINGS.length - 2; rj++) {
+        var a0 = 1 + rj * SPOKES, b0 = a0 + SPOKES;
+        for (var sj = 0; sj < SPOKES; sj++) {
+          var nj = (sj + 1) % SPOKES;
+          pidx.push(a0 + sj, b0 + sj, b0 + nj);
+          pidx.push(a0 + sj, b0 + nj, a0 + nj);
+        }
+      }
+      var pupilGeo = new THREE.BufferGeometry();
+      pupilGeo.setAttribute('position', new THREE.Float32BufferAttribute(pverts, 3));
+      pupilGeo.setIndex(pidx);
+      pupilGeo.computeVertexNormals();
+      var pupil = new THREE.Mesh(pupilGeo, obsidianMat);
+      pupil.castShadow = true; pupil.receiveShadow = true;
+      grp.add(pupil);
+    });
+  })();
+
+  // ---------- ear flares: round jade ear spools with countersunk centres ----------
+  // Real Maya ear flares are broad discs whose centre is dished /
+  // countersunk to receive an inset bead — the centre sinks IN, it
+  // does not bulge out. Built as: outer disc, raised rim ring, a
+  // sloping dish going inward, a recessed floor, and a dark centre hole.
+  (function buildEarFlares() {
+    [-1, 1].forEach(function (side) {
+      var grp = new THREE.Group();
+      grp.position.set(side * (HW + 0.018), -0.03, 0.005);
+      grp.rotation.y = side * 0.15;
+      maskGroup.add(grp);
+      var out = side; // outward direction along local X
+      var disc = mesh(new THREE.CylinderGeometry(0.148, 0.140, 0.046, 48), jadeSolidMat, 0, 0, 0, grp);
+      disc.rotation.z = Math.PI / 2;   // cylinder axis -> X, face pointing outward
+      disc.material = [jadeSolidMat, jadeSpoolMat, jadeSpoolMat];   // side, cap, cap
+      // fine incised groove near the rim (two thin dark rings on the face)
+      var groove = mesh(new THREE.TorusGeometry(0.122, 0.0045, 8, 48), jadeDarkMat, out * 0.024, 0, 0, grp);
+      groove.rotation.y = Math.PI / 2;
+      var groove2 = mesh(new THREE.TorusGeometry(0.108, 0.0035, 8, 48), jadeDarkMat, out * 0.024, 0, 0, grp);
+      groove2.rotation.y = Math.PI / 2;
+      // raised rim ring around the dish
+      var ring = mesh(new THREE.TorusGeometry(0.088, 0.014, 14, 48), jadeSolidMat, out * 0.020, 0, 0, grp);
+      ring.rotation.y = Math.PI / 2;
+      // countersunk dish: an open cone sloping inward from the rim
+      var dish = mesh(new THREE.CylinderGeometry(0.086, 0.042, 0.030, 48, 1, true), jadeDarkMat, out * 0.008, 0, 0, grp);
+      dish.rotation.z = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+      dish.material = jadeDarkMat;
+      // recessed floor of the countersink, set well inside the face plane
+      var floorDisc = mesh(new THREE.CylinderGeometry(0.043, 0.043, 0.008, 32), jadeDarkMat, out * -0.006, 0, 0, grp);
+      floorDisc.rotation.z = Math.PI / 2;
+      // centre perforation — dark hole where the bead / cord sat
+      var hole = mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.012, 24),
+        new THREE.MeshStandardMaterial({ color: 0x07130a, roughness: 0.9, metalness: 0 }), out * -0.004, 0, 0, grp);
+      hole.rotation.z = Math.PI / 2;
+      // tiny polished bead seat highlight just inside the rim of the hole
+      var seat = mesh(new THREE.TorusGeometry(0.017, 0.0035, 8, 28), jadeSolidMat, out * 0.002, 0, 0, grp);
+      seat.rotation.y = Math.PI / 2;
+    });
+  })();
+
+  // ============================================================
+  // STAND — dark plinth and post
+  // ============================================================
+  (function buildStand() {
+    mesh(new THREE.BoxGeometry(1.15, 0.12, 0.72), plinthMat, 0, 0.06, 0, turntable);
+    mesh(new THREE.BoxGeometry(0.95, 0.05, 0.56), standMat, 0, 0.145, 0, turntable);
+    var post = mesh(new THREE.BoxGeometry(0.13, 1.05, 0.09), standMat, 0, 0.62, -0.30, turntable);
+    post.rotation.x = 0.05;
+    mesh(new THREE.BoxGeometry(0.52, 0.07, 0.07), standMat, 0, 1.12, -0.26, turntable);
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

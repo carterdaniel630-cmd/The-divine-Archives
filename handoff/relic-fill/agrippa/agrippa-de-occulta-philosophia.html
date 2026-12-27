@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>AGRIPPA — DE OCCULTA PHILOSOPHIA — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0 0 12px 0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque p:last-child { margin-bottom:0; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>HEINRICH CORNELIVS AGRIPPA &middot; DE OCCVLTA PHILOSOPHIA</h1>
+  <p>1533 Cologne edition, Johannes Soter &middot; open on a scholar&rsquo;s lectern &middot; woodcut diagrams of the second book</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A document of history &middot; shown with witness, never glorified &middot; page text drawn as evoked letterforms, never a transcription</span>
+  <div class="rule"></div>
+  <p><strong>De occulta philosophia libri III (&ldquo;Three Books of Occult Philosophy&rdquo;)</strong> &mdash; the great Renaissance encyclopedia of learned magic by the German scholar, physician, lawyer, and theologian <strong>Heinrich Cornelius Agrippa von Nettesheim (1486&ndash;1535)</strong>. Book I was first printed in <strong>1531</strong> (Paris, Cologne, Antwerp); the complete three books appeared at <strong>Cologne in July 1533</strong>, printed by <strong>Johannes Soter</strong>. The book&rsquo;s first book examines the <strong>elemental world</strong> (natural magic), the second the <strong>celestial world</strong> (astrology and the correspondences of planets, numbers, and measures), and the third the <strong>intellectual world</strong> (names, divine speech, and ceremonial rites). Publication was hard-won: the Dominican inquisitor of Cologne denounced the work as heretical, the press was nearly stopped, and Agrippa&rsquo;s patron, Archbishop Hermann von Wied of Cologne, had to intervene &mdash; the printer&rsquo;s name and place were prudently left off the title page.</p>
+  <p>Agrippa&rsquo;s story did not end with this book. In his <strong>De vanitate scientiarum (1530)</strong> he had already repudiated the occult sciences he once championed, calling them vain &mdash; a contradiction scholars still debate. He is remembered both as the systematizer of Renaissance magic and as its most famous skeptic, a man who defended an accused woman in a 1519 witch trial at Metz and was driven out of town for it.</p>
+  <p>The open pages show two genuine woodcuts of the <strong>1533 edition</strong>, Book II: on the left, the figure of man&rsquo;s proportion drawn within a <strong>pentagon of the circle</strong> (ch. 27, &ldquo;Of the proportion, measure, and harmony of man&rsquo;s body&rdquo;) &mdash; the body&rsquo;s measure drawn outward to the circle divided into five equal parts, with the signs of the five visible planets about the rim; on the right, the <strong>table of Saturn</strong> (ch. 22, &ldquo;Of the tables of the planets&rdquo;) &mdash; the square of three, its rows every way making fifteen. The volume is shown in a <strong>quarto</strong> binding of the period &mdash; blind-stamped boards, raised spine bands &mdash; resting on a dark oak lectern, as a scholar&rsquo;s copy would be.</p>
+  <p>Said plainly: this is an <strong>evocation, not a facsimile</strong>. The woodcut diagrams are redrawn by hand from the documented 1533 figures; the page lettering is period-style letterform evocation, not a transcription of the book&rsquo;s words. The work is presented as a document of history &mdash; a witness to Renaissance thought &mdash; <strong>never as instruction and never glorified</strong>.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // AGRIPPA — DE OCCULTA PHILOSOPHIA (1533 Cologne edition, Soter)
+  // Near-replica features (verified against the documented 1533 edition):
+  //  - QUARTO volume (~21 x 15.5 cm), open face-up on a dark oak lectern
+  //  - blind-stamped leather boards with raised spine bands at the hinge
+  //  - page-block fore-edge showing layered leaf edges, boards slightly
+  //    larger than the block (period binding form)
+  //  - vellum-toned paper with foxing and laid lines, gentle page curve
+  //  - LEFT page: the pentagram/pentagon microcosm woodcut, Book II
+  //    ch. 27 ("Of the proportion, measure, and harmony of man's
+  //    body") — circle divided into five equal parts, human figure
+  //    within, signs of the five visible planets about the rim
+  //  - RIGHT page: the Table of Saturn, Book II ch. 22 — the square of
+  //    three (4-9-2 / 3-5-7 / 8-1-6), rows and diameters every way
+  //    making fifteen, as the text describes
+  //  - only short public-domain title words rendered as real type
+  //    ("DE OCCVLTA PHILOSOPHIA", "LIBER SECVNDVS", "TABVLA SATVRNI");
+  //    all other page matter is stroke-evoked letterform ductus —
+  //    never a transcription of the book's words
+  //  - title-page imprint deliberately absent (1533 edition bears no
+  //    printer name or place)
+  // Hand-coded Three.js only; vanilla ES6.
+  // ============================================================
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const rng = makeRng(15330715);
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.45, fitW: 1.55, fitH: 1.35, fitFloor: 6.6, theta: 0.0, phi: 1.02, minD: 1.2, maxD: 12, exposure: 1.00 };
+  // fix-pass 2026-10-23: (a) exposure 1.12->1.00 + gentler lights so the
+  // close view ink work reads instead of blowing out; (b) spine roll
+  // shortened so its front cap + front raised band no longer jut past the
+  // page edges as a stray wooden knob; (c) tighter fit so the open book
+  // fills the stage in top/hero views.
+
+  const INK = 'rgba(46,34,22,0.92)';
+  const INKSOFT = 'rgba(60,46,30,0.80)';
+
+  // ---------- blackletter-evoking glyph ductus (likeness only) ----------
+  // Gothic text is dense with vertical minims and sharp angles.
+  // Original stroke evocations — never real letters or words.
+  function drawBlackGlyph(g, x, y, h) {
+    const w = h * (0.62 + rng() * 0.5);
+    g.strokeStyle = INKSOFT; g.lineCap = 'round'; g.lineJoin = 'miter';
+    g.lineWidth = Math.max(2.2, h * 0.075);
+    const n = 2 + Math.floor(rng() * 3);
+    for (let i = 0; i < n; i++) {
+      const f = n === 1 ? 0.5 : i / (n - 1);
+      const sx = x + w * (0.06 + 0.88 * f);
+      const top = y + h * 0.04, bot = y + h * (0.80 + rng() * 0.18);
+      const slant = h * (0.06 + rng() * 0.10) * (rng() < 0.5 ? 1 : -0.6);
+      g.globalAlpha = 0.78 + rng() * 0.22;
+      g.beginPath(); g.moveTo(sx, top); g.lineTo(sx + slant, bot); g.stroke();
+      if (rng() < 0.45) { // cross bar / serif
+        g.beginPath(); g.moveTo(sx - w * 0.12, top + h * 0.32); g.lineTo(sx + w * 0.12, top + h * 0.28); g.stroke();
+      }
+      if (rng() < 0.30) { // diamond foot
+        g.beginPath();
+        g.moveTo(sx + slant, bot); g.lineTo(sx + slant + w * 0.10, bot - h * 0.06);
+        g.lineTo(sx + slant, bot - h * 0.12); g.lineTo(sx + slant - w * 0.10, bot - h * 0.06);
+        g.closePath(); g.stroke();
+      }
+      if (rng() < 0.20) { // small arch
+        g.beginPath(); g.arc(sx + w * 0.06, top + h * 0.18, h * 0.10, Math.PI, 0); g.stroke();
+      }
+    }
+    g.globalAlpha = 1;
+    return w + h * (0.28 + rng() * 0.30);
+  }
+  function drawBlackLine(g, x, y, h, maxW) {
+    let cx = x;
+    const end = x + maxW;
+    while (cx < end - h * 0.5) {
+      cx += drawBlackGlyph(g, cx, y, h * (0.90 + rng() * 0.20));
+      if (rng() < 0.28) cx += h * (0.30 + rng() * 0.35);
+    }
+  }
+
+  // ---------- paper: vellum-toned, laid lines, foxing ----------
+  function paperBase(g, W, H) {
+    g.fillStyle = '#d9bd8a'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      const v = 150 + rng() * 90 | 0;
+      g.fillStyle = 'rgba(' + v + ',' + (v - 26 - rng() * 24 | 0) + ',' + (v - 72 - rng() * 30 | 0) + ',' + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 5, 1 + rng() * 3);
+    }
+    g.strokeStyle = 'rgba(120,95,60,0.10)'; g.lineWidth = 1;
+    for (let y = 0; y < H; y += 5) { g.beginPath(); g.moveTo(0, y + rng() * 2); g.lineTo(W, y + rng() * 2); g.stroke(); }
+    // foxing: age spots
+    for (let i = 0; i < 130; i++) {
+      const fx = rng() * W, fy = rng() * H, fr = 2 + rng() * 14;
+      const rg = g.createRadialGradient(fx, fy, 0, fx, fy, fr);
+      rg.addColorStop(0, 'rgba(122,74,32,' + (0.10 + rng() * 0.22).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(122,74,32,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(fx, fy, fr, 0, TAU); g.fill();
+    }
+    // thumb-darkened lower corner
+    const tg = g.createRadialGradient(W * 0.86, H * 0.99, 8, W * 0.86, H * 0.99, W * 0.30);
+    tg.addColorStop(0, 'rgba(96,60,30,0.28)'); tg.addColorStop(1, 'rgba(96,60,30,0)');
+    g.fillStyle = tg; g.fillRect(0, 0, W, H);
+  }
+
+  // ---------- the pentagram-microcosm woodcut (Book II, ch. 27) ----------
+  // Circle divided into five equal parts, constituting a perfect
+  // pentagon; the human figure within, heels toward the navel forming
+  // the triangle; the five visible planets' signs about the rim.
+  // Hand-drawn in woodcut line style (slightly double-struck strokes).
+  function drawPentagramWoodcut(g, cx, cy, R) {
+    g.save();
+    g.strokeStyle = INK; g.lineCap = 'round';
+    const wood = 3.2;
+    // faint plumb guide ring (woodcuts show construction lines)
+    g.globalAlpha = 0.35; g.lineWidth = 1.2;
+    g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+    g.globalAlpha = 1;
+    // main circle, double-struck like a hand-cut block
+    g.lineWidth = wood;
+    for (let k = 0; k < 2; k++) {
+      g.beginPath();
+      for (let a = 0; a <= 64; a++) {
+        const t = a / 64 * TAU;
+        const rr = R + (k ? 2.5 : 0) + Math.sin(t * 9) * 1.6;
+        const px = cx + Math.cos(t) * rr, py = cy + Math.sin(t) * rr;
+        if (a === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.stroke();
+    }
+    // five vertices: divide the circle into five equal parts
+    const verts = [];
+    for (let i = 0; i < 5; i++) {
+      const t = -Math.PI / 2 + i * TAU / 5;
+      verts.push([cx + Math.cos(t) * R, cy + Math.sin(t) * R]);
+    }
+    // pentagon lines (the "perfect Pentagon")
+    g.lineWidth = 2.6;
+    g.beginPath();
+    for (let i = 0; i <= 5; i++) {
+      const v = verts[i % 5];
+      const jx = (rng() - 0.5) * 4, jy = (rng() - 0.5) * 4;
+      if (i === 0) g.moveTo(v[0] + jx, v[1] + jy); else g.lineTo(v[0] + jx, v[1] + jy);
+    }
+    g.stroke();
+    // the human figure: head at top vertex, hands at the two upper-side
+    // vertices, feet at the two lower vertices (evoked woodcut man)
+    const head = verts[0], lh = verts[1], rh = verts[4], lf = verts[2], rf = verts[3];
+    const bodyC = [cx, cy - R * 0.08];
+    g.lineWidth = 3.0;
+    // torso + head
+    g.beginPath(); g.moveTo(bodyC[0], bodyC[1] - R * 0.10); g.lineTo(bodyC[0], bodyC[1] + R * 0.34); g.stroke();
+    g.beginPath(); g.arc(bodyC[0], head[1] + R * 0.09, R * 0.075, 0, TAU); g.stroke();
+    // arms to the upper-side vertices
+    g.beginPath(); g.moveTo(bodyC[0] - R * 0.03, bodyC[1] + R * 0.02); g.quadraticCurveTo((bodyC[0] + lh[0]) / 2 - R * 0.05, (bodyC[1] + lh[1]) / 2, lh[0], lh[1]); g.stroke();
+    g.beginPath(); g.moveTo(bodyC[0] + R * 0.03, bodyC[1] + R * 0.02); g.quadraticCurveTo((bodyC[0] + rh[0]) / 2 + R * 0.05, (bodyC[1] + rh[1]) / 2, rh[0], rh[1]); g.stroke();
+    // legs to the lower vertices
+    const hipY = bodyC[1] + R * 0.34;
+    g.beginPath(); g.moveTo(bodyC[0] - R * 0.05, hipY); g.quadraticCurveTo((bodyC[0] + lf[0]) / 2, (hipY + lf[1]) / 2 + R * 0.03, lf[0], lf[1]); g.stroke();
+    g.beginPath(); g.moveTo(bodyC[0] + R * 0.05, hipY); g.quadraticCurveTo((bodyC[0] + rf[0]) / 2, (hipY + rf[1]) / 2 + R * 0.03, rf[0], rf[1]); g.stroke();
+    // navel triangle: heels' reference to the navel
+    g.lineWidth = 1.8; g.setLineDash([7, 5]);
+    g.beginPath(); g.moveTo(lf[0], lf[1]); g.lineTo(cx, bodyC[1] + R * 0.20); g.lineTo(rf[0], rf[1]); g.stroke();
+    g.setLineDash([]);
+    // the five planets' signs about the rim (evoked glyphs)
+    g.lineWidth = 2.2;
+    for (let i = 0; i < 5; i++) {
+      const t = -Math.PI / 2 + (i + 0.5) * TAU / 5;
+      const gx = cx + Math.cos(t) * (R + 22), gy = cy + Math.sin(t) * (R + 22);
+      const s = 16;
+      g.beginPath();
+      const kind = i % 4;
+      if (kind === 0) { g.arc(gx, gy, s * 0.45, 0, TAU); }
+      else if (kind === 1) { g.arc(gx, gy - s * 0.2, s * 0.38, 0, TAU); g.moveTo(gx, gy + s * 0.18); g.lineTo(gx, gy + s * 0.55); }
+      else if (kind === 2) { g.moveTo(gx - s * 0.4, gy + s * 0.2); g.arc(gx, gy - s * 0.1, s * 0.4, Math.PI * 0.75, Math.PI * 2.25); g.moveTo(gx - s * 0.4, gy + s * 0.35); g.lineTo(gx + s * 0.4, gy + s * 0.35); }
+      else { g.moveTo(gx - s * 0.35, gy - s * 0.35); g.lineTo(gx + s * 0.35, gy - s * 0.35); g.moveTo(gx, gy - s * 0.35); g.lineTo(gx + s * 0.25, gy + s * 0.4); }
+      g.stroke();
+    }
+    // cross-hatch shading of the block's corner ticks (woodcut flavor)
+    g.lineWidth = 1.4; g.globalAlpha = 0.5;
+    for (let i = 0; i < 8; i++) {
+      const tx = cx - R - 44 + i * 5, ty = cy - R - 44 + i * 5;
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + 16, ty + 16); g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
+  // ---------- LEFT page: pentagram woodcut + evoked text ----------
+  function leftPageCanvas() {
+    const W = 1024, H = 1408;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    paperBase(g, W, H);
+    // running head: short public-domain title words
+    g.fillStyle = INK; g.font = 'small-caps 600 44px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText('DE OCCVLTA PHILOSOPHIA', W / 2, 92);
+    g.strokeStyle = 'rgba(46,34,22,0.65)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(120, 116); g.lineTo(W - 120, 116); g.stroke();
+    // upper evoked text block (ch. 27 discussion of the body's measure)
+    let y = 190;
+    for (let i = 0; i < 4; i++) { drawBlackLine(g, 110, y, 44, W - 220); y += 62; }
+    // the woodcut figure
+    drawPentagramWoodcut(g, W / 2, 660, 250);
+    // evoked caption lines beneath the figure
+    y = 990;
+    for (let i = 0; i < 3; i++) { drawBlackLine(g, 150, y, 40, W - 300); y += 58; }
+    // lower text block
+    y = 1200;
+    for (let i = 0; i < 2; i++) { drawBlackLine(g, 110, y, 44, W - 220); y += 62; }
+    // folio mark in the margin (evoked)
+    g.strokeStyle = 'rgba(46,34,22,0.55)'; g.lineWidth = 2;
+    drawBlackGlyph(g, W - 74, 200, 40);
+    return c;
+  }
+
+  // ---------- the Table of Saturn (Book II, ch. 22) ----------
+  // "a square of three... in every line three every way, and through
+  // each diameter making fifteen"
+  function drawSaturnSquare(g, cx, cy, cell) {
+    const vals = [[4, 9, 2], [3, 5, 7], [8, 1, 6]];
+    const hw = cell * 1.5;
+    g.save();
+    g.strokeStyle = INK; g.fillStyle = INK;
+    // double-ruled outer border
+    g.lineWidth = 4;
+    g.strokeRect(cx - hw - 10, cy - hw - 10, (hw + 10) * 2, (hw + 10) * 2);
+    g.lineWidth = 1.8;
+    g.strokeRect(cx - hw - 18, cy - hw - 18, (hw + 18) * 2, (hw + 18) * 2);
+    // inner grid, slightly hand-cut wobble
+    g.lineWidth = 2.6;
+    for (let i = 0; i <= 3; i++) {
+      const o = -hw + i * cell;
+      g.beginPath();
+      g.moveTo(cx + o + (rng() - 0.5) * 4, cy - hw); g.lineTo(cx + o + (rng() - 0.5) * 4, cy + hw);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(cx - hw, cy + o + (rng() - 0.5) * 4); g.lineTo(cx + hw, cy + o + (rng() - 0.5) * 4);
+      g.stroke();
+    }
+    // numerals in woodcut serif type
+    g.font = '600 84px Georgia, serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (let r = 0; r < 3; r++) for (let col = 0; col < 3; col++) {
+      const px = cx - hw + col * cell + cell / 2 + (rng() - 0.5) * 5;
+      const py = cy - hw + r * cell + cell / 2 + (rng() - 0.5) * 5;
+      g.fillText(String(vals[r][col]), px, py);
+    }
+    // woodcut corner flourishes
+    g.lineWidth = 1.6; g.globalAlpha = 0.6;
+    for (let i = 0; i < 4; i++) {
+      const sx = i % 2 === 0 ? 1 : -1, sy = i < 2 ? 1 : -1;
+      g.beginPath();
+      g.arc(cx + sx * (hw + 32), cy + sy * (hw + 32), 10, 0, TAU);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    g.restore();
+  }
+
+  // ---------- RIGHT page: Table of Saturn + evoked text ----------
+  function rightPageCanvas() {
+    const W = 1024, H = 1408;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    paperBase(g, W, H);
+    // running head
+    g.fillStyle = INK; g.font = 'small-caps 600 44px Georgia, serif';
+    g.textAlign = 'center';
+    g.fillText('LIBER SECVNDVS', W / 2, 92);
+    g.strokeStyle = 'rgba(46,34,22,0.65)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(120, 116); g.lineTo(W - 120, 116); g.stroke();
+    // upper evoked text block (ch. 22 on the tables of the planets)
+    let y = 190;
+    for (let i = 0; i < 5; i++) { drawBlackLine(g, 110, y, 44, W - 220); y += 62; }
+    // chapter heading: short public-domain descriptor words
+    g.fillStyle = INK; g.font = 'small-caps 600 52px Georgia, serif';
+    g.fillText('TABVLA SATVRNI', W / 2, 620);
+    g.strokeStyle = 'rgba(46,34,22,0.65)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W / 2 - 200, 646); g.lineTo(W / 2 + 200, 646); g.stroke();
+    // the magic square woodcut
+    drawSaturnSquare(g, W / 2, 920, 150);
+    // evoked caption + closing text block
+    y = 1230;
+    for (let i = 0; i < 2; i++) { drawBlackLine(g, 110, y, 40, W - 220); y += 58; }
+    return c;
+  }
+  // ---------- blind-stamped period leather boards ----------
+  function leatherCanvas() {
+    const W = 1024, H = 1408;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    // pigskin / calf tone, mottled
+    g.fillStyle = '#8a6a48'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5200; i++) {
+      const v = 90 + rng() * 80 | 0;
+      g.fillStyle = 'rgba(' + v + ',' + (v * 0.78 | 0) + ',' + (v * 0.58 | 0) + ',' + (0.06 + rng() * 0.12).toFixed(3) + ')';
+      const s = 2 + rng() * 9;
+      g.fillRect(rng() * W, rng() * H, s, s * (0.6 + rng() * 0.7));
+    }
+    // grain pitting
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = 'rgba(50,32,18,' + (0.08 + rng() * 0.16).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 3, 1 + rng() * 2);
+    }
+    // blind-stamped double border
+    g.strokeStyle = 'rgba(52,34,18,0.85)';
+    g.lineWidth = 6; g.strokeRect(54, 54, W - 108, H - 108);
+    g.lineWidth = 2.5; g.strokeRect(76, 76, W - 152, H - 152);
+    // blind lozenge panel in the center
+    g.lineWidth = 3;
+    g.beginPath();
+    g.moveTo(W / 2, 300); g.lineTo(W - 240, H / 2); g.lineTo(W / 2, H - 300); g.lineTo(240, H / 2);
+    g.closePath(); g.stroke();
+    g.beginPath();
+    g.moveTo(W / 2, 420); g.lineTo(W - 340, H / 2); g.lineTo(W / 2, H - 420); g.lineTo(340, H / 2);
+    g.closePath(); g.stroke();
+    // small rosette stamps in the panel
+    g.lineWidth = 2.5;
+    const stamps = [[W / 2, 560], [W / 2, H / 2], [W / 2, H - 560]];
+    for (const [sx, sy] of stamps) {
+      for (let p = 0; p < 8; p++) {
+        const t = p / 8 * TAU;
+        g.beginPath(); g.arc(sx + Math.cos(t) * 30, sy + Math.sin(t) * 30, 8, 0, TAU); g.stroke();
+      }
+      g.beginPath(); g.arc(sx, sy, 10, 0, TAU); g.stroke();
+    }
+    // worn edges: darker, polished
+    const eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(40,24,12,0.5)'); eg.addColorStop(0.06, 'rgba(40,24,12,0)');
+    eg.addColorStop(0.94, 'rgba(40,24,12,0)'); eg.addColorStop(1, 'rgba(40,24,12,0.5)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    return c;
+  }
+
+  // layered leaf edges (fore-edge of the page block)
+  function edgeCanvas() {
+    const W = 1024, H = 96;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c8a670'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 2) {
+      const a = 0.25 + rng() * 0.45;
+      g.strokeStyle = 'rgba(105,78,45,' + a.toFixed(3) + ')';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, y + rng()); g.lineTo(W, y + rng()); g.stroke();
+    }
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = 'rgba(90,64,36,' + (0.10 + rng() * 0.2).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 4, 1);
+    }
+    return c;
+  }
+
+  // ---------- dark oak for the lectern ----------
+  function oakCanvas() {
+    const W = 512, H = 512;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2e1f12'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) {
+      const y = rng() * H;
+      g.strokeStyle = 'rgba(' + (rng() < 0.5 ? '16,10,5' : '74,50,28') + ',' + (0.10 + rng() * 0.22).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath(); g.moveTo(0, y);
+      for (let x = 0; x <= W; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 6 * rng());
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const kx = rng() * W, ky = rng() * H;
+      g.strokeStyle = 'rgba(12,7,3,0.5)'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(kx, ky, 10 + rng() * 14, 5 + rng() * 7, 0, 0, TAU); g.stroke();
+    }
+    // soft sheen from years of handling
+    const sh = g.createLinearGradient(0, 0, W, H);
+    sh.addColorStop(0, 'rgba(200,150,90,0.06)'); sh.addColorStop(0.5, 'rgba(200,150,90,0)');
+    sh.addColorStop(1, 'rgba(200,150,90,0.05)');
+    g.fillStyle = sh; g.fillRect(0, 0, W, H);
+    return c;
+  }
+
+  // ================= scene =================
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(1); // 1.0 DPR cap
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 8, 17);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#4a3823'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#33220f'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, col.replace('A', a)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0'); streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30'); streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // chiaroscuro: one targeted spot on the open pages, dim study around
+  scene.add(new THREE.HemisphereLight(0x9a8a70, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffe0aa, 3.0, 11, 0.62, 0.75, 1.1);
+  key.position.set(0.6, 2.6, 1.9);
+  key.target.position.set(0, 0.4, -0.1);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.2; key.shadow.camera.far = 11;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 0.45);
+  faceLight.position.set(0.2, 1.4, 2.6); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.65);
+  rim.position.set(-1.8, 1.6, -1.8); scene.add(rim);
+  const candleL = new THREE.PointLight(0xffc477, 0.55, 7, 2.0); candleL.position.set(-1.7, 1.1, 1.1); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffc477, 0.40, 7, 2.0); candleR.position.set(1.7, 0.9, -0.8); scene.add(candleR);
+  // fix-pass 2026-10-23: faint warm wash on the pedestal column and base
+  // so the lectern below the reading top reads as dark oak, not a black mass.
+  const pedestalWash = new THREE.PointLight(0xd8a860, 0.55, 5, 2.0);
+  pedestalWash.position.set(-0.9, -0.9, 1.3); scene.add(pedestalWash);
+
+  const spin = new THREE.Group();   // rotated by user
+  const tilt = new THREE.Group();   // vertical drag tilt
+  spin.add(tilt);
+  scene.add(spin);
+
+  const leftTex = toTex(leftPageCanvas());
+  const rightTex = toTex(rightPageCanvas());
+  const edgeTex = toTex(edgeCanvas());
+  const leatherTex = toTex(leatherCanvas());
+  const oakTex = toTex(oakCanvas());
+
+  const pageMatL = new THREE.MeshStandardMaterial({ map: leftTex, roughness: 0.90 });
+  const pageMatR = new THREE.MeshStandardMaterial({ map: rightTex, roughness: 0.90 });
+  const edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.95 });
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.62, metalness: 0.04 });
+  const leatherDark = new THREE.MeshStandardMaterial({ color: 0x6e5236, roughness: 0.70 });
+  const oakMat = new THREE.MeshStandardMaterial({ map: oakTex, roughness: 0.52, metalness: 0.06 });
+
+  // ---------- the book (1 unit = 10 cm; quarto ~15.5 x 21 cm pages) ----------
+  // the book is seated on the tilted lectern top (see `seat` below)
+  const book = new THREE.Group();
+
+  const PAGE_W = 1.60, PAGE_H = 2.20, BLOCK_H = 0.30;
+  const BOARD_W = 1.70, BOARD_H = 2.30, BOARD_T = 0.055;
+
+  // curved page surfaces (sag at the spine, lift toward the fore-edge)
+  function pageGeometry(side) { // side: +1 right, -1 left
+    const geo = new THREE.PlaneGeometry(PAGE_W, PAGE_H, 26, 6);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i); // -0.8..0.8
+      const rawT = side > 0 ? (x + PAGE_W / 2) / PAGE_W : (PAGE_W / 2 - x) / PAGE_W; // 0 at spine
+      const t = Math.max(0, Math.min(1, rawT)); // clamp: FP error at the spine edge makes Math.pow(neg, 1.5) = NaN
+      const lift = 0.008 + 0.15 * Math.pow(t, 1.5) + Math.sin(t * Math.PI) * 0.012;
+      pos.setZ(i, lift);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const pageR = new THREE.Mesh(pageGeometry(1), pageMatR);
+  pageR.rotation.x = -Math.PI / 2;
+  pageR.position.set(PAGE_W / 2 + 0.012, 0, 0);
+  pageR.castShadow = true; pageR.receiveShadow = true;
+  book.add(pageR);
+  const pageL = new THREE.Mesh(pageGeometry(-1), pageMatL);
+  pageL.rotation.x = -Math.PI / 2;
+  pageL.position.set(-PAGE_W / 2 - 0.012, 0, 0);
+  pageL.castShadow = true; pageL.receiveShadow = true;
+  book.add(pageL);
+
+  // page blocks (fore-edge + sides show layered leaf edges)
+  function blockHalf(side) {
+    const mats = [edgeMat, edgeMat, pageMatPlain, pageMatPlain, edgeMat, edgeMat];
+    const m = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, BLOCK_H, PAGE_H), mats);
+    m.position.set(side * (PAGE_W / 2 + 0.012), -BLOCK_H / 2 - 0.002, 0);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+  const pageMatPlain = new THREE.MeshStandardMaterial({ color: 0xd6b98a, roughness: 0.92 });
+  book.add(blockHalf(1));
+  book.add(blockHalf(-1));
+
+  // spine roll at the hinge (leather arch the halves drape from; plain caps).
+  // fix-pass 2026-10-23: roll recessed inside the page-block edges
+  // (PAGE_H - 0.20) so its front cap and front raised band no longer
+  // protrude past the pages and read as a stray wooden knob.
+  const spineRoll = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.060, 0.060, PAGE_H - 0.20, 20, 1),
+    [leatherMat, leatherDark, leatherDark]
+  );
+  spineRoll.rotation.x = Math.PI / 2;
+  spineRoll.position.set(0, -0.10, 0);
+  spineRoll.castShadow = true; spineRoll.receiveShadow = true;
+  book.add(spineRoll);
+  // raised bands across the spine roll
+  for (let i = 0; i < 5; i++) {
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.060, 0.028, 10, 24), leatherDark);
+    band.position.set(0, -0.10, -(PAGE_H - 0.30) / 2 + i * (PAGE_H - 0.30) / 4);
+    band.castShadow = true;
+    book.add(band);
+  }
+
+  // boards: slightly larger than the page block, lips visible at the edges
+  function boardHalf(side) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(BOARD_W, BOARD_T, BOARD_H), leatherMat);
+    m.position.set(side * (BOARD_W / 2 + 0.012), -BLOCK_H - BOARD_T / 2 - 0.004, 0);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+  book.add(boardHalf(1));
+  book.add(boardHalf(-1));
+
+  // ---------- the lectern ----------
+  const lectern = new THREE.Group();
+  tilt.add(lectern);
+  function oakBox(w, h, d, x, y, z, rx) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), oakMat);
+    m.position.set(x, y, z);
+    if (rx) m.rotation.x = rx;
+    m.castShadow = true; m.receiveShadow = true;
+    lectern.add(m); return m;
+  }
+  // sloped reading top
+  const SLOPE = 0.34; // ~19.5 degrees
+  oakBox(4.1, 0.10, 3.0, 0, 0, 0, -SLOPE);
+  // pedestal column and turned foot
+  const col = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 1.35, 18), oakMat);
+  col.position.set(0, -1.28, 0.06); col.castShadow = true; col.receiveShadow = true;
+  lectern.add(col);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 10, 24), oakMat);
+  collar.rotation.x = Math.PI / 2; collar.position.set(0, -0.86, 0.06); collar.castShadow = true;
+  lectern.add(collar);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.16, 22), oakMat);
+  base.position.set(0, -2.02, 0.06); base.castShadow = true; base.receiveShadow = true;
+  lectern.add(base);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.80, 0.10, 22), oakMat);
+  foot.position.set(0, -2.12, 0.06); foot.castShadow = true; foot.receiveShadow = true;
+  lectern.add(foot);
+
+  // seat the book on the sloped top (grouped so it tilts with the slope)
+  const seat = new THREE.Group();
+  seat.rotation.x = -SLOPE;
+  // book rests with the board undersides flush on the top panel surface
+  book.position.set(0, 0.41, -0.10);
+  seat.add(book);
+  tilt.add(seat);
+  // book stop ledge along the front edge of the sloped top
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(4.1, 0.10, 0.12), oakMat);
+  ledge.position.set(0, 0.10, 1.14);
+  ledge.castShadow = true; ledge.receiveShadow = true;
+  seat.add(ledge);
+
+  // ---------- floor ----------
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -2.17; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.15)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 5.0), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -2.165; scene.add(pool);
+  // ---------- camera + controls ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.01, 40);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  let theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.0; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // verification views via ?view=top|close|plaque
+  const qv = (function () { try { return new URLSearchParams(window.location.search).get('view'); } catch (e) { return null; } })();
+  if (qv === 'top') { phi = 0.30; theta = 0; camDist = fitDistance() * 0.95; placeCamera(); }
+  else if (qv === 'close') { phi = 1.04; camDist = Math.min(camDist, 1.7); placeCamera(); }
+  else if (qv === 'plaque') {
+    try { document.getElementById('plaque').scrollIntoView(); } catch (e) {}
+  }
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.14; }
+    candleL.intensity = 0.55 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    candleR.intensity = 0.40 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

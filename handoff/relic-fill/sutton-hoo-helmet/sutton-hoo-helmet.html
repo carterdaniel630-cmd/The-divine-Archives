@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sutton Hoo Helmet — Anglo-Saxon England — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0d0805; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Cormorant, Georgia, 'Times New Roman', serif; }
+  #title { position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:21px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { position:fixed; top:18px; right:20px; z-index:10; pointer-events:none; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:right; line-height:1.9; }
+  #plaque { position:fixed; left:0; right:0; bottom:0; z-index:10; background:linear-gradient(to top, rgba(5,3,1,0.97) 58%, rgba(5,3,1,0.55) 100%); border-top:1px solid rgba(217,169,80,0.35); padding:14px 22px calc(16px + env(safe-area-inset-bottom)) 22px; pointer-events:none; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; font-family: Cormorant, Georgia, serif; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #hint { display:none; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>SUTTON HOO HELMET</h1>
+  <p>Anglo-Saxon England &middot; Early 7th Century</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Museum Reconstruction</span>
+  <div class="rule"></div>
+  <p>This is the helmet in its <em>reconstructed</em> form. The original was excavated in hundreds of rusted fragments from the great ship burial at Sutton Hoo (Mound 1) in 1939, and patiently rebuilt by conservators — a work completed decades later. Made of iron with tinned-bronze panels, a full face mask, cheek pieces and a neck guard, it is dated to the early 7th century and is often linked to King R&aelig;dwald of East Anglia. On the mask, the eyebrows — each ending in a boar&rsquo;s head and inlaid with garnets — the nose and the moustache together form a flying dragon, its wings outstretched.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0d0805);
+  scene.fog = new THREE.Fog(0x0d0805, 9, 18);
+
+  var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 80);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, 1.33, 0);
+  var DEF_YAW = 0.42, DEF_PITCH = 0.14, DEF_DIST = portrait ? 7.5 : 4.3;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 2.0, camDistMax = 11;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118'); grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a'); grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x5a4630, 0x0a0603, 0.72));
+  var key = new THREE.DirectionalLight(0xffe8c0, 3.1);
+  key.position.set(2.8, 4.6, 3.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.6; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0003;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xc8d8ff, 1.85);
+  rim.position.set(-3.4, 2.2, -3.2); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.68);
+  fill.position.set(-1.6, 0.9, 2.8); scene.add(fill);
+  var front = new THREE.PointLight(0xffd9a0, 18, 13, 1.5);
+  front.position.set(0, 1.35, 3.4); scene.add(front);
+  var lowWarm = new THREE.PointLight(0xff9a3c, 4.5, 7, 1.8);
+  lowWarm.position.set(1.2, 0.45, 1.8); scene.add(lowWarm);
+
+  // ================= TEXTURES =================
+  function canvasTex(w, h, draw, rx, ry) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    draw(c.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (rx) t.repeat.set(rx, ry || 1);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  function mottle(g, w, h, n, cols, aMax, rMax) {
+    var i, x, y, r, gr;
+    for (i = 0; i < n; i++) {
+      x = Math.random() * w; y = Math.random() * h; r = 10 + Math.random() * (rMax || 70);
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      var col = cols[(Math.random() * cols.length) | 0];
+      gr.addColorStop(0, col.replace('A', (0.10 + Math.random() * aMax).toFixed(2)));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+  }
+  function grain(g, w, h, n, cols) {
+    var i, x, y;
+    for (i = 0; i < n; i++) {
+      x = Math.random() * w; y = Math.random() * h;
+      g.fillStyle = cols[(Math.random() * cols.length) | 0];
+      g.globalAlpha = 0.10 + Math.random() * 0.30;
+      g.fillRect(x, y, 1 + Math.random() * 2.2, 1 + Math.random() * 2.2);
+    }
+    g.globalAlpha = 1;
+  }
+
+  var ironTex = canvasTex(1024, 1024, function (g, w, h) {
+    g.fillStyle = '#847b6e'; g.fillRect(0, 0, w, h);
+    // broad tonal variation — forged iron, not flat grey
+    mottle(g, w, h, 420, ['rgba(52,46,38,A)', 'rgba(165,152,132,A)', 'rgba(96,84,66,A)', 'rgba(132,108,72,A)'], 0.32, 110);
+    // rust-brown age mottling — the burial corrosion that survives on the iron
+    mottle(g, w, h, 340, ['rgba(122,62,28,A)', 'rgba(94,48,20,A)', 'rgba(150,84,36,A)', 'rgba(74,38,16,A)', 'rgba(168,102,48,A)'], 0.36, 90);
+    mottle(g, w, h, 180, ['rgba(58,32,14,A)', 'rgba(140,74,30,A)'], 0.28, 36);
+    grain(g, w, h, 14000, ['#3a332a', '#a89a82', '#5c5346', '#8a6f4a', '#6b3a1e', '#9c6a34']);
+    var i, x, y, r, j;
+    // dense pitting — small dark craters with a rust halo and a catch-light lip
+    for (i = 0; i < 520; i++) {
+      x = Math.random() * w; y = Math.random() * h; r = 1.2 + Math.random() * 6.5;
+      var halo = g.createRadialGradient(x, y, 0, x, y, r * 2.4);
+      halo.addColorStop(0, 'rgba(92,48,20,0.55)'); halo.addColorStop(0.55, 'rgba(110,62,28,0.28)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = halo; g.beginPath(); g.arc(x, y, r * 2.4, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(38,24,12,0.72)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(210,190,160,0.28)'; g.beginPath(); g.arc(x - r * 0.35, y - r * 0.4, r * 0.38, 0, Math.PI * 2); g.fill();
+    }
+    // hammer / file marks — short directional scratches from making and long burial
+    g.lineCap = 'round';
+    for (i = 0; i < 260; i++) {
+      x = Math.random() * w; y = Math.random() * h;
+      var ang = Math.random() * Math.PI, len = 8 + Math.random() * 42;
+      g.strokeStyle = Math.random() < 0.55 ? 'rgba(40,32,22,0.20)' : 'rgba(200,185,155,0.16)';
+      g.lineWidth = 0.7 + Math.random() * 1.3;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke();
+    }
+    // faint vertical forge flow lines
+    for (j = 0; j < 46; j++) {
+      x = Math.random() * w;
+      g.strokeStyle = 'rgba(60,50,38,0.10)'; g.lineWidth = 2 + Math.random() * 5;
+      g.beginPath(); g.moveTo(x, 0); g.bezierCurveTo(x + 18, h * 0.33, x - 14, h * 0.66, x + 8, h); g.stroke();
+    }
+  }, 3, 2);
+  var ironBump = canvasTex(1024, 1024, function (g, w, h) {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, w, h);
+    mottle(g, w, h, 520, ['rgba(40,40,40,A)', 'rgba(200,200,200,A)', 'rgba(90,90,90,A)'], 0.38, 70);
+    grain(g, w, h, 12000, ['#222', '#ddd', '#555', '#999']);
+    var i, x, y, r;
+    for (i = 0; i < 520; i++) { // pits read as real depth in the bump
+      x = Math.random() * w; y = Math.random() * h; r = 1.5 + Math.random() * 6;
+      g.fillStyle = 'rgba(18,18,18,0.75)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(235,235,235,0.35)'; g.beginPath(); g.arc(x - r * 0.4, y - r * 0.45, r * 0.42, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 180; i++) { // hammer dents
+      x = Math.random() * w; y = Math.random() * h; r = 10 + Math.random() * 26;
+      var hg = g.createRadialGradient(x, y, 0, x, y, r);
+      hg.addColorStop(0, Math.random() < 0.5 ? 'rgba(52,52,52,0.30)' : 'rgba(190,190,190,0.26)');
+      hg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = hg; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+  }, 3, 2);
+  // tinned surface — brighter, silvery, much less rust than the iron; used on mask / cheeks
+  var tinnedTex = canvasTex(1024, 1024, function (g, w, h) {
+    g.fillStyle = '#c9c2b2'; g.fillRect(0, 0, w, h);
+    mottle(g, w, h, 300, ['rgba(150,142,124,A)', 'rgba(232,226,210,A)', 'rgba(176,164,138,A)', 'rgba(120,104,78,A)'], 0.26, 90);
+    mottle(g, w, h, 70, ['rgba(122,72,34,A)', 'rgba(94,52,22,A)'], 0.16, 42); // only sparse rust bleed
+    grain(g, w, h, 9000, ['#8a8272', '#e8e2d2', '#a89a80', '#6e6250']);
+    var i, x, y, r;
+    for (i = 0; i < 110; i++) {
+      x = Math.random() * w; y = Math.random() * h; r = 1 + Math.random() * 3.2;
+      g.fillStyle = 'rgba(70,52,30,0.42)'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 150; i++) { // polished tinning scratches catch the light
+      x = Math.random() * w; y = Math.random() * h;
+      var a2 = Math.random() * Math.PI, l2 = 10 + Math.random() * 36;
+      g.strokeStyle = 'rgba(255,252,240,0.14)'; g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a2) * l2, y + Math.sin(a2) * l2); g.stroke();
+    }
+  }, 2, 2);
+
+  // --- figural panel drawings (engraved look on tinned bronze) ---
+  function panelBase(g, w, h) {
+    // tinned-bronze panel ground — warm silvery-gold, visibly different from the iron
+    var baseGrad = g.createLinearGradient(0, 0, w, h);
+    baseGrad.addColorStop(0, '#9a7e4c'); baseGrad.addColorStop(0.45, '#8a6f42'); baseGrad.addColorStop(1, '#7a5f34');
+    g.fillStyle = baseGrad; g.fillRect(0, 0, w, h);
+    mottle(g, w, h, 220, ['rgba(52,38,20,A)', 'rgba(196,168,110,A)', 'rgba(110,88,52,A)', 'rgba(150,138,112,A)', 'rgba(210,182,120,A)'], 0.30, 70);
+    mottle(g, w, h, 60, ['rgba(104,64,28,A)', 'rgba(70,44,18,A)'], 0.18, 34); // sparse age spotting, not iron rust
+    grain(g, w, h, 5200, ['#4a3517', '#d8bc7e', '#7a5c2a', '#e6cc90']);
+    // fine repoussé stipple across the field
+    var si, sx, sy;
+    for (si = 0; si < 1100; si++) {
+      sx = 26 + Math.random() * (w - 52); sy = 26 + Math.random() * (h - 52);
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(40,26,10,0.20)' : 'rgba(238,214,150,0.18)';
+      g.beginPath(); g.arc(sx, sy, 0.9 + Math.random() * 1.6, 0, Math.PI * 2); g.fill();
+    }
+    // double frame: dark cut line + bright raised inner line, as on the pressed foils
+    g.strokeStyle = 'rgba(30,19,6,0.98)'; g.lineWidth = 12;
+    g.strokeRect(7, 7, w - 14, h - 14);
+    g.strokeStyle = 'rgba(238,208,138,0.75)'; g.lineWidth = 3;
+    g.strokeRect(17, 17, w - 34, h - 34);
+    g.strokeStyle = 'rgba(30,19,6,0.85)'; g.lineWidth = 3;
+    g.strokeRect(26, 26, w - 52, h - 52);
+    g.strokeStyle = 'rgba(238,208,138,0.35)'; g.lineWidth = 1.4;
+    g.strokeRect(33, 33, w - 66, h - 66);
+  }
+  function eng(g) { g.strokeStyle = 'rgba(28,17,5,0.96)'; g.fillStyle = 'rgba(28,17,5,0.96)'; g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round'; }
+  function engHi(g) { g.strokeStyle = 'rgba(242,216,152,0.50)'; g.lineWidth = 2.2; g.lineCap = 'round'; }
+  // draw a stroke twice: dark cut, then a hairline highlight offset — makes the die-stamped line legible
+  function cut(g, drawFn) { eng(g); drawFn(0, 0); engHi(g); drawFn(-1.6, -1.6); eng(g); }
+  function figure(g, cx, cy, s, flip) {
+    // dancing warriors (Die  — horned helmets, spears crossed, shields, legs interlaced in the dance)
+    g.save(); g.translate(cx, cy); g.scale(flip * s, s);
+    // ground / foot line shadow
+    g.fillStyle = 'rgba(28,17,5,0.18)'; g.beginPath(); g.ellipse(0, 82, 52, 8, 0, 0, Math.PI * 2); g.fill();
+    eng(g);
+    // --- head with horned helmet: face, horns ending in bird heads, cheek flaps ---
+    g.beginPath(); g.arc(0, -58, 14, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(238,208,138,0.85)'; g.beginPath(); g.arc(-4, -62, 3.2, 0, Math.PI * 2); g.fill(); eng(g);
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(-13 + ox, -68 + oy); g.quadraticCurveTo(-30 + ox, -90 + oy, -10 + ox, -94 + oy); g.stroke(); });
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(13 + ox, -68 + oy); g.quadraticCurveTo(30 + ox, -90 + oy, 10 + ox, -94 + oy); g.stroke(); });
+    g.beginPath(); g.arc(-10, -95, 4.5, 0, Math.PI * 2); g.fill(); // horn terminal bird head
+    g.beginPath(); g.arc(10, -95, 4.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(-7, -46); g.lineTo(-9, -28); g.stroke(); // cheek flap
+    g.beginPath(); g.moveTo(7, -46); g.lineTo(9, -28); g.stroke();
+    // --- torso: belt, tunic hem, chest strap ---
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(0 + ox, -44 + oy); g.lineTo(2 + ox, 8 + oy); g.stroke(); });
+    g.lineWidth = 4; g.beginPath(); g.moveTo(-11, -18); g.lineTo(14, -18); g.stroke(); // belt
+    g.beginPath(); g.moveTo(-9, 2); g.lineTo(15, 2); g.stroke(); // tunic hem
+    g.lineWidth = 3; g.beginPath(); g.moveTo(-8, -36); g.lineTo(13, -12); g.stroke(); // baldric
+    g.fillStyle = 'rgba(28,17,5,0.96)'; g.fillRect(-2, -22, 7, 7); // belt buckle
+    eng(g);
+    // --- shield arm + round shield with boss and ring ---
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(0 + ox, -34 + oy); g.lineTo(-34 + ox, -12 + oy); g.lineTo(-46 + ox, 8 + oy); g.stroke(); });
+    g.lineWidth = 7; g.beginPath(); g.arc(-52, 18, 19, 0, Math.PI * 2); g.stroke();
+    g.lineWidth = 2.4; g.beginPath(); g.arc(-52, 18, 12.5, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(-52, 18, 5, 0, Math.PI * 2); g.fill(); // shield boss
+    // --- spear arm: two crossed spears as on the foil ---
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(2 + ox, -34 + oy); g.lineTo(38 + ox, -54 + oy); g.stroke(); });
+    g.beginPath(); g.moveTo(38, -54); g.lineTo(64, -62); g.stroke();
+    g.beginPath(); g.moveTo(60, -72); g.lineTo(72, -58); g.lineTo(58, -50); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(30, -44); g.lineTo(56, -30); g.stroke(); // second spear shaft
+    g.beginPath(); g.moveTo(54, -38); g.lineTo(64, -26); g.lineTo(50, -22); g.closePath(); g.fill();
+    // --- dancing legs: bent, crossing, feet pointed — the interlaced step ---
+    g.lineWidth = 7.5;
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(2 + ox, 8 + oy); g.quadraticCurveTo(-24 + ox, 32 + oy, -10 + ox, 56 + oy); g.quadraticCurveTo(-3 + ox, 74 + oy, 20 + ox, 64 + oy); g.stroke(); });
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(2 + ox, 8 + oy); g.quadraticCurveTo(30 + ox, 24 + oy, 22 + ox, 50 + oy); g.quadraticCurveTo(18 + ox, 66 + oy, 34 + ox, 72 + oy); g.stroke(); });
+    g.lineWidth = 3; // leg wraps / bindings
+    g.beginPath(); g.moveTo(-14, 42); g.lineTo(-2, 48); g.stroke();
+    g.beginPath(); g.moveTo(24, 40); g.lineTo(14, 46); g.stroke();
+    g.restore();
+  }
+  var panelDanceTex = canvasTex(512, 512, function (g, w, h) {
+    panelBase(g, w, h);
+    figure(g, 150, 260, 1.55, 1);
+    figure(g, 362, 260, 1.55, -1);
+    eng(g);
+    g.beginPath(); g.moveTo(40, 440); g.lineTo(472, 440); g.stroke();
+    g.beginPath(); g.moveTo(40, 72); g.lineTo(472, 72); g.stroke();
+  });
+  var panelRiderTex = canvasTex(512, 512, function (g, w, h) {
+    panelBase(g, w, h); eng(g);
+    // mounted warrior trampling a fallen foe — the great riding panel
+    // ground shadow under hooves and fallen body
+    g.fillStyle = 'rgba(28,17,5,0.16)'; g.beginPath(); g.ellipse(256, 392, 178, 16, 0, 0, Math.PI * 2); g.fill();
+    eng(g); g.lineWidth = 8;
+    // horse body: filled silhouette line + inner muscle / harness detail
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(118 + ox, 248 + oy); g.quadraticCurveTo(228 + ox, 198 + oy, 338 + ox, 222 + oy); g.quadraticCurveTo(398 + ox, 236 + oy, 414 + ox, 202 + oy); g.stroke(); });
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(414 + ox, 202 + oy); g.lineTo(450 + ox, 232 + oy); g.lineTo(422 + ox, 264 + oy); g.lineTo(398 + ox, 252 + oy); g.stroke(); }); // head + jaw
+    g.lineWidth = 3.2; // eye, nostril, mouth, ear
+    g.beginPath(); g.arc(428, 228, 3.4, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(440, 246, 3, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(404, 206); g.lineTo(398, 186); g.lineTo(412, 198); g.stroke(); // ear
+    g.lineWidth = 4; // mane — short hatching along the neck crest
+    var mi; for (mi = 0; mi < 7; mi++) { var mx = 352 + mi * 9, my = 224 - Math.sin(mi * 0.5) * 10; g.beginPath(); g.moveTo(mx, my); g.lineTo(mx - 6, my - 16); g.stroke(); }
+    g.lineWidth = 3.4; // bridle + reins to the rider's hand
+    g.beginPath(); g.moveTo(416, 238); g.lineTo(356, 226); g.lineTo(292, 168); g.stroke();
+    g.beginPath(); g.moveTo(408, 252); g.quadraticCurveTo(360, 262, 322, 250); g.stroke(); // girth / breast strap
+    g.lineWidth = 8; eng(g);
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(138 + ox, 256 + oy); g.lineTo(116 + ox, 350 + oy); g.lineTo(92 + ox, 360 + oy); g.stroke(); }); // rear leg back
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(182 + ox, 262 + oy); g.lineTo(200 + ox, 346 + oy); g.lineTo(222 + ox, 354 + oy); g.stroke(); }); // rear leg forward, hoof on the foe
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(328 + ox, 250 + oy); g.lineTo(368 + ox, 328 + oy); g.lineTo(396 + ox, 336 + oy); g.stroke(); }); // front leg raised
+    g.beginPath(); g.moveTo(296, 252); g.lineTo(306, 332); g.lineTo(288, 344); g.stroke(); // other front leg
+    g.lineWidth = 3; g.beginPath(); g.moveTo(94, 356); g.lineTo(108, 366); g.stroke(); g.beginPath(); g.moveTo(220, 350); g.lineTo(234, 358); g.stroke(); g.beginPath(); g.moveTo(392, 332); g.lineTo(404, 342); g.stroke(); // hooves
+    eng(g); g.lineWidth = 8;
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(118 + ox, 248 + oy); g.quadraticCurveTo(86 + ox, 216 + oy, 70 + ox, 168 + oy); g.quadraticCurveTo(62 + ox, 140 + oy, 78 + ox, 128 + oy); g.stroke(); }); // tail, flowing
+    // saddle cloth with border
+    g.lineWidth = 4.5; g.beginPath(); g.moveTo(224, 218); g.lineTo(306, 224); g.lineTo(298, 258); g.lineTo(232, 254); g.closePath(); g.stroke();
+    g.lineWidth = 2; g.beginPath(); g.moveTo(232, 226); g.lineTo(298, 230); g.stroke();
+    // rider: helmet, torso, shield, spear held high
+    eng(g);
+    g.beginPath(); g.arc(268, 124, 15, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 4; g.beginPath(); g.arc(268, 118, 17, Math.PI * 1.05, Math.PI * 1.95); g.stroke(); // helmet crest arc
+    g.beginPath(); g.moveTo(268, 139); g.lineTo(256, 210); g.stroke(); g.lineWidth = 7;
+    g.beginPath(); g.moveTo(256, 210); g.lineTo(302, 240); g.lineTo(316, 228); g.stroke(); // leg over the horse
+    g.lineWidth = 4; g.beginPath(); g.moveTo(258, 176); g.lineTo(292, 182); g.stroke(); // belt
+    eng(g); g.lineWidth = 7;
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(262 + ox, 156 + oy); g.lineTo(332 + ox, 112 + oy); g.stroke(); }); // spear arm
+    g.beginPath(); g.moveTo(332, 112); g.lineTo(432, 78); g.stroke();
+    g.beginPath(); g.moveTo(428, 64); g.lineTo(446, 80); g.lineTo(428, 94); g.closePath(); g.fill(); // spearhead
+    g.beginPath(); g.arc(226, 168, 21, 0, Math.PI * 2); g.stroke(); // shield
+    g.lineWidth = 2.4; g.beginPath(); g.arc(226, 168, 13, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(226, 168, 5.5, 0, Math.PI * 2); g.fill();
+    g.lineWidth = 3; g.beginPath(); g.moveTo(248, 150); g.lineTo(272, 138); g.stroke(); // sword hilt at hip
+    // fallen foe beneath the hooves — body twisted, shield up, spear dropped
+    eng(g); g.lineWidth = 7.5;
+    cut(g, function (ox, oy) { g.beginPath(); g.moveTo(182 + ox, 418 + oy); g.lineTo(332 + ox, 404 + oy); g.stroke(); });
+    g.beginPath(); g.arc(360, 400, 23, 0, Math.PI * 2); g.stroke(); // foe's shield
+    g.lineWidth = 2.4; g.beginPath(); g.arc(360, 400, 14, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(360, 400, 6, 0, Math.PI * 2); g.fill();
+    eng(g); g.lineWidth = 6;
+    g.beginPath(); g.moveTo(212, 412); g.lineTo(192, 380); g.lineTo(168, 372); g.stroke(); // raised arm
+    g.beginPath(); g.moveTo(238, 410); g.lineTo(252, 438); g.lineTo(282, 442); g.stroke(); // bent leg
+    g.beginPath(); g.arc(158, 424, 11, 0, Math.PI * 2); g.fill(); // foe's head
+    g.lineWidth = 3.4; g.beginPath(); g.moveTo(120, 446); g.lineTo(228, 452); g.stroke(); // dropped spear on the ground
+    g.beginPath(); g.moveTo(224, 444); g.lineTo(238, 452); g.lineTo(224, 460); g.closePath(); g.fill();
+    // small bird / standard motif in the top field, as stamped on the foils
+    eng(g); g.lineWidth = 3.4;
+    g.beginPath(); g.moveTo(84, 92); g.quadraticCurveTo(104, 74, 124, 90); g.quadraticCurveTo(108, 96, 100, 108); g.stroke();
+    g.beginPath(); g.arc(126, 88, 4, 0, Math.PI * 2); g.fill();
+  });
+  var panelKnotTex = canvasTex(512, 512, function (g, w, h) {
+    panelBase(g, w, h);
+    // true interlace: a woven band that passes over and under itself — gaps break the under-strand
+    var cx, cy;
+    function wovenRing(ccx, ccy, r, band, colDark, colHi) {
+      var segs = 28, i, a0, a1, mx, my;
+      for (i = 0; i < segs; i++) {
+        if (i % 2 === 1) continue; // under segments are hidden — the weave
+        a0 = (i / segs) * Math.PI * 2; a1 = ((i + 1.6) / segs) * Math.PI * 2;
+        g.strokeStyle = colDark; g.lineWidth = band; g.lineCap = 'round';
+        g.beginPath(); g.arc(ccx, ccy, r, a0, a1); g.stroke();
+        g.strokeStyle = colHi; g.lineWidth = 2.4;
+        g.beginPath(); g.arc(ccx, ccy, r - band * 0.28, a0 + 0.04, a1 - 0.04); g.stroke();
+        g.beginPath(); g.arc(ccx, ccy, r + band * 0.28, a0 + 0.04, a1 - 0.04); g.stroke();
+      }
+      for (i = 1; i < segs; i += 2) { // over segments drawn solid on top, with clean cut ends
+        a0 = (i / segs) * Math.PI * 2; a1 = ((i + 1) / segs) * Math.PI * 2;
+        g.strokeStyle = colDark; g.lineWidth = band; g.lineCap = 'butt';
+        g.beginPath(); g.arc(ccx, ccy, r, a0, a1); g.stroke();
+      }
+      // centre boss
+      g.fillStyle = colDark; g.beginPath(); g.arc(ccx, ccy, band * 0.52, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(242,216,152,0.65)'; g.beginPath(); g.arc(ccx - 2, ccy - 2, band * 0.20, 0, Math.PI * 2); g.fill();
+    }
+    for (cy = 108; cy <= 412; cy += 101) {
+      for (cx = 108; cx <= 412; cx += 101) {
+        wovenRing(cx, cy, 42, 15, 'rgba(28,17,5,0.96)', 'rgba(242,216,152,0.55)');
+        wovenRing(cx, cy, 19, 9, 'rgba(28,17,5,0.90)', 'rgba(242,216,152,0.45)');
+      }
+    }
+    // linking diamonds between rings — the lattice that ties the panel together
+    eng(g); g.lineWidth = 4.2;
+    for (cy = 58; cy <= 462; cy += 101) {
+      for (cx = 58; cx <= 462; cx += 101) {
+        g.beginPath(); g.moveTo(cx, cy - 20); g.lineTo(cx + 20, cy); g.lineTo(cx, cy + 20); g.lineTo(cx - 20, cy); g.closePath(); g.stroke();
+        g.beginPath(); g.arc(cx, cy, 3.6, 0, Math.PI * 2); g.fill();
+      }
+    }
+    // thin connector strands ring-to-diamond
+    g.lineWidth = 2.2; g.strokeStyle = 'rgba(28,17,5,0.55)';
+    for (cy = 108; cy <= 412; cy += 101) {
+      g.beginPath(); g.moveTo(58, cy); g.lineTo(454, cy); g.stroke();
+    }
+  });
+  var bandTex = canvasTex(1024, 128, function (g, w, h) {
+    var bg = g.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#9a7e4a'); bg.addColorStop(0.5, '#8a6f3c'); bg.addColorStop(1, '#775e30');
+    g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    mottle(g, w, h, 110, ['rgba(50,34,12,A)', 'rgba(215,185,115,A)', 'rgba(160,130,84,A)'], 0.3, 46);
+    grain(g, w, h, 2200, ['#4a3517', '#e6cc90', '#7a5c2a']);
+    eng(g); g.lineWidth = 5.5;
+    var x;
+    // interlaced diamond chain — each diamond woven over/under its neighbours
+    for (x = 24; x < w; x += 48) {
+      g.beginPath(); g.moveTo(x, 24); g.lineTo(x + 24, 64); g.lineTo(x, 104); g.lineTo(x - 24, 64); g.closePath(); g.stroke();
+      g.strokeStyle = 'rgba(242,216,152,0.55)'; g.lineWidth = 1.8;
+      g.beginPath(); g.moveTo(x, 32); g.lineTo(x + 17, 64); g.lineTo(x, 96); g.lineTo(x - 17, 64); g.closePath(); g.stroke();
+      eng(g); g.lineWidth = 5.5;
+      g.beginPath(); g.arc(x, 64, 6.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(242,216,152,0.7)'; g.beginPath(); g.arc(x - 1.5, 62, 2.2, 0, Math.PI * 2); g.fill(); eng(g);
+      // knot dots between diamonds
+      g.beginPath(); g.arc(x + 24, 64, 3.4, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = 'rgba(30,19,6,0.95)'; g.fillRect(0, 0, w, 8); g.fillRect(0, h - 8, w, 8);
+    g.fillStyle = 'rgba(242,216,152,0.55)'; g.fillRect(0, 9, w, 2); g.fillRect(0, h - 11, w, 2);
+  }, 6, 1);
+
+  // ================= MATERIALS =================
+  var disposables = [];
+  function track(x) { disposables.push(x); return x; }
+  var ironMat = new THREE.MeshStandardMaterial({ color: 0xbdb2a0, map: ironTex, bumpMap: ironBump, bumpScale: 0.9, roughnessMap: ironBump, roughness: 0.62, metalness: 0.78, envMapIntensity: 0.9 });
+  var ironDarkMat = new THREE.MeshStandardMaterial({ color: 0x776c5e, map: ironTex, bumpMap: ironBump, bumpScale: 0.75, roughness: 0.68, metalness: 0.74, envMapIntensity: 0.75 });
+  var crestMat = new THREE.MeshStandardMaterial({ color: 0xb2a894, map: ironTex, bumpMap: ironBump, bumpScale: 0.45, roughness: 0.42, metalness: 0.88, envMapIntensity: 1.15 });
+  var bronzeMat = new THREE.MeshStandardMaterial({ color: 0xd0aa62, roughness: 0.32, metalness: 0.90, envMapIntensity: 1.15 });
+  var bronzeDarkMat = new THREE.MeshStandardMaterial({ color: 0x9a783c, roughness: 0.44, metalness: 0.86, envMapIntensity: 0.95 });
+  var tinnedMat = new THREE.MeshStandardMaterial({ color: 0xf0eadc, map: tinnedTex, bumpMap: ironBump, bumpScale: 0.28, roughness: 0.36, metalness: 0.88, envMapIntensity: 1.2 });
+  var panelMats = [panelDanceTex, panelRiderTex, panelKnotTex].map(function (t) {
+    return new THREE.MeshStandardMaterial({ color: 0xd8c298, map: t, bumpMap: t, bumpScale: 0.18, roughness: 0.44, metalness: 0.72, envMapIntensity: 1.05 });
+  });
+  var bandMat = new THREE.MeshStandardMaterial({ color: 0xe2c88a, map: bandTex, bumpMap: bandTex, bumpScale: 0.15, roughness: 0.40, metalness: 0.82, envMapIntensity: 1.05 });
+  // garnets: deep blood-red cloisonné — dark at the edge, glowing where light passes through
+  var garnetMat = new THREE.MeshStandardMaterial({ color: 0x7d0816, emissive: 0x5e020c, emissiveIntensity: 1.15, roughness: 0.14, metalness: 0.05, envMapIntensity: 1.6 });
+  var garnetDarkMat = new THREE.MeshStandardMaterial({ color: 0x4a040e, emissive: 0x2a0106, emissiveIntensity: 0.7, roughness: 0.24, metalness: 0.05, envMapIntensity: 1.1 });
+  var goldMat = new THREE.MeshStandardMaterial({ color: 0xd9b45a, roughness: 0.3, metalness: 0.92 });
+  var voidMat = new THREE.MeshStandardMaterial({ color: 0x060303, roughness: 1, metalness: 0 });
+  var boneMat = new THREE.MeshStandardMaterial({ color: 0xe8ddc2, roughness: 0.55, metalness: 0.05 });
+  var standMat = new THREE.MeshStandardMaterial({ color: 0x1c1510, roughness: 0.7, metalness: 0.4 });
+
+  var helmet = new THREE.Group();
+  scene.add(helmet);
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(track(geo), mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || helmet).add(m);
+    return m;
+  }
+  function tube(points, radius, mat, parent, seg) {
+    var curve = new THREE.CatmullRomCurve3(points.map(function (p) { return new THREE.Vector3(p[0], p[1], p[2]); }));
+    var m = new THREE.Mesh(track(new THREE.TubeGeometry(curve, seg || 32, radius, 10, false)), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || helmet).add(m);
+    return { mesh: m, curve: curve };
+  }
+
+  var CY = 1.55; // dome centre height
+
+  // dark inner head-form (depth behind eye / mouth openings)
+  var inner = mesh(new THREE.SphereGeometry(0.90, 32, 24), voidMat, 0, CY - 0.08, 0);
+  inner.scale.set(0.94, 1.08, 0.96); inner.castShadow = false;
+
+  // ---- iron cap dome ----
+  var dome = mesh(new THREE.SphereGeometry(1.0, 72, 44, 0, Math.PI * 2, 0, Math.PI * 0.60), ironMat, 0, CY, 0);
+  dome.scale.set(1, 1.10, 1.04);
+
+  // ---- decorative panels on the cap (8 divisions, alternating designs) ----
+  var i, k;
+  var PANEL_OFF = Math.PI * 0.75; // rotate ring so a dancing-warriors panel faces front
+  for (i = 0; i < 8; i++) {
+    var phiStart = PANEL_OFF + (i / 8) * Math.PI * 2 + 0.045;
+    var panel = mesh(
+      new THREE.SphereGeometry(1.012, 14, 12, phiStart, Math.PI * 2 / 8 - 0.09, 0.34, 0.98),
+      panelMats[i % 3], 0, CY, 0);
+    panel.scale.set(1, 1.10, 1.04);
+  }
+  // panel division ribs (thin vertical strips following the dome, sphere-formula aligned)
+  for (i = 0; i < 8; i++) {
+    var phiE = PANEL_OFF + (i / 8) * Math.PI * 2;
+    var ribPts = [];
+    for (k = 0; k <= 6; k++) {
+      var th = 0.30 + (1.06 / 6) * k;
+      ribPts.push([-Math.cos(phiE) * Math.sin(th) * 1.02, CY + Math.cos(th) * 1.10 * 1.02, Math.sin(phiE) * Math.sin(th) * 1.04 * 1.02]);
+    }
+    tube(ribPts, 0.016, bronzeDarkMat, helmet, 16);
+  }
+
+  // ---- fluted crest, front to back over the crown — hollow fluted tube, sharply defined ----
+  var crestCurvePts = [[0, 2.06, 0.94], [0, 2.38, 0.66], [0, 2.60, 0.30], [0, 2.68, 0], [0, 2.60, -0.30], [0, 2.38, -0.66], [0, 2.06, -0.94]];
+  tube(crestCurvePts, 0.072, crestMat, helmet, 64);
+  // deep flute grooves — 7 channels so light rakes across them in stripes
+  var fluteAng = [-1.02, -0.68, -0.34, 0, 0.34, 0.68, 1.02];
+  for (i = 0; i < fluteAng.length; i++) {
+    var fa = fluteAng[i];
+    var ox = Math.sin(fa) * 0.064, oy = Math.cos(fa) * 0.064;
+    var fp = crestCurvePts.map(function (p) { return [p[0] + ox, p[1] + oy, p[2]]; });
+    tube(fp, fa === 0 ? 0.013 : 0.020, ironDarkMat, helmet, 64);
+  }
+  // bright ridge wires between the flutes — the crisp arrises of the real crest
+  var ridgeAng = [-0.85, -0.51, -0.17, 0.17, 0.51, 0.85];
+  for (i = 0; i < ridgeAng.length; i++) {
+    var ra2 = ridgeAng[i];
+    var rox = Math.sin(ra2) * 0.070, roy = Math.cos(ra2) * 0.070;
+    var rp = crestCurvePts.map(function (p) { return [p[0] + rox, p[1] + roy, p[2]]; });
+    tube(rp, 0.0075, bronzeMat, helmet, 64);
+  }
+  // crest terminals — collared caps where the tube meets the cap
+  mesh(new THREE.SphereGeometry(0.064, 20, 14), crestMat, 0, 2.08, 0.93);
+  mesh(new THREE.SphereGeometry(0.064, 20, 14), crestMat, 0, 2.08, -0.93);
+  var capF = mesh(new THREE.TorusGeometry(0.066, 0.016, 10, 20), bronzeDarkMat, 0, 2.09, 0.90);
+  capF.rotation.x = 0.35;
+  var capB = mesh(new THREE.TorusGeometry(0.066, 0.016, 10, 20), bronzeDarkMat, 0, 2.09, -0.90);
+  capB.rotation.x = -0.35;
+
+  // ---- brow band with interlace (cap rim, just above the eyebrows) ----
+  var browBand = mesh(new THREE.CylinderGeometry(1.005, 1.03, 0.22, 72, 1, true), bandMat, 0, 1.70, 0);
+  browBand.scale.set(1, 1, 1.04);
+
+  // ---- lower shell: sides and back ----
+  var shell = mesh(new THREE.CylinderGeometry(1.0, 1.06, 0.78, 72, 1, true), ironMat, 0, 1.05, 0);
+  shell.scale.set(1, 1, 1.04);
+
+  // ---- neck guard (back, flaring outward) ----
+  var neck = mesh(new THREE.CylinderGeometry(1.03, 1.20, 0.34, 48, 1, true, Math.PI * 0.52, Math.PI * 0.96), ironMat, 0, 0.80, 0);
+  neck.scale.set(1, 1, 1.04);
+  var neckEdge = mesh(new THREE.TorusGeometry(1.13, 0.024, 10, 48, Math.PI * 0.96), bronzeDarkMat, 0, 0.635, 0);
+  neckEdge.rotation.x = Math.PI / 2; neckEdge.rotation.z = Math.PI * 0.52 + Math.PI / 2 - Math.PI * 0.48;
+  neckEdge.scale.set(1, 1.04, 1);
+  // second inner edge wire — the rolled rim of the guard reads double in raking light
+  var neckEdge2 = mesh(new THREE.TorusGeometry(1.10, 0.011, 8, 48, Math.PI * 0.96), bronzeMat, 0, 0.662, 0);
+  neckEdge2.rotation.x = Math.PI / 2; neckEdge2.rotation.z = Math.PI * 0.52 + Math.PI / 2 - Math.PI * 0.48;
+  neckEdge2.scale.set(1, 1.04, 1);
+  // neck guard panel texture plate
+  var neckPanel = mesh(new THREE.CylinderGeometry(1.045, 1.16, 0.27, 32, 1, true, Math.PI * 0.68, Math.PI * 0.64),
+    panelMats[2], 0, 0.815, 0);
+  neckPanel.scale.set(1, 1, 1.04);
+  // neck-guard rivets along its top hinge line
+  for (i = 0; i < 9; i++) {
+    var na = Math.PI * 0.60 + (i / 8) * Math.PI * 0.80;
+    var nrv = mesh(new THREE.SphereGeometry(0.021, 10, 8), bronzeMat, Math.sin(na) * 1.045, 0.955, Math.cos(na) * 1.085);
+    nrv.scale.set(1, 0.75, 1); nrv.castShadow = false;
+  }
+
+  // ---- cheek pieces (hinged, front sides) ----
+  function cheek(side) {
+    var grp = new THREE.Group(); helmet.add(grp);
+    var start = side > 0 ? 0.52 : (Math.PI * 2 - 0.52 - 0.92);
+    var plate = mesh(new THREE.CylinderGeometry(1.015, 1.05, 0.74, 24, 1, true, start, 0.92), tinnedMat, 0, 0, 0, grp);
+    plate.scale.set(1, 1, 1.04);
+    grp.position.set(0, 1.10, 0);
+    // engraved cheek panel inset
+    var inset = mesh(new THREE.CylinderGeometry(1.028, 1.06, 0.52, 20, 1, true, start + 0.14, 0.64), panelMats[side > 0 ? 0 : 1], 0, 0.02, 0, grp);
+    inset.scale.set(1, 1, 1.04);
+    // rolled bottom edge of the cheek piece — a fine bronze wire following the curve
+    var edgePts = [];
+    for (var ek = 0; ek <= 8; ek++) {
+      var ea = start + 0.04 + (ek / 8) * 0.84;
+      edgePts.push([Math.sin(ea) * 1.052, -0.365, Math.cos(ea) * 1.095]);
+    }
+    tube(edgePts, 0.016, bronzeDarkMat, grp, 20);
+    var edgePts2 = edgePts.map(function (p) { return [p[0] * 0.995, p[1] + 0.028, p[2] * 0.995]; });
+    tube(edgePts2, 0.007, bronzeMat, grp, 20);
+    // hinge at the top edge: alternating knuckles on cap and cheek, with a pin through
+    var ha = start + (side > 0 ? 0.06 : 0.86);
+    var hx = Math.sin(ha) * 1.03, hz = Math.cos(ha) * 1.07;
+    for (var j = 0; j < 3; j++) {
+      var hinge = mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.075, 12), j % 2 ? bronzeDarkMat : bronzeMat, hx, 0.345 - j * 0.018, hz, grp);
+      hinge.rotation.z = Math.PI / 2; hinge.rotation.y = -ha;
+      var pinCap = mesh(new THREE.SphereGeometry(0.020, 10, 8), goldMat, hx + (side > 0 ? 0.038 : -0.038), 0.345 - j * 0.018, hz, grp);
+      pinCap.castShadow = false;
+    }
+    // hinge strap rivets down the front edge
+    for (var rj = 0; rj < 3; rj++) {
+      var rva = start + (side > 0 ? 0.10 : 0.82);
+      var rvx = Math.sin(rva) * 1.035, rvz = Math.cos(rva) * 1.078;
+      var crv = mesh(new THREE.SphereGeometry(0.019, 10, 8), bronzeMat, rvx, 0.22 - rj * 0.20, rvz, grp);
+      crv.castShadow = false;
+    }
+    return grp;
+  }
+  cheek(1); cheek(-1);
+
+  // ---- face mask (front plate) ----
+  var mask = mesh(new THREE.CylinderGeometry(1.01, 1.04, 1.02, 32, 1, true, -0.50, 1.00), tinnedMat, 0, 1.13, 0);
+  mask.scale.set(1, 1, 1.04);
+  // mask lower rim
+  var maskRim = mesh(new THREE.TorusGeometry(1.03, 0.020, 8, 32, 1.0), bronzeDarkMat, 0, 0.635, 0);
+  maskRim.rotation.x = Math.PI / 2; maskRim.rotation.z = Math.PI / 2 - 0.5;
+  maskRim.scale.set(1, 1.04, 1);
+
+  // eye openings (dark almond voids) + gilt rims
+  function eye(side) {
+    var grp = new THREE.Group(); helmet.add(grp);
+    var ex = side * 0.335, ey = 1.44, ez = 0.955;
+    var hole = mesh(new THREE.SphereGeometry(0.125, 20, 14), voidMat, ex, ey, ez, grp);
+    hole.scale.set(1.05, 0.60, 0.35); hole.rotation.y = side * 0.33;
+    hole.castShadow = false;
+    var rimT = mesh(new THREE.TorusGeometry(0.125, 0.014, 8, 28), bronzeMat, ex, ey, ez + 0.018, grp);
+    rimT.scale.set(1.05, 0.60, 1); rimT.rotation.y = side * 0.33;
+    return grp;
+  }
+  eye(1); eye(-1);
+
+  // ---- THE FLYING FIGURE: eyebrows (wings) + nose (body) + moustache (tail) ----
+  function brow(side) {
+    var pts = [
+      [side * 0.035, 1.595, 1.045],
+      [side * 0.20, 1.640, 1.015],
+      [side * 0.40, 1.640, 0.955],
+      [side * 0.58, 1.600, 0.865],
+      [side * 0.735, 1.520, 0.735]
+    ];
+    var res = tube(pts, 0.054, goldMat, helmet, 40);
+    // fine beaded wire along both edges of the brow — the gold filigree framing the garnets
+    var browOff = [-0.038, 0.038];
+    for (var bo = 0; bo < 2; bo++) {
+      var edgeLine = pts.map(function (pp) { return [pp[0], pp[1] + browOff[bo], pp[2] + (bo === 0 ? -0.012 : 0.012)]; });
+      tube(edgeLine, 0.008, bronzeDarkMat, helmet, 40);
+    }
+    // garnet cloisonné along the brow: stepped cells, gold walls between, deep red cabochons
+    // alternating large / small stones as on the original eyebrows, each in its own gold cell
+    var n, t, p, cell;
+    for (n = 0; n < 8; n++) {
+      t = 0.05 + n * 0.118;
+      p = res.curve.getPoint(t);
+      var nl = Math.hypot(p.x, p.z) || 1;
+      var isBig = (n % 2 === 0);
+      // gold cell box sitting proud of the brow face
+      var cellBox = mesh(new THREE.BoxGeometry(isBig ? 0.052 : 0.040, 0.058, 0.030), bronzeDarkMat,
+        p.x + (p.x / nl) * 0.038, p.y + 0.010, p.z + (p.z / nl) * 0.038);
+      cellBox.rotation.y = Math.atan2(p.x, p.z);
+      cell = mesh(new THREE.SphereGeometry(isBig ? 0.023 : 0.017, 14, 10), n % 3 === 2 ? garnetDarkMat : garnetMat,
+        p.x + (p.x / nl) * 0.052, p.y + 0.014, p.z + (p.z / nl) * 0.052);
+      cell.scale.set(1, 0.85, 0.62);
+      cell.castShadow = false;
+      // bright specular seed on each stone so it glints as the helmet turns
+      var seed = mesh(new THREE.SphereGeometry(0.006, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffd9c9 }),
+        p.x + (p.x / nl) * 0.062, p.y + 0.026, p.z + (p.z / nl) * 0.062);
+      seed.castShadow = false;
+    }
+    // garnet at inner end (root of the wing) — the largest stone of the brow
+    var root = res.curve.getPoint(0.01);
+    var rootBox = mesh(new THREE.BoxGeometry(0.062, 0.066, 0.032), bronzeDarkMat, root.x, root.y + 0.006, root.z + 0.034);
+    rootBox.rotation.y = side * 0.2;
+    var big = mesh(new THREE.SphereGeometry(0.030, 16, 12), garnetMat, root.x, root.y + 0.010, root.z + 0.050);
+    big.scale.set(1, 0.85, 0.62); big.castShadow = false;
+    // ---- boar-head terminal ----
+    var end = res.curve.getPoint(1);
+    var boar = new THREE.Group();
+    boar.position.set(end.x + side * 0.045, end.y - 0.015, end.z - 0.01);
+    boar.rotation.y = side * 0.85;
+    boar.rotation.z = side * -0.25;
+    helmet.add(boar);
+    var head = mesh(new THREE.SphereGeometry(0.075, 18, 14), goldMat, 0, 0, 0, boar);
+    head.scale.set(0.85, 0.78, 1.35);
+    var snout = mesh(new THREE.CylinderGeometry(0.036, 0.052, 0.085, 12), bronzeMat, 0, -0.018, 0.115, boar);
+    snout.rotation.x = Math.PI / 2 - 0.25;
+    var disc = mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.018, 14), bronzeDarkMat, 0, -0.032, 0.158, boar);
+    disc.rotation.x = Math.PI / 2 - 0.25;
+    var ear1 = mesh(new THREE.ConeGeometry(0.026, 0.07, 8), goldMat, 0.045, 0.075, -0.03, boar);
+    ear1.rotation.z = -0.35;
+    var ear2 = mesh(new THREE.ConeGeometry(0.026, 0.07, 8), goldMat, -0.045, 0.075, -0.03, boar);
+    ear2.rotation.z = 0.35;
+    var tusk1 = mesh(new THREE.ConeGeometry(0.011, 0.055, 8), boneMat, 0.045, -0.045, 0.125, boar);
+    tusk1.rotation.x = -0.9;
+    var tusk2 = mesh(new THREE.ConeGeometry(0.011, 0.055, 8), boneMat, -0.045, -0.045, 0.125, boar);
+    tusk2.rotation.x = -0.9;
+    var bEye = mesh(new THREE.SphereGeometry(0.013, 8, 8), garnetMat, side * 0.058, 0.022, 0.055, boar);
+    bEye.castShadow = false;
+    return boar;
+  }
+  brow(1); brow(-1);
+
+  // nose — body of the flying figure (tapered ridge with flared base)
+  var noseGeo = track(new THREE.BoxGeometry(0.135, 0.58, 0.12, 1, 4, 1));
+  var posAttr = noseGeo.attributes.position;
+  for (i = 0; i < posAttr.count; i++) {
+    var ny = posAttr.getY(i);
+    var taper = 1 - ((ny + 0.29) / 0.58) * 0.38; // narrower at top
+    posAttr.setX(i, posAttr.getX(i) * taper);
+    if (ny < -0.18) posAttr.setZ(i, posAttr.getZ(i) * 1.25); // flare at nostrils
+  }
+  noseGeo.computeVertexNormals();
+  var nose = new THREE.Mesh(noseGeo, tinnedMat);
+  nose.position.set(0, 1.27, 1.03); nose.rotation.x = 0.03;
+  nose.castShadow = true; nose.receiveShadow = true;
+  helmet.add(nose);
+  // nose ridge highlight strip
+  tube([[0, 1.54, 1.10], [0, 1.28, 1.118], [0, 1.03, 1.10]], 0.013, bronzeDarkMat, helmet, 12);
+  // nostril base plate + nostril shadows
+  mesh(new THREE.BoxGeometry(0.30, 0.065, 0.09), bronzeMat, 0, 0.985, 1.045);
+  var nos1 = mesh(new THREE.SphereGeometry(0.030, 10, 8), voidMat, 0.075, 0.972, 1.075);
+  nos1.scale.set(1, 0.6, 0.5); nos1.castShadow = false;
+  var nos2 = mesh(new THREE.SphereGeometry(0.030, 10, 8), voidMat, -0.075, 0.972, 1.075);
+  nos2.scale.set(1, 0.6, 0.5); nos2.castShadow = false;
+
+  // moustache — tail of the flying figure (swept wings below the nose)
+  function moustache(side) {
+    var pts = [
+      [side * 0.03, 0.955, 1.075],
+      [side * 0.17, 0.925, 1.055],
+      [side * 0.31, 0.935, 0.995],
+      [side * 0.43, 0.975, 0.905]
+    ];
+    tube(pts, 0.034, goldMat, helmet, 24);
+    tube(pts.map(function (p) { return [p[0], p[1] - 0.045, p[2] - 0.008]; }), 0.020, bronzeMat, helmet, 24);
+  }
+  moustache(1); moustache(-1);
+  // central tail diamond between moustache wings
+  var tail = mesh(new THREE.OctahedronGeometry(0.055), goldMat, 0, 0.925, 1.06);
+  tail.scale.set(1.15, 0.75, 0.5);
+
+  // mouth slit (dark, below the moustache)
+  var mouth = mesh(new THREE.SphereGeometry(0.085, 16, 10), voidMat, 0, 0.845, 1.015);
+  mouth.scale.set(1.25, 0.32, 0.3); mouth.castShadow = false;
+
+  // ---- rivets along brow band and mask rim ----
+  var rivetGeo = new THREE.SphereGeometry(0.020, 10, 8);
+  for (i = 0; i < 28; i++) {
+    var ra = (i / 28) * Math.PI * 2;
+    var rv = new THREE.Mesh(rivetGeo, bronzeMat);
+    rv.position.set(Math.sin(ra) * 1.035, 1.615, Math.cos(ra) * 1.075);
+    rv.castShadow = false;
+    helmet.add(rv);
+  }
+
+  // ---- museum stand ----
+  var base = mesh(new THREE.CylinderGeometry(0.88, 0.98, 0.09, 48), standMat, 0, 0.045, 0, scene);
+  base.castShadow = false;
+  var baseTrim = mesh(new THREE.TorusGeometry(0.90, 0.016, 8, 48), bronzeDarkMat, 0, 0.095, 0, scene);
+  baseTrim.rotation.x = Math.PI / 2; baseTrim.castShadow = false;
+  var pole = mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.62, 16), standMat, 0, 0.40, 0, scene);
+  var collar = mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.07, 20), bronzeDarkMat, 0, 0.68, 0, scene);
+
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0.0;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction (own orbit controls) ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var clock = new THREE.Clock();
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) resetView();
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.15) pitch = -0.15;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (Object.prototype.hasOwnProperty.call(pointers, k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.20;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

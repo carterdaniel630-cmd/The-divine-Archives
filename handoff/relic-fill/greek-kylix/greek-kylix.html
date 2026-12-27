@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Kylix — Of Athens — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>KYLIX</h1>
+  <p>Of Athens &middot; Attic Black-Figure &middot; c. 530 BCE</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>The kylix was the everyday wine cup of the Greek symposium, c. 6th century BCE Athens; black-figure painters drew in silhouette and scratched the details through the gloss with a needle. The interior scene follows Exekias&rsquo; famed Dionysos cup (c. 530 BCE) &mdash; the god sails as dolphins circle his ship. Wine mixed with water was drunk from it as it passed hand to hand.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.24;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 9, 22);
+
+  var camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.05, 80);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, 0.52, 0);
+  var DEF_YAW = 0.55, DEF_PITCH = 0.60, DEF_DIST = portrait ? 8.9 : 3.4;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 2.0, camDistMax = 15;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x5a4230, 0x0a0603, 1.0));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.6, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6;
+  key.shadow.camera.top = 3.4; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.5);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.85);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var front = new THREE.DirectionalLight(0xffe2b8, 0.7);
+  front.position.set(0.5, 1.2, 4.5);
+  scene.add(front);
+
+  // soft warm glow from above, so the tondo reads when you look in
+  var topGlow = new THREE.PointLight(0xffd9a0, 12, 12, 1.6);
+  topGlow.position.set(0.4, 3.2, 0.6);
+  scene.add(topGlow);
+
+  // ---------- palette: Attic clay, black gloss, added red & white ----------
+  var CLAY = '#c56f2c', CLAY_LT = '#e09a4e', CLAY_DK = '#a5571f';
+  var INK = '#171208', RED = '#9c2b1b', WHITE = '#eadfc6', CORAL = '#a8431f';
+
+  function speckle(g, W, H, n, cols, aMax, sMax) {
+    for (var i = 0; i < n; i++) {
+      g.fillStyle = cols[(Math.random() * cols.length) | 0];
+      g.globalAlpha = 0.05 + Math.random() * aMax;
+      g.fillRect(Math.random() * W, Math.random() * H, 1 + Math.random() * sMax, 1 + Math.random() * sMax);
+    }
+    g.globalAlpha = 1;
+  }
+  function strokeLine(g, x1, y1, x2, y2, w, col) {
+    g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+  }
+  function limb(g, pts, w, col) {
+    g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.stroke();
+  }
+  function poly(g, pts, fill) {
+    g.fillStyle = fill; g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+    g.closePath(); g.fill();
+  }
+
+  // ---------- black-figure figures for the exterior frieze ----------
+  // frieze field: y 445 (top) to 645 (ground line). Figures stand on 640.
+  function incise(g, x1, y1, x2, y2) { strokeLine(g, x1, y1, x2, y2, 1.6, CLAY_LT); }
+
+  function drawWarrior(g, cx, dir) {
+    g.save(); g.translate(cx, 0); g.scale(dir, 1);
+    // spear, held diagonally behind the body
+    strokeLine(g, -58, 652, 96, 418, 5, '#3a2410');
+    poly(g, [[96, 418], [84, 436], [102, 434]], CLAY_LT); // spearhead
+    // legs in a fighting stride
+    limb(g, [[-4, 546], [-34, 592], [-54, 636]], 13, INK);
+    limb(g, [[6, 546], [30, 588], [22, 636]], 13, INK);
+    incise(g, -30, 590, -48, 628); incise(g, 26, 586, 20, 626);
+    // skirt of leather strips (pteruges), added red
+    poly(g, [[-17, 544], [17, 544], [21, 580], [-21, 580]], RED);
+    for (var s = -2; s <= 2; s++) strokeLine(g, s * 8, 548, s * 9, 576, 2, INK);
+    // torso
+    poly(g, [[-15, 466], [17, 464], [13, 550], [-11, 550]], INK);
+    incise(g, -6, 486, 8, 484); incise(g, -4, 508, 10, 522); incise(g, 0, 478, 1, 540);
+    // round shield on the far arm
+    g.fillStyle = INK; g.beginPath(); g.arc(-36, 506, 37, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = RED; g.lineWidth = 5; g.beginPath(); g.arc(-36, 506, 34, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = CLAY_LT; g.lineWidth = 1.5; g.beginPath(); g.arc(-36, 506, 27, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = WHITE; g.beginPath(); g.arc(-36, 506, 11, 0, Math.PI * 2); g.fill();
+    g.fillStyle = INK; g.beginPath(); g.arc(-36, 506, 5, 0, Math.PI * 2); g.fill();
+    // near arm reaching out
+    limb(g, [[12, 478], [38, 504], [32, 542]], 11, INK);
+    // head in profile with crested helmet; crest in added red
+    poly(g, [[-2, 426], [16, 421], [27, 433], [30, 445], [23, 449], [26, 457], [17, 470], [3, 466], [-5, 450]], INK);
+    g.strokeStyle = RED; g.lineWidth = 8; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-10, 430); g.quadraticCurveTo(8, 408, 32, 424); g.stroke();
+    strokeLine(g, -6, 436, -8, 458, 6, INK); // helmet neck-guard
+    g.fillStyle = CLAY_LT; g.beginPath(); g.arc(17, 441, 2.2, 0, Math.PI * 2); g.fill(); // eye
+    g.restore();
+  }
+
+  function drawCorpse(g, cx) {
+    g.save(); g.translate(cx, 0);
+    // fallen warrior on the ground line, a tipped shield beside him
+    g.fillStyle = INK; g.beginPath(); g.arc(80, 620, 25, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.arc(80, 620, 22, 0, Math.PI * 2); g.stroke();
+    poly(g, [[-58, 612], [48, 610], [58, 626], [40, 638], [-46, 638], [-62, 626]], INK);
+    g.fillStyle = INK; g.beginPath(); g.arc(-72, 620, 13, 0, Math.PI * 2); g.fill(); // head
+    limb(g, [[-50, 632], [-78, 640], [-96, 634]], 9, INK);  // sprawled arm
+    limb(g, [[44, 630], [72, 640], [94, 638]], 10, INK);   // trailing leg
+    incise(g, -30, 620, 20, 618);
+    strokeLine(g, -6, 614, 2, 626, 3, RED); strokeLine(g, 8, 613, 14, 624, 3, RED); // wounds
+    g.restore();
+  }
+
+  function drawDraped(g, cx, dir, female) {
+    g.save(); g.translate(cx, 0); g.scale(dir, 1);
+    // long robe to the ground
+    poly(g, [[-19, 470], [19, 470], [27, 640], [-27, 640]], INK);
+    incise(g, -14, 505, -17, 630); incise(g, -5, 500, -6, 632); incise(g, 4, 500, 5, 632); incise(g, 13, 505, 16, 628);
+    // himation band across the body, added red
+    poly(g, [[-19, 488], [19, 472], [19, 504], [-19, 524]], RED);
+    strokeLine(g, -19, 488, 19, 472, 2, INK); strokeLine(g, -19, 524, 19, 504, 2, INK);
+    // feet
+    g.fillStyle = female ? WHITE : INK;
+    g.beginPath(); g.ellipse(-11, 642, 8, 3.5, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(12, 642, 8, 3.5, 0, 0, Math.PI * 2); g.fill();
+    var skin = female ? WHITE : INK;
+    if (female) {
+      // woman: white skin, black hair mass with a bun
+      g.fillStyle = INK; g.beginPath(); g.arc(-3, 448, 15, 0, Math.PI * 2); g.fill();
+      g.beginPath(); g.arc(-15, 442, 6.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = WHITE; g.beginPath(); g.arc(3, 451, 11.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = INK; g.beginPath(); g.arc(8, 449, 1.8, 0, Math.PI * 2); g.fill();
+      limb(g, [[-12, 494], [-27, 522], [-24, 548]], 10, WHITE);
+      limb(g, [[13, 490], [30, 512], [45, 498]], 10, WHITE);
+      strokeLine(g, -19, 470, 19, 470, 3, RED); // dress neckline
+    } else {
+      // elder: black silhouette, red fillet in the hair, a staff
+      g.fillStyle = INK; g.beginPath(); g.arc(2, 450, 13, 0, Math.PI * 2); g.fill();
+      poly(g, [[4, 458], [16, 456], [12, 472], [2, 468]], INK); // beard
+      strokeLine(g, -9, 443, 13, 440, 3.5, RED);
+      limb(g, [[-13, 492], [-2, 517], [14, 508]], 11, INK);
+      strokeLine(g, 35, 466, 37, 640, 4.5, '#2c1c0d'); // staff
+      limb(g, [[13, 486], [28, 508], [35, 500]], 11, INK);
+    }
+    g.restore();
+  }
+
+  function drawYouth(g, cx, dir) {
+    g.save(); g.translate(cx, 0); g.scale(dir, 1);
+    limb(g, [[-2, 546], [-11, 595], [-13, 638]], 12, INK);
+    limb(g, [[4, 546], [16, 593], [27, 636]], 12, INK);
+    incise(g, -8, 592, -11, 628); incise(g, 13, 590, 22, 626);
+    poly(g, [[-13, 470], [14, 468], [11, 550], [-10, 550]], INK);
+    incise(g, -5, 490, 7, 488); incise(g, 0, 482, 0, 540);
+    limb(g, [[11, 480], [31, 456], [49, 461]], 10.5, INK); // raised arm
+    limb(g, [[-11, 482], [-24, 512], [-20, 544]], 10.5, INK);
+    g.fillStyle = INK; g.beginPath(); g.arc(3, 448, 12.5, 0, Math.PI * 2); g.fill();
+    poly(g, [[6, 456], [17, 454], [13, 466], [4, 464]], INK); // jaw / beard hint
+    g.fillStyle = CLAY_LT; g.beginPath(); g.arc(8, 446, 2, 0, Math.PI * 2); g.fill();
+    g.restore();
+  }
+
+  function drawRosette(g, x, y, r) {
+    g.fillStyle = INK;
+    for (var i = 0; i < 6; i++) {
+      var a = i * Math.PI / 3;
+      g.beginPath(); g.arc(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.5, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = RED; g.beginPath(); g.arc(x, y, r * 0.42, 0, Math.PI * 2); g.fill();
+  }
+
+  function drawPalmette(g, hx) {
+    // divider lines closing the handle zone
+    strokeLine(g, hx - 100, 452, hx - 100, 638, 3.5, INK);
+    strokeLine(g, hx + 100, 452, hx + 100, 638, 3.5, INK);
+    strokeLine(g, hx - 94, 452, hx - 94, 638, 1.5, RED);
+    strokeLine(g, hx + 94, 452, hx + 94, 638, 1.5, RED);
+    // tendrils curling out from the heart
+    g.strokeStyle = INK; g.lineWidth = 4.5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(hx - 10, 560); g.quadraticCurveTo(hx - 55, 540, hx - 72, 566); g.stroke();
+    g.beginPath(); g.moveTo(hx + 10, 560); g.quadraticCurveTo(hx + 55, 540, hx + 72, 566); g.stroke();
+    g.fillStyle = INK;
+    g.beginPath(); g.arc(hx - 72, 572, 4.5, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(hx + 72, 572, 4.5, 0, Math.PI * 2); g.fill();
+    // the palmette fan: seven petals from a heart at (hx, 552)
+    for (var k = -3; k <= 3; k++) {
+      g.save(); g.translate(hx, 552); g.rotate(k * 0.30);
+      g.fillStyle = INK;
+      g.beginPath(); g.moveTo(0, 2);
+      g.quadraticCurveTo(10, -30, 0, -64);
+      g.quadraticCurveTo(-10, -30, 0, 2); g.fill();
+      strokeLine(g, 0, -8, 0, -54, 1.4, CLAY_LT);
+      g.restore();
+      g.fillStyle = RED;
+      var ba = k * 0.30;
+      g.beginPath(); g.arc(hx + Math.sin(ba) * 14, 552 - Math.cos(ba) * 14, 2.6, 0, Math.PI * 2); g.fill();
+    }
+    g.fillStyle = INK; g.beginPath(); g.arc(hx, 552, 13, 0, Math.PI); g.fill(); // heart
+    // volute scrolls
+    g.strokeStyle = INK; g.lineWidth = 5;
+    g.beginPath(); g.arc(hx - 40, 578, 13, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(hx - 40, 578, 6.5, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(hx + 40, 578, 13, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(hx + 40, 578, 6.5, 0, Math.PI * 2); g.stroke();
+    // lotus bud hanging below, red heart with black sepals
+    poly(g, [[hx, 584], [hx + 13, 606], [hx, 632], [hx - 13, 606]], RED);
+    poly(g, [[hx, 592], [hx + 6, 608], [hx, 624], [hx - 6, 608]], INK);
+    g.save(); g.translate(hx - 24, 592); g.rotate(0.55); poly(g, [[0, 0], [7, 16], [0, 30], [-7, 16]], INK); g.restore();
+    g.save(); g.translate(hx + 24, 592); g.rotate(-0.55); poly(g, [[0, 0], [7, 16], [0, 30], [-7, 16]], INK); g.restore();
+  }
+
+  // ---------- the body texture: one canvas wrapped around the lathe ----------
+  // lathe v runs 0 at the underside centre to 1 at the tondo centre;
+  // canvas y (top = 0) = (1 - v) * 1024. Key bands:
+  //   interior floor 0-68 · interior wall 68-365 · rim 365-410
+  //   frieze borders 410-445 / 645-683 · frieze field 445-645
+  //   stem 683-819 · foot 819-910 · underside 910-1024
+  function makeBodyTexture() {
+    var W = 2048, H = 1024;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    // Attic clay ground
+    var grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#d67f36'); grad.addColorStop(0.5, '#cd742f'); grad.addColorStop(1, '#c66c28');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    speckle(g, W, H, 5200, ['#8a4a18', '#e89a4e', '#7a3c10', '#f0b070'], 0.16, 2.2);
+
+    // black-gloss zones
+    g.fillStyle = INK;
+    g.fillRect(0, 60, W, 305);      // interior wall
+    g.fillRect(0, 365, W, 45);      // rim
+    g.fillRect(0, 410, W, 35);      // frieze top border
+    g.fillRect(0, 645, W, 38);      // frieze bottom border
+    g.fillRect(0, 683, W, 136);     // stem
+    g.fillRect(0, 819, W, 88);      // foot exterior
+    // coral-red floor under the tondo disc (mostly hidden, seals the centre)
+    g.fillStyle = CORAL; g.fillRect(0, 0, W, 62);
+    g.fillStyle = INK; g.fillRect(0, 56, W, 6);
+
+    // fine banding: added red and reserved lines
+    g.fillStyle = RED;
+    g.fillRect(0, 447, W, 3.5);     // under the lip border
+    g.fillRect(0, 640, W, 3.5);     // above the lower border
+    g.fillRect(0, 368, W, 3);       // rim hairline
+    g.fillRect(0, 118, W, 3);       // red ring inside the bowl
+    g.fillStyle = CLAY_LT;
+    g.fillRect(0, 352, W, 2.5);     // reserved line inside the rim
+    g.fillStyle = '#d98d42';
+    g.fillRect(0, 726, W, 4);       // reserved lines on the stem
+    g.fillRect(0, 788, W, 4);
+    g.fillStyle = RED; g.fillRect(0, 748, W, 3);
+    g.fillStyle = '#d98d42'; g.fillRect(0, 894, W, 4); // reserved line on the foot
+
+    // ----- underside of the foot: reserved clay with black circles -----
+    g.fillStyle = INK;
+    g.fillRect(0, 930, W, 13);
+    g.fillRect(0, 963, W, 10);
+    g.fillRect(0, 994, W, 9);
+    g.fillRect(0, 1013, W, 11);
+
+    // ----- the exterior frieze -----
+    // the figured field gets the lightest clay so the black silhouettes
+    // read at a glance, as they do on the fired pot
+    g.fillStyle = '#d37c33'; g.fillRect(0, 445, W, 200);
+    speckle(g, W, 200, 700, ['#8a4a18', '#f0b070'], 0.10, 1.8);
+    // handle zones sit at u 0.25 / 0.75 -> x 512 / 1536
+    drawPalmette(g, 512);
+    drawPalmette(g, 1536);
+    // side A (x ~1024): two warriors fight over a fallen comrade
+    drawCorpse(g, 1024);
+    drawWarrior(g, 938, 1);
+    drawWarrior(g, 1112, -1);
+    // youths filling the quarters between the combats and the handles
+    drawYouth(g, 716, 1);
+    drawYouth(g, 1332, -1);
+    // side B (wraps the x=0 seam): a procession — elder, woman, youth
+    function wrapped(cx, fn, dir, fem) {
+      [-2048, 0, 2048].forEach(function (off) { fn(g, cx + off, dir, fem); });
+    }
+    wrapped(1872, drawDraped, 1, false);
+    wrapped(2048, drawDraped, 1, true);
+    wrapped(176, drawYouth, -1);
+    // filler rosettes in the empty field, as the painters scattered them
+    [[250, 486], [790, 478], [1258, 478], [1798, 486], [1024, 470], [352, 560], [1696, 560]].forEach(function (p) {
+      drawRosette(g, p[0], p[1], 8);
+    });
+    // gentle age wear over the painting
+    speckle(g, W, H, 1500, ['#8a4a18', '#e8a558'], 0.10, 1.8);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ---------- the interior tondo: Dionysos sails, after Exekias ----------
+  function drawDolphin(g, x, y, len, ang, flip) {
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(flip * len / 100, len / 100);
+    g.fillStyle = INK;
+    g.beginPath(); // body
+    g.moveTo(-50, 2);
+    g.quadraticCurveTo(-20, -21, 28, -10);
+    g.quadraticCurveTo(44, -6, 53, 0);
+    g.lineTo(44, 5);
+    g.quadraticCurveTo(10, 17, -30, 12);
+    g.quadraticCurveTo(-45, 10, -50, 2);
+    g.fill();
+    poly(g, [[-46, 0], [-66, -13], [-59, 1], [-66, 15]], INK); // tail fluke
+    poly(g, [[-7, -13], [3, -27], [13, -11]], INK);            // dorsal fin
+    poly(g, [[8, 8], [17, 19], [25, 9], [16, 3]], INK);       // pectoral fin
+    g.strokeStyle = CLAY_LT; g.lineWidth = 2;                  // incised flank line
+    g.beginPath(); g.moveTo(-34, 3); g.quadraticCurveTo(0, -6, 36, 0); g.stroke();
+    g.fillStyle = '#e8b06a'; g.beginPath(); g.arc(38, -2, 2.6, 0, Math.PI * 2); g.fill(); // eye
+    g.restore();
+  }
+  function drawLeaf(g, x, y, ang, s) {
+    g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+    g.fillStyle = INK;
+    g.beginPath(); g.moveTo(0, 0);
+    g.quadraticCurveTo(11, -13, 0, -30);
+    g.quadraticCurveTo(-11, -13, 0, 0); g.fill();
+    strokeLine(g, 0, -4, 0, -25, 1.3, CLAY_LT);
+    g.restore();
+  }
+  function drawGrapes(g, x, y, s) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    var rows = [[0, 0], [-11, 10], [11, 10], [-6, 22], [7, 22], [0, 34]];
+    g.fillStyle = INK;
+    rows.forEach(function (p) { g.beginPath(); g.arc(p[0], p[1], 9.5, 0, Math.PI * 2); g.fill(); });
+    g.fillStyle = 'rgba(232,176,106,0.85)';
+    rows.forEach(function (p) { g.beginPath(); g.arc(p[0] - 3, p[1] - 3, 2.2, 0, Math.PI * 2); g.fill(); });
+    g.restore();
+  }
+
+  function makeTondoTexture() {
+    var S = 1024, C = 512;
+    var c = document.createElement('canvas'); c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    // reserved clay border, then the coral-red field Exekias used
+    g.fillStyle = CLAY; g.fillRect(0, 0, S, S);
+    var rg = g.createRadialGradient(C, C, 60, C, C, 480);
+    rg.addColorStop(0, '#b34d24'); rg.addColorStop(0.75, '#a8431f'); rg.addColorStop(1, '#933a1a');
+    g.fillStyle = rg; g.beginPath(); g.arc(C, C, 474, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 11; g.beginPath(); g.arc(C, C, 489, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.arc(C, C, 476, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = INK; g.lineWidth = 3; g.beginPath(); g.arc(C, C, 464, 0, Math.PI * 2); g.stroke();
+    speckle(g, S, S, 1600, ['#7e2f12', '#d07038'], 0.12, 2);
+
+    // dolphins circling the ship: five below, one at each side
+    drawDolphin(g, 252, 706, 128, -0.28, -1);
+    drawDolphin(g, 402, 788, 138, 0.10, -1);
+    drawDolphin(g, 560, 806, 140, 0.02, -1);
+    drawDolphin(g, 716, 762, 132, -0.14, 1);
+    drawDolphin(g, 822, 668, 120, 0.34, 1);
+    drawDolphin(g, 148, 452, 118, -0.55, 1);
+    drawDolphin(g, 878, 452, 118, 0.55, -1);
+
+    // vines growing from the mast (drawn before the sail)
+    g.strokeStyle = INK; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(512, 330); g.quadraticCurveTo(430, 268, 336, 258); g.quadraticCurveTo(288, 252, 282, 218); g.stroke();
+    g.beginPath(); g.moveTo(512, 330); g.quadraticCurveTo(600, 262, 692, 254); g.quadraticCurveTo(742, 250, 748, 216); g.stroke();
+    drawLeaf(g, 448, 276, -0.9, 1.0); drawLeaf(g, 386, 252, -1.4, 1.1); drawLeaf(g, 322, 240, -2.0, 0.95);
+    drawLeaf(g, 576, 272, 0.9, 1.0); drawLeaf(g, 640, 248, 1.4, 1.1); drawLeaf(g, 706, 238, 2.0, 0.95);
+    drawLeaf(g, 300, 300, -0.4, 0.9); drawLeaf(g, 724, 296, 0.4, 0.9);
+    drawGrapes(g, 356, 292, 1.05); drawGrapes(g, 268, 322, 0.95); drawGrapes(g, 428, 200, 0.9); drawGrapes(g, 306, 196, 0.85);
+    drawGrapes(g, 664, 286, 1.05); drawGrapes(g, 752, 314, 0.95); drawGrapes(g, 598, 198, 0.9);
+
+    // mast and the white sail (added white, as on the original)
+    g.fillStyle = INK; g.fillRect(506, 296, 12, 250);
+    strokeLine(g, 428, 318, 596, 318, 7, INK); // yard
+    g.fillStyle = WHITE;
+    g.beginPath();
+    g.moveTo(438, 324);
+    g.quadraticCurveTo(512, 300, 586, 324);
+    g.quadraticCurveTo(602, 388, 580, 450);
+    g.quadraticCurveTo(512, 430, 444, 450);
+    g.quadraticCurveTo(422, 388, 438, 324);
+    g.fill();
+    g.strokeStyle = INK; g.lineWidth = 4; g.stroke();
+    g.strokeStyle = 'rgba(90,60,30,0.4)'; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(478, 318); g.quadraticCurveTo(486, 380, 474, 442); g.stroke();
+    g.beginPath(); g.moveTo(546, 318); g.quadraticCurveTo(538, 380, 550, 442); g.stroke();
+
+    // the ship: black hull, animal-head prow, curling sternpost, rudder
+    g.fillStyle = INK;
+    g.beginPath();
+    g.moveTo(198, 508);
+    g.quadraticCurveTo(214, 580, 336, 610);
+    g.quadraticCurveTo(512, 634, 688, 610);
+    g.quadraticCurveTo(810, 580, 826, 508);
+    g.quadraticCurveTo(512, 556, 198, 508);
+    g.fill();
+    strokeLine(g, 202, 512, 176, 458, 10, INK); // prow post
+    g.fillStyle = INK; g.beginPath(); g.arc(170, 448, 15, 0, Math.PI * 2); g.fill(); // beast head
+    poly(g, [[158, 442], [132, 454], [156, 460]], INK); // snout
+    g.fillStyle = '#e8b06a'; g.beginPath(); g.arc(174, 444, 2.6, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 9; g.lineCap = 'round'; // stern curl
+    g.beginPath(); g.moveTo(822, 512); g.quadraticCurveTo(852, 486, 848, 448); g.quadraticCurveTo(846, 424, 828, 424); g.stroke();
+    strokeLine(g, 806, 536, 850, 606, 7, INK); // rudder
+    poly(g, [[838, 592], [862, 622], [846, 630], [832, 604]], INK);
+    // incised plank lines and two small dolphins scratched on the hull
+    g.strokeStyle = CLAY_LT; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(238, 540); g.quadraticCurveTo(512, 580, 786, 540); g.stroke();
+    g.beginPath(); g.moveTo(268, 566); g.quadraticCurveTo(512, 602, 756, 566); g.stroke();
+    g.save(); g.translate(382, 578); g.scale(0.62, 0.62);
+    g.strokeStyle = CLAY_LT; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-50, 2); g.quadraticCurveTo(-20, -21, 28, -10); g.quadraticCurveTo(44, -6, 53, 0); g.lineTo(44, 5); g.quadraticCurveTo(10, 17, -30, 12); g.quadraticCurveTo(-45, 10, -50, 2); g.stroke();
+    g.restore();
+    g.save(); g.translate(642, 578); g.scale(-0.62, 0.62);
+    g.strokeStyle = CLAY_LT; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(-50, 2); g.quadraticCurveTo(-20, -21, 28, -10); g.quadraticCurveTo(44, -6, 53, 0); g.lineTo(44, 5); g.quadraticCurveTo(10, 17, -30, 12); g.quadraticCurveTo(-45, 10, -50, 2); g.stroke();
+    g.restore();
+
+    // Dionysos reclining on deck, drinking horn raised
+    limb(g, [[424, 468], [398, 508], [388, 522]], 13, INK); // propping arm
+    poly(g, [[452, 494], [652, 500], [658, 534], [468, 540]], RED); // himation over his legs
+    strokeLine(g, 500, 500, 506, 536, 2.5, INK); strokeLine(g, 560, 502, 566, 537, 2.5, INK); strokeLine(g, 618, 502, 622, 535, 2.5, INK);
+    poly(g, [[410, 514], [464, 506], [454, 438], [414, 442]], INK); // torso leaning back
+    incise(g, 424, 462, 446, 458); incise(g, 422, 484, 448, 486);
+    limb(g, [[448, 452], [482, 420], [510, 402]], 13, INK); // raised arm
+    // the horn, in added white with black bands
+    g.fillStyle = WHITE;
+    g.beginPath(); g.moveTo(504, 406);
+    g.quadraticCurveTo(538, 388, 546, 336);
+    g.quadraticCurveTo(560, 384, 528, 412);
+    g.quadraticCurveTo(514, 418, 504, 406); g.fill();
+    g.strokeStyle = INK; g.lineWidth = 3; g.stroke();
+    strokeLine(g, 540, 356, 552, 360, 5, INK);
+    // bearded head with an ivy crown
+    g.fillStyle = INK; g.beginPath(); g.arc(402, 412, 23, 0, Math.PI * 2); g.fill(); // hair mass
+    poly(g, [[414, 402], [432, 414], [416, 422]], INK); // nose in profile
+    poly(g, [[404, 424], [428, 420], [421, 448], [402, 440]], INK); // beard
+    incise(g, 410, 428, 416, 442); incise(g, 417, 426, 421, 439);
+    g.fillStyle = '#e8b06a'; g.beginPath(); g.arc(414, 410, 2.4, 0, Math.PI * 2); g.fill(); // eye
+    for (var iv = 0; iv < 7; iv++) { // ivy leaves and red berries
+      var ia = -2.5 + iv * 0.42, ix = 402 + Math.cos(ia) * 22, iy = 406 + Math.sin(ia) * 20;
+      drawLeaf(g, ix, iy + 8, ia + 2.4, 0.52);
+      g.fillStyle = RED; g.beginPath(); g.arc(ix + 5, iy + 2, 2.6, 0, Math.PI * 2); g.fill();
+    }
+    // signature touch: fine incised wave line under the hull
+    g.strokeStyle = 'rgba(23,18,8,0.55)'; g.lineWidth = 3;
+    g.beginPath();
+    for (var wx = 250; wx <= 774; wx += 8) {
+      var wy = 656 + Math.sin(wx * 0.05) * 5;
+      if (wx === 250) g.moveTo(wx, wy); else g.lineTo(wx, wy);
+    }
+    g.stroke();
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ---------- materials ----------
+  var bodyMat = new THREE.MeshPhysicalMaterial({
+    map: makeBodyTexture(), roughness: 0.46, metalness: 0.0,
+    clearcoat: 0.4, clearcoatRoughness: 0.4, envMapIntensity: 0.35
+  });
+  var tondoMat = new THREE.MeshStandardMaterial({
+    map: makeTondoTexture(), roughness: 0.5, metalness: 0.0, envMapIntensity: 0.5
+  });
+  var glossBlack = new THREE.MeshPhysicalMaterial({
+    color: 0x1a140d, roughness: 0.26, metalness: 0.0,
+    clearcoat: 0.65, clearcoatRoughness: 0.25, envMapIntensity: 0.85
+  });
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var cup = new THREE.Group();
+  turntable.add(cup);
+
+  // ============================================================
+  // THE KYLIX — Type A: continuous curve, lip to stem to flaring
+  // foot. Rim radius 1.40, total height 1.12 (diameter ~2.5x height,
+  // after the Munich Dionysos cup: 30.5 cm across, 13.6 cm high).
+  // Profile runs underside centre -> foot -> stem -> bowl out ->
+  // rim -> bowl in -> tondo centre, so the canvas bands land true.
+  // ============================================================
+  var profilePts = [
+    // underside of foot, reserved (i 0-5)
+    [0.001, 0.030], [0.12, 0.030], [0.24, 0.031], [0.34, 0.034], [0.42, 0.040], [0.48, 0.050],
+    // foot outer edge, flaring (i 6-9)
+    [0.515, 0.075], [0.520, 0.105], [0.505, 0.135], [0.470, 0.160],
+    // short stem (i 10-14)
+    [0.300, 0.185], [0.225, 0.210], [0.205, 0.250], [0.200, 0.295], [0.215, 0.335],
+    // bowl exterior, one continuous curve (i 15-27)
+    [0.300, 0.375], [0.420, 0.415], [0.560, 0.462], [0.700, 0.515], [0.830, 0.575],
+    [0.950, 0.642], [1.055, 0.715], [1.150, 0.795], [1.235, 0.878], [1.305, 0.960],
+    [1.360, 1.035], [1.395, 1.085], [1.405, 1.105],
+    // rim roll (i 28-29)
+    [1.400, 1.120], [1.385, 1.122],
+    // interior wall (i 30-42)
+    [1.360, 1.095], [1.315, 1.020], [1.255, 0.945], [1.180, 0.862], [1.095, 0.782],
+    [1.000, 0.708], [0.895, 0.640], [0.780, 0.578], [0.660, 0.525], [0.540, 0.483],
+    [0.430, 0.455], [0.330, 0.438], [0.240, 0.430],
+    // interior floor to centre (i 43-45)
+    [0.160, 0.426], [0.080, 0.424], [0.001, 0.423]
+  ];
+  var lathePts = profilePts.map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+  var body = mesh(new THREE.LatheGeometry(lathePts, 140), bodyMat, 0, 0, 0, cup);
+  body.geometry.computeVertexNormals();
+
+  // ----- the tondo: a shallow disc hugging the bowl floor, painted
+  // flat (planar UVs) so the Dionysos scene reads true from above.
+  // It covers the interior floor out to r 1.035, as on the original
+  // where the picture takes up almost the whole inside of the cup.
+  (function buildTondo() {
+    var curve = [[0, 0.423], [0.08, 0.424], [0.16, 0.426], [0.24, 0.430], [0.33, 0.438],
+      [0.43, 0.455], [0.54, 0.483], [0.66, 0.525], [0.78, 0.578], [0.895, 0.640], [1.0, 0.708], [1.035, 0.730]];
+    function floorY(r) {
+      for (var i = 1; i < curve.length; i++) {
+        if (r <= curve[i][0]) {
+          var a = curve[i - 1], b = curve[i], t = (r - a[0]) / (b[0] - a[0]);
+          return a[1] + (b[1] - a[1]) * t;
+        }
+      }
+      return curve[curve.length - 1][1];
+    }
+    var geo = new THREE.CircleGeometry(1.035, 88);
+    geo.rotateX(-Math.PI / 2);
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var x = pos.getX(i), z = pos.getZ(i);
+      pos.setY(i, floorY(Math.hypot(x, z)) + 0.004);
+    }
+    geo.computeVertexNormals();
+    var disc = mesh(geo, tondoMat, 0, 0, 0, cup);
+    disc.castShadow = false;
+  })();
+
+  // ----- two horizontal round-section handles, curving gently up
+  // from the bowl — the silhouette a kylix is known by.
+  (function buildHandles() {
+    [1, -1].forEach(function (sgn) {
+      var pts = [
+        new THREE.Vector3(sgn * 0.82, 0.575, 0),
+        new THREE.Vector3(sgn * 1.18, 0.575, 0),
+        new THREE.Vector3(sgn * 1.52, 0.635, 0),
+        new THREE.Vector3(sgn * 1.68, 0.760, 0),
+        new THREE.Vector3(sgn * 1.66, 0.900, 0),
+        new THREE.Vector3(sgn * 1.50, 1.005, 0),
+        new THREE.Vector3(sgn * 1.27, 1.005, 0)
+      ];
+      var curve = new THREE.CatmullRomCurve3(pts);
+      var geo = new THREE.TubeGeometry(curve, 42, 0.052, 14, false);
+      mesh(geo, glossBlack, 0, 0, 0, cup);
+    });
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate (yaw + pitch), pinch / wheel
+  // zoom, double-tap resets, slow idle auto-rotate ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.05) pitch = -0.05;
+      if (pitch > 1.35) pitch = 1.35;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.18;                      // slow idle turn
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

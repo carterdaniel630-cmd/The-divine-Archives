@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Celtic Gold Torc — The Divine Archives</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%; overflow: hidden;
+    background: #0a0603;
+    color: #e8d5a8;
+    font-family: Georgia, 'Times New Roman', serif;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; }
+  #masthead {
+    position: fixed; top: 0; left: 0; right: 0;
+    text-align: center; pointer-events: none;
+    padding: 26px 18px 0 18px; z-index: 5;
+    background: linear-gradient(to bottom, rgba(10,6,3,0.85), rgba(10,6,3,0));
+  }
+  #masthead h1 {
+    margin: 0;
+    font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+    font-weight: 400; letter-spacing: 0.28em; text-indent: 0.28em;
+    font-size: clamp(17px, 4.6vw, 30px);
+    color: #d9a950;
+    text-shadow: 0 2px 14px rgba(217,169,80,0.25);
+  }
+  #masthead .rule {
+    width: 120px; height: 1px; margin: 10px auto 8px auto;
+    background: linear-gradient(to right, transparent, #d9a950, transparent);
+  }
+  #masthead .sub {
+    margin: 0; font-size: clamp(11px, 2.8vw, 14px);
+    letter-spacing: 0.32em; text-indent: 0.32em;
+    color: #b9a06a; font-style: italic;
+  }
+  #hint {
+    position: fixed; bottom: 262px; left: 0; right: 0; z-index: 5;
+    width: fit-content; margin: 0 auto; padding: 7px 16px;
+    background: rgba(10,6,3,0.88); border-radius: 3px;
+    text-align: center; pointer-events: none;
+    font-size: 11px; letter-spacing: 0.22em; text-indent: 0.22em;
+    color: rgba(217,169,80,0.55);
+    transition: opacity 1.2s ease;
+  }
+  #plaque {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 6;
+    border-top: 1px solid #d9a950;
+    background: rgba(10,6,3,0.92);
+    padding: 12px 20px 14px 20px;
+    pointer-events: none;
+  }
+  #plaque .label {
+    font-size: 10px; letter-spacing: 0.34em; text-indent: 0.34em;
+    color: #d9a950; margin-bottom: 6px;
+    font-family: 'Cinzel', Georgia, serif;
+  }
+  #plaque .text {
+    margin: 0; font-size: clamp(12px, 3.1vw, 14px); line-height: 1.55;
+    color: #e8d5a8; max-width: 640px; margin-left: auto; margin-right: auto;
+    text-align: center; font-style: italic;
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="masthead">
+  <h1>CELTIC GOLD TORC</h1>
+  <div class="rule"></div>
+  <p class="sub">La T&egrave;ne Manner &middot; Iron Age</p>
+</div>
+
+<div id="hint">DRAG TO TURN &nbsp;&middot;&nbsp; PINCH OR SCROLL TO ZOOM</div>
+
+<div id="plaque">
+  <div class="label">FROM THE PLAQUE</div>
+  <p class="text">A Celtic gold torc, in the La T&egrave;ne manner of the Iron Age &mdash; a neck ring of
+  twisted gold rods closed by buffer terminals, in the form of the hoard gold of Snettisham and Broighter,
+  buried as treasure some two thousand years ago and lifted back into the light. A modelled rendition;
+  the twist, the hammering and the wear are the goldsmith&rsquo;s best reading of the surviving pieces.</p>
+</div>
+
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------------------------------- setup ---------------------------------- */
+
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setClearColor(0x0a0603, 1);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.45;
+  stage.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x0a0603, 0.018);
+
+  var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 100);
+  var camTarget = new THREE.Vector3(0, -0.15, 0);
+
+  /* ------------------------- procedural environment ------------------------ */
+  // Warm gallery reflections painted on a canvas: dark embers below,
+  // a bright warm band above (the room's lamps) for the gold to catch.
+  function makeEnvTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.00, '#3a2a12');
+    grad.addColorStop(0.42, '#120c06');
+    grad.addColorStop(0.62, '#0a0603');
+    grad.addColorStop(1.00, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    // lamp bands
+    function band(y, h, col, alpha) {
+      var bg = g.createLinearGradient(0, y - h, 0, y + h);
+      bg.addColorStop(0, 'rgba(0,0,0,0)');
+      bg.addColorStop(0.5, col);
+      bg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = alpha; g.fillStyle = bg; g.fillRect(0, y - h, 512, h * 2);
+      g.globalAlpha = 1;
+    }
+    band(56, 26, '#ffdf9e', 1.0);    // main lamp glow
+    band(120, 10, '#b98a3a', 0.5);   // secondary glow
+    band(196, 16, '#6b4420', 0.4);   // low ember glow
+    // a few bright streaks = window catchlights
+    g.fillStyle = 'rgba(255,240,200,0.85)';
+    g.fillRect(70, 40, 26, 6); g.fillRect(330, 34, 40, 8); g.fillRect(430, 60, 18, 5);
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+  scene.environment = makeEnvTexture();
+
+  /* --------------------------------- lights --------------------------------- */
+
+  scene.add(new THREE.HemisphereLight(0x8a6a3a, 0x0a0603, 0.5));
+
+  var fill = new THREE.DirectionalLight(0xffe6b0, 0.55);
+  fill.position.set(1.5, 0.5, 8);
+  scene.add(fill);
+
+  var key = new THREE.DirectionalLight(0xffdf9e, 1.6);
+  key.position.set(-5, 7, 6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -6; key.shadow.camera.right = 6;
+  key.shadow.camera.top = 6; key.shadow.camera.bottom = -6;
+  key.shadow.bias = -0.002;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0x9fb0da, 0.55);
+  rim.position.set(6, 2, -5);
+  scene.add(rim);
+
+  var ember = new THREE.PointLight(0xd9a950, 0.7, 20);
+  ember.position.set(0, -3.4, 2.5);
+  scene.add(ember);
+
+  var glint = new THREE.PointLight(0xfff2cc, 0.9, 14);
+  glint.position.set(2.5, 3.2, 4.5);
+  scene.add(glint);
+
+  /* ------------------------------ gold textures ----------------------------- */
+  // Hammered / wrought bump: dents + faint working streaks.
+  function makeHammerTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+    // wrought streaks along x (around the bar)
+    for (var i = 0; i < 130; i++) {
+      var y = Math.random() * 512;
+      g.strokeStyle = Math.random() < 0.5 ? 'rgba(96,96,96,0.25)' : 'rgba(160,160,160,0.22)';
+      g.lineWidth = 1 + Math.random() * 2.5;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(170, y + (Math.random() * 14 - 7), 340, y + (Math.random() * 14 - 7), 512, y);
+      g.stroke();
+    }
+    // hammer dents
+    for (var j = 0; j < 420; j++) {
+      var x = Math.random() * 512, yy = Math.random() * 512, r = 3 + Math.random() * 11;
+      var rg = g.createRadialGradient(x, yy, 0, x, yy, r);
+      var dark = Math.random() < 0.72;
+      rg.addColorStop(0, dark ? 'rgba(58,58,58,0.55)' : 'rgba(196,196,196,0.5)');
+      rg.addColorStop(1, 'rgba(128,128,128,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(x, yy, r, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  // Mottled roughness + patina: aged gold, darker grime blotches.
+  function makeRoughnessTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#6e6e6e'; g.fillRect(0, 0, 256, 256); // base roughness ~0.43
+    for (var i = 0; i < 90; i++) {
+      var x = Math.random() * 256, y = Math.random() * 256, r = 6 + Math.random() * 30;
+      var v = 90 + Math.floor(Math.random() * 90);
+      var rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgb(' + v + ',' + v + ',' + v + ')');
+      rg.addColorStop(1, 'rgba(110,110,110,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // patina grime: darker, rougher blotches (brownish read via roughness here)
+    for (var j = 0; j < 26; j++) {
+      var xx = Math.random() * 256, yy = Math.random() * 256, rr = 4 + Math.random() * 16;
+      var rg2 = g.createRadialGradient(xx, yy, 0, xx, yy, rr);
+      rg2.addColorStop(0, 'rgba(150,150,150,0.7)');
+      rg2.addColorStop(1, 'rgba(110,110,110,0)');
+      g.fillStyle = rg2;
+      g.beginPath(); g.arc(xx, yy, rr, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  // Ring-and-dot engraved collar ornament (color + bump share one canvas).
+  function makeCollarTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    var g = c.getContext('2d');
+    g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, 256, 128);
+    g.strokeStyle = '#3a3a3a'; g.lineWidth = 3;
+    // top and bottom border lines
+    g.beginPath(); g.moveTo(0, 8); g.lineTo(256, 8); g.stroke();
+    g.beginPath(); g.moveTo(0, 120); g.lineTo(256, 120); g.stroke();
+    // ring-and-dot row
+    for (var x = 16; x < 256; x += 32) {
+      g.beginPath(); g.arc(x, 64, 17, 0, Math.PI * 2); g.stroke();
+      g.fillStyle = '#3a3a3a';
+      g.beginPath(); g.arc(x, 64, 6, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  var hammerTex = makeHammerTexture();
+  var roughTex = makeRoughnessTexture();
+  var collarTex = makeCollarTexture();
+
+  function goldMaterial(roughnessShift) {
+    var m = new THREE.MeshStandardMaterial({
+      color: 0xcf9a33,
+      metalness: 1.0,
+      roughness: 0.42 + (roughnessShift || 0),
+      roughnessMap: roughTex,
+      bumpMap: hammerTex,
+      bumpScale: 0.4,
+      vertexColors: true,
+      envMapIntensity: 1.4
+    });
+    return m;
+  }
+
+  var strandMats = [goldMaterial(-0.07), goldMaterial(0.0), goldMaterial(0.07)];
+  var trimMat = goldMaterial(-0.03);
+  var collarMat = goldMaterial(0.02);
+  collarMat.bumpMap = collarTex;
+  collarMat.bumpScale = 1.4;
+
+  /* ------------------------------ torc geometry ----------------------------- */
+  // Horseshoe hoop: radius R, 290° of arc, 70° opening at the top (front).
+  var R = 2.6;
+  var OPEN = THREE.MathUtils.degToRad(70);
+  var th0 = Math.PI / 2 + OPEN / 2;      // one end, upper right
+  var th1 = th0 + (Math.PI * 2 - OPEN);  // the other end, upper left
+  var TWISTS = 30;                        // rope-twist count around the hoop
+  var STRAND_OFF = 0.155;                 // strand center offset from hoop centerline
+  var STRAND_R = 0.15;                    // strand radius
+
+  var torc = new THREE.Group();
+  torc.rotation.x = -0.26;
+  scene.add(torc);
+
+  function hoopPoint(theta, out) {
+    out = out || new THREE.Vector3();
+    return out.set(R * Math.cos(theta), R * Math.sin(theta), 0);
+  }
+
+  // One twisted strand: helix of the strand center around the horseshoe centerline.
+  class StrandCurve extends THREE.Curve {
+    constructor(phase) {
+      super();
+      this.phase = phase;
+    }
+    getPoint(t, target) {
+      target = target || new THREE.Vector3();
+    var th = th0 + (th1 - th0) * t;
+    var tw = TWISTS * Math.PI * 2 * t + this.phase;
+    var cx = R * Math.cos(th), cy = R * Math.sin(th);
+    var rx = Math.cos(th), ry = Math.sin(th); // radial direction in ring plane
+    return target.set(
+      cx + STRAND_OFF * Math.cos(tw) * rx,
+      cy + STRAND_OFF * Math.cos(tw) * ry,
+      STRAND_OFF * Math.sin(tw)
+      );
+    }
+  }
+
+  // Recess AO: darken the inward-facing surface of each strand so the rope
+  // valleys hold shadow and patina, baked into vertex colors.
+  function smooth01(x) {
+    x = Math.min(1, Math.max(0, x));
+    return x * x * (3 - 2 * x);
+  }
+  var centerSamples = [];
+  for (var s = 0; s <= 160; s++) {
+    centerSamples.push(hoopPoint(th0 + (th1 - th0) * (s / 160)));
+  }
+  function applyRecessAO(geo) {
+    var pos = geo.attributes.position, nor = geo.attributes.normal;
+    var colors = new Float32Array(pos.count * 3);
+    var v = new THREE.Vector3(), n = new THREE.Vector3(), c = new THREE.Vector3();
+    for (var i = 0; i < pos.count; i++) {
+      v.fromBufferAttribute(pos, i);
+      n.fromBufferAttribute(nor, i);
+      var best = 1e9, bx = 0, by = 0;
+      for (var k = 0; k < centerSamples.length; k++) {
+        var dx = v.x - centerSamples[k].x, dy = v.y - centerSamples[k].y;
+        var d = dx * dx + dy * dy;
+        if (d < best) { best = d; bx = centerSamples[k].x; by = centerSamples[k].y; }
+      }
+      c.set(v.x - bx, v.y - by, 0).normalize();
+      var facing = n.dot(c); // +1 = outer rope surface, -1 = valley side
+      var f = 0.78 + 0.22 * smooth01((facing + 0.35) / 1.35);
+      colors[i * 3] = f;
+      colors[i * 3 + 1] = f;
+      colors[i * 3 + 2] = f * 0.965;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
+
+  var strandGeos = [];
+  for (var si = 0; si < 3; si++) {
+    var curve = new StrandCurve((si * Math.PI * 2) / 3);
+    var geo = new THREE.TubeGeometry(curve, 620, STRAND_R, 14, false);
+    hammerTex.repeat.set(40, 2);
+    applyRecessAO(geo);
+    var mesh = new THREE.Mesh(geo, strandMats[si]);
+    mesh.castShadow = true;
+    torc.add(mesh);
+    strandGeos.push(geo);
+  }
+
+  /* ------------------------------- terminals -------------------------------- */
+  // Buffer terminals: plain sleeve over the strand ends, engraved collar with
+  // raised wire rings, then a domed buffer knob with punched pellet ring —
+  // the Snettisham / Broighter manner.
+
+  function pelletRing(parent, faceX, knobR) {
+    var n = 14, ringR = knobR * 0.52;
+    for (var i = 0; i < n; i++) {
+      var a = (i / n) * Math.PI * 2;
+      var p = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), trimMat);
+      p.position.set(faceX, Math.cos(a) * ringR, Math.sin(a) * ringR);
+      p.scale.set(0.7, 1, 1);
+      p.castShadow = true;
+      parent.add(p);
+    }
+    // punched centre boss
+    var boss = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), trimMat);
+    boss.position.set(faceX + 0.01, 0, 0);
+    boss.scale.set(0.7, 1, 1);
+    boss.castShadow = true;
+    parent.add(boss);
+    // two incised concentric rings on the dome face
+    [knobR * 0.30, knobR * 0.72].forEach(function (rr) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.016, 8, 40), trimMat);
+      ring.position.set(faceX + 0.012, 0, 0);
+      ring.rotation.y = Math.PI / 2;
+      parent.add(ring);
+    });
+  }
+
+  function makeTerminal(endTheta, outwardSign) {
+    var g = new THREE.Group();
+    var end = hoopPoint(endTheta);
+    var tangent = new THREE.Vector3(-Math.sin(endTheta), Math.cos(endTheta), 0);
+    var outward = tangent.clone().multiplyScalar(outwardSign);
+
+    // plain sleeve hiding the strand ends (the twist stops before the terminal)
+    var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.30, 0.42, 20), trimMat);
+    sleeve.rotation.z = Math.PI / 2;
+    sleeve.position.x = 0.18;
+    sleeve.castShadow = true;
+    g.add(sleeve);
+
+    // engraved collar
+    var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.375, 0.375, 0.24, 28), collarMat);
+    collar.rotation.z = Math.PI / 2;
+    collar.position.x = 0.50;
+    collar.castShadow = true;
+    g.add(collar);
+    // raised wire rings flanking the collar
+    [0.36, 0.64].forEach(function (x) {
+      var wire = new THREE.Mesh(new THREE.TorusGeometry(0.375, 0.045, 10, 36), trimMat);
+      wire.rotation.y = Math.PI / 2;
+      wire.position.x = x;
+      wire.castShadow = true;
+      g.add(wire);
+    });
+
+    // buffer knob: squashed dome, hollow-set face outward
+    var knobR = 0.47;
+    var knob = new THREE.Mesh(new THREE.SphereGeometry(knobR, 36, 26), trimMat);
+    knob.scale.set(0.88, 1, 1);
+    knob.position.x = 0.99;
+    knob.castShadow = true;
+    g.add(knob);
+    // neck ring behind the knob
+    var neckRing = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.05, 10, 36), trimMat);
+    neckRing.rotation.y = Math.PI / 2;
+    neckRing.position.x = 0.66;
+    neckRing.castShadow = true;
+    g.add(neckRing);
+    // face of the buffer, pointing outward
+    pelletRing(g, 0.99 + knobR * 0.88 - 0.06, knobR);
+
+    g.position.copy(end);
+    var m = new THREE.Matrix4().lookAt(new THREE.Vector3(0, 0, 0), outward.clone().negate(), new THREE.Vector3(0, 0, 1));
+    // lookAt orients -Z toward target; we want +X along `outward`.
+    var q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(1, 0, 0), outward);
+    g.quaternion.copy(q);
+    // gentle patina darkening on terminal crevices via shared AO? keep vertex colors white:
+    g.traverse(function (o) {
+      if (o.isMesh && !o.geometry.getAttribute('color')) {
+        var cnt = o.geometry.attributes.position.count;
+        var col = new Float32Array(cnt * 3).fill(1);
+        // darken the collar band slightly to seat it in shadow
+        if (o === collar) {
+          for (var i = 0; i < cnt; i++) { col[i * 3] = 0.88; col[i * 3 + 1] = 0.88; col[i * 3 + 2] = 0.85; }
+        }
+        o.geometry.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      }
+    });
+    return g;
+  }
+
+  torc.add(makeTerminal(th0, -1)); // end at th0: outward runs back along -tangent
+  torc.add(makeTerminal(th1, +1)); // end at th1: outward runs along +tangent
+
+  /* ------------------------------ ground shadow ----------------------------- */
+
+  var shadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(16, 16),
+    new THREE.ShadowMaterial({ opacity: 0.4 })
+  );
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.y = -3.15;
+  shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
+
+  // faint warm pool of light beneath the relic
+  (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(217,169,80,0.20)');
+    rg.addColorStop(1, 'rgba(217,169,80,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var tex = new THREE.CanvasTexture(c);
+    var pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(9, 9),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = -3.14;
+    scene.add(pool);
+  })();
+
+  /* ------------------------------ camera control ---------------------------- */
+  // Hand-rolled orbit: drag to turn, wheel / pinch to zoom, idle slow spin.
+
+  var yaw = 0.65, pitch = 0.16;
+  var dist = 16.2, distTarget = 16.2;
+  var velYaw = 0, velPitch = 0;
+  var dragging = false, lastX = 0, lastY = 0;
+  var pinchD0 = 0, pinchDist0 = 8.6;
+  var lastInteract = 0;
+  var pointers = new Map();
+  var hint = document.getElementById('hint');
+  var hintHidden = false;
+
+  function touchHint() {
+    if (!hintHidden) { hintHidden = true; hint.style.opacity = '0'; }
+    lastInteract = performance.now();
+  }
+
+  var el = renderer.domElement;
+  el.style.touchAction = 'none';
+
+  el.addEventListener('pointerdown', function (e) {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      velYaw = 0; velPitch = 0;
+    } else if (pointers.size === 2) {
+      dragging = false;
+      var p = Array.from(pointers.values());
+      pinchD0 = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      pinchDist0 = distTarget;
+    }
+    touchHint();
+    el.setPointerCapture(e.pointerId);
+  });
+
+  el.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchD0 > 0) distTarget = clampDist(pinchDist0 * (pinchD0 / Math.max(d, 1)));
+      touchHint();
+      return;
+    }
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    var s = 0.0052;
+    velYaw = -dx * s; velPitch = -dy * s;
+    yaw += velYaw; pitch += velPitch;
+    pitch = Math.max(-1.1, Math.min(1.1, pitch));
+    touchHint();
+  });
+
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) dragging = false;
+    if (pointers.size === 1) {
+      var p = Array.from(pointers.values())[0];
+      lastX = p.x; lastY = p.y; dragging = true;
+    }
+  }
+  el.addEventListener('pointerup', endPointer);
+  el.addEventListener('pointercancel', endPointer);
+
+  el.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    distTarget = clampDist(distTarget * (1 + Math.sign(e.deltaY) * 0.09));
+    touchHint();
+  }, { passive: false });
+
+  function clampDist(d) { return Math.max(4.6, Math.min(24, d)); }
+
+  function updateCamera(dt) {
+    if (!dragging) { // inertia
+      yaw += velYaw; pitch += velPitch;
+      pitch = Math.max(-1.1, Math.min(1.1, pitch));
+      velYaw *= 0.94; velPitch *= 0.94;
+      // idle slow spin resumes after 7s
+      if (performance.now() - lastInteract > 7000) yaw += dt * 0.14;
+    }
+    dist += (distTarget - dist) * Math.min(1, dt * 8);
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + dist * Math.sin(yaw) * cp,
+      camTarget.y + dist * sp,
+      camTarget.z + dist * Math.cos(yaw) * cp
+    );
+    camera.lookAt(camTarget);
+  }
+
+  /* --------------------------------- loop ----------------------------------- */
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  // give the idle spin a head start so the first frame already feels alive
+  lastInteract = performance.now() - 8000;
+
+  function frame() {
+    requestAnimationFrame(frame);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    updateCamera(dt);
+    renderer.render(scene, camera);
+  }
+  frame();
+
+  // expose for automated checks
+  window.__torcReady = true;
+})();
+</script>
+</body>
+</html>

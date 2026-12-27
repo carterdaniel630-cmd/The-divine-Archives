@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Temple Menorah — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0805; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, Palatino, 'Times New Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE TEMPLE MENORAH</h1>
+  <p>Seven Branches &middot; Jerusalem</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>A witness to history, presented with respect. The seven-branched golden lampstand of the Temple in Jerusalem, described in Exodus 25:31&ndash;40 &mdash; hammered from a single talent of pure gold, with almond-blossom cups, knops and flowers &mdash; and shown carried from the Temple on the Arch of Titus in Rome (c.&nbsp;81&nbsp;CE). It is distinct from the nine-branched hanukkiah of Hanukkah. No original survives; this is a rendition after the ancient descriptions.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- deterministic rng ----------
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 8, 16);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.72, 0);
+  var camDist = 2.55, camDistMin = 1.1, camDistMax = 7.5;
+  // portrait screens are narrow: pull back until the full seven-cup
+  // width fits, never closer than the landscape framing
+  function fitDistance() {
+    var aspect = window.innerWidth / window.innerHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var needW = 0.92 / (tanV * aspect);
+    var needH = 0.90 / tanV;
+    return Math.max(2.55, needW, needH);
+  }
+  var camDir = new THREE.Vector3(0.55, 0.42, 1.7).sub(camTarget).normalize();
+  function placeCamera() {
+    camera.position.copy(camTarget).addScaledVector(camDir, camDist);
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- procedural environment for warm gold reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#33261a');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#241a0e');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(130, 55, 'rgba(255,220,160,A)', '1.0');
+    streak(390, 45, 'rgba(200,210,240,A)', '0.5');
+    streak(255, 130, 'rgba(255,190,120,A)', '0.30');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights (sanctuary warmth, unlit relic — glow only, no flames) ----------
+  scene.add(new THREE.HemisphereLight(0x5a442c, 0x0a0603, 0.6));
+
+  var key = new THREE.DirectionalLight(0xffe2b0, 2.6);
+  key.position.set(2.8, 4.4, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6;
+  key.shadow.camera.top = 2.2; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.2);
+  rim.position.set(-3.4, 2.2, -3.2);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.6, 0.9, 2.6);
+  scene.add(fill);
+
+  // warm breath above the seven cups — lamp-glow, never flame
+  var cupGlow = new THREE.PointLight(0xffb45e, 10, 6, 1.9);
+  cupGlow.position.set(0, 1.75, 0);
+  scene.add(cupGlow);
+
+  // ---------- turntable ----------
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || turntable).add(m);
+    return m;
+  }
+
+  // ============================================================
+  // HAMMERED GOLD — planished finish: broad tonal flow, hundreds
+  // of overlapping hammer dimples (map + bump + roughness all
+  // painted in one seeded pass), fine brushing and patina
+  // darkening in the recesses.
+  // ============================================================
+  function goldCanvases(seed) {
+    var W = 512, H = 512, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    var bg = bc.getContext('2d');
+    var rc = document.createElement('canvas'); rc.width = 256; rc.height = 256;
+    var rg2 = rc.getContext('2d');
+    var i, x, y;
+
+    function blob(ctx, xx, yy, r, col, a) {
+      var gr = ctx.createRadialGradient(xx, yy, 1, xx, yy, r);
+      gr.addColorStop(0, col.replace('A', a));
+      gr.addColorStop(1, col.replace('A', '0'));
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(xx, yy, r, 0, 6.2832); ctx.fill();
+    }
+    function w3(ctx, xx, yy, r, col, a) {
+      blob(ctx, xx, yy, r, col, a);
+      blob(ctx, xx - W, yy, r, col, a);
+      blob(ctx, xx + W, yy, r, col, a);
+    }
+
+    // base gold with slow tonal flow
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#d8a844');
+    base.addColorStop(0.4, '#c9973a');
+    base.addColorStop(0.7, '#d4a848');
+    base.addColorStop(1, '#bd8c34');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (i = 0; i < 46; i++) {
+      x = rng() * W; y = rng() * H;
+      var mr = 50 + rng() * 150;
+      var mc = rng() < 0.5 ? 'rgba(240,200,110,A)' : 'rgba(150,100,40,A)';
+      var ma = (0.05 + rng() * 0.09).toFixed(3);
+      w3(g, x, y, mr, mc, ma);
+    }
+    // hammer dimples: soft dark wells with a bright struck rim
+    var dimples = [];
+    for (i = 0; i < 520; i++) {
+      var dr = 4 + rng() * 9;
+      dimples.push({ x: rng() * W, y: rng() * H, r: dr, a: 0.10 + rng() * 0.16 });
+    }
+    dimples.forEach(function (d) {
+      w3(g, d.x, d.y, d.r, 'rgba(112,66,22,A)', d.a.toFixed(3));
+      w3(g, d.x + d.r * 0.35, d.y - d.r * 0.35, d.r * 0.7, 'rgba(255,232,170,A)', (d.a * 0.8).toFixed(3));
+    });
+    // fine horizontal brushing
+    for (i = 0; i < 320; i++) {
+      y = rng() * H; x = rng() * W;
+      var len = 20 + rng() * 80;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(255,226,160,' + (0.03 + rng() * 0.05).toFixed(3) + ')'
+                                  : 'rgba(120,74,26,' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      g.lineWidth = 0.7;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (rng() - 0.5) * 2); g.stroke();
+    }
+    // faint patina bloom in patches
+    for (i = 0; i < 26; i++) {
+      x = rng() * W; y = rng() * H;
+      w3(g, x, y, 26 + rng() * 60, 'rgba(96,60,24,A)', (0.05 + rng() * 0.07).toFixed(3));
+    }
+    // speckle
+    for (i = 0; i < 1500; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(90,54,20,' + (0.06 + rng() * 0.1).toFixed(3) + ')'
+                                : 'rgba(255,238,190,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, 0.4 + rng() * 1.3, 0, 6.2832); g.fill();
+    }
+
+    // bump: dimple dents with raised rims
+    bg.fillStyle = '#7f7f7f'; bg.fillRect(0, 0, W, H);
+    dimples.forEach(function (d) {
+      blob(bg, d.x, d.y, d.r, 'rgba(40,40,40,A)', '0.55');
+      blob(bg, d.x, d.y + d.r * 0.5, d.r * 0.9, 'rgba(200,200,200,A)', '0.30');
+      blob(bg, d.x - W, d.y, d.r, 'rgba(40,40,40,A)', '0.55');
+      blob(bg, d.x + W, d.y, d.r, 'rgba(40,40,40,A)', '0.55');
+    });
+    for (i = 0; i < 2600; i++) {
+      x = rng() * W; y = rng() * H;
+      var gv = 100 + ((rng() * 60) | 0);
+      bg.fillStyle = 'rgba(' + gv + ',' + gv + ',' + gv + ',0.5)';
+      bg.fillRect(x, y, 1.4, 1.4);
+    }
+
+    // roughness: dimples go matte, high spots stay polished
+    rg2.fillStyle = 'rgb(104,104,104)'; rg2.fillRect(0, 0, 256, 256);
+    for (i = 0; i < 240; i++) {
+      x = rng() * 256; y = rng() * 256;
+      var rr2 = 8 + rng() * 30;
+      var colr = rng() < 0.6 ? 'rgba(150,150,150,' : 'rgba(70,70,70,';
+      var gr2 = rg2.createRadialGradient(x, y, 1, x, y, rr2);
+      gr2.addColorStop(0, colr + '0.4)'); gr2.addColorStop(1, colr + '0)');
+      rg2.fillStyle = gr2;
+      rg2.beginPath(); rg2.arc(x, y, rr2, 0, 6.2832); rg2.fill();
+    }
+
+    function toTex(cv, srgb) {
+      var t = new THREE.CanvasTexture(cv);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8;
+      return t;
+    }
+    return { map: toTex(c, true), bump: toTex(bc, false), rough: toTex(rc, false) };
+  }
+
+  var goldTex = goldCanvases(7707);
+  var goldMat = new THREE.MeshStandardMaterial({
+    map: goldTex.map, bumpMap: goldTex.bump, bumpScale: 0.45,
+    roughnessMap: goldTex.rough, roughness: 1.0,
+    metalness: 1.0, envMapIntensity: 1.0
+  });
+  // slightly darker gold for recessed carving accents
+  var goldDark = new THREE.MeshStandardMaterial({
+    map: goldTex.map, bumpMap: goldTex.bump, bumpScale: 0.45,
+    roughnessMap: goldTex.rough, roughness: 1.0,
+    metalness: 1.0, envMapIntensity: 0.8, color: 0xb99c62
+  });
+  // dark oil residue in the cups
+  var oilMat = new THREE.MeshStandardMaterial({
+    color: 0x1a0f06, roughness: 0.35, metalness: 0.2, envMapIntensity: 0.5
+  });
+
+  // ============================================================
+  // PROPORTIONS — after the Arch of Titus relief: three branches
+  // arc out each side of the central stem, all seven cups level.
+  // CUP_X: cup centers. ATTACH: where each branch leaves the stem.
+  // ============================================================
+  var CUP_TOP = 1.35;          // all seven lamps level
+  var CUP_BASE = 1.28;         // underside of the oil cups
+  var CUP_XS = [-0.66, -0.44, -0.22, 0, 0.22, 0.44, 0.66];
+  var ATTACH = { '0.66': 0.50, '0.44': 0.68, '0.22': 0.86 };
+  var BASE_TOP = 0.30;         // top of the stepped base
+
+  // ============================================================
+  // STEPPED HEX BASE — three carved steps in the Titus manner,
+  // torus moldings between, three small feet beneath.
+  // ============================================================
+  var baseGroup = new THREE.Group();
+  turntable.add(baseGroup);
+
+  function step(r, h, y) {
+    var m = mesh(new THREE.CylinderGeometry(r, r * 1.06, h, 6, 1), goldMat, 0, y, 0, baseGroup);
+    m.rotation.y = Math.PI / 6;
+    return m;
+  }
+  step(0.34, 0.075, 0.075);
+  mesh(new THREE.TorusGeometry(0.345, 0.014, 10, 36), goldDark, 0, 0.115, 0, baseGroup)
+    .rotation.x = Math.PI / 2;
+  step(0.265, 0.065, 0.145);
+  mesh(new THREE.TorusGeometry(0.272, 0.012, 10, 36), goldDark, 0, 0.18, 0, baseGroup)
+    .rotation.x = Math.PI / 2;
+  step(0.195, 0.06, 0.21);
+  mesh(new THREE.TorusGeometry(0.20, 0.016, 12, 36), goldDark, 0, 0.245, 0, baseGroup)
+    .rotation.x = Math.PI / 2;
+  // domed cap rising to the stem
+  var capPts = [];
+  var cp = [[0.16, 0.24], [0.15, 0.26], [0.12, 0.285], [0.085, 0.30], [0.055, 0.305], [0.045, 0.31]];
+  cp.forEach(function (q) { capPts.push(new THREE.Vector2(q[0], q[1])); });
+  mesh(new THREE.LatheGeometry(capPts, 36), goldMat, 0, 0, 0, baseGroup);
+
+  // engraved chevron band around the lowest step (canvas texture on a hex ring)
+  (function () {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 64;
+    var g = c.getContext('2d');
+    g.fillStyle = '#c9973a'; g.fillRect(0, 0, 512, 64);
+    g.strokeStyle = 'rgba(80,48,16,0.8)'; g.lineWidth = 3;
+    for (var k = 0; k < 32; k++) {
+      var x0 = k * 16;
+      g.beginPath();
+      g.moveTo(x0, 50); g.lineTo(x0 + 8, 14); g.lineTo(x0 + 16, 50);
+      g.stroke();
+      g.strokeStyle = 'rgba(255,230,170,0.35)';
+      g.beginPath();
+      g.moveTo(x0, 54); g.lineTo(x0 + 8, 18); g.lineTo(x0 + 16, 54);
+      g.stroke();
+      g.strokeStyle = 'rgba(80,48,16,0.8)';
+    }
+    g.fillStyle = 'rgba(80,48,16,0.8)';
+    g.fillRect(0, 2, 512, 4); g.fillRect(0, 58, 512, 4);
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var bandMat = new THREE.MeshStandardMaterial({
+      map: tex, metalness: 1.0, roughness: 0.5, envMapIntensity: 0.8
+    });
+    var band = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.362, 0.055, 6, 1, true), bandMat);
+    band.position.y = 0.075;
+    band.rotation.y = Math.PI / 6;
+    band.castShadow = true; band.receiveShadow = true;
+    baseGroup.add(band);
+  })();
+
+  // three feet under the plinth
+  for (var fi = 0; fi < 3; fi++) {
+    var fa = fi * Math.PI * 2 / 3 + Math.PI / 6;
+    var fx = Math.cos(fa) * 0.26, fz = Math.sin(fa) * 0.26;
+    var foot = mesh(new THREE.SphereGeometry(0.045, 16, 12), goldMat, fx, 0.028, fz, baseGroup);
+    foot.scale.y = 0.75;
+  }
+
+  // ============================================================
+  // CENTRAL STEM — lathe with entasis, a knop (bulb) at mid
+  // height, and engraved band ripples turned into the profile.
+  // ============================================================
+  function stemProfile() {
+    var pts = [];
+    var y0 = BASE_TOP - 0.005, y1 = CUP_BASE + 0.005;
+    var N = 130;
+    for (var i = 0; i <= N; i++) {
+      var t = i / N;
+      var y = y0 + (y1 - y0) * t;
+      var r = 0.030 + 0.004 * Math.sin(t * Math.PI);          // gentle entasis
+      r += 0.016 * Math.exp(-Math.pow((y - 1.02) / 0.055, 2)); // the knop bulb
+      r += 0.010 * Math.exp(-Math.pow((y - 0.60) / 0.045, 2)); // lower knop
+      // engraved band ripples (catch the light like chisel lines)
+      var bands = [0.42, 0.50, 1.14, 1.20];
+      for (var b = 0; b < bands.length; b++) {
+        var d = Math.abs(y - bands[b]);
+        if (d < 0.012) r -= 0.0035 * Math.cos(d / 0.012 * Math.PI / 2);
+      }
+      pts.push(new THREE.Vector2(Math.max(0.008, r), y));
+    }
+    return pts;
+  }
+  mesh(new THREE.LatheGeometry(stemProfile(), 48), goldMat, 0, 0, 0);
+
+  // collar rings on the stem (raised, hammered)
+  [0.42, 0.50, 1.14, 1.20].forEach(function (hy) {
+    var ring = mesh(new THREE.TorusGeometry(0.0345, 0.0075, 10, 40), goldDark, 0, hy, 0);
+    ring.rotation.x = Math.PI / 2;
+  });
+  // dotted ornament rows flanking the knop — small raised bosses
+  (function () {
+    var dotGeo = new THREE.SphereGeometry(0.006, 8, 8);
+    [0.965, 1.075].forEach(function (hy) {
+      for (var k = 0; k < 18; k++) {
+        var a = k / 18 * Math.PI * 2;
+        var rr = 0.0365;
+        var d = new THREE.Mesh(dotGeo, goldDark);
+        d.position.set(Math.cos(a) * rr, hy, Math.sin(a) * rr);
+        d.castShadow = true;
+        turntable.add(d);
+      }
+    });
+  })();
+
+  // ============================================================
+  // ALMOND-BLOSSOM CALYX — the "cup, knop and flower" ornament:
+  // a flared bell collar, petal-lobed at its rim.
+  // ============================================================
+  function calyxGeometry(scale) {
+    var pts = [];
+    var prof = [
+      [0.30, 0.000], [0.34, 0.010], [0.40, 0.030], [0.52, 0.055],
+      [0.66, 0.075], [0.78, 0.088], [0.82, 0.095]
+    ];
+    prof.forEach(function (q) {
+      pts.push(new THREE.Vector2(q[0] * scale, q[1] * scale));
+    });
+    var geo = new THREE.LatheGeometry(pts, 28);
+    // petal lobes: scallop the rim with 8 soft undulations
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var px = pos.getX(i), py = pos.getY(i), pz = pos.getZ(i);
+      var rad = Math.hypot(px, pz);
+      var rimness = Math.min(1, Math.max(0, (py / (0.095 * scale) - 0.55) / 0.45));
+      if (rimness > 0 && rad > 1e-6) {
+        var ang = Math.atan2(pz, px);
+        var lobe = 1 + 0.10 * rimness * Math.sin(ang * 8);
+        pos.setX(i, px * lobe);
+        pos.setZ(i, pz * lobe);
+        pos.setY(i, py + rimness * 0.006 * scale * Math.sin(ang * 8 + 1.2));
+      }
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  // ============================================================
+  // THE SIX BRANCHES — quarter-ellipse arcs: they leave the stem
+  // horizontally and rise to vertical beneath each outer cup.
+  // ============================================================
+  function branchCurve(cupX) {
+    var a = Math.abs(cupX);
+    var attachY = ATTACH[a.toFixed(2)];
+    var b = CUP_BASE - attachY;
+    var pts = [];
+    var N = 26;
+    for (var i = 0; i <= N; i++) {
+      var t = (i / N) * Math.PI / 2;
+      pts.push(new THREE.Vector3(
+        Math.sign(cupX) * a * Math.sin(t),
+        attachY + b * (1 - Math.cos(t)),
+        0
+      ));
+    }
+    return { curve: new THREE.CatmullRomCurve3(pts), attachY: attachY };
+  }
+
+  [-0.66, -0.44, -0.22, 0.22, 0.44, 0.66].forEach(function (cx) {
+    var bc = branchCurve(cx);
+    var tube = mesh(new THREE.TubeGeometry(bc.curve, 40, 0.0205, 14, false), goldMat, 0, 0, 0);
+    // calyx collar where the branch meets the stem (almond-blossom cup)
+    var cal = mesh(calyxGeometry(0.085), goldMat,
+      Math.sign(cx) * 0.028, bc.attachY, 0);
+    cal.rotation.z = Math.sign(cx) * -Math.PI / 2 + Math.sign(cx) * 0.10;
+    // calyx collar under the lamp cup
+    var cal2 = mesh(calyxGeometry(0.075), goldMat, cx, CUP_BASE - 0.012, 0);
+    cal2.rotation.z = Math.PI;   // bell opens downward onto the branch end
+  });
+
+  // ============================================================
+  // SEVEN LAMP CUPS — small oil cups, flared rims, dark oil
+  // residue inside. All seven tops level, as the relief shows.
+  // ============================================================
+  function cupGeometry() {
+    var pts = [];
+    var prof = [
+      [0.000, 0.000], [0.026, 0.000], [0.030, 0.008], [0.036, 0.020],
+      [0.047, 0.038], [0.056, 0.055], [0.060, 0.066], [0.058, 0.070],
+      [0.052, 0.070], [0.048, 0.060], [0.040, 0.044], [0.032, 0.028],
+      [0.026, 0.016], [0.000, 0.014]
+    ];
+    prof.forEach(function (q) { pts.push(new THREE.Vector2(q[0], q[1])); });
+    return new THREE.LatheGeometry(pts, 36);
+  }
+  var cupGeo = cupGeometry();
+  CUP_XS.forEach(function (cx) {
+    mesh(cupGeo, goldMat, cx, CUP_BASE, 0);
+    // dark oil surface just below the rim
+    var oil = new THREE.Mesh(new THREE.CircleGeometry(0.047, 24), oilMat);
+    oil.rotation.x = -Math.PI / 2;
+    oil.position.set(cx, CUP_BASE + 0.048, 0);
+    oil.receiveShadow = true;
+    turntable.add(oil);
+    // center cup sits on the stem: a small knop under it
+    if (cx === 0) {
+      var kn = mesh(new THREE.SphereGeometry(0.032, 20, 16), goldMat, 0, CUP_BASE - 0.012, 0);
+      kn.scale.y = 0.8;
+    }
+  });
+
+  // ============================================================
+  // CAVE / SANCTUARY FLOOR — dark ground, shadow catcher, faint
+  // pool of warm light like lamp light on stone.
+  // ============================================================
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.0;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.22)');
+    rg.addColorStop(0.6, 'rgba(255,150,70,0.07)');
+    rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2),
+    new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.y = 0.002;
+  scene.add(pool);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    turntable.rotation.y += dx * 0.0055;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    var need = fitDistance();
+    if (camDist < need) { camDist = need; placeCamera(); }
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) turntable.rotation.y += dt * 0.25;
+    // the lamp-glow breathes, barely — a relic at rest, not a flame
+    var t = clock.elapsedTime;
+    cupGlow.intensity = 10 + Math.sin(t * 5.1) * 0.9 + Math.sin(t * 12.7) * 0.5;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

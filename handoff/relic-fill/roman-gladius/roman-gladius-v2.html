@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Roman Gladius — Mainz Type · The Divine Archives</title>
+<style>
+  :root{
+    --gold:#d9a950; --gold-hi:#f0cf8a; --bg:#0a0603; --parchment:#e8d5a8;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;background:var(--bg);overflow:hidden}
+  body{font-family:Georgia,'Times New Roman',serif;color:var(--parchment);
+       -webkit-user-select:none;user-select:none;touch-action:none}
+  #stage{position:fixed;inset:0}
+  #stage canvas{display:block}
+  .vignette{position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(ellipse at 50% 42%, transparent 44%, rgba(0,0,0,.30) 78%, rgba(0,0,0,.82) 100%)}
+  .plaque-top{position:fixed;top:20px;left:50%;transform:translateX(-50%);text-align:center;
+    width:max-content;max-width:92vw;pointer-events:none;z-index:5}
+  .kicker{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.42em;color:var(--gold);opacity:.9}
+  h1{font-family:Cinzel,Georgia,serif;font-weight:400;font-size:clamp(20px,5.4vw,36px);
+     letter-spacing:.16em;color:var(--gold-hi);margin-top:8px;text-shadow:0 2px 18px rgba(0,0,0,.85)}
+  .sub{font-family:Cinzel,Georgia,serif;font-size:clamp(10px,2.6vw,13px);letter-spacing:.34em;
+       color:#cdbb93;margin-top:6px}
+  .rule{height:1px;margin:11px auto 0;width:min(220px,60vw);
+    background:linear-gradient(to right,transparent,var(--gold) 22%,var(--gold) 78%,transparent)}
+  .plaque{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:5;
+    width:min(680px,94vw);text-align:center;padding:12px 16px 15px;pointer-events:none;
+    background:linear-gradient(to top, rgba(6,4,2,.95) 58%, rgba(6,4,2,.62) 84%, rgba(6,4,2,0))}
+  .plaque .rule{height:1px;background:linear-gradient(to right,transparent,#d9a950 22%,#d9a950 78%,transparent);
+    margin:0 auto 10px;padding:0}
+  .plaque .label{font-family:Cinzel,Georgia,serif;font-size:11px;letter-spacing:.42em;color:var(--gold);opacity:.9}
+  .plaque p{margin-top:8px;font-size:clamp(12.5px,3vw,14.5px);line-height:1.55;color:#d8c79c}
+  .plaque p em{color:#f0e2bd;font-style:italic}
+  .plaque .honest{margin-top:6px;font-size:clamp(10.5px,2.5vw,12px);font-style:italic;color:#9d8a63;line-height:1.45}
+  .hintline{margin-top:13px;padding-top:10px;border-top:1px solid rgba(217,169,80,.22);
+    font-size:10.5px;letter-spacing:.26em;color:#a68d5f;font-family:Cinzel,Georgia,serif}
+  #fallback{position:fixed;inset:0;display:none;z-index:9;background:var(--bg);
+    align-items:center;justify-content:center;text-align:center;padding:30px;
+    font-size:15px;line-height:1.6;color:var(--parchment)}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div class="vignette"></div>
+<div class="plaque-top">
+  <div class="kicker">THE DIVINE ARCHIVES &middot; VAULT</div>
+  <h1>GLADIUS</h1>
+  <div class="sub">MAINZ TYPE &middot; 1ST CENTURY</div>
+  <div class="rule"></div>
+</div>
+<div class="plaque">
+  <div class="rule"></div>
+  <div class="label">FROM THE PLAQUE</div>
+  <p>The legionary&rsquo;s short sword: a blade of just <em>fifty centimetres</em>,
+  broad at the shoulder, narrowed at the waist, closing in a short triangular point &mdash;
+  the <em>mucro</em>. Worn at the right hip, it was drawn for close work behind the shield
+  wall, made to cut and thrust alike.</p>
+  <p class="honest">Rendered in the 1st-century Mainz manner, after the swords that served
+  the legions on the Rhine. A faithful study piece, not an excavated sword.</p>
+  <div class="hintline">DRAG TO TURN &nbsp;&middot;&nbsp; PINCH OR SCROLL TO ZOOM &nbsp;&middot;&nbsp; DOUBLE-TAP TO RESET</div>
+</div>
+<div id="fallback"><div>The 3D library could not be loaded on this device.<br>The gladius and its story are in the plaque above.</div></div>
+
+<script src="three.min.js"></script>
+<script>
+(function(){
+"use strict";
+
+/* ================= renderer ================= */
+var stage = document.getElementById('stage');
+if(typeof THREE === 'undefined'){
+  document.getElementById('fallback').style.display = 'flex';
+  return;
+}
+var renderer;
+try{
+  renderer = new THREE.WebGLRenderer({antialias:true, powerPreference:'high-performance'});
+}catch(e){
+  document.getElementById('fallback').style.display = 'flex';
+  return;
+}
+var isMobile = Math.min(window.innerWidth, window.innerHeight) < 600;
+renderer.setPixelRatio(isMobile ? 1.0 : Math.min(window.devicePixelRatio||1, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0603);
+scene.fog = new THREE.FogExp2(0x0a0603, 0.016);
+
+/* environment : a tiny candlelit room, so forged metal has something to reflect */
+(function(){
+  var envScene = new THREE.Scene();
+  var room = new THREE.Mesh(
+    new THREE.BoxGeometry(24, 14, 24),
+    new THREE.MeshBasicMaterial({ color: 0x140d06, side: THREE.BackSide })
+  );
+  envScene.add(room);
+  function panel(w, h, color, x, y, z, ry, rx){
+    var p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: color }));
+    p.position.set(x, y, z); p.rotation.y = ry || 0; if(rx) p.rotation.x = rx;
+    envScene.add(p);
+  }
+  panel(9, 4.5, 0xffe2b0, -8, 3.5, 5, Math.PI / 3);        /* warm key window   */
+  panel(7, 3, 0xb06a2e, 9, 1, -4, -Math.PI / 3);           /* ember rim glow    */
+  panel(10, 2.2, 0xfff3d0, 0, 6.8, 0, 0, Math.PI / 2);      /* overhead strip    */
+  panel(6, 2, 0x5a6f8f, 4, -2, 8, Math.PI);                /* cool floor bounce */
+  panel(14, 8, 0xdcd4c4, 0, 1.5, 11, Math.PI);             /* soft gallery front light */
+  var pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(envScene, 0.05).texture;
+  pmrem.dispose();
+})();
+var camera = new THREE.PerspectiveCamera(40, window.innerWidth/window.innerHeight, 0.1, 100);
+
+/* ================= lights : candlelit museum ================= */
+scene.add(new THREE.AmbientLight(0x9a7a52, 2.1));
+var front = new THREE.DirectionalLight(0xffe6c0, 3.6);
+front.position.set(-1.5, 2.2, 8);
+scene.add(front);
+var key = new THREE.SpotLight(0xffdfae, 5.6, 45, 0.55, 0.5, 1.0);
+key.position.set(-4.2, 6.5, 5.2);
+key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024);
+key.shadow.bias = -0.0004;
+scene.add(key);
+var rim = new THREE.PointLight(0xff9c4a, 1.5, 22);
+rim.position.set(4.5, 1.2, -3.4);
+scene.add(rim);
+var fill = new THREE.PointLight(0x8fb0da, 0.22, 25);
+fill.position.set(3.5, -1.5, 5.5);
+scene.add(fill);
+var under = new THREE.PointLight(0xffc98a, 0.9, 20); /* gentle bounce up off the cradle */
+under.position.set(0.5, -1.6, 3.2);
+scene.add(under);
+
+/* ================= procedural textures ================= */
+function makeCanvas(w, h){
+  var c = document.createElement('canvas'); c.width = w; c.height = h;
+  return [c, c.getContext('2d')];
+}
+function canvasTexture(c, rx, ry){
+  var t = new THREE.CanvasTexture(c);
+  t.encoding = THREE.sRGBEncoding;
+  if(rx) t.wrapS = THREE.RepeatWrapping;
+  if(ry) t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+var seed = 7;
+function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
+
+/* ---- blade steel : brushed grain, hammer marks, fuller, waist patina ----
+   v runs 0 (shoulder) -> 1 (tip); u wraps the section (edges at 0 / 0.5 / 1).
+   The Mainz waist sits around v 0.28..0.55 — patina pools there. */
+function bladeMaps(){
+  var W = 512, H = 1024;
+  var c = makeCanvas(W, H), ctx = c[1];
+  var grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0.00, '#9aa0a6');
+  grad.addColorStop(0.42, '#878d93');
+  grad.addColorStop(0.55, '#6d7076');
+  grad.addColorStop(0.70, '#8b9095');
+  grad.addColorStop(1.00, '#a7adb3');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  /* darker patina across the waisted midsection */
+  var py = H * (1 - 0.55), ph = H * 0.27;
+  var pg = ctx.createLinearGradient(0, py, 0, py + ph);
+  pg.addColorStop(0, 'rgba(58,48,38,0)');
+  pg.addColorStop(0.5, 'rgba(58,48,38,0.36)');
+  pg.addColorStop(1, 'rgba(58,48,38,0)');
+  ctx.fillStyle = pg; ctx.fillRect(0, py, W, ph);
+  var i, x, y, r;
+  for(i = 0; i < 90; i++){
+    x = rnd() * W; y = py + rnd() * ph; r = 3 + rnd() * 18;
+    var rg = ctx.createRadialGradient(x, y, 0, x, y, r);
+    rg.addColorStop(0, 'rgba(96,66,40,' + (0.05 + rnd() * 0.10).toFixed(3) + ')');
+    rg.addColorStop(1, 'rgba(96,66,40,0)');
+    ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+  for(i = 0; i < 2600; i++){ /* lengthwise brushed grain */
+    x = rnd() * W; y = rnd() * H;
+    var len = 14 + rnd() * 90;
+    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(210,216,222,' + (0.03 + rnd() * 0.06).toFixed(3) + ')'
+                                  : 'rgba(38,40,44,' + (0.03 + rnd() * 0.06).toFixed(3) + ')';
+    ctx.lineWidth = rnd() > 0.8 ? 1.6 : 0.8;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 2, y + len); ctx.stroke();
+  }
+  for(i = 0; i < 260; i++){ /* hammer marks, denser around the waist */
+    x = rnd() * W;
+    y = rnd() > 0.45 ? (py + rnd() * ph) : (rnd() * H);
+    var rx = 6 + rnd() * 16, ry2 = rx * (0.45 + rnd() * 0.3);
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, ry2 / rx);
+    var hg = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+    hg.addColorStop(0, rnd() > 0.5 ? 'rgba(30,32,36,0.14)' : 'rgba(226,232,238,0.12)');
+    hg.addColorStop(0.8, 'rgba(0,0,0,0.02)');
+    hg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 6.2832); ctx.fill();
+    ctx.restore();
+  }
+  for(i = 0; i < 70; i++){ /* nicks along the cutting edges */
+    var ex = rnd() > 0.5 ? rnd() * 7 : W - rnd() * 7;
+    var ey = rnd() * H;
+    ctx.fillStyle = 'rgba(235,240,245,' + (0.10 + rnd() * 0.16).toFixed(3) + ')';
+    ctx.fillRect(ex, ey, 1.2, 2 + rnd() * 6);
+  }
+  var eL = ctx.createLinearGradient(0, 0, 16, 0);
+  eL.addColorStop(0, 'rgba(232,238,244,0.34)'); eL.addColorStop(1, 'rgba(232,238,244,0)');
+  ctx.fillStyle = eL; ctx.fillRect(0, 0, 16, H);
+  var eR = ctx.createLinearGradient(W, 0, W - 16, 0);
+  eR.addColorStop(0, 'rgba(232,238,244,0.34)'); eR.addColorStop(1, 'rgba(232,238,244,0)');
+  ctx.fillStyle = eR; ctx.fillRect(W - 16, 0, 16, H);
+  function fuller(u){ /* soft dark channel beside the centre ridge of each face */
+    var fx = ctx.createLinearGradient(u - 52, 0, u + 52, 0);
+    fx.addColorStop(0, 'rgba(40,42,46,0)');
+    fx.addColorStop(0.5, 'rgba(40,42,46,0.30)');
+    fx.addColorStop(1, 'rgba(40,42,46,0)');
+    ctx.fillStyle = fx; ctx.fillRect(u - 52, 0, 104, H);
+    var hx = ctx.createLinearGradient(u - 2, 0, u + 2, 0);
+    hx.addColorStop(0, 'rgba(235,240,245,0)');
+    hx.addColorStop(0.5, 'rgba(235,240,245,0.30)');
+    hx.addColorStop(1, 'rgba(235,240,245,0)');
+    ctx.fillStyle = hx; ctx.fillRect(u - 2, 0, 4, H);
+  }
+  fuller(W * 0.25); fuller(W * 0.75);
+  var bc = makeCanvas(W, H), b = bc[1];
+  b.fillStyle = '#808080'; b.fillRect(0, 0, W, H);
+  for(i = 0; i < 260; i++){
+    x = rnd() * W; y = rnd() * H; r = 5 + rnd() * 15;
+    var bg2 = b.createRadialGradient(x, y, 0, x, y, r);
+    bg2.addColorStop(0, rnd() > 0.5 ? 'rgba(60,60,60,0.35)' : 'rgba(168,168,168,0.30)');
+    bg2.addColorStop(1, 'rgba(128,128,128,0)');
+    b.fillStyle = bg2; b.beginPath(); b.arc(x, y, r, 0, 6.2832); b.fill();
+  }
+  for(i = 0; i < 900; i++){
+    x = rnd() * W; y = rnd() * H;
+    b.strokeStyle = 'rgba(' + (rnd() > 0.5 ? '170,170,170' : '96,96,96') + ',' + (0.05 + rnd() * 0.08).toFixed(3) + ')';
+    b.lineWidth = 0.8;
+    b.beginPath(); b.moveTo(x, y); b.lineTo(x, y + 10 + rnd() * 40); b.stroke();
+  }
+  return { map: canvasTexture(c[0]), bump: canvasTexture(bc[0]) };
+}
+
+/* ---- bone : ivory grain, age mottle, fine cracks ---- */
+function boneMap(light){
+  var W = 256, H = 256, c = makeCanvas(W, H), ctx = c[1];
+  ctx.fillStyle = light ? '#d9c193' : '#c4a97a'; ctx.fillRect(0, 0, W, H);
+  var i, x, y, r;
+  for(i = 0; i < 420; i++){
+    x = rnd() * W; y = rnd() * H;
+    ctx.strokeStyle = rnd() > 0.55 ? 'rgba(140,108,66,' + (0.08 + rnd() * 0.14).toFixed(3) + ')'
+                                   : 'rgba(244,232,200,' + (0.08 + rnd() * 0.12).toFixed(3) + ')';
+    ctx.lineWidth = 0.7 + rnd() * 1.6;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 3, y + 18 + rnd() * 60); ctx.stroke();
+  }
+  for(i = 0; i < 26; i++){
+    x = rnd() * W; y = rnd() * H; r = 8 + rnd() * 30;
+    var g2 = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g2.addColorStop(0, 'rgba(110,80,44,' + (0.10 + rnd() * 0.16).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(110,80,44,0)');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+  for(i = 0; i < 40; i++){
+    x = rnd() * W; y = rnd() * H;
+    ctx.strokeStyle = 'rgba(88,62,32,' + (0.15 + rnd() * 0.2).toFixed(3) + ')';
+    ctx.lineWidth = 0.6;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + (rnd() - 0.5) * 6, y + 6 + rnd() * 14); ctx.stroke();
+  }
+  return canvasTexture(c[0], true, true);
+}
+
+/* ---- brass : warm metal, verdigris blooms in the crevices ---- */
+function brassMap(){
+  var W = 256, H = 128, c = makeCanvas(W, H), ctx = c[1];
+  var grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#b08a3e'); grad.addColorStop(0.5, '#99762f'); grad.addColorStop(1, '#7d5f26');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+  var i, x, y, r;
+  for(i = 0; i < 300; i++){
+    x = rnd() * W; y = rnd() * H;
+    ctx.fillStyle = rnd() > 0.5 ? 'rgba(230,196,120,' + (0.06 + rnd() * 0.10).toFixed(3) + ')'
+                                : 'rgba(70,50,16,' + (0.06 + rnd() * 0.12).toFixed(3) + ')';
+    ctx.fillRect(x, y, 1 + rnd() * 3, 1 + rnd() * 2);
+  }
+  for(i = 0; i < 22; i++){
+    x = rnd() * W; y = rnd() * H; r = 3 + rnd() * 11;
+    var g2 = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g2.addColorStop(0, 'rgba(78,146,128,' + (0.28 + rnd() * 0.3).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(78,146,128,0)');
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+  }
+  return canvasTexture(c[0], true, true);
+}
+
+/* ---- dark cradle wood ---- */
+function darkWoodMap(){
+  var W = 512, H = 128, c = makeCanvas(W, H), ctx = c[1];
+  ctx.fillStyle = '#241408'; ctx.fillRect(0, 0, W, H);
+  var i, y;
+  for(i = 0; i < 170; i++){
+    y = rnd() * H;
+    ctx.strokeStyle = rnd() > 0.5 ? 'rgba(70,44,20,' + (0.12 + rnd() * 0.2).toFixed(3) + ')'
+                                  : 'rgba(12,6,2,' + (0.15 + rnd() * 0.22).toFixed(3) + ')';
+    ctx.lineWidth = 0.7 + rnd() * 2.2;
+    ctx.beginPath(); ctx.moveTo(0, y);
+    ctx.bezierCurveTo(W * 0.3, y + (rnd() - 0.5) * 6, W * 0.7, y + (rnd() - 0.5) * 6, W, y);
+    ctx.stroke();
+  }
+  return canvasTexture(c[0], true, true);
+}
+
+/* ================= materials ================= */
+var bm = bladeMaps();
+var steelMat = new THREE.MeshStandardMaterial({
+  map: bm.map, bumpMap: bm.bump, bumpScale: 0.6,
+  metalness: 0.80, roughness: 0.36, envMapIntensity: 1.40
+});
+var boneMat = new THREE.MeshStandardMaterial({
+  map: boneMap(false), metalness: 0.02, roughness: 0.58, envMapIntensity: 0.55
+});
+var brassMat = new THREE.MeshStandardMaterial({
+  map: brassMap(), metalness: 0.8, roughness: 0.4, envMapIntensity: 0.95
+});
+var ironMat = new THREE.MeshStandardMaterial({
+  color: 0x4a4c50, metalness: 0.8, roughness: 0.55, envMapIntensity: 0.5
+});
+var cradleMat = new THREE.MeshStandardMaterial({
+  map: darkWoodMap(), metalness: 0.05, roughness: 0.85, envMapIntensity: 0.4
+});
+var feltMat = new THREE.MeshStandardMaterial({ color: 0x17100a, metalness: 0.0, roughness: 0.98 });
+var darkMetalMat = new THREE.MeshStandardMaterial({
+  color: 0x2c2118, metalness: 0.55, roughness: 0.6, envMapIntensity: 0.3
+});
+
+/* ================= blade : hand-built lofted section =================
+   8 vertices per station: two cutting edges, two bevel points and two
+   ridge points per face — a crisp flattened diamond with a pronounced
+   central rib. Mainz profile: broad at the shoulder (6.0 cm), a clear
+   waist (~4.9 cm) through the middle, swelling again, then a short
+   triangular mucro.                                                       */
+var BLADE_L = 4.6;          /* total blade, point included */
+var POINT_L = 0.65;         /* short, stout mucro          */
+var SHOULDER_W = 0.30;      /* half-width at the shoulder  */
+var WAIST_DIP = 0.070;      /* waist pulls in a clear 23% */
+function widthAt(t){
+  var waist = Math.sin(Math.PI * Math.min(Math.max(t, 0), 1));
+  return SHOULDER_W - WAIST_DIP * waist;
+}
+function thickAt(t){ return 0.070 - 0.030 * t; }
+/* narrow ridge band (0.11) so the central rib reads bold */
+function sectionPts(w, th){
+  return [
+    [-w, 0], [-w * 0.58, th * 0.62], [-w * 0.11, th], [w * 0.11, th],
+    [w, 0], [w * 0.58, -th * 0.62], [w * 0.11, -th], [-w * 0.11, -th]
+  ];
+}
+function buildBlade(){
+  var bodyL = BLADE_L - POINT_L;
+  var N = 56, i, j;
+  var pos = [], uv = [], idx = [];
+  function pushVert(x, y, z, u, v){ pos.push(x, y, z); uv.push(u, v); return pos.length / 3 - 1; }
+  var ringStart = [];
+  function addRing(y, w, th, v){
+    ringStart.push(pos.length / 3);
+    var pts = sectionPts(w, th);
+    for(j = 0; j < 8; j++){
+      var u = (j === 0) ? 0 : (j === 4 ? 0.5 : (j < 4 ? j * 0.125 : 0.5 + (j - 4) * 0.125));
+      pushVert(pts[j][0], y, pts[j][1], u, v);
+    }
+  }
+  for(i = 0; i <= N; i++){
+    var t = i / N;
+    addRing(t * bodyL, widthAt(t), thickAt(t), t * bodyL / BLADE_L);
+  }
+  /* the mucro : three tapering rings so the point runs straight, not bulging */
+  var pointSteps = [0.35, 0.68, 0.90];
+  for(i = 0; i < pointSteps.length; i++){
+    var s = pointSteps[i];
+    var pw = SHOULDER_W * Math.pow(1 - s, 0.82);
+    var pth = Math.max(0.012, 0.040 * (1 - s) + 0.008);
+    addRing(bodyL + s * POINT_L, pw, pth, (bodyL + s * POINT_L) / BLADE_L);
+  }
+  for(i = 0; i < ringStart.length - 1; i++){
+    for(j = 0; j < 8; j++){
+      var a = ringStart[i] + j, b = ringStart[i] + (j + 1) % 8;
+      var c2 = ringStart[i + 1] + j, d = ringStart[i + 1] + (j + 1) % 8;
+      idx.push(a, c2, b, b, c2, d);
+    }
+  }
+  var tip = pushVert(0, BLADE_L, 0, 0.25, 1);
+  var ls = ringStart[ringStart.length - 1];
+  for(j = 0; j < 8; j++){ idx.push(ls + j, tip, ls + (j + 1) % 8); }
+  var cap = pushVert(0, 0, 0, 0.25, 0);
+  for(j = 0; j < 8; j++){ idx.push(ringStart[0] + (j + 1) % 8, cap, ringStart[0] + j); }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  var mesh = new THREE.Mesh(geo, steelMat);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
+/* ================= hilt : guard, finger-grooved grip, pommel ============ */
+function lathe(profile, material, segments){
+  var pts = [], i;
+  for(i = 0; i < profile.length; i++){ pts.push(new THREE.Vector2(profile[i][0], profile[i][1])); }
+  var m = new THREE.Mesh(new THREE.LatheGeometry(pts, segments || 40), material);
+  m.castShadow = true; m.receiveShadow = true;
+  return m;
+}
+function buildHilt(){
+  var hilt = new THREE.Group();
+
+  /* guard : low wooden block with a brass plate set beneath it */
+  var guardWood = lathe([
+    [0.001, -0.155], [0.30, -0.155], [0.335, -0.10], [0.335, -0.02],
+    [0.315, 0.055], [0.24, 0.10], [0.13, 0.115], [0.001, 0.115]
+  ], boneMat);
+  guardWood.scale.z = 0.62;
+  hilt.add(guardWood);
+  var guardPlate = lathe([
+    [0.001, -0.168], [0.315, -0.168], [0.33, -0.152], [0.30, -0.148], [0.001, -0.148]
+  ], brassMat);
+  guardPlate.scale.z = 0.62;
+  hilt.add(guardPlate);
+  /* iron washer where the tang leaves the guard */
+  var washer = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.03, 24), ironMat);
+  washer.position.y = -0.175; washer.castShadow = true;
+  hilt.add(washer);
+
+  /* grip : faceted bone, four finger ridges between three grooves,
+     swelling at either end — the classic legionary grip */
+  var GRIP_L = 0.95, SEG = 160, FACETS = 10;
+  var pos = [], uvA = [], idx = [], ringStart = [];
+  var i, j;
+  for(i = 0; i <= SEG; i++){
+    var t = i / SEG, y = -0.175 - t * GRIP_L;
+    var r = 0.148
+      + 0.026 * Math.pow(Math.abs(Math.sin(Math.PI * t * 4 + 0.55)), 7)
+      - 0.012 * Math.sin(Math.PI * t)
+      + 0.036 * Math.pow(Math.max(0, (t - 0.86) / 0.14), 2)
+      + 0.020 * Math.pow(Math.max(0, (0.06 - t) / 0.06), 2);
+    ringStart.push(pos.length / 3);
+    for(j = 0; j < FACETS; j++){
+      var a = (j / FACETS) * Math.PI * 2 + Math.PI / FACETS;
+      var fac = 1 / Math.cos(Math.PI / FACETS);
+      pos.push(Math.cos(a) * r * fac, y, Math.sin(a) * r * fac * 0.92);
+      uvA.push(j / FACETS * 2, t * 2.2);
+    }
+  }
+  for(i = 0; i < SEG; i++){
+    for(j = 0; j < FACETS; j++){
+      var a2 = ringStart[i] + j, b2 = ringStart[i] + (j + 1) % FACETS;
+      var c3 = ringStart[i + 1] + j, d3 = ringStart[i + 1] + (j + 1) % FACETS;
+      idx.push(a2, b2, c3, b2, d3, c3);
+    }
+  }
+  var gripGeo = new THREE.BufferGeometry();
+  gripGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  gripGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvA, 2));
+  gripGeo.setIndex(idx);
+  gripGeo.computeVertexNormals();
+  var grip = new THREE.Mesh(gripGeo, boneMat);
+  grip.castShadow = true; grip.receiveShadow = true;
+  hilt.add(grip);
+
+  /* pommel : round bone dome, darkened with age, on a brass collar */
+  var pommelBase = -0.175 - GRIP_L;
+  var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.165, 0.07, 28), brassMat);
+  collar.position.y = pommelBase - 0.02; collar.scale.z = 0.94;
+  collar.castShadow = true; collar.receiveShadow = true;
+  hilt.add(collar);
+  var pommel = lathe([
+    [0.001, pommelBase - 0.05], [0.148, pommelBase - 0.05], [0.185, pommelBase - 0.11],
+    [0.20, pommelBase - 0.19], [0.185, pommelBase - 0.28], [0.135, pommelBase - 0.355],
+    [0.07, pommelBase - 0.39], [0.001, pommelBase - 0.40]
+  ], boneMat);
+  pommel.scale.z = 0.94;
+  hilt.add(pommel);
+  /* iron tang button peened through the pommel cap */
+  var button = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 12), ironMat);
+  button.position.y = pommelBase - 0.40; button.scale.y = 0.55;
+  button.castShadow = true;
+  hilt.add(button);
+  return hilt;
+}
+
+/* ================= assemble the sword ================= */
+var SWORD_Y = 0.34;
+var sword = new THREE.Group();
+
+var blade = buildBlade();
+blade.rotation.z = -Math.PI / 2; /* blade length along +X */
+blade.position.y = SWORD_Y;
+sword.add(blade);
+
+var hilt = buildHilt();
+hilt.rotation.z = -Math.PI / 2;
+hilt.position.y = SWORD_Y;
+sword.add(hilt);
+
+/* cradle : low dark base, two saddles with felt-lined grooves */
+var cradle = new THREE.Group();
+var base = new THREE.Mesh(new THREE.BoxGeometry(8.4, 0.16, 0.62), cradleMat);
+base.position.y = -0.08; base.castShadow = true; base.receiveShadow = true;
+cradle.add(base);
+var foot1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.07, 0.78), darkMetalMat);
+foot1.position.set(-3.7, -0.195, 0); foot1.castShadow = true; cradle.add(foot1);
+var foot2 = foot1.clone(); foot2.position.x = 3.7; cradle.add(foot2);
+
+function saddle(x, bladeThere){
+  var g = new THREE.Group();
+  var post = new THREE.Mesh(new THREE.BoxGeometry(0.16, SWORD_Y - 0.02, 0.3), darkMetalMat);
+  post.position.y = (SWORD_Y - 0.02) / 2;
+  post.castShadow = true; post.receiveShadow = true;
+  g.add(post);
+  var armGeo = new THREE.TorusGeometry(0.2, 0.045, 10, 24, Math.PI);
+  var armL = new THREE.Mesh(armGeo, darkMetalMat);
+  armL.rotation.z = Math.PI; armL.position.set(0, SWORD_Y - 0.02, -0.2);
+  armL.castShadow = true;
+  g.add(armL);
+  var armR = new THREE.Mesh(armGeo, darkMetalMat);
+  armR.rotation.z = Math.PI; armR.position.set(0, SWORD_Y - 0.02, 0.2);
+  armR.castShadow = true;
+  g.add(armR);
+  var padW = bladeThere ? 0.1 : 0.2;
+  var pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, padW + 0.06), feltMat);
+  pad.position.y = SWORD_Y - 0.055;
+  pad.receiveShadow = true;
+  g.add(pad);
+  g.position.x = x;
+  return g;
+}
+cradle.add(saddle(3.0, true));
+cradle.add(saddle(-1.55, false));
+sword.add(cradle);
+
+/* (no ground plane: the piece is presented floating on a steep diagonal,
+   so a floor would only tilt through the frame and darken the middle) */
+
+/* relic pivot : gentle presentation tilt, so the flat of the blade
+   catches the key light and the whole piece reads at a glance */
+var relic = new THREE.Group();
+relic.add(sword);
+relic.rotation.x = 0.34;
+relic.rotation.z = -1.00; /* steep diagonal: a long sword fills a portrait frame corner to corner */
+scene.add(relic);
+
+/* measure the presented piece so the camera frames it exactly */
+scene.updateMatrixWorld(true);
+var reBox = new THREE.Box3().setFromObject(relic);
+var reCenter = reBox.getCenter(new THREE.Vector3());
+var reSize = reBox.getSize(new THREE.Vector3());
+
+/* ================= camera framing ================= */
+var baseDist, camY, lookX, lookY, homeYaw, minDist, maxDist;
+function framing(){
+  var aspect = window.innerWidth / window.innerHeight;
+  var tanV = Math.tan(camera.fov * Math.PI / 360);
+  var tanH = tanV * aspect;
+  homeYaw = 0;
+  lookX = reCenter.x;
+  camY = reCenter.y + 0.9;
+  var fillX = 0.88;
+  var fillY = aspect < 0.62 ? 0.56 : 0.68; /* portrait: leave the top for the title, the bottom for the plaque */
+  var dX = (reSize.x / 2) / (tanH * fillX);
+  var dY = (reSize.y / 2) / (tanV * fillY);
+  baseDist = Math.max(dX, dY) + reSize.z / 2;
+  /* aim a touch below the piece's centre so it rides in the clear band above the plaque */
+  lookY = reCenter.y - 0.13 * baseDist * tanV;
+  minDist = baseDist * 0.42; maxDist = baseDist * 1.6;
+  camera.aspect = aspect;
+  camera.updateProjectionMatrix();
+}
+framing();
+
+/* ================= controls ================= */
+var yaw = homeYaw, pitch = 0.0, dist = baseDist;
+var tYaw = yaw, tPitch = pitch, tDist = dist;
+var dragging = false, lastX = 0, lastY = 0, lastTap = 0, idleTime = 0;
+var pointers = {}, pinchD = 0;
+var el = renderer.domElement;
+
+el.addEventListener('pointerdown', function(e){
+  pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  if(Object.keys(pointers).length === 1){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    var now = Date.now();
+    if(now - lastTap < 320){ tYaw = homeYaw; tPitch = 0; tDist = baseDist; }
+    lastTap = now;
+  } else if(Object.keys(pointers).length === 2){
+    var ks = Object.keys(pointers);
+    var dx = pointers[ks[0]].x - pointers[ks[1]].x, dy = pointers[ks[0]].y - pointers[ks[1]].y;
+    pinchD = Math.sqrt(dx * dx + dy * dy);
+  }
+  idleTime = 0;
+  el.setPointerCapture(e.pointerId);
+});
+el.addEventListener('pointermove', function(e){
+  if(!pointers[e.pointerId]) return;
+  pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  idleTime = 0;
+  var ks = Object.keys(pointers);
+  if(ks.length === 2){
+    var dx = pointers[ks[0]].x - pointers[ks[1]].x, dy = pointers[ks[0]].y - pointers[ks[1]].y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if(pinchD > 0){ tDist = Math.min(maxDist, Math.max(minDist, tDist * pinchD / d)); }
+    pinchD = d;
+    return;
+  }
+  if(!dragging) return;
+  var mx = e.clientX - lastX, my = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  tYaw += mx * 0.0062;
+  tPitch = Math.min(0.5, Math.max(-0.42, tPitch + my * 0.0038));
+});
+function endPointer(e){
+  delete pointers[e.pointerId];
+  if(Object.keys(pointers).length === 0) dragging = false;
+  pinchD = 0;
+}
+el.addEventListener('pointerup', endPointer);
+el.addEventListener('pointercancel', endPointer);
+el.addEventListener('wheel', function(e){
+  e.preventDefault();
+  tDist = Math.min(maxDist, Math.max(minDist, tDist + e.deltaY * 0.008));
+  idleTime = 0;
+}, { passive: false });
+
+/* ================= loop ================= */
+var clock = new THREE.Clock();
+function tick(){
+  requestAnimationFrame(tick);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  idleTime += dt;
+  if(idleTime > 3.5 && !dragging){ tYaw += dt * 0.07; }
+  yaw += (tYaw - yaw) * 0.075;
+  pitch += (tPitch - pitch) * 0.075;
+  dist += (tDist - dist) * 0.09;
+  var bob = Math.sin(clock.elapsedTime * 0.6) * 0.012;
+  relic.rotation.y = yaw;
+  relic.rotation.x = 0.34 + pitch;
+  relic.position.y = bob;
+  camera.position.set(lookX, camY, dist);
+  camera.lookAt(lookX, lookY, 0);
+  key.intensity = 5.6 + Math.sin(clock.elapsedTime * 7.3) * 0.10 + Math.sin(clock.elapsedTime * 13.1) * 0.06;
+  renderer.render(scene, camera);
+}
+tick();
+
+window.addEventListener('resize', function(){
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  framing();
+  tYaw = homeYaw;
+  tDist = baseDist;
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Crystal Skull — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE CRYSTAL SKULL</h1>
+  <p>Carved quartz &middot; a modern mystery</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>The Crystal Skull. Skulls like this one were sold in the 1800s and 1900s as ancient Aztec or Maya relics. They are not ancient: microscope studies of the famous museum skulls found modern rotary tool marks &mdash; they were carved in the 19th and 20th centuries, most likely in Europe, and sold as fakes. No crystal skull has ever been excavated from an ancient site. Their legend is modern &mdash; which makes them a true relic of our own hunger for mystery.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 4.5, 10);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 0.80 : 0.74, 0);
+  var frontMode = (window.location.hash.indexOf('front') >= 0);
+  var YAW0 = frontMode ? 0.0 : 0.32, PITCH0 = frontMode ? 0.04 : 0.20, DIST0 = portrait ? 4.1 : 3.1;
+  var yaw = YAW0, pitch = PITCH0, camDist = DIST0;
+  var camDistMin = 1.15, camDistMax = 5.5;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for quartz reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.68, '#3a2a16');
+    grad.addColorStop(0.82, '#14100a');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 85, 'rgba(255,214,150,A)', '0.6');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    // a low candle pool in the room the stone looks into, so the
+    // lower head and jaw transmit warm light, not black furniture
+    var pool = g.createRadialGradient(256, 205, 8, 256, 205, 150);
+    pool.addColorStop(0, 'rgba(255,196,120,0.50)');
+    pool.addColorStop(1, 'rgba(255,196,120,0)');
+    g.fillStyle = pool; g.fillRect(0, 0, 512, 256);
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6;
+  key.shadow.camera.top = 2.2; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 2.0);
+  rim.position.set(-2.4, 2.6, -3.4);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 1.05);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var glint = new THREE.SpotLight(0xffe6c0, 12, 14, 0.8, 1.0, 1.6);
+  glint.position.set(1.0, 2.8, 1.6);
+  glint.target.position.set(0, 0.95, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // backlight: crystal proves itself against the light — a warm
+  // source behind the skull so the thin places (teeth, jaw edges,
+  // socket walls) visibly pass light and the whole head glows
+  // faintly from inside its clouding
+  var backGlow = new THREE.PointLight(0xffd9a8, 30, 14, 1.8);
+  backGlow.position.set(-0.7, 1.8, -2.1);
+  scene.add(backGlow);
+
+  // candle-bounce off the plinth: a low warm lift in front so the
+  // jaw and teeth — the thinnest crystal on the piece — have light
+  // to pass instead of mirroring the dark furniture behind them
+  var bounce = new THREE.PointLight(0xffd2a0, 14, 8, 1.8);
+  bounce.position.set(0.6, 0.45, 1.9);
+  scene.add(bounce);
+
+  // ---------- procedural quartz texture: milkiness, fracture veils, pits ----------
+  function quartzTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#d6d6d6'; g.fillRect(0, 0, 512, 512);
+    var i, x, y, r, gr;
+    for (i = 0; i < 240; i++) {
+      x = Math.random() * 512; y = Math.random() * 512; r = 10 + Math.random() * 46;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, Math.random() < 0.5 ? 'rgba(255,255,255,0.20)' : 'rgba(120,120,120,0.16)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 90; i++) {
+      x = Math.random() * 512; y = Math.random() * 512; r = 14 + Math.random() * 60;
+      g.strokeStyle = 'rgba(90,90,90,' + (0.05 + Math.random() * 0.09) + ')';
+      g.lineWidth = 1 + Math.random() * 1.6;
+      g.beginPath();
+      var a0 = Math.random() * Math.PI * 2;
+      g.arc(x, y, r, a0, a0 + 0.6 + Math.random() * 1.4);
+      g.stroke();
+    }
+    for (i = 0; i < 26; i++) {
+      y = Math.random() * 512;
+      g.strokeStyle = 'rgba(255,255,255,' + (0.14 + Math.random() * 0.20) + ')';
+      g.lineWidth = 1 + Math.random() * 2.5;
+      g.beginPath();
+      var vx = -20, vy = y;
+      g.moveTo(vx, vy);
+      while (vx < 532) {
+        vx += 30 + Math.random() * 40;
+        vy = y + (Math.random() - 0.5) * 26;
+        g.lineTo(vx, vy);
+      }
+      g.stroke();
+    }
+    for (i = 0; i < 700; i++) {
+      g.fillStyle = 'rgba(70,66,60,' + (0.06 + Math.random() * 0.14) + ')';
+      g.fillRect(Math.random() * 512, Math.random() * 512, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+    }
+    for (i = 0; i < 500; i++) {
+      g.fillStyle = 'rgba(255,255,255,' + (Math.random() * 0.16) + ')';
+      g.fillRect(Math.random() * 512, Math.random() * 512, 1.4, 1.4);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  var quartzTex = quartzTexture();
+
+  // ---------- materials: TRUE QUARTZ — light enters the stone,
+  // scatters in its clouding, and comes out the far side. The v2/v3
+  // opaque milky build read as bone and plaster on the census; a
+  // crystal that passes no light is not crystal. ----------
+  var quartzAtten = new THREE.Color(0xdfe3e6);
+  var quartz = new THREE.MeshPhysicalMaterial({
+    color: 0xf5f2ec,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 0.5,
+    roughnessMap: quartzTex,
+    bumpMap: quartzTex, bumpScale: 0.09,
+    transmission: 0.92,
+    thickness: 1.5,
+    ior: 1.46,
+    attenuationColor: quartzAtten,
+    attenuationDistance: 2.4,
+    clearcoat: 0.12, clearcoatRoughness: 0.4,
+    specularIntensity: 0.45,
+    envMapIntensity: 0.45
+  });
+  // the skull surface: same quartz, vertex colours enabled — the
+  // carved sockets/nose shade their own vertices (see buildSkull)
+  var quartzFace = new THREE.MeshPhysicalMaterial({
+    color: 0xf5f2ec,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 0.5,
+    roughnessMap: quartzTex,
+    bumpMap: quartzTex, bumpScale: 0.09,
+    transmission: 0.92,
+    thickness: 1.5,
+    ior: 1.46,
+    attenuationColor: quartzAtten,
+    attenuationDistance: 2.4,
+    clearcoat: 0.12, clearcoatRoughness: 0.4,
+    specularIntensity: 0.45,
+    envMapIntensity: 0.45,
+    vertexColors: true
+  });
+  // jaw sides: the same quartz in shadow — rami/angles sit in the
+  // skull's shade in front photographs; lit as bright as the face
+  // they detach and read as furniture legs
+  var quartzDark = new THREE.MeshPhysicalMaterial({
+    color: 0xe4e0d4,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 0.5,
+    bumpMap: quartzTex, bumpScale: 0.04,
+    transmission: 0.88,
+    thickness: 1.2,
+    ior: 1.46,
+    attenuationColor: quartzAtten,
+    attenuationDistance: 2.0,
+    clearcoat: 0.1, clearcoatRoughness: 0.5,
+    specularIntensity: 0.4,
+    envMapIntensity: 0.5
+  });
+  var quartzTeeth = new THREE.MeshPhysicalMaterial({
+    color: 0xf7f2e4,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 0.32,
+    bumpMap: quartzTex, bumpScale: 0.03,
+    transmission: 0.9,
+    thickness: 0.55,
+    ior: 1.46,
+    attenuationColor: quartzAtten,
+    attenuationDistance: 3.0,
+    clearcoat: 0.12, clearcoatRoughness: 0.45,
+    specularIntensity: 0.45,
+    envMapIntensity: 0.45
+  });
+  var quartzJaw = new THREE.MeshPhysicalMaterial({
+    color: 0xf5f2ec,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 0.5,
+    roughnessMap: quartzTex,
+    bumpMap: quartzTex, bumpScale: 0.09,
+    transmission: 0.94,
+    thickness: 0.8,
+    ior: 1.46,
+    attenuationColor: quartzAtten,
+    attenuationDistance: 2.8,
+    clearcoat: 0.12, clearcoatRoughness: 0.4,
+    specularIntensity: 0.45,
+    envMapIntensity: 0.45
+  });
+  // the cloudy heart of the stone: a solid milky-quartz mass inside
+  // the clearer rind — real quartz skulls are not hollow glass; the
+  // light dies into clouding, veils and fracture planes inside
+  var quartzCore = new THREE.MeshPhysicalMaterial({
+    color: 0xc9cdc9,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 0.95,
+    bumpMap: quartzTex, bumpScale: 0.1,
+    clearcoat: 0.05, clearcoatRoughness: 0.6,
+    specularIntensity: 0.5,
+    envMapIntensity: 0.25
+  });
+  // the face's hollow: a dark smoky interior mass behind the
+  // carved face, so the sockets and nasal cavity open into
+  // shadowed depth — the way a real skull's hollows read —
+  // instead of onto the pale vault core lit like a pair of eyes
+  var quartzDepths = new THREE.MeshPhysicalMaterial({
+    color: 0x4c4f4a,
+    map: quartzTex,
+    metalness: 0.0,
+    roughness: 1.0,
+    envMapIntensity: 0.1
+  });
+  var hollow = new THREE.MeshStandardMaterial({
+    color: 0x161009, metalness: 0.0, roughness: 1.0, envMapIntensity: 0.35
+  });
+  var stone = new THREE.MeshStandardMaterial({ color: 0x161210, metalness: 0.0, roughness: 1.0, envMapIntensity: 0.25 });
+  var velvet = new THREE.MeshStandardMaterial({ color: 0x1c0f08, metalness: 0.0, roughness: 1.0, envMapIntensity: 0.15 });
+  var bronze = new THREE.MeshStandardMaterial({ color: 0x6e5228, metalness: 1.0, roughness: 0.45, envMapIntensity: 0.9 });
+
+  // ---------- helpers ----------
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || turntable).add(m);
+    return m;
+  }
+  function ell(r, sx, sy, sz, mat, x, y, z, parent) {
+    var m = mesh(new THREE.SphereGeometry(r, 36, 26), mat, x, y, z, parent);
+    m.scale.set(sx, sy, sz);
+    return m;
+  }
+  function tubeAlong(points, r, parent) {
+    var curve = new THREE.CatmullRomCurve3(points);
+    var m = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, r, 10), quartz);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function shp(c, p) { return Math.sign(c) * Math.pow(Math.abs(c), p); }
+  function sstep(a, b, x) { var u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); }
+
+  // ============================================================
+  // THE SKULL — v3 FULL REBUILD from the reference, not a patch.
+  //
+  // Measured off front/side photos of the Mitchell-Hedges skull:
+  //   total height / width  ~ 1.30 (not the 1.7 egg of the old builds)
+  //   depth                 ~ 1.15 x width — an elongated ovoid,
+  //                         widest just BEHIND the midline
+  //   eye-socket centres    at the vertical MIDPOINT of the head
+  //   cheekbone width       ~ vault width — the face is NOT small
+  //   silhouette, front:    rounded-top shape, sides near-straight,
+  //                         tapering only slightly at the jaw
+  //
+  // CONSTRUCTION: the whole upper skull — vault AND face — is ONE
+  // continuous carved surface (one sphere, one vertex pass). Every
+  // earlier failure came from stacking separate pieces (domes on
+  // balls, plates, frames, bars): each join read as a seam, a
+  // sticker, glasses, a helmet. Here the sockets and nose are
+  // displaced INTO the surface and darkened by vertex colour, the
+  // cheeks are swelled OUT of it — the way the stone is cut.
+  //
+  // Local frame: y = 0 is the socket line (the head's midpoint).
+  // Crown +0.67, upper-teeth line -0.45, half-width 0.50.
+  // The mesh itself is built in final local coords (no mesh scale).
+  // ============================================================
+  var skull = new THREE.Group();
+  skull.position.set(0, 0.885, 0);
+  turntable.add(skull);
+
+  (function buildSkull() {
+    var geo = new THREE.SphereGeometry(1, 128, 96);
+    var pos = geo.attributes.position;
+    var colors = [];
+    var i, nx, ny, nz, x, y, z, e, f, dark, t, halfW, gate;
+    for (i = 0; i < pos.count; i++) {
+      nx = pos.getX(i); ny = pos.getY(i); nz = pos.getZ(i);
+      // base ovoid: power-shaped for straighter sides, elongated in z
+      x = shp(nx, 0.78) * 0.50;
+      y = ny * 0.56 + 0.11;
+      z = shp(nz, 0.85) * 0.63;
+      // crown: a long flattened plateau — no egg peak, no ball top
+      if (y > 0.40) y = 0.40 + (y - 0.40) * 0.72;
+      // widest just behind the midline
+      if (z < 0) x *= 1 + 0.05 * (-z / 0.63);
+      // forehead slopes gently back
+      if (z > 0.2 && y > 0.30) z -= 0.05 * Math.min(1, (y - 0.30) / 0.3) * Math.min(1, (z - 0.2) / 0.38);
+      // lower face: keep the width (cheeks ~ vault width), taper
+      // only slightly toward the teeth; front recedes a little so
+      // the alveolar ridge and teeth stand proud of it
+      if (y < 0.05) {
+        var lt = Math.min(1, (0.05 - y) / 0.5);
+        x *= 1 - 0.07 * lt;
+        if (z > 0) z *= 1 - 0.16 * lt;
+      }
+      // FACE PLANE: push the front surface OUT in the band below
+      // the brow — without it the profile is a ball's smooth curve
+      // from crown to teeth; a real skull has a distinct, near-
+      // vertical face plane under the brow overhang
+      if (z > 0 && y < 0.06 && y > -0.34) {
+        z += 0.075 * sstep(0.06, -0.06, y) * sstep(-0.34, -0.22, y) * Math.min(1, z / 0.63);
+      }
+      // occiput + skull base flatten
+      if (z < -0.54) z = -0.54 + (z + 0.54) * 0.60;
+      if (y < -0.38) y = -0.38 + (y + 0.38) * 0.40;
+      // cheek swell: the zygomatic region pushed gently OUT of the
+      // surface (front-side, at socket-bottom height)
+      if (z > 0.05 && y > -0.30 && y < 0.02) {
+        e = Math.sqrt(Math.pow((Math.abs(x) - 0.40) / 0.13, 2) + Math.pow((y + 0.14) / 0.16, 2));
+        if (e < 1.2) { f = sstep(1.2, 0.3, e) * 0.028; x += Math.sign(x) * f; z += f * 0.7; }
+      }
+      // alveolar ridge: a low wide shelf across the front bottom
+      // where the upper teeth root (kept gentle — a tight swell
+      // caught the spotlight as a bright egg under the nose)
+      if (z > 0.1 && y > -0.50 && y < -0.22) {
+        e = Math.sqrt(Math.pow(x / 0.36, 2) + Math.pow((y + 0.36) / 0.15, 2));
+        if (e < 1.2) z += sstep(1.2, 0.3, e) * 0.015;
+      }
+      dark = 1;
+      gate = sstep(0.10, 0.24, z);
+      if (z > 0.05) {
+        // EYE SOCKETS: a squarish-rounded scoop each side, centred
+        // on the head's vertical midpoint, under where the brow
+        // ridge runs (the surface above them stays proud). The
+        // superellipse metric (p=3) keeps the outline squarish and
+        // stops the two scoops bleeding into each other at the
+        // bridge — an ellipse metric made them merge into a mask.
+        var dx = (Math.abs(x) - 0.175) / 0.138, dy = (y - 0.0) / 0.130;
+        e = Math.pow(Math.pow(Math.abs(dx), 3) + Math.pow(Math.abs(dy), 3), 1 / 3);
+        if (e < 1.2) {
+          // the nasal-bridge column (|x| small) keeps its surface:
+          // carving it notches the profile silhouette at the midline
+          var bridge = sstep(0.04, 0.10, Math.abs(x));
+          f = sstep(1.1, 0.45, e) * gate * bridge;
+          z -= 0.088 * f;
+          dark = Math.min(dark, 1 - 0.85 * sstep(1.05, 0.4, e) * gate * bridge);
+        }
+        // NASAL CAVITY: inverted heart — narrow apex between the
+        // sockets, widening below the socket line, rounded base.
+        // On the reference skull this cavity is LARGE — its base
+        // spans most of the gap between the sockets.
+        if (y < 0.07 && y > -0.315) {
+          t = Math.max(0, Math.min(1, (0.05 - y) / 0.33));
+          halfW = 0.028 + 0.068 * t;
+          e = Math.abs(x) / halfW;
+          var edge = sstep(-0.315, -0.24, y) * sstep(0.07, 0.02, y);
+          if (e < 1.3) {
+            f = sstep(1.3, 0.45, e) * edge * gate;
+            z -= 0.080 * f;
+            dark = Math.min(dark, 1 - 0.85 * sstep(1.1, 0.4, e) * edge * gate);
+          }
+        }
+        // ear openings: a small dark dimple high on each side wall
+        e = Math.sqrt(Math.pow((Math.abs(x) - 0.475) / 0.045, 2) + Math.pow((y + 0.08) / 0.075, 2) + Math.pow((z + 0.06) / 0.10, 2));
+        if (e < 1.0) dark = Math.min(dark, 1 - 0.72 * sstep(1.0, 0.3, e));
+      }
+      pos.setXYZ(i, x, y, z);
+      colors.push(dark, dark, dark);
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    geo.computeVertexNormals();
+    mesh(geo, quartzFace, 0, 0, -0.03, skull);
+
+    // cloudy inner core: the stone's milky heart. Through the
+    // transmissive rind it reads as clouding deep inside the
+    // crystal — and any gap glimpsed between jaw and skull reads
+    // as that same clouded interior, never as see-through glass.
+    // Kept well behind the carved surface so it never pokes
+    // through the socket scoops.
+    var inner = ell(0.5, 0.68, 0.98, 0.80, quartzCore, 0, 0.10, -0.16, skull);
+    inner.castShadow = false; inner.receiveShadow = false;
+    var depths = ell(0.5, 0.60, 0.62, 0.55, quartzDepths, 0, -0.02, -0.02, skull);
+    depths.castShadow = false; depths.receiveShadow = false;
+  })();
+
+  // ---- ZYGOMATIC ARCHES: a slender bar hugging each side wall
+  // from cheek to ear, flush with the silhouette, never past it ----
+  [-1, 1].forEach(function (sgn) {
+    tubeAlong([
+      new THREE.Vector3(sgn * 0.40, -0.10, 0.19),
+      new THREE.Vector3(sgn * 0.465, -0.065, 0.02),
+      new THREE.Vector3(sgn * 0.455, -0.045, -0.13),
+      new THREE.Vector3(sgn * 0.42, -0.03, -0.21)
+    ], 0.020, skull);
+  });
+
+  // ---- TEETH: a U-shaped arcade of separate teeth, shaped by
+  // kind — flat wide incisors in front, pointed canines at the
+  // corners, broad low molars at the back — at TRUE scale (an
+  // incisor crown is ~1/22 of the head's height, not 1/10). ----
+  function toothRow(count, rx, cz, rz, topY, baseH, upper, parent) {
+    var i, a, f, h, sx, sz, tooth;
+    for (i = 0; i < count; i++) {
+      a = -1.22 + (2.44 * i) / (count - 1);
+      f = Math.cos(a);
+      if (f > 0.78)      { h = baseH * 1.02; sx = 1.25; sz = 0.62; }
+      else if (f > 0.52) { h = baseH * 1.22; sx = 0.90; sz = 0.88; }
+      else if (f > 0.24) { h = baseH * 0.92; sx = 1.02; sz = 0.95; }
+      else               { h = baseH * 0.82; sx = 1.15; sz = 1.08; }
+      tooth = mesh(new THREE.CapsuleGeometry(0.027, Math.max(0.01, h - 0.054), 4, 10),
+                   quartzTeeth, Math.sin(a) * rx, 0, cz + Math.cos(a) * rz, parent);
+      tooth.position.y = upper ? (topY - h / 2) : (topY + h / 2);
+      tooth.scale.set(sx, 1, sz);
+      tooth.rotation.y = a;
+    }
+  }
+  // dark backing behind the upper teeth: gaps between teeth read
+  // as shadow, not as quartz-on-quartz
+  var gum = mesh(new THREE.BoxGeometry(0.32, 0.08, 0.05), hollow, 0, -0.39, 0.04, skull);
+  gum.castShadow = false;
+  toothRow(16, 0.205, 0.085, 0.185, -0.35, 0.09, true, skull);   // upper arcade (slight overbite)
+  // mouth seam: a hairline of shadow between the two rows
+  var seam = mesh(new THREE.BoxGeometry(0.30, 0.012, 0.17), hollow, 0, -0.455, 0.03, skull);
+  seam.castShadow = false;
+
+  // ============================================================
+  // THE MANDIBLE — a SEPARATE piece with a visible seam, resting
+  // closed under the skull. One continuous U body (a thick torus
+  // arc) with a wide chin merged into its front and solid side
+  // masses that overlap the arc generously, so no joint shows as
+  // separate eggs; broad rami rise at the back and tuck under the
+  // skull's sides. Bigonial width ~0.78 of the cheekbone width.
+  // ============================================================
+  var jaw = new THREE.Group();
+  jaw.position.set(0, -0.004, -0.008);   // the seam: a hairline offset, resting — not fused
+  skull.add(jaw);
+
+  toothRow(14, 0.185, 0.06, 0.185, -0.475, 0.06, false, jaw);    // lower arcade, seated on the body
+
+  // jaw body: ONE extruded horseshoe band with a real vertical
+  // front wall — a torus arc only ever showed its tube and read
+  // as a choker necklace under the skull. Shape X = world X,
+  // shape Y = world Z; the extrusion runs downward (see rotation).
+  (function buildJawBody() {
+    var s = new THREE.Shape();
+    s.absellipse(0, 0.005, 0.285, 0.235, 0, Math.PI * 2, false, 0);
+    var hole = new THREE.Path();
+    hole.absellipse(0, 0.0, 0.175, 0.155, 0, Math.PI * 2, true, 0);
+    s.holes.push(hole);
+    var geo = new THREE.ExtrudeGeometry(s, {
+      depth: 0.15, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.012, bevelSegments: 2, curveSegments: 36
+    });
+    // taper the body toward its bottom edge — a straight extrude
+    // reads as a machined puck; real jaw bone narrows to the chin
+    (function taperJaw() {
+      var p = geo.attributes.position, i2, gz, tf;
+      for (i2 = 0; i2 < p.count; i2++) {
+        gz = p.getZ(i2);                       // -0.03 (top) .. 0.18 (bottom)
+        tf = 1 - 0.13 * Math.max(0, Math.min(1, (gz + 0.03) / 0.21));
+        p.setX(i2, p.getX(i2) * tf);
+        p.setY(i2, 0.005 + (p.getY(i2) - 0.005) * tf);
+      }
+      geo.computeVertexNormals();
+    })();
+    // top edge tucked up behind the teeth line (-0.44): if the
+    // body's bright top rim shows below a dark slot, the jaw
+    // reads as a separate lid the skull is resting on
+    var m = mesh(geo, quartzJaw, 0, -0.47, 0, jaw);
+    m.rotation.x = Math.PI / 2;
+    m.receiveShadow = false;   // the cranium's cast shadow crushed the jaw's crystal to brown
+  })();
+  // (no separate chin piece: a stuck-on prominence caught the
+  // light as a bright egg on the jaw front — the tapered body's
+  // own front is the chin)
+
+  [-1, 1].forEach(function (sgn) {
+    // angle: a tall WIDE mass filling the band between skull and
+    // jaw body at the sides — with the ramus it forms one shadowed
+    // side structure, so no bright leg stands against the dark
+    ell(0.5, 0.17, 0.22, 0.20, quartzDark, sgn * 0.27, -0.42, -0.05, jaw);
+    // ramus: a broad upright plate set BACK beside the teeth —
+    // present, connecting, but in the skull's shadow, the way it
+    // reads in front photographs (exposed forward plates turned
+    // into table legs against the background)
+    var ramus = mesh(new THREE.CapsuleGeometry(0.08, 0.30, 6, 14), quartzDark, sgn * 0.275, -0.28, -0.04, jaw);
+    ramus.scale.set(1.0, 1, 1.7);
+    ramus.rotation.x = -0.03;
+    // condyle knob + coronoid point at the ramus top
+    ell(0.036, 0.85, 0.7, 1.25, quartzDark, sgn * 0.275, -0.06, -0.10, jaw);
+    ell(0.027, 0.7, 1.0, 0.9, quartzDark, sgn * 0.275, -0.085, 0.03, jaw);
+  });
+
+  // ============================================================
+  // MUSEUM PRESENTATION — dark stone plinth, velvet cushion, low
+  // bronze ring the jaw rests in; the crystal is the hero, and the
+  // whole piece frames fully above the plaque.
+  // ============================================================
+  var base = mesh(new THREE.BoxGeometry(1.16, 0.09, 0.96), stone, 0, 0.045, 0);
+  base.castShadow = false;
+  var trim = mesh(new THREE.BoxGeometry(1.20, 0.018, 1.0), bronze, 0, 0.03, 0);
+  trim.castShadow = false;
+  var cushion = mesh(new THREE.CylinderGeometry(0.43, 0.48, 0.09, 44), velvet, 0, 0.14, 0);
+  cushion.castShadow = false;
+  var ring = mesh(new THREE.TorusGeometry(0.295, 0.034, 14, 44), bronze, 0, 0.195, 0);
+  ring.rotation.x = Math.PI / 2;
+  ring.castShadow = false;
+
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // candlelit back wall: a low warm glow on the room behind the
+  // piece, so the lower crystal transmits lamplight instead of
+  // the black room — crystal is read by the light behind it
+  (function backWall() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    var g = c.getContext('2d');
+    var gr = g.createRadialGradient(128, 84, 6, 128, 84, 130);
+    gr.addColorStop(0, '#4a3418');
+    gr.addColorStop(0.55, '#20150a');
+    gr.addColorStop(1, '#0a0603');
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var wall = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.1),
+      new THREE.MeshBasicMaterial({ map: tex }));
+    wall.position.set(0, 0.72, -1.9);
+    scene.add(wall);
+  })();
+
+  // ---------- interaction: drag orbit, wheel + pinch zoom,
+  // double-tap resets; slow idle auto-rotate pauses on touch ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastTap = 0, lastInteract = -10000;
+
+  function resetView() { yaw = YAW0; pitch = PITCH0; camDist = DIST0; placeCamera(); }
+  function poke() { lastInteract = clock.elapsedTime; }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY; pinchDist = 0;
+    poke();
+    canvas.setPointerCapture(e.pointerId);
+    var now = performance.now();
+    if (now - lastTap < 320) resetView();
+    lastTap = now;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    poke();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch = Math.max(-0.08, Math.min(1.15, pitch + dy * 0.004));
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) pts.push(pointers[k]);
+      var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      if (pinchDist > 0 && d > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    pinchDist = 0;
+    poke();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); poke();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var stillMode = (window.location.hash.indexOf('still') >= 0) || frontMode;
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (!stillMode && clock.elapsedTime - lastInteract > 3.5) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    glint.position.x = 1.0 + Math.sin(clock.elapsedTime * 0.35) * 0.8;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

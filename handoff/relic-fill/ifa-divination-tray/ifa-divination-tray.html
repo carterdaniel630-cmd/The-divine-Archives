@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ifa Divination Tray — Yoruba — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>IFA DIVINATION TRAY</h1>
+  <p>Yoruba, Nigeria &middot; Opon Ifa</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>The opon Ifa is the carved wooden tray of the babalawo, the diviner who speaks for Orunmila, orisha of wisdom. Pale iyerosun dust is spread across its centre, and in that dust the diviner taps and marks the odu &mdash; 256 signs, each carrying its own verses. At the head of the tray sits the face of Eshu, the messenger who carries every word between worlds; around the rim, mudfish and birds move between realms as he does. Ifa divination is recognised by UNESCO as a heritage of humanity &mdash; a living practice, still consulted today.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.22;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 8, 18);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 0.92 : 1.0, 0);
+  var DEF_YAW = 0.16, DEF_PITCH = 0.14, DEF_DIST = portrait ? 6.3 : 3.9;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.8, camDistMax = 10;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights — low warm rake so carved relief throws real shadow ----------
+  scene.add(new THREE.HemisphereLight(0x5a4228, 0x0a0603, 0.42));
+  var key = new THREE.DirectionalLight(0xffe0a8, 3.0);
+  // low and to the side on purpose: raking light is what makes shallow carving readable
+  key.position.set(3.4, 2.2, 2.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.6; key.shadow.camera.bottom = -0.8;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0003;
+  key.shadow.radius = 3;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xc8d6f5, 1.45);
+  rim.position.set(-3.4, 2.2, -3.0);
+  scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.42);
+  fill.position.set(-1.2, 1.4, 2.8);
+  scene.add(fill);
+  // warm under-bounce off the stand — lifts the rim underside where hands have polished it
+  var bounce = new THREE.PointLight(0xff9a3c, 0.5, 7);
+  bounce.position.set(-0.8, 0.4, 1.8);
+  scene.add(bounce);
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  // ============================================================
+  // TEXTURES — honey-brown wood grain + pale iyerosun dust
+  // ============================================================
+  function makeWoodTexture(base, dark, light) {
+    var W = 1024, H = 1024;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    var i, x, y;
+    // long flowing grain bands — iroko / abura grain runs wavy, never straight
+    for (i = 0; i < 140; i++) {
+      y = Math.random() * H;
+      var amp = 3 + Math.random() * 11, per = 140 + Math.random() * 340;
+      var ph = Math.random() * 6.28, w = 0.7 + Math.random() * 4.2;
+      g.strokeStyle = Math.random() < 0.62 ? dark : light;
+      g.globalAlpha = 0.09 + Math.random() * 0.28;
+      g.lineWidth = w;
+      g.beginPath();
+      for (x = 0; x <= W; x += 12) {
+        var yy = y + Math.sin(x / per * 6.28 + ph) * amp + Math.sin(x * 0.019 + ph * 2.1) * 2.4 + Math.sin(x * 0.11 + ph) * 0.6;
+        if (x === 0) g.moveTo(x, yy); else g.lineTo(x, yy);
+      }
+      g.stroke();
+    }
+    // fine pore lines — open wood pores along the grain
+    g.globalAlpha = 1;
+    for (i = 0; i < 900; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      g.strokeStyle = dark; g.globalAlpha = 0.08 + Math.random() * 0.18; g.lineWidth = 0.7;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 18 + Math.random() * 60, y + (Math.random() - 0.5) * 4); g.stroke();
+    }
+    g.globalAlpha = 1;
+    // short grain flecks + ray flecks breaking the bands up
+    for (i = 0; i < 4200; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      g.fillStyle = Math.random() < 0.55 ? dark : light;
+      g.globalAlpha = 0.05 + Math.random() * 0.17;
+      g.fillRect(x, y, 5 + Math.random() * 34, 1 + Math.random() * 2.2);
+    }
+    // medullary ray flecks — short pale dashes across the grain, characteristic of quarter-sawn wood
+    for (i = 0; i < 500; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      g.fillStyle = light; g.globalAlpha = 0.06 + Math.random() * 0.12;
+      g.fillRect(x, y, 2 + Math.random() * 5, 6 + Math.random() * 18);
+    }
+    g.globalAlpha = 1;
+    // knots with concentric growth rings
+    for (i = 0; i < 9; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      var r = 6 + Math.random() * 14, ring;
+      for (ring = 4; ring > 0; ring--) {
+        g.strokeStyle = dark; g.globalAlpha = 0.30;
+        g.lineWidth = 1.4;
+        g.beginPath(); g.ellipse(x, y, r * ring * 0.62, r * ring * 0.36, 0.28, 0, Math.PI * 2); g.stroke();
+      }
+      g.globalAlpha = 0.55; g.fillStyle = dark;
+      g.beginPath(); g.ellipse(x, y, r * 0.22, r * 0.13, 0.3, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = 1;
+    }
+    // adze / knife tool marks — shallow cross-grain facets from hand-carving, catching light in bands
+    for (i = 0; i < 46; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      var tw = 30 + Math.random() * 90, th = 4 + Math.random() * 9;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(30,16,5,0.13)' : 'rgba(255,214,150,0.10)';
+      g.beginPath(); g.ellipse(x, y, tw, th, (Math.random() - 0.5) * 0.3, 0, Math.PI * 2); g.fill();
+    }
+    // warm patina mottling — generations of handling, oil and dust worked into the wood
+    for (i = 0; i < 95; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      var rr = 28 + Math.random() * 130;
+      var gr = g.createRadialGradient(x, y, 0, x, y, rr);
+      gr.addColorStop(0, Math.random() < 0.55 ? 'rgba(48,24,7,0.20)' : 'rgba(255,205,130,0.11)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill();
+    }
+    // dark wear staining — uneven, heavier in patches where palms have rested for decades
+    for (i = 0; i < 28; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      var wr = 40 + Math.random() * 90;
+      var wg = g.createRadialGradient(x, y, 0, x, y, wr);
+      wg.addColorStop(0, 'rgba(22,10,3,0.22)');
+      wg.addColorStop(1, 'rgba(22,10,3,0)');
+      g.fillStyle = wg; g.beginPath(); g.arc(x, y, wr, 0, Math.PI * 2); g.fill();
+    }
+    // fine age cracks — hairline checks following the grain
+    g.strokeStyle = 'rgba(20,10,3,0.35)'; g.lineWidth = 0.7;
+    for (i = 0; i < 34; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      g.globalAlpha = 0.18 + Math.random() * 0.3;
+      g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + 20 + Math.random() * 70, y + (Math.random() - 0.5) * 8);
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function makeDustTexture() {
+    var S = 1024;
+    var c = document.createElement('canvas'); c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    // iyerosun is pale yellow — termite dust from the iroko, almost luminous against dark wood
+    g.fillStyle = '#eadcba'; g.fillRect(0, 0, S, S);
+    var i, x, y;
+    // wood showing faintly through at the thinnest edges — warm brown bleed at the perimeter
+    var edgeGr = g.createRadialGradient(S / 2, S / 2, S * 0.28, S / 2, S / 2, S * 0.52);
+    edgeGr.addColorStop(0, 'rgba(120,84,40,0)');
+    edgeGr.addColorStop(0.82, 'rgba(120,84,40,0.06)');
+    edgeGr.addColorStop(1, 'rgba(96,62,26,0.28)');
+    g.fillStyle = edgeGr; g.fillRect(0, 0, S, S);
+    // fine powder grain — two scales: flour-fine base + slightly coarser granules
+    for (i = 0; i < 22000; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(188,164,116,0.55)' : 'rgba(255,250,232,0.65)';
+      g.globalAlpha = 0.10 + Math.random() * 0.32;
+      g.fillRect(x, y, 1 + Math.random() * 2.0, 1 + Math.random() * 2.0);
+    }
+    for (i = 0; i < 2600; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      g.fillStyle = Math.random() < 0.6 ? 'rgba(172,146,98,0.6)' : 'rgba(255,252,238,0.7)';
+      g.globalAlpha = 0.16 + Math.random() * 0.3;
+      g.beginPath(); g.arc(x, y, 1 + Math.random() * 1.8, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    // soft uneven patches where the powder lies thinner / thicker — hand-spread, never even
+    for (i = 0; i < 62; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      var r = 26 + Math.random() * 120;
+      var gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, Math.random() < 0.5 ? 'rgba(172,144,94,0.16)' : 'rgba(255,248,224,0.16)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // faint finger-sweep trails — the babalawo smooths the dust with sweeping palm strokes before marking
+    g.lineCap = 'round';
+    for (i = 0; i < 9; i++) {
+      g.strokeStyle = 'rgba(162,134,90,' + (0.14 + Math.random() * 0.12) + ')';
+      g.lineWidth = 9 + Math.random() * 18;
+      g.beginPath();
+      var sx = 160 + Math.random() * 560, sy = 160 + Math.random() * 640;
+      g.moveTo(sx, sy);
+      g.quadraticCurveTo(sx + 100 - Math.random() * 200, sy + 80, sx + 45 - Math.random() * 90, sy + 165);
+      g.stroke();
+      // highlight ridge alongside each sweep where powder piled up
+      g.strokeStyle = 'rgba(255,250,230,0.20)';
+      g.lineWidth = 3 + Math.random() * 4;
+      g.beginPath();
+      g.moveTo(sx + 14, sy);
+      g.quadraticCurveTo(sx + 110 - Math.random() * 200, sy + 80, sx + 55 - Math.random() * 90, sy + 165);
+      g.stroke();
+    }
+    // scattered palm-nut dust specks + a few darker wood-dust motes worked in over years of use
+    for (i = 0; i < 700; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      g.fillStyle = 'rgba(104,74,38,0.5)'; g.globalAlpha = 0.10 + Math.random() * 0.25;
+      g.fillRect(x, y, 1 + Math.random() * 2.4, 1 + Math.random() * 1.6);
+    }
+    g.globalAlpha = 1;
+
+    // ---- the odu sign: two columns x four rows of finger-marks ----
+    // 1 = single mark, 2 = double mark (mixed pattern)
+    var pattern = [[2, 2], [1, 2], [2, 1], [1, 1]];
+    var colX = [408, 592], rowY = [318, 452, 586, 720];
+    function fingerMark(cx, cy) {
+      // smudged dark stroke pressed into the dust — fingertip drags powder aside, wood shows through
+      var k, off;
+      for (k = 0; k < 7; k++) {
+        off = (Math.random() - 0.5) * 8;
+        g.strokeStyle = 'rgba(96,70,40,' + (0.14 + Math.random() * 0.15) + ')';
+        g.lineWidth = 18 + Math.random() * 8;
+        g.beginPath();
+        g.moveTo(cx + off, cy - 35 + (Math.random() - 0.5) * 5);
+        g.lineTo(cx + off * 0.5, cy + 35 + (Math.random() - 0.5) * 5);
+        g.stroke();
+      }
+      // core groove — darker, slightly tapered as a fingertip lifts at the end
+      g.strokeStyle = 'rgba(62,42,20,0.92)';
+      g.lineWidth = 15;
+      g.beginPath(); g.moveTo(cx, cy - 33); g.lineTo(cx, cy + 33); g.stroke();
+      g.strokeStyle = 'rgba(62,42,20,0.55)';
+      g.lineWidth = 8;
+      g.beginPath(); g.moveTo(cx, cy + 28); g.lineTo(cx + 1, cy + 40); g.stroke();
+      // twin pale ridges of pushed-up powder flanking the groove — the detail that sells depth
+      g.strokeStyle = 'rgba(255,252,236,0.62)';
+      g.lineWidth = 4.5;
+      g.beginPath(); g.moveTo(cx + 13, cy - 30); g.lineTo(cx + 13, cy + 30); g.stroke();
+      g.strokeStyle = 'rgba(255,252,236,0.38)';
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx - 13, cy - 28); g.lineTo(cx - 13, cy + 28); g.stroke();
+      // tiny powder crumbs scattered at the foot of the stroke
+      for (k = 0; k < 5; k++) {
+        g.fillStyle = 'rgba(255,250,230,0.55)'; g.globalAlpha = 0.3 + Math.random() * 0.4;
+        g.beginPath(); g.arc(cx + (Math.random() - 0.5) * 22, cy + 38 + Math.random() * 10, 1 + Math.random() * 2, 0, Math.PI * 2); g.fill();
+      }
+      g.globalAlpha = 1;
+    }
+    var ri, ci;
+    for (ri = 0; ri < 4; ri++) {
+      for (ci = 0; ci < 2; ci++) {
+        if (pattern[ri][ci] === 2) {
+          fingerMark(colX[ci] - 17, rowY[ri]);
+          fingerMark(colX[ci] + 17, rowY[ri]);
+        } else {
+          fingerMark(colX[ci], rowY[ri]);
+        }
+      }
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  var woodTex = makeWoodTexture('#8a5a2b', '#5f3a16', '#c68d4a');
+  var rimTex = makeWoodTexture('#6e4420', '#40250d', '#a5713a');
+  // wear-darkened rim texture — same grain, deeper value where hands grip the edge.
+  // Achieved by re-using the grain with a darker base so the rim reads handled, not painted.
+  var rimWearTex = makeWoodTexture('#593716', '#2e1a08', '#8a5f2e');
+
+  // ---------- materials ----------
+  var woodMat = new THREE.MeshStandardMaterial({
+    color: 0xf7ead2, map: woodTex, bumpMap: woodTex, bumpScale: 0.38,
+    metalness: 0.0, roughness: 0.74, envMapIntensity: 0.5
+  });
+  var rimMat = new THREE.MeshStandardMaterial({
+    color: 0xf0deb8, map: rimTex, bumpMap: rimTex, bumpScale: 0.42,
+    metalness: 0.0, roughness: 0.48, envMapIntensity: 0.68
+  });
+  var rimWearMat = new THREE.MeshStandardMaterial({
+    color: 0xd8c09a, map: rimWearTex, bumpMap: rimWearTex, bumpScale: 0.3,
+    metalness: 0.0, roughness: 0.38, envMapIntensity: 0.78
+  });
+  var carveMat = new THREE.MeshStandardMaterial({
+    color: 0xeed9b8, map: rimTex, bumpMap: rimTex, bumpScale: 0.22, metalness: 0.0, roughness: 0.54, envMapIntensity: 0.58
+  });
+  var carveLightMat = new THREE.MeshStandardMaterial({
+    color: 0x8f5f2f, metalness: 0.0, roughness: 0.46, envMapIntensity: 0.7
+  });
+  var carveDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x241505, metalness: 0.0, roughness: 0.52, envMapIntensity: 0.38
+  });
+  var faceMat = new THREE.MeshStandardMaterial({
+    color: 0xf5e2c0, map: rimTex, bumpMap: rimTex, bumpScale: 0.15, metalness: 0.0, roughness: 0.44, envMapIntensity: 0.72
+  });
+  var dustTex = makeDustTexture();
+  var dustMat = new THREE.MeshStandardMaterial({
+    color: 0xf2e8cc, map: dustTex, bumpMap: dustTex, bumpScale: 0.18,
+    metalness: 0.0, roughness: 0.97, envMapIntensity: 0.2
+  });
+  var nutMat = new THREE.MeshStandardMaterial({
+    color: 0x4a2c12, metalness: 0.0, roughness: 0.28, envMapIntensity: 0.9
+  });
+  var standMat = new THREE.MeshStandardMaterial({
+    color: 0x17100a, metalness: 0.0, roughness: 0.9, envMapIntensity: 0.15
+  });
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ============================================================
+  // MUSEUM STAND — low dark pedestal the tray leans on
+  // ============================================================
+  (function buildStand() {
+    mesh(new THREE.BoxGeometry(1.55, 0.14, 0.95), standMat, 0, 0.07, 0.12, turntable);
+    mesh(new THREE.BoxGeometry(1.75, 0.05, 1.1), standMat, 0, 0.025, 0.12, turntable);
+  })();
+
+  // ============================================================
+  // THE TRAY — lathe profile: low foot, dished centre, thick rim.
+  // Local space: tray lies in XZ, normal +Y, head at -Z.
+  // The whole tray group is then tilted toward the viewer.
+  // ============================================================
+  var tray = new THREE.Group();
+  tray.position.set(0, 1.02, 0);
+  tray.rotation.x = 1.02; // ~58 degrees from horizontal
+  turntable.add(tray);
+
+  function dishY(r) { return 0.16 + 0.057 * r; } // dust follows the dish
+
+  (function buildTray() {
+    var pts = [];
+    function P(x, y) { pts.push(new THREE.Vector2(x, y)); }
+    P(0.0, 0.0);      // underside centre
+    P(0.55, 0.0);     // underside
+    P(0.63, 0.02);    // foot outer
+    P(0.69, 0.08);    // foot flare
+    P(0.92, 0.12);    // rim underside
+    P(1.02, 0.20);    // outer edge
+    P(1.03, 0.28);    // outer rim
+    P(0.98, 0.34);    // rim crown
+    P(0.88, 0.35);    // rim top inner
+    P(0.78, 0.26);    // inner rim slope
+    P(0.70, 0.20);    // dish edge
+    P(0.0, 0.16);     // dish centre
+    var geo = new THREE.LatheGeometry(pts, 128);
+    var body = new THREE.Mesh(geo, woodMat);
+    body.castShadow = true; body.receiveShadow = true;
+    tray.add(body);
+
+    // polished rim band over the raised rim — lighter where untouched
+    var rp = [];
+    function RP(x, y) { rp.push(new THREE.Vector2(x, y)); }
+    RP(0.765, 0.262); RP(0.83, 0.325); RP(0.90, 0.356); RP(0.975, 0.352);
+    RP(1.032, 0.30); RP(1.038, 0.225); RP(1.0, 0.155); RP(0.93, 0.128);
+    var rimBand = new THREE.Mesh(new THREE.LatheGeometry(rp, 128), rimMat);
+    rimBand.castShadow = true; rimBand.receiveShadow = true;
+    tray.add(rimBand);
+
+    // wear-darkened outer edge — a second thin lathe hugging only the outermost crown
+    // where generations of hands have lifted the tray. Darker, smoother, lower roughness.
+    var wp = [];
+    function WP(x, y) { wp.push(new THREE.Vector2(x, y)); }
+    WP(0.955, 0.348); WP(0.99, 0.35); WP(1.028, 0.315); WP(1.036, 0.26); WP(1.02, 0.20);
+    var wearBand = new THREE.Mesh(new THREE.LatheGeometry(wp, 128), rimWearMat);
+    wearBand.castShadow = true; wearBand.receiveShadow = true;
+    tray.add(wearBand);
+
+    // two carved groove rings on the inner rim slope — the inner one finer, as on documented trays
+    var groove = mesh(new THREE.TorusGeometry(0.815, 0.010, 8, 128), carveDarkMat, 0, 0.30, 0, tray);
+    groove.rotation.x = Math.PI / 2;
+    groove.castShadow = false;
+    var groove2 = mesh(new THREE.TorusGeometry(0.775, 0.006, 6, 128), carveDarkMat, 0, 0.272, 0, tray);
+    groove2.rotation.x = Math.PI / 2;
+    groove2.castShadow = false;
+    // chip / nick marks on the rim edge — tiny dark boxes breaking the perfect lathe circle
+    for (var ci = 0; ci < 14; ci++) {
+      var ca = (ci / 14) * Math.PI * 2 + 0.22 * Math.sin(ci * 3.1);
+      var cr = 1.005 + (ci % 3) * 0.008;
+      var chip = mesh(new THREE.BoxGeometry(0.018 + (ci % 4) * 0.006, 0.008, 0.012), carveDarkMat,
+        Math.sin(ca) * cr, 0.30 + (ci % 2) * 0.03, -Math.cos(ca) * cr, tray);
+      chip.rotation.y = -ca; chip.castShadow = false;
+    }
+
+    // support plank behind the tray (part of the stand)
+    var strut = mesh(new THREE.BoxGeometry(0.2, 0.07, 1.15), standMat, 0, -0.10, 0.18, tray);
+    strut.castShadow = true;
+  })();
+
+  // ---------- dusted centre with the odu sign ----------
+  (function buildDust() {
+    var geo = new THREE.CircleGeometry(0.68, 64);
+    geo.rotateX(-Math.PI / 2);
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var x = pos.getX(i), z = pos.getZ(i);
+      var r = Math.sqrt(x * x + z * z);
+      pos.setY(i, dishY(r) + 0.005);
+    }
+    geo.computeVertexNormals();
+    var dust = new THREE.Mesh(geo, dustMat);
+    dust.receiveShadow = true;
+    tray.add(dust);
+  })();
+
+  // ---------- ikin palm nuts resting in the lower centre ----------
+  (function buildNuts() {
+    var spots = [[-0.14, 0.34], [0.02, 0.42], [0.15, 0.33], [-0.05, 0.27], [0.10, 0.47]];
+    for (var i = 0; i < spots.length; i++) {
+      var x = spots[i][0], z = spots[i][1];
+      var r = Math.sqrt(x * x + z * z);
+      var nut = mesh(new THREE.SphereGeometry(0.046, 22, 16), nutMat, x, dishY(r) + 0.037, z, tray);
+      nut.scale.set(1.0, 0.78, 1.38);
+      nut.rotation.y = i * 1.15 + 0.4;
+      nut.rotation.z = 0.15 * Math.sin(i * 2.3);
+      // longitudinal fibre groove on the ikin shell
+      var grooveN = mesh(new THREE.TorusGeometry(0.038, 0.004, 5, 16, Math.PI), carveDarkMat, 0, 0.005, 0, nut);
+      grooveN.rotation.set(0, 0, Math.PI / 2); grooveN.scale.set(1, 1.3, 1); grooveN.castShadow = false;
+      // pale eye-spot of the palm nut — where the sprout emerges, dusted with iyerosun
+      var eye = mesh(new THREE.SphereGeometry(0.013, 10, 8), dustMat, 0, 0.022, 0.048, nut);
+      eye.castShadow = false;
+      var eyeCore = mesh(new THREE.SphereGeometry(0.006, 8, 6), carveDarkMat, 0, 0.028, 0.052, nut);
+      eyeCore.castShadow = false;
+    }
+    // a faint dust drift banked against the nuts — powder pushed there by the diviner's hand
+    var drift = mesh(new THREE.SphereGeometry(0.16, 18, 10), dustMat, 0.0, dishY(0.38) + 0.008, 0.38, tray);
+    drift.scale.set(1.2, 0.18, 0.7); drift.castShadow = false;
+  })();
+
+  // ============================================================
+  // RIM CARVING — Eshu's face at the head, then fish / bird /
+  // diamond-knot motifs at intervals around the rim.
+  // Motif local space: lies in XZ, relief rises +Y, head/outward = -Z.
+  // ============================================================
+  function rimPlace(group, angleDeg, radius, y) {
+    var a = angleDeg * Math.PI / 180;
+    group.position.set(radius * Math.sin(a), y, -radius * Math.cos(a));
+    group.rotation.y = -a;
+    tray.add(group);
+    return group;
+  }
+
+  // Each motif sits on a shallow carved plinth so it reads as relief cut from the rim,
+  // not objects placed on it. Plinth + shadow gap underneath is what sells depth in raking light.
+  function motifPlinth(g, w, d) {
+    var p = mesh(new THREE.BoxGeometry(w, 0.018, d), carveDarkMat, 0, 0.006, 0, g);
+    p.castShadow = false;
+    var p2 = mesh(new THREE.BoxGeometry(w * 0.88, 0.014, d * 0.88), carveMat, 0, 0.016, 0, g);
+    return p2;
+  }
+
+  function makeFish() {
+    // mudfish — the catfish that moves between water and land, Eshu's fellow traveller.
+    // Deepened: taller body, forked tail, whisker barbels, scale arcs, pectoral fins.
+    var g = new THREE.Group();
+    motifPlinth(g, 0.13, 0.20);
+    var body = mesh(new THREE.SphereGeometry(0.072, 20, 14), carveMat, 0, 0.038, -0.01, g);
+    body.scale.set(0.76, 0.44, 1.22);
+    var bodyHi = mesh(new THREE.SphereGeometry(0.05, 16, 10), carveLightMat, 0, 0.052, -0.015, g);
+    bodyHi.scale.set(0.6, 0.3, 1.0); bodyHi.castShadow = false;
+    // forked tail — two lobes
+    var tailL = mesh(new THREE.SphereGeometry(0.05, 14, 10), carveMat, -0.028, 0.034, 0.095, g);
+    tailL.scale.set(0.7, 0.26, 0.85); tailL.rotation.y = 0.35;
+    var tailR = mesh(new THREE.SphereGeometry(0.05, 14, 10), carveMat, 0.028, 0.034, 0.095, g);
+    tailR.scale.set(0.7, 0.26, 0.85); tailR.rotation.y = -0.35;
+    var fin = mesh(new THREE.SphereGeometry(0.034, 12, 8), carveMat, 0, 0.06, 0.005, g);
+    fin.scale.set(0.32, 0.68, 1.15);
+    // pectoral fins at the sides
+    var pfL = mesh(new THREE.SphereGeometry(0.028, 10, 8), carveMat, -0.048, 0.032, -0.03, g);
+    pfL.scale.set(0.4, 0.3, 1.0); pfL.rotation.z = 0.5;
+    var pfR = mesh(new THREE.SphereGeometry(0.028, 10, 8), carveMat, 0.048, 0.032, -0.03, g);
+    pfR.scale.set(0.4, 0.3, 1.0); pfR.rotation.z = -0.5;
+    // scale arcs — three incised half-rings along the flank (dark, shallow)
+    for (var sc = 0; sc < 3; sc++) {
+      var arc = mesh(new THREE.TorusGeometry(0.028 - sc * 0.002, 0.004, 5, 12, Math.PI), carveDarkMat, 0, 0.052, -0.045 + sc * 0.038, g);
+      arc.rotation.set(0, 0, 0); arc.rotation.x = 0.2; arc.castShadow = false;
+    }
+    // barbels (whiskers) — the mudfish signature, two fine cones at the mouth
+    var barbGeo = new THREE.ConeGeometry(0.005, 0.045, 6);
+    var bL = mesh(barbGeo, carveDarkMat, -0.022, 0.036, -0.095, g);
+    bL.rotation.x = -Math.PI / 2 + 0.3; bL.rotation.z = 0.4; bL.castShadow = false;
+    var bR = mesh(barbGeo, carveDarkMat, 0.022, 0.036, -0.095, g);
+    bR.rotation.x = -Math.PI / 2 + 0.3; bR.rotation.z = -0.4; bR.castShadow = false;
+    var eye = mesh(new THREE.SphereGeometry(0.012, 8, 8), carveDarkMat, 0.034, 0.058, -0.068, g);
+    eye.castShadow = false;
+    var eye2 = mesh(new THREE.SphereGeometry(0.012, 8, 8), carveDarkMat, -0.034, 0.058, -0.068, g);
+    eye2.castShadow = false;
+    // gill line
+    var gill = mesh(new THREE.BoxGeometry(0.07, 0.006, 0.008), carveDarkMat, 0, 0.048, -0.048, g);
+    gill.castShadow = false;
+    return g;
+  }
+
+  function makeBird() {
+    // bird — messenger between realms. Deepened: folded wing with feather grooves, crest, legs hint.
+    var g = new THREE.Group();
+    motifPlinth(g, 0.12, 0.19);
+    var body = mesh(new THREE.SphereGeometry(0.062, 20, 14), carveMat, 0, 0.042, 0.01, g);
+    body.scale.set(0.86, 0.50, 1.05);
+    var breast = mesh(new THREE.SphereGeometry(0.042, 14, 10), carveLightMat, 0, 0.046, -0.028, g);
+    breast.scale.set(0.8, 0.6, 0.8); breast.castShadow = false;
+    var head = mesh(new THREE.SphereGeometry(0.036, 16, 12), carveMat, 0, 0.078, -0.072, g);
+    head.scale.set(1, 0.98, 1.12);
+    // crest — small swept ridge on the crown, seen on many opon birds
+    var crest = mesh(new THREE.SphereGeometry(0.022, 10, 8), carveMat, 0, 0.098, -0.055, g);
+    crest.scale.set(0.5, 0.7, 1.2); crest.rotation.x = -0.4;
+    var beak = mesh(new THREE.ConeGeometry(0.015, 0.062, 10), carveDarkMat, 0, 0.074, -0.125, g);
+    beak.rotation.x = -Math.PI / 2;
+    // folded wing — raised panel on the flank with three feather grooves
+    var wing = mesh(new THREE.SphereGeometry(0.048, 14, 10), carveMat, 0.038, 0.052, 0.018, g);
+    wing.scale.set(0.38, 0.55, 1.05); wing.rotation.z = -0.2;
+    var wing2 = mesh(new THREE.SphereGeometry(0.048, 14, 10), carveMat, -0.038, 0.052, 0.018, g);
+    wing2.scale.set(0.38, 0.55, 1.05); wing2.rotation.z = 0.2;
+    for (var fg = 0; fg < 3; fg++) {
+      var grooveL = mesh(new THREE.BoxGeometry(0.006, 0.005, 0.045), carveDarkMat, 0.058, 0.052 - fg * 0.002, -0.002 + fg * 0.02, g);
+      grooveL.rotation.y = 0.25; grooveL.castShadow = false;
+      var grooveR = mesh(new THREE.BoxGeometry(0.006, 0.005, 0.045), carveDarkMat, -0.058, 0.052 - fg * 0.002, -0.002 + fg * 0.02, g);
+      grooveR.rotation.y = -0.25; grooveR.castShadow = false;
+    }
+    var eyeB = mesh(new THREE.SphereGeometry(0.008, 8, 6), carveDarkMat, 0.026, 0.084, -0.088, g); eyeB.castShadow = false;
+    var eyeB2 = mesh(new THREE.SphereGeometry(0.008, 8, 6), carveDarkMat, -0.026, 0.084, -0.088, g); eyeB2.castShadow = false;
+    var tail = mesh(new THREE.BoxGeometry(0.058, 0.016, 0.082), carveMat, 0, 0.042, 0.092, g);
+    tail.rotation.x = 0.28;
+    // tail feather split
+    var split = mesh(new THREE.BoxGeometry(0.008, 0.018, 0.05), carveDarkMat, 0, 0.044, 0.10, g);
+    split.rotation.x = 0.28; split.castShadow = false;
+    return g;
+  }
+
+  function makeKnot() {
+    // interlace / diamond geometric relief — the non-figural panels between creatures.
+    // Deepened: three stepped tiers so raking light stacks shadows.
+    var g = new THREE.Group();
+    motifPlinth(g, 0.13, 0.13);
+    var outer = mesh(new THREE.BoxGeometry(0.112, 0.034, 0.112), carveMat, 0, 0.028, 0, g);
+    outer.rotation.y = Math.PI / 4;
+    var mid = mesh(new THREE.BoxGeometry(0.082, 0.042, 0.082), carveLightMat, 0, 0.034, 0, g);
+    mid.rotation.y = Math.PI / 4;
+    var inner = mesh(new THREE.BoxGeometry(0.056, 0.05, 0.056), carveDarkMat, 0, 0.038, 0, g);
+    inner.rotation.y = Math.PI / 4;
+    // cross incision on the dark centre
+    var cr1 = mesh(new THREE.BoxGeometry(0.042, 0.052, 0.007), carveMat, 0, 0.04, 0, g); cr1.castShadow = false;
+    var cr2 = mesh(new THREE.BoxGeometry(0.007, 0.052, 0.042), carveMat, 0, 0.04, 0, g); cr2.castShadow = false;
+    var dot = mesh(new THREE.SphereGeometry(0.015, 10, 8), carveLightMat, 0, 0.066, 0, g);
+    dot.castShadow = false;
+    // corner studs
+    var studGeo = new THREE.SphereGeometry(0.009, 8, 6);
+    var corners = [[-0.052, -0.052], [0.052, -0.052], [-0.052, 0.052], [0.052, 0.052]];
+    for (var st = 0; st < 4; st++) {
+      var stud = mesh(studGeo, carveDarkMat, corners[st][0], 0.028, corners[st][1], g);
+      stud.castShadow = false;
+    }
+    return g;
+  }
+
+  (function buildRimCarving() {
+    var angles = [30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+    for (var i = 0; i < angles.length; i++) {
+      var kind = i % 3;
+      var m = kind === 0 ? makeFish() : (kind === 1 ? makeKnot() : makeBird());
+      // lifted slightly higher than before — deeper relief needs the extra height to clear the rim crown
+      rimPlace(m, angles[i], 0.908, 0.348);
+    }
+    // small divider beads / rosettes between motifs — the carved separators on documented trays
+    var divGeo = new THREE.SphereGeometry(0.018, 10, 8);
+    var divAngles = [15, 45, 75, 105, 135, 165, 195, 225, 255, 285, 315, 345];
+    for (var d = 0; d < divAngles.length; d++) {
+      var dg = new THREE.Group();
+      var bead = mesh(divGeo, carveLightMat, 0, 0.022, 0, dg);
+      bead.scale.set(1, 0.7, 1);
+      var pit = mesh(new THREE.SphereGeometry(0.007, 6, 6), carveDarkMat, 0, 0.034, 0, dg);
+      pit.castShadow = false;
+      rimPlace(dg, divAngles[d], 0.908, 0.35);
+    }
+  })();
+
+  // ---------- the face of Eshu at the head of the tray ----------
+  (function buildEshu() {
+    var g = new THREE.Group();
+    // plinth — the face does not float: it rises from a carved oval field, deeper at the head end.
+    // This extra 8mm of relief is what lets raking light model the face.
+    var plinth = mesh(new THREE.SphereGeometry(0.175, 28, 20), carveDarkMat, 0, 0.008, 0, g);
+    plinth.scale.set(0.98, 0.30, 1.16); plinth.castShadow = false;
+    var plinth2 = mesh(new THREE.SphereGeometry(0.168, 28, 20), carveMat, 0, 0.014, 0, g);
+    plinth2.scale.set(0.96, 0.34, 1.14);
+    // raised oval face, head toward the outer rim (-Z), chin to centre — taller relief than before
+    var face = mesh(new THREE.SphereGeometry(0.158, 32, 24), faceMat, 0, 0.028, 0, g);
+    face.scale.set(0.95, 0.52, 1.12);
+    // cheek planes — two soft highlights that give the face its serene symmetry
+    var cheekL = mesh(new THREE.SphereGeometry(0.055, 16, 12), carveLightMat, -0.062, 0.062, 0.028, g);
+    cheekL.scale.set(1, 0.6, 0.9); cheekL.castShadow = false;
+    var cheekR = mesh(new THREE.SphereGeometry(0.055, 16, 12), carveLightMat, 0.062, 0.062, 0.028, g);
+    cheekR.scale.set(1, 0.6, 0.9); cheekR.castShadow = false;
+    // brow ridge — broader and higher, casting a real shadow over the eyes
+    var brow = mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.182, 12), faceMat, 0, 0.095, -0.055, g);
+    brow.rotation.z = Math.PI / 2;
+    var browHi = mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.15, 8), carveLightMat, 0, 0.102, -0.062, g);
+    browHi.rotation.z = Math.PI / 2; browHi.castShadow = false;
+    // almond half-closed eyes — coffee-bean form: dark almond with a raised lid line through it
+    var ex = [-0.052, 0.052];
+    for (var i = 0; i < 2; i++) {
+      var eye = mesh(new THREE.SphereGeometry(0.035, 16, 12), carveDarkMat, ex[i], 0.086, -0.03, g);
+      eye.scale.set(1.55, 0.52, 0.72);
+      eye.castShadow = false;
+      // lid line — thin raised bar across the almond, the classic Yoruba eye treatment
+      var lid = mesh(new THREE.SphereGeometry(0.028, 12, 8), faceMat, ex[i], 0.082, -0.03, g);
+      lid.scale.set(1.45, 0.28, 0.55);
+      lid.castShadow = false;
+      // upper lid crease shadow
+      var crease = mesh(new THREE.BoxGeometry(0.055, 0.005, 0.008), carveDarkMat, ex[i], 0.098, -0.038, g);
+      crease.castShadow = false;
+    }
+    // nose — taller bridge, defined wings
+    var nose = mesh(new THREE.ConeGeometry(0.026, 0.092, 12), faceMat, 0, 0.082, 0.02, g);
+    nose.scale.set(1, 1, 0.72);
+    var noseBase = mesh(new THREE.SphereGeometry(0.028, 12, 8), faceMat, 0, 0.046, 0.034, g);
+    noseBase.scale.set(1.3, 0.52, 0.82);
+    var alaEL = mesh(new THREE.SphereGeometry(0.014, 8, 6), carveMat, -0.026, 0.05, 0.036, g); alaEL.castShadow = false;
+    var alaER = mesh(new THREE.SphereGeometry(0.014, 8, 6), carveMat, 0.026, 0.05, 0.036, g); alaER.castShadow = false;
+    // calm lips — fuller, with mouth line and chin hint
+    var lipTop = mesh(new THREE.SphereGeometry(0.025, 16, 12), faceMat, 0, 0.058, 0.084, g);
+    lipTop.scale.set(1.72, 0.44, 0.66);
+    var lipBot = mesh(new THREE.SphereGeometry(0.023, 16, 12), carveLightMat, 0, 0.042, 0.088, g);
+    lipBot.scale.set(1.58, 0.44, 0.62);
+    var mouthLineE = mesh(new THREE.BoxGeometry(0.062, 0.005, 0.008), carveDarkMat, 0, 0.051, 0.098, g);
+    mouthLineE.castShadow = false;
+    // scarification marks — three short lines on the forehead, deeper and longer
+    for (var s = -1; s <= 1; s++) {
+      var scar = mesh(new THREE.BoxGeometry(0.010, 0.016, 0.048), carveDarkMat, s * 0.044, 0.078, -0.108, g);
+      scar.castShadow = false;
+      var scarC = mesh(new THREE.BoxGeometry(0.010, 0.016, 0.048), carveDarkMat, 0, 0.08, -0.112, g);
+      scarC.castShadow = false;
+    }
+    // scarification on the cheeks — three short parallel marks each side, angled as carved
+    var cheeks = [-0.088, 0.088];
+    for (var ci = 0; ci < 2; ci++) {
+      for (var cj = 0; cj < 3; cj++) {
+        var cm = mesh(new THREE.BoxGeometry(0.009, 0.014, 0.030), carveDarkMat,
+          cheeks[ci], 0.062 - cj * 0.005, 0.016 + cj * 0.022, g);
+        cm.rotation.y = cheeks[ci] < 0 ? -0.5 : 0.5;
+        cm.castShadow = false;
+      }
+    }
+    // coiffure — not one ridge but three swept ridges over the crown, as carved on opon heads
+    for (var hr = 0; hr < 3; hr++) {
+      var hair = mesh(new THREE.SphereGeometry(0.102 - hr * 0.012, 20, 12), hr % 2 ? carveMat : carveLightMat, 0, 0.042 + hr * 0.006, -0.108 - hr * 0.018, g);
+      hair.scale.set(0.95, 0.36, 0.60);
+    }
+    // ear hints at the sides of the face field
+    var earEL = mesh(new THREE.SphereGeometry(0.028, 10, 8), faceMat, -0.148, 0.045, 0.01, g);
+    earEL.scale.set(0.4, 1.0, 0.7);
+    var earER = mesh(new THREE.SphereGeometry(0.028, 10, 8), faceMat, 0.148, 0.045, 0.01, g);
+    earER.scale.set(0.4, 1.0, 0.7);
+    rimPlace(g, 0, 0.915, 0.35);
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

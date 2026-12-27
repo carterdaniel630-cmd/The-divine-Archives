@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Prayer Wheel — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Palatino Linotype', 'Times New Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:680px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:96px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>PRAYER WHEEL</h1>
+  <p>Hand wheel of Tibet &amp; the Himalaya &middot; living tradition</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Inside the copper drum the mantra <em>Om Mani Padme Hum</em> &mdash; the invocation of compassion &mdash; is written again and again on a wound roll of paper. Turning the wheel is held to send each prayer outward for the benefit of all beings. Held in the hand and spun as one walks, the wheel is prayer in motion &mdash; a living practice still kept across Tibet, Nepal, and Bhutan today.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 8, 15);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 1.50, 0);
+  var camDist = 4.6, camDistMin = 2.0, camDistMax = 7.5;
+  var camDir = new THREE.Vector3(1.35, 2.35, 4.5).sub(camTarget).normalize();
+  function placeCamera() {
+    camera.position.copy(camTarget).addScaledVector(camDir, camDist);
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for metal reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.0);
+  key.position.set(2.6, 4.6, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.4; key.shadow.camera.bottom = -0.4;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.4, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 1.0, 2.5);
+  scene.add(fill);
+
+  var glint = new THREE.SpotLight(0xffe6c0, 60, 12, 0.5, 0.6, 1.6);
+  glint.position.set(0.9, 3.2, 1.4);
+  glint.target.position.set(0.0, 1.5, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // ============================================================
+  // PROCEDURAL TEXTURES — copper drum with engraved mantra,
+  // hammered brass, turned-wood handle
+  // ============================================================
+  var MANTRA = 'ཨོཾ་མ་ཎི་པདྨེ་ཧཱུྃ';   // Om Mani Padme Hum in Tibetan script
+  var MANTRA_FONT = '"Noto Serif Tibetan","Noto Sans Tibetan","Microsoft Himalaya",serif';
+  var CAPS_FONT = 'Georgia, "Times New Roman", serif';
+
+  function seededRand(seed) {
+    var s = seed >>> 0;
+    return function () {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  // hammered-metal dents: soft overlapping dimples
+  function hammered(g, W, H, rand, n, dark, light) {
+    var i, x, y, r, gr;
+    for (i = 0; i < n; i++) {
+      x = rand() * W; y = rand() * H; r = 6 + rand() * 20;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, rand() > 0.5 ? dark : light);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // wrap-aware second pass on the left edge
+    g.save(); g.translate(W, 0);
+    for (i = 0; i < n / 4; i++) {
+      x = rand() * 60; y = rand() * H; r = 6 + rand() * 20;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, rand() > 0.5 ? dark : light);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    g.restore();
+  }
+
+  // one engraved motif: dark recess with a light lip on the upper edge
+  function engravePath(g, mode, build, lw) {
+    g.save();
+    g.beginPath(); build(g);
+    if (mode === 'bump') {
+      g.fillStyle = '#f0f0f0'; g.fill();
+    } else {
+      g.fillStyle = 'rgba(34,14,3,0.88)'; g.fill();
+      g.translate(0, -2.5);
+      g.beginPath(); build(g);
+      g.strokeStyle = 'rgba(255,221,168,0.40)';
+      g.lineWidth = lw || 2; g.stroke();
+    }
+    g.restore();
+  }
+  function engraveStroke(g, mode, build, lw) {
+    g.save();
+    g.beginPath(); build(g);
+    g.strokeStyle = (mode === 'bump') ? 'rgba(240,240,240,0.9)' : 'rgba(34,14,3,0.75)';
+    g.lineWidth = lw || 3; g.stroke();
+    if (mode !== 'bump') {
+      g.translate(0, -1.5);
+      g.beginPath(); build(g);
+      g.strokeStyle = 'rgba(255,221,168,0.30)';
+      g.lineWidth = 1.2; g.stroke();
+    }
+    g.restore();
+  }
+
+  function petalPath(cx, yTop, w, h, down) {
+    return function (g) {
+      var tipY = down ? yTop + h : yTop;
+      var baseY = down ? yTop : yTop + h;
+      g.moveTo(cx, tipY);
+      // the petal swells toward its lower edge in both bands, so the two rows
+      // read as mirror-image lotus friezes rather than hanging spikes
+      g.bezierCurveTo(cx - w, yTop + h * 0.78, cx - w * 0.70, baseY, cx, baseY);
+      g.bezierCurveTo(cx + w * 0.70, baseY, cx + w, yTop + h * 0.78, cx, tipY);
+      // inner vein
+      g.moveTo(cx, tipY); g.lineTo(cx, baseY);
+    };
+  }
+
+  function drumEngraving(g, mode, W, H) {
+    var PANELS = 4, pw = W / PANELS, k, i, cx;
+    var darkLine = (mode === 'bump') ? '#e8e8e8' : 'rgba(34,14,3,0.8)';
+
+    // --- border rules top & bottom ---
+    [46, H - 46].forEach(function (y) {
+      engraveStroke(g, mode, function (gg) { gg.moveTo(0, y - 10); gg.lineTo(W, y - 10); gg.moveTo(0, y + 10); gg.lineTo(W, y + 10); }, 3);
+      for (i = 0; i < W; i += 42) {
+        (function (x) {
+          engravePath(g, mode, function (gg) { gg.moveTo(x + 8, y); gg.arc(x, y, 7, 0, Math.PI * 2); }, 1.4);
+        })(i);
+      }
+    });
+
+    // --- lotus petal bands (top petals point down, bottom point up) ---
+    var petalsPer = 8;
+    for (k = 0; k < PANELS; k++) {
+      for (i = 0; i < petalsPer; i++) {
+        cx = k * pw + (i + 0.5) * (pw / petalsPer);
+        engravePath(g, mode, petalPath(cx, 96, pw / petalsPer * 0.44, 176, true), 2);
+        engravePath(g, mode, petalPath(cx, H - 96 - 176, pw / petalsPer * 0.44, 176, false), 2);
+      }
+    }
+
+    // --- panel dividers: paired columns of beads ---
+    for (k = 0; k <= PANELS; k++) {
+      var x = (k * pw) % W;
+      engraveStroke(g, mode, function (gg) { gg.moveTo(x === 0 ? 2 : x, 300); gg.lineTo(x === 0 ? 2 : x, H - 300); }, 2.5);
+    }
+
+    // --- mantra band ---
+    engraveStroke(g, mode, function (gg) { gg.moveTo(0, 316); gg.lineTo(W, 316); gg.moveTo(0, H - 316); gg.lineTo(W, H - 316); }, 2.5);
+    g.save();
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (k = 0; k < PANELS; k++) {
+      cx = k * pw + pw / 2;
+      // glyphs: recess pass, then warm face pass set a hair higher so the cut reads
+      g.font = '92px ' + MANTRA_FONT;
+      if (mode === 'bump') { g.fillStyle = '#f2f2f2'; }
+      else { g.fillStyle = 'rgba(30,12,2,0.92)'; }
+      g.fillText(MANTRA, cx, H / 2 - 12);
+      if (mode !== 'bump') {
+        g.fillStyle = 'rgba(255,214,150,0.30)';
+        g.fillText(MANTRA, cx, H / 2 - 17);
+      }
+      // transliteration beneath
+      g.font = '600 27px ' + CAPS_FONT;
+      if (mode === 'bump') { g.fillStyle = '#d8d8d8'; }
+      else { g.fillStyle = 'rgba(46,20,4,0.85)'; }
+      g.fillText('O M   M A N I   P A D M E   H U M', cx, H / 2 + 96);
+      if (mode !== 'bump') {
+        g.fillStyle = 'rgba(255,214,150,0.22)';
+        g.fillText('O M   M A N I   P A D M E   H U M', cx, H / 2 + 94);
+      }
+    }
+    g.restore();
+
+    // faint hairline scratches of age
+    if (mode !== 'bump') {
+      var rand = seededRand(99);
+      g.strokeStyle = 'rgba(20,8,2,0.18)'; g.lineWidth = 1;
+      for (i = 0; i < 60; i++) {
+        var sx = rand() * W, sy = rand() * H, ln = 20 + rand() * 90;
+        g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + ln, sy + (rand() - 0.5) * 8); g.stroke();
+      }
+    }
+  }
+
+  function makeDrumMaps() {
+    var W = 2048, H = 1024;
+    var col = document.createElement('canvas'); col.width = W; col.height = H;
+    var bmp = document.createElement('canvas'); bmp.width = W; bmp.height = H;
+    var cg = col.getContext('2d'), bg = bmp.getContext('2d');
+    var rand = seededRand(1234);
+
+    // aged copper base
+    var base = cg.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0.00, '#9c5c28');
+    base.addColorStop(0.12, '#b06c31');
+    base.addColorStop(0.50, '#bd7839');
+    base.addColorStop(0.88, '#ad662c');
+    base.addColorStop(1.00, '#95551f');
+    cg.fillStyle = base; cg.fillRect(0, 0, W, H);
+    bg.fillStyle = '#7f7f7f'; bg.fillRect(0, 0, W, H);
+
+    // uneven heating / age mottling
+    var i, x, y, r, gr;
+    for (i = 0; i < 46; i++) {
+      x = rand() * W; y = rand() * H; r = 60 + rand() * 220;
+      gr = cg.createRadialGradient(x, y, 0, x, y, r);
+      var warm = rand() > 0.5;
+      gr.addColorStop(0, warm ? 'rgba(70,32,8,0.16)' : 'rgba(255,196,120,0.10)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      cg.fillStyle = gr; cg.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // verdigris patina: sparse, tucked near the lower third and edges
+    for (i = 0; i < 26; i++) {
+      x = rand() * W; y = H * 0.55 + rand() * H * 0.45; r = 14 + rand() * 70;
+      gr = cg.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(64,110,88,0.20)');
+      gr.addColorStop(1, 'rgba(64,110,88,0)');
+      cg.fillStyle = gr; cg.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+
+    hammered(cg, W, H, rand, 700, 'rgba(52,22,4,0.13)', 'rgba(255,205,140,0.11)');
+    hammered(bg, W, H, seededRand(4321), 700, 'rgba(0,0,0,0.28)', 'rgba(255,255,255,0.28)');
+
+    drumEngraving(cg, 'color', W, H);
+    drumEngraving(bg, 'bump', W, H);
+
+    var map = new THREE.CanvasTexture(col);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = THREE.RepeatWrapping;
+    map.anisotropy = 8;
+    var bump = new THREE.CanvasTexture(bmp);
+    bump.wrapS = THREE.RepeatWrapping;
+    return { map: map, bump: bump };
+  }
+
+  // neutral hammered sheet for collars / cap / finial (tints via material color)
+  function makeHammeredMaps() {
+    var W = 512, H = 256;
+    var col = document.createElement('canvas'); col.width = W; col.height = H;
+    var bmp = document.createElement('canvas'); bmp.width = W; bmp.height = H;
+    var cg = col.getContext('2d'), bg = bmp.getContext('2d');
+    cg.fillStyle = '#c9c9c9'; cg.fillRect(0, 0, W, H);
+    bg.fillStyle = '#808080'; bg.fillRect(0, 0, W, H);
+    hammered(cg, W, H, seededRand(77), 260, 'rgba(0,0,0,0.14)', 'rgba(255,255,255,0.13)');
+    hammered(bg, W, H, seededRand(78), 260, 'rgba(0,0,0,0.30)', 'rgba(255,255,255,0.30)');
+    var map = new THREE.CanvasTexture(col);
+    map.wrapS = map.wrapT = THREE.RepeatWrapping;
+    var bump = new THREE.CanvasTexture(bmp);
+    bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+    return { map: map, bump: bump };
+  }
+
+  // turned-wood handle: grain running along the length
+  function makeWoodMap() {
+    var W = 512, H = 512;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, W, 0);
+    base.addColorStop(0, '#5a3a1e');
+    base.addColorStop(0.5, '#6b4525');
+    base.addColorStop(1, '#54371c');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    var rand = seededRand(55), i, x;
+    // grain lines along v (the handle's length)
+    for (i = 0; i < 90; i++) {
+      x = rand() * W;
+      var amp = 2 + rand() * 5, per = 90 + rand() * 160, ph = rand() * 6.28;
+      g.strokeStyle = 'rgba(28,14,4,' + (0.16 + rand() * 0.30).toFixed(2) + ')';
+      g.lineWidth = 0.8 + rand() * 1.8;
+      g.beginPath();
+      for (var v = 0; v <= H; v += 8) {
+        var xx = x + Math.sin(v / per * 6.28 + ph) * amp;
+        if (v === 0) g.moveTo(xx, v); else g.lineTo(xx, v);
+      }
+      g.stroke();
+    }
+    // a few knots
+    for (i = 0; i < 3; i++) {
+      var kx = rand() * W, ky = rand() * H, kr = 8 + rand() * 14;
+      var gr = g.createRadialGradient(kx, ky, 1, kx, ky, kr);
+      gr.addColorStop(0, 'rgba(20,9,2,0.85)');
+      gr.addColorStop(0.5, 'rgba(46,24,8,0.45)');
+      gr.addColorStop(1, 'rgba(46,24,8,0)');
+      g.fillStyle = gr; g.fillRect(kx - kr, ky - kr, kr * 2, kr * 2);
+    }
+    // soft sheen bands
+    for (i = 0; i < 8; i++) {
+      var sy = rand() * H;
+      var sg = g.createLinearGradient(0, sy - 12, 0, sy + 12);
+      sg.addColorStop(0, 'rgba(255,220,170,0)');
+      sg.addColorStop(0.5, 'rgba(255,220,170,0.05)');
+      sg.addColorStop(1, 'rgba(255,220,170,0)');
+      g.fillStyle = sg; g.fillRect(0, sy - 12, W, 24);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  // ============================================================
+  // MATERIALS
+  // ============================================================
+  var drumMaps = makeDrumMaps();
+  var hamMaps = makeHammeredMaps();
+  var woodTex = makeWoodMap();
+
+  var drumMat = new THREE.MeshStandardMaterial({
+    map: drumMaps.map, bumpMap: drumMaps.bump, bumpScale: 0.6,
+    metalness: 0.82, roughness: 0.46
+  });
+  var brassMat = new THREE.MeshStandardMaterial({
+    color: 0xd6ab58, map: hamMaps.map, bumpMap: hamMaps.bump, bumpScale: 0.25,
+    metalness: 1.0, roughness: 0.32
+  });
+  var copperMat = new THREE.MeshStandardMaterial({
+    color: 0xb2683a, map: hamMaps.map, bumpMap: hamMaps.bump, bumpScale: 0.25,
+    metalness: 1.0, roughness: 0.42
+  });
+  var woodMat = new THREE.MeshStandardMaterial({
+    map: woodTex, metalness: 0.0, roughness: 0.62
+  });
+  var darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x2a1c10, metalness: 0.05, roughness: 0.72 });
+  var steelMat = new THREE.MeshStandardMaterial({ color: 0x9a9aa2, metalness: 1.0, roughness: 0.38 });
+
+  // ============================================================
+  // THE PRAYER WHEEL
+  // ============================================================
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || turntable).add(m);
+    return m;
+  }
+  function lathe(points, mat, segments, parent) {
+    var pts = points.map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+    return mesh(new THREE.LatheGeometry(pts, segments || 96), mat, 0, 0, 0, parent);
+  }
+
+  // ---- museum mount: dark wood disc, brass inlay, brass cup ----
+  mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.09, 72), darkWoodMat, 0, 0.045, 0);
+  var inlay = mesh(new THREE.TorusGeometry(0.50, 0.012, 10, 72), brassMat, 0, 0.092, 0);
+  inlay.rotation.x = Math.PI / 2;
+  var inlay2 = mesh(new THREE.TorusGeometry(0.20, 0.008, 10, 56), brassMat, 0, 0.092, 0);
+  inlay2.rotation.x = Math.PI / 2;
+  lathe([[0.001, 0.085], [0.060, 0.085], [0.100, 0.120], [0.115, 0.180], [0.100, 0.240], [0.075, 0.260]], brassMat, 56);
+
+  // ---- turned wooden handle ----
+  lathe([
+    [0.001, 0.100], [0.075, 0.100], [0.088, 0.150], [0.065, 0.200], [0.078, 0.270],
+    [0.100, 0.360], [0.104, 0.420], [0.094, 0.500], [0.076, 0.580], [0.072, 0.630],
+    [0.084, 0.670], [0.088, 0.710], [0.068, 0.750], [0.048, 0.800], [0.034, 0.850], [0.030, 0.900]
+  ], woodMat, 48);
+  // brass collars on the handle
+  [[0.24, 0.062], [0.63, 0.076], [0.74, 0.060]].forEach(function (b) {
+    var t = mesh(new THREE.TorusGeometry(b[1], 0.008, 10, 40), brassMat, 0, b[0], 0);
+    t.rotation.x = Math.PI / 2;
+  });
+
+  // ---- steel spindle through the whole piece ----
+  mesh(new THREE.CylinderGeometry(0.020, 0.024, 1.90, 20), steelMat, 0, 1.73, 0);
+
+  // ---- the spinning drum (mantra scroll + collars + cap + finial) ----
+  var drum = new THREE.Group();
+  turntable.add(drum);
+
+  var drumBody = lathe([
+    [0.001, 1.000], [0.400, 1.000], [0.455, 1.050], [0.465, 1.100], [0.440, 1.140],
+    [0.425, 1.200], [0.425, 2.080], [0.440, 2.120], [0.465, 2.160], [0.455, 2.210],
+    [0.400, 2.250], [0.340, 2.270], [0.300, 2.280]
+  ], drumMat, 128, drum);
+  // LatheGeometry spaces v by profile-point index, not by height — remap v
+  // from the true y so the engraved bands sit where they were drawn.
+  (function () {
+    var pos = drumBody.geometry.attributes.position;
+    var uv = drumBody.geometry.attributes.uv;
+    for (var i = 0; i < pos.count; i++) {
+      uv.setY(i, (pos.getY(i) - 1.000) / 1.280);
+    }
+    uv.needsUpdate = true;
+  })();
+
+  // bottom stabilizer ring + decorative collar bands
+  var botRing = mesh(new THREE.TorusGeometry(0.445, 0.030, 14, 72), brassMat, 0, 1.015, 0, drum);
+  botRing.rotation.x = Math.PI / 2;
+  var collarLo = mesh(new THREE.CylinderGeometry(0.442, 0.455, 0.075, 72), copperMat, 0, 1.095, 0, drum);
+  var topRing = mesh(new THREE.TorusGeometry(0.450, 0.030, 14, 72), brassMat, 0, 2.240, 0, drum);
+  topRing.rotation.x = Math.PI / 2;
+  var collarHi = mesh(new THREE.CylinderGeometry(0.455, 0.442, 0.075, 72), copperMat, 0, 2.155, 0, drum);
+
+  // ---- domed cap ----
+  lathe([
+    [0.300, 2.280], [0.360, 2.330], [0.365, 2.380], [0.320, 2.450],
+    [0.240, 2.520], [0.150, 2.570], [0.080, 2.600]
+  ], copperMat, 96, drum);
+
+  // ---- lotus-bud finial ----
+  mesh(new THREE.SphereGeometry(0.052, 24, 18), brassMat, 0, 2.620, 0, drum);
+  lathe([
+    [0.001, 2.640], [0.050, 2.640], [0.058, 2.690], [0.042, 2.740],
+    [0.052, 2.780], [0.062, 2.830], [0.045, 2.895], [0.022, 2.945],
+    [0.008, 2.975], [0.001, 2.985]
+  ], brassMat, 64, drum);
+  mesh(new THREE.SphereGeometry(0.014, 16, 12), brassMat, 0, 2.995, 0, drum);
+
+  // ---- momentum chain + weight, hanging from the rim ----
+  var chainPts = [
+    [0.450, 2.205], [0.500, 2.130], [0.525, 2.050], [0.525, 1.970], [0.505, 1.900]
+  ];
+  chainPts.forEach(function (p, i) {
+    var link = mesh(new THREE.TorusGeometry(0.022, 0.007, 8, 16), brassMat, p[0], p[1], 0, drum);
+    if (i % 2 === 0) { link.rotation.x = Math.PI / 2; } else { link.rotation.y = Math.PI / 2; }
+  });
+  mesh(new THREE.SphereGeometry(0.040, 20, 14), brassMat, 0.485, 1.840, 0, drum);
+
+  // ---- ground shadow catcher ----
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = !REDUCED, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    turntable.rotation.y += dx * 0.0055;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // detail framing for close inspection (? #detail in the URL)
+  if (window.location.hash === '#detail') {
+    camTarget.set(0, 1.62, 0);
+    camDist = 1.55;
+    autoRotate = false;
+    placeCamera();
+  }
+
+  // ---------- animate ----------
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate) turntable.rotation.y += dt * 0.18;
+    // the drum turns slowly, the way a held wheel does — never when motion is reduced
+    if (!REDUCED) drum.rotation.y += dt * 0.40;
+    // gentle glint sweep so the copper and brass catch the light
+    var t = clock.elapsedTime;
+    glint.position.x = 0.9 + Math.sin(t * 0.35) * 0.7;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

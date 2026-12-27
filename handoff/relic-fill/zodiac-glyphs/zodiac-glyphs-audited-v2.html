@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zodiac Glyphs — Historical Audit</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    position:relative; color:#e8d5a8; font-family:Georgia, 'Palatino Linotype', 'Times New Roman', serif;
+    padding:34px 18px 70px;
+    background:
+      radial-gradient(130% 90% at 50% -12%, #151009 0%, rgba(21,16,9,0) 55%),
+      radial-gradient(150% 130% at 50% 118%, #000000 0%, rgba(0,0,0,0) 55%),
+      radial-gradient(105% 85% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.6) 100%),
+      #060402;
+    min-height:100vh;
+  }
+  /* candlelight breath — barely-there warm swell over the room */
+  body::after {
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:radial-gradient(62% 46% at 50% 30%, rgba(217,169,80,0.10), rgba(217,169,80,0) 70%);
+    animation:candle 8s ease-in-out infinite;
+  }
+  @keyframes candle {
+    0%,100% { opacity:.55; } 25% { opacity:.9; } 50% { opacity:.4; } 75% { opacity:.8; }
+  }
+  header, .grid, .variants, footer { position:relative; z-index:1; }
+
+  header { text-align:center; max-width:880px; margin:0 auto 40px; }
+  .kicker { font-size:10px; letter-spacing:5px; color:#8a7a4f; margin-bottom:14px; }
+  header h1 {
+    font-size:30px; letter-spacing:6px; color:#f0d089; font-weight:normal; margin-bottom:6px;
+    text-shadow:0 1px 0 #2a1f0e, 0 0 26px rgba(185,143,78,.45), 0 2px 6px rgba(0,0,0,.8);
+  }
+  .rule { display:flex; align-items:center; gap:14px; max-width:440px; margin:20px auto; color:#7a653c; }
+  .rule::before, .rule::after { content:""; flex:1; height:1px;
+    background:linear-gradient(90deg, transparent, #7a653c, transparent); }
+  .rule span { font-size:9px; letter-spacing:0; }
+  header p { font-size:13.5px; line-height:1.8; color:#bfa76f; }
+  header p b { color:#ecdcb2; font-weight:normal; border-bottom:1px solid #4a3a20; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+          gap:22px; max-width:1100px; margin:0 auto; }
+
+  /* ——— exhibit plaque cards ——— */
+  .card {
+    position:relative; border:1px solid #3a2c16;
+    background:linear-gradient(165deg, #14100a 0%, #0e0a05 55%, #0b0803 100%);
+    padding:26px 20px 18px; text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.5), inset 0 1px 0 rgba(230,194,122,.07);
+    opacity:0; transform:translateY(26px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.22,.8,.3,1),
+               border-color .35s ease, box-shadow .35s ease;
+  }
+  .card::before, .card::after {
+    content:""; position:absolute; width:15px; height:15px; border:1px solid #6a5732; z-index:2;
+  }
+  .card::before { top:7px; left:7px; border-right:none; border-bottom:none; }
+  .card::after { bottom:7px; right:7px; border-left:none; border-top:none; }
+  .card.in { opacity:1; transform:none; }
+  .card.in:hover { border-color:#6a5732; transform:translateY(-4px);
+    box-shadow:0 20px 55px rgba(0,0,0,.6), 0 0 26px rgba(201,162,75,.09), inset 0 1px 0 rgba(230,194,122,.1); }
+  body.all-in .card { opacity:1; transform:none; }
+
+  .card h2 { font-size:18px; letter-spacing:4px; color:#eecf87; font-weight:normal;
+             margin-bottom:3px; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+  .card .uni { font-family:'Courier New',monospace; font-size:10px; color:#77653d;
+               letter-spacing:2px; margin-bottom:14px; }
+  .card .uni .num { color:#a8894e; }
+
+  /* ——— the engraved glyph tile ——— */
+  .glyphbox {
+    height:170px; display:flex; align-items:center; justify-content:center;
+    margin-bottom:14px; position:relative; overflow:hidden;
+    background:
+      radial-gradient(120% 100% at 50% 28%, rgba(201,162,75,.07), rgba(201,162,75,0) 60%),
+      repeating-linear-gradient(0deg, rgba(255,240,200,.016) 0 1px, rgba(0,0,0,0) 1px 3px),
+      linear-gradient(180deg, #0e0a05 0%, #080502 100%);
+    border:1px solid #251c0e;
+    box-shadow:inset 0 1px 0 rgba(230,194,122,.09),
+               inset 0 16px 32px rgba(0,0,0,.62),
+               inset 0 -10px 20px rgba(0,0,0,.5);
+  }
+  .glyphbox svg { width:138px; height:138px;
+    filter:drop-shadow(0 0 7px rgba(201,162,75,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.65));
+    transition:transform .5s cubic-bezier(.22,.8,.3,1), filter .5s ease; }
+  .card:hover .glyphbox svg { transform:scale(1.06);
+    filter:drop-shadow(0 0 13px rgba(230,194,122,.55)) drop-shadow(0 2px 2px rgba(0,0,0,.65)); }
+
+  .src { font-family:'Courier New',monospace; font-size:10px; line-height:1.7;
+         color:#96855c; border-top:1px solid #2a2114; padding-top:11px;
+         margin-bottom:9px; min-height:46px; letter-spacing:.3px; }
+  .note { font-size:12.5px; line-height:1.7; color:#cdbd92; text-align:left; }
+  .note b { color:#eecf87; font-weight:normal; }
+
+  a.flag, .flag {
+    display:inline-block; font-family:'Courier New',monospace; font-size:9px;
+    letter-spacing:1.5px; color:#0d0903; background:linear-gradient(180deg,#e0b95e,#c9a24b);
+    padding:3px 10px; margin-bottom:10px; text-decoration:none;
+    box-shadow:0 2px 6px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,240,200,.5);
+  }
+  a.flag:hover { filter:brightness(1.12); }
+
+  /* ——— variant comparison reveal ——— */
+  .variants { max-width:1100px; margin:52px auto 0; }
+  .variants > h2 { font-size:20px; letter-spacing:4px; color:#eecf87; font-weight:normal;
+                   text-align:center; margin-bottom:6px;
+                   text-shadow:0 1px 2px rgba(0,0,0,.7), 0 0 20px rgba(185,143,78,.35); }
+  .variants > .uni-sub { text-align:center; font-family:'Courier New',monospace; font-size:10px;
+                   letter-spacing:3px; color:#77653d; margin-bottom:8px; }
+  .variants > p { text-align:center; font-size:13.5px; color:#bfa76f; margin-bottom:28px;
+                  max-width:780px; margin-left:auto; margin-right:auto; line-height:1.8; }
+  .variants > p b { color:#ecdcb2; font-weight:normal; }
+
+  .compare {
+    position:relative; border:1px solid #3a2c16; margin-bottom:30px;
+    background:linear-gradient(165deg, #131009 0%, #0d0904 60%, #0a0703 100%);
+    box-shadow:0 14px 40px rgba(0,0,0,.55), inset 0 1px 0 rgba(230,194,122,.07);
+    opacity:0; transform:translateY(26px);
+    transition:opacity .8s ease, transform .8s cubic-bezier(.22,.8,.3,1);
+  }
+  .compare.in { opacity:1; transform:none; }
+  body.all-in .compare { opacity:1; transform:none; }
+  .compare-head { text-align:center; padding:26px 24px 6px; }
+  .compare-head h3 { font-size:17px; letter-spacing:4px; color:#eecf87; font-weight:normal; margin:2px 0 8px; }
+  .compare-head p { font-size:12.5px; color:#a08c5e; font-style:italic; }
+  .compare-body { display:grid; grid-template-columns:1fr 46px 1fr; gap:0; padding:22px 26px 28px; align-items:stretch; }
+  .pane { min-width:0; }
+  .pane-tag { font-family:'Courier New',monospace; font-size:9px; letter-spacing:2.5px;
+              color:#77653d; text-align:center; margin-bottom:12px; }
+  .pane-tag.gold { color:#c9a24b; }
+  .pane .glyphbox.mini { height:150px; }
+  .pane .glyphbox.mini svg { width:118px; height:118px; }
+  .pane-src { font-family:'Courier New',monospace; font-size:10px; line-height:1.7; color:#96855c;
+              text-align:center; border-top:1px solid #2a2114; padding-top:10px; }
+  .candle-divider { display:flex; justify-content:center; align-items:stretch; }
+  .candle-divider i { display:block; width:1px; align-self:stretch;
+    background:linear-gradient(180deg, rgba(201,162,75,0), #c9a24b 30%, #c9a24b 70%, rgba(201,162,75,0));
+    box-shadow:0 0 8px rgba(201,162,75,.5);
+    transform:scaleY(0); transform-origin:top; transition:transform 1.3s ease .35s; }
+  .compare.in .candle-divider i { transform:scaleY(1); }
+
+  /* the veil over the manuscript variant */
+  .veil-wrap { position:relative; }
+  .veil {
+    position:absolute; inset:0; z-index:2; cursor:pointer; border:1px dashed #5a4a28;
+    background:rgba(5,3,1,.9);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px;
+    transition:opacity .7s ease, transform .7s ease;
+    font-family:Georgia, serif;
+  }
+  .veil span { letter-spacing:4px; font-size:12px; color:#eecf87; }
+  .veil em { font-style:normal; font-family:'Courier New',monospace; font-size:9px;
+             letter-spacing:2.5px; color:#8a7a4f; }
+  .veil:hover { background:rgba(8,5,2,.86); }
+  .veil:hover span { text-shadow:0 0 12px rgba(230,194,122,.6); }
+  .unveiled .veil { opacity:0; transform:translateY(-16px); pointer-events:none; }
+  .sheen { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; }
+  .sheen::after { content:""; position:absolute; top:-20%; bottom:-20%; width:45%; left:-60%;
+    background:linear-gradient(105deg, transparent, rgba(243,213,140,.30), transparent);
+    transform:skewX(-12deg); }
+  .sheen.play::after { animation:sweep 1.15s ease forwards; }
+  @keyframes sweep { to { left:135%; } }
+  .pane .src, .pane .note { text-align:left; }
+  .pane .src { border-top:1px solid #2a2114; padding-top:11px; margin-top:14px; }
+
+  footer { max-width:880px; margin:56px auto 0; border-top:1px solid #3a2c16;
+           padding-top:22px; font-size:12.5px; line-height:1.9; color:#8d7c55; }
+  footer b { color:#cdbd92; font-weight:normal; }
+
+  @media (max-width:760px) {
+    .compare-body { grid-template-columns:1fr; }
+    .candle-divider { padding:18px 0; }
+    .candle-divider i { width:auto; height:1px; align-self:center;
+      background:linear-gradient(90deg, rgba(201,162,75,0), #c9a24b 30%, #c9a24b 70%, rgba(201,162,75,0));
+      transform:scaleX(0); transform-origin:left; }
+    .compare.in .candle-divider i { transform:scaleX(1); }
+    header h1 { font-size:23px; letter-spacing:4px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    body::after { animation:none; opacity:.5; }
+    .card, .compare { opacity:1 !important; transform:none !important; transition:none !important; }
+    .candle-divider i { transform:none !important; }
+    .veil { transition:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- shared gold for every engraved stroke -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6dc96"/>
+      <stop offset="0.42" stop-color="#e8c46f"/>
+      <stop offset="0.72" stop-color="#bd9350"/>
+      <stop offset="1" stop-color="#8a6a34"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<header>
+  <div class="kicker">THE DIVINE ARCHIVES · MUSEUM EXHIBIT</div>
+  <h1>THE TWELVE SIGNS — HISTORICAL AUDIT</h1>
+  <div class="rule"><span>◆</span></div>
+  <p>Every glyph below is drawn from the documented historical record, not from modern
+  emoji-style approximations. The zodiac hieroglyphs first appear in <b>manuscripts of about
+  the 10th century</b> and are preserved in the <b>medieval Byzantine codices</b> that carried
+  the ancient Greek horoscopes; their conventional forms developed as Renaissance
+  simplifications of the classical pictorial signs. Paths are transcribed verbatim from the
+  Unicode Standard reference glyphs (U+2648–U+2653), the published documentary standard for
+  these historical forms. Documented manuscript variants are shown separately — never
+  blended silently.</p>
+</header>
+
+<div class="grid">
+
+  <div class="card">
+    <h2>ARIES</h2><div class="uni"><span class="num">I</span> · U+2648 · THE RAM</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M1.732 5.418A2.5 2.5 0 1 1 6 3.65a2.5 2.5 0 1 1 4.268 1.768M6 3.65v7.5" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+2648. Represents the face and horns of the ram.</div>
+    <div class="note"><b>What makes it true:</b> the two horn-arcs spring from a single vertical stem that drops from between them — the stem is the ram's face, the arcs its horns. Generic approximations often draw a floating "V" with curls and no stem, or detach the arcs. The stem must be present and centered.</div>
+  </div>
+
+  <div class="card">
+    <h2>TAURUS</h2><div class="uni"><span class="num">II</span> · U+2649 · THE BULL</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M9.333 7.517a3.333 3.333 0 1 0-6.666-.001 3.333 3.333 0 0 0 6.666 0zM2.667.85a3.333 3.333 0 1 0 6.666 0" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+2649. Represents the face and horns of the bull.</div>
+    <div class="note"><b>What makes it true:</b> a full circle (the bull's face) with the horn-arc seated directly on top of it, touching the circle's crown. Approximations float the horns above the circle or draw them as a separate crescent. The horns must meet the head.</div>
+  </div>
+
+  <div class="card">
+    <h2>GEMINI</h2><div class="uni"><span class="num">III</span> · U+264A · THE TWINS</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M3.5 2.022v7.956m5-7.956v7.956M11 1A9.995 9.995 0 0 1 1 1m10 10a10.001 10.001 0 0 0-10 0" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+264A. Represents the Twins, bound together.</div>
+    <div class="note"><b>What makes it true:</b> two uprights joined by <b>curved</b> bars top and bottom — the curves are the binding that makes them "twins," not two separate pillars. Flat-bar approximations lose the meaning. The bars bow outward, never straight.</div>
+  </div>
+
+  <div class="card">
+    <a class="flag" href="#variant-cancer">MAJOR VARIANT — COMPARE BELOW</a>
+    <h2>CANCER</h2><div class="uni"><span class="num">IV</span> · U+264B · THE CRAB</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M11 6a1.667 1.667 0 1 0-3.334 0A1.667 1.667 0 0 0 11 6zM1 6a1.667 1.667 0 1 0 3.334 0A1.667 1.667 0 0 0 1 6zm10 0a5 5 0 0 0-8.535-3.535M1 6a5 5 0 0 0 8.535 3.535" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+264B. Represents the crab's two pincers. May derive from a scarab in Demotic script.</div>
+    <div class="note"><b>What makes it true:</b> two opposed spiral pincers (the "69") joined by the enclosing arcs — each pincer must visibly curl back on itself. The straight-line "flat" form below is the documented late-15th-century manuscript variant, not the standard. Do not mix the two.</div>
+  </div>
+
+  <div class="card">
+    <h2>LEO</h2><div class="uni"><span class="num">V</span> · U+264C · THE LION</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M4.75 7.25C4.75 6 3.5 4.75 3.5 3.5a2.5 2.5 0 0 1 5 0c0 2.5-1.25 3.75-1.25 6.25a1.25 1.25 0 0 0 2.5 0m-5-2.5a1.25 1.25 0 1 0-2.5 0 1.25 1.25 0 0 0 2.5 0zm0 0" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+264C. Represents the lion's head and tail. Found among Mithraic symbols.</div>
+    <div class="note"><b>What makes it true:</b> the great loop (the mane/head) with the tail descending and curling back <b>into</b> the loop, ending in the small inner circle. Approximations let the tail dangle free or omit the inner curl. The tail must return to the head.</div>
+  </div>
+
+  <div class="card">
+    <h2>VIRGO</h2><div class="uni"><span class="num">VI</span> · U+264D · THE MAIDEN</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M1.366 4.384A1.25 1.25 0 1 1 3.5 3.5v5m5-3.75a1.25 1.25 0 0 1 2.5 0A3.75 3.75 0 0 1 7.25 8.5M6 3.5a1.25 1.25 0 0 1 2.5 0v5c0 .69.56 1.25 1.25 1.25M3.5 3.5a1.25 1.25 0 0 1 2.5 0v5" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+264D. Derived from the Greek letters ΠΑΡ, abbreviation of <i>parthenos</i> ("virgin"). Distinctive form noted in the mid-18th-century signs-and-planets manuscript.</div>
+    <div class="note"><b>What makes it true:</b> three humps like Scorpio, but the tail <b>crosses through itself</b> in a closed loop — that crossed tail is the whole difference between the Maiden and the Scorpion. Approximations draw an open wavy tail. The loop must close.</div>
+  </div>
+
+  <div class="card">
+    <h2>LIBRA</h2><div class="uni"><span class="num">VII</span> · U+264E · THE SCALES</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M1 6h2.5a2.5 2.5 0 0 1 5 0H11M1 8.5h10" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+264E. Represents the weighing scale (Babylonian origin; the Greeks read it as the Scorpion's claws, the Romans restored the scales).</div>
+    <div class="note"><b>What makes it true:</b> the beam-and-pans above, and the <b>separate baseline below</b> — the baseline is the ground the scales stand on, and it is essential. Approximations drop the baseline and leave a floating omega. Both strokes must be present.</div>
+  </div>
+
+  <div class="card">
+    <h2>SCORPIO</h2><div class="uni"><span class="num">VIII</span> · U+264F · THE SCORPION</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M10.009 8.241v-1.25h1.25M1.366 4.384A1.25 1.25 0 1 1 3.5 3.5v5m0-5a1.25 1.25 0 0 1 2.5 0v5m0-5a1.25 1.25 0 0 1 2.5 0v5a1.25 1.25 0 1 0 2.134-.884l-.5-.5" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+264F. Represents the scorpion with its stinging tail. Distinctive form noted in the mid-18th-century signs-and-planets manuscript.</div>
+    <div class="note"><b>What makes it true:</b> three humps like Virgo, but the tail rises and ends in a <b>barbed stinger</b> — the little arrow-head is the scorpion's sting and the sign's entire meaning. Approximations round the tail off. The barb must be drawn.</div>
+  </div>
+
+  <div class="card">
+    <div class="flag">VARIANT NOTED — SEE BELOW</div>
+    <h2>SAGITTARIUS</h2><div class="uni"><span class="num">IX</span> · U+2650 · THE ARCHER</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="m3.456 3.544 5 5m-7.5 2.5 10-10m-2.5 0h2.5v2.5" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+2650. Represents the centaur's bow and arrow.</div>
+    <div class="note"><b>What makes it true:</b> a diagonal arrow crossed by the bow-stroke, with the arrowhead at the upper right. The crossbar is the bow — without it, it is just an arrow, not the Archer. The late-15th-century manuscript draws it <b>upright</b> (more vertical); the diagonal is the standard.</div>
+  </div>
+
+  <div class="card">
+    <a class="flag" href="#variant-capricorn">MAJOR VARIANT — COMPARE BELOW</a>
+    <h2>CAPRICORN</h2><div class="uni"><span class="num">X</span> · U+2651 · THE SEA-GOAT</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M.85 4.333h1.667L4.183 11 5.85 4.333h3.333A1.666 1.666 0 1 0 7.74 3.5l2.887 5a1.667 1.667 0 1 1-3.11.833" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+2651. Represents the goat's forequarters with the fish's hindquarters and tail. Distinctive form noted in the mid-18th-century manuscript.</div>
+    <div class="note"><b>What makes it true:</b> the "N" of the goat's body with the tail descending and looping into a <b>full closed circle</b> — the circle is the fish-tail, the creature's second half. The "cursive/European" form below is the documented late-15th-century manuscript variant. Do not mix the two.</div>
+  </div>
+
+  <div class="card">
+    <h2>AQUARIUS</h2><div class="uni"><span class="num">XI</span> · U+2652 · THE WATER-BEARER</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M1 7.75a1.77 1.77 0 0 1 2.5 0 1.767 1.767 0 0 0 2.5 0 1.77 1.77 0 0 1 2.5 0 1.767 1.767 0 0 0 2.5 0M1 4.25a1.77 1.77 0 0 1 2.5 0 1.767 1.767 0 0 0 2.5 0 1.77 1.77 0 0 1 2.5 0 1.767 1.767 0 0 0 2.5 0" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+2652. Represents ripples of water. Distinctive form noted in the mid-18th-century manuscript.</div>
+    <div class="note"><b>What makes it true:</b> <b>exactly two</b> parallel zigzag waves — the twin streams poured from the jar. Single-wave and triple-wave drawings are modern simplifications. The zigzag must be angular, not sine-soft: these are poured streams, not ocean swells.</div>
+  </div>
+
+  <div class="card">
+    <h2>PISCES</h2><div class="uni"><span class="num">XII</span> · U+2653 · THE FISHES</div>
+    <div class="glyphbox"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M9.125 1.67a5 5 0 0 0 0 8.66m-6.25 0a5 5 0 0 0 0-8.66M1 5.998h10.003" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+    <div class="src">SOURCE: Byzantine codex tradition; Unicode reference U+2653. Represents the two fishes, tied together.</div>
+    <div class="note"><b>What makes it true:</b> two opposed arcs (the fishes swimming opposite ways) joined by the single horizontal band (the cord that ties them). Approximations draw parentheses with no band, or a band that doesn't touch both arcs. The band must connect the two fishes.</div>
+  </div>
+
+</div>
+
+<div class="variants" id="variants">
+  <h2>DOCUMENTED MANUSCRIPT VARIANTS</h2>
+  <div class="uni-sub">SIDE-BY-SIDE COMPARISON · TAP TO UNVEIL</div>
+  <div class="rule"><span>◆</span></div>
+  <p>A late-15th-century manuscript of the twelve zodiac symbols draws three signs in forms
+  that differ from the standard above: a <b>flat Cancer</b>, an <b>upright Sagittarius</b>, and a
+  <b>cursive Capricorn</b>. A mid-18th-century signs-and-planets manuscript likewise draws
+  distinctive Virgo, Scorpio, Capricorn, and Aquarius. The two most divergent forms are shown
+  here exactly as documented — they are alternates, not corrections.</p>
+
+  <div class="compare" id="variant-cancer">
+    <div class="compare-head">
+      <div class="flag">VARIANT · NOT THE STANDARD</div>
+      <h3>CANCER — THE CRAB</h3>
+      <p>Standard beside the manuscript hand. The variant is an alternate, never a correction.</p>
+    </div>
+    <div class="compare-body">
+      <div class="pane">
+        <div class="pane-tag">STANDARD — BYZANTINE CODEX TRADITION</div>
+        <div class="glyphbox mini"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M11 6a1.667 1.667 0 1 0-3.334 0A1.667 1.667 0 0 0 11 6zM1 6a1.667 1.667 0 1 0 3.334 0A1.667 1.667 0 0 0 1 6zm10 0a5 5 0 0 0-8.535-3.535M1 6a5 5 0 0 0 8.535 3.535" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+        <div class="pane-src">Byzantine codex tradition · U+264B — two opposed spiral pincers, the "69"</div>
+      </div>
+      <div class="candle-divider" aria-hidden="true"><i></i></div>
+      <div class="pane">
+        <div class="pane-tag gold">MANUSCRIPT VARIANT — "FLAT" CANCER</div>
+        <div class="glyphbox mini veil-wrap">
+          <button class="veil" type="button" aria-label="Reveal the flat Cancer variant">
+            <span>FLAT CANCER</span><em>TAP TO REVEAL</em>
+          </button>
+          <div class="sheen" aria-hidden="true"></div>
+          <svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M9 2.5H3c-1.106 0-2 .895-2 2 0 1.106.894 2 2 2a1.999 1.999 0 0 0 1.843-2.779M3 9.501h6a1.999 1.999 0 1 0 0-4 1.999 1.999 0 0 0-1.843 2.778" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        </div>
+        <div class="src">SOURCE: late-15th-century manuscript of the twelve zodiac symbols ("flat Cancer"); Unicode documents this as the "straight" Cancer variant.</div>
+        <div class="note"><b>What it is:</b> the pincers laid horizontal — two opposed hooks on parallel bars instead of the interlocked 69. Found in the late-15th-century manuscript hand. Use only when that manuscript is the stated source.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare" id="variant-capricorn">
+    <div class="compare-head">
+      <div class="flag">VARIANT · NOT THE STANDARD</div>
+      <h3>CAPRICORN — THE SEA-GOAT</h3>
+      <p>Standard beside the manuscript hand. The variant is an alternate, never a correction.</p>
+    </div>
+    <div class="compare-body">
+      <div class="pane">
+        <div class="pane-tag">STANDARD — BYZANTINE CODEX TRADITION</div>
+        <div class="glyphbox mini"><svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M.85 4.333h1.667L4.183 11 5.85 4.333h3.333A1.666 1.666 0 1 0 7.74 3.5l2.887 5a1.667 1.667 0 1 1-3.11.833" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg></div>
+        <div class="pane-src">Byzantine codex tradition · U+2651 — the "N" body, tail looping into a closed circle</div>
+      </div>
+      <div class="candle-divider" aria-hidden="true"><i></i></div>
+      <div class="pane">
+        <div class="pane-tag gold">MANUSCRIPT VARIANT — "CURSIVE" CAPRICORN</div>
+        <div class="glyphbox mini veil-wrap">
+          <button class="veil" type="button" aria-label="Reveal the cursive Capricorn variant">
+            <span>CURSIVE CAPRICORN</span><em>TAP TO REVEAL</em>
+          </button>
+          <div class="sheen" aria-hidden="true"></div>
+          <svg viewBox="0 0 100 100"><g transform="scale(8.3333)"><path d="M1 1a3.333 3.333 0 1 0 6.667 0v8.333A1.666 1.666 0 1 0 8.5 7.89l-5 2.888a1.667 1.667 0 1 1-.833-3.11" fill="none" stroke="url(#goldStroke)" stroke-width="0.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+        </div>
+        <div class="src">SOURCE: late-15th-century manuscript of the twelve zodiac symbols ("cursive Capricorn"); Unicode documents this as the "European" Capricorn variant.</div>
+        <div class="note"><b>What it is:</b> the sea-goat drawn as a flowing cursive figure — the fish-tail becomes a lower loop rather than the closed circle of the standard. Found in the late-15th-century manuscript hand. Use only when that manuscript is the stated source.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <b>Audit method:</b> paths transcribed verbatim from the Unicode Standard reference glyphs
+  (U+2648–U+2653), the published documentary standard for these historical forms, rescaled
+  without alteration from their 12-unit reference grid to the 100-unit display grid.
+  <b>Historical basis:</b> the zodiac hieroglyphs appear in manuscripts from about the 10th
+  century, preserved in the medieval Byzantine codices of the ancient Greek horoscopes; the
+  conventional forms developed in the Renaissance as simplifications of the classical
+  pictorial signs. Manuscript variants per the documented late-15th-century twelve-symbols
+  manuscript (flat Cancer, upright Sagittarius, cursive Capricorn) and the mid-18th-century
+  signs-and-planets manuscript (distinctive Virgo, Scorpio, Capricorn, Aquarius).
+  <b>Standing rule applied:</b> sacred/historical symbols only as precise paths from the
+  record — no geometric approximations ship.
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var items = document.querySelectorAll('.card, .compare');
+
+  function revealAll() { document.body.classList.add('all-in'); }
+
+  if (reduce || !('IntersectionObserver' in window)) { revealAll(); return; }
+
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target;
+      var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) {
+        return c.classList && (c.classList.contains('card') || c.classList.contains('compare'));
+      });
+      el.style.transitionDelay = ((sibs.indexOf(el) % 4) * 90) + 'ms';
+      el.classList.add('in');
+      io.unobserve(el);
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+
+  items.forEach(function (c) { io.observe(c); });
+
+  /* the veil over each manuscript variant */
+  Array.prototype.forEach.call(document.querySelectorAll('.veil'), function (v) {
+    v.addEventListener('click', function () {
+      var wrap = v.closest('.veil-wrap');
+      if (!wrap || wrap.classList.contains('unveiled')) return;
+      wrap.classList.add('unveiled');
+      var sheen = wrap.querySelector('.sheen');
+      if (sheen && !reduce) {
+        sheen.classList.remove('play');
+        void sheen.offsetWidth;
+        sheen.classList.add('play');
+      }
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

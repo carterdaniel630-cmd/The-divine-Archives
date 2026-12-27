@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Wheel of the Year — Divine Archives</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #070403; --panel: #0d0805; --ink: #e8d5a8; --body: #d8c491; --dim: #9a7f52;
+    --gold: #d9a950; --line: rgba(217,169,80,0.38); --stage: radial-gradient(circle at 50% 42%, #17100a 0%, #0a0603 62%, #050403 100%);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body { background: var(--bg); color: var(--body); font-family:'Cormorant Garamond', Georgia, serif; }
+  header { text-align:center; padding:28px 20px 2px; }
+  header h1 {
+    margin:0; font-family:Cinzel, Georgia, serif; font-weight:600;
+    font-size:21px; letter-spacing:0.30em; color:var(--ink); text-indent:0.30em;
+  }
+  header p {
+    margin:8px 0 0; font-family:Cinzel, Georgia, serif; font-size:10.5px;
+    letter-spacing:0.26em; text-transform:uppercase; color:var(--dim); text-indent:0.26em;
+  }
+  header .rule { width:64px; height:2px; background:var(--gold); margin:14px auto 0; opacity:0.85; }
+  #band { max-width:600px; margin:0 auto; padding:10px 12px 0; }
+  #stage {
+    border-radius:50%;
+    background: var(--stage);
+  }
+  svg#wheel { display:block; width:100%; height:auto; touch-action:none; }
+  svg#wheel path.wedge { cursor:pointer; }
+  #controls {
+    text-align:center; padding:12px 16px 2px; font-family:Cinzel, Georgia, serif;
+    font-size:10px; letter-spacing:0.24em; text-transform:uppercase; color:var(--dim); text-indent:0.24em;
+  }
+  #card {
+    max-width:620px; margin:16px auto 0; padding:0 20px;
+  }
+  #cardInner {
+    border:1px solid var(--line); background:var(--panel); padding:20px 22px 18px;
+  }
+  #cardInner .tag {
+    font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:0.24em;
+    text-transform:uppercase; color:var(--gold);
+  }
+  #cardInner h2 {
+    margin:8px 0 2px; font-family:Cinzel, Georgia, serif; font-weight:600;
+    font-size:24px; letter-spacing:0.12em; color:var(--ink);
+  }
+  #cardInner .date {
+    font-family:Cinzel, Georgia, serif; font-size:11.5px; letter-spacing:0.18em;
+    text-transform:uppercase; color:var(--dim); margin-bottom:10px;
+  }
+  #cardInner p { margin:0; font-size:17.5px; line-height:1.62; }
+  #plaque { max-width:620px; margin:0 auto; padding:22px 24px 46px; }
+  #plaque .tag {
+    font-family:Cinzel, Georgia, serif; font-size:10px; letter-spacing:0.24em;
+    text-transform:uppercase; color:var(--gold); display:block; margin-bottom:8px;
+  }
+  #plaque .rule { width:56px; height:2px; background:var(--gold); margin-bottom:12px; opacity:0.85; }
+  #plaque p { margin:0 0 12px; font-size:16.5px; line-height:1.7; }
+  #plaque p.small { font-size:14.5px; color:var(--dim); }
+  @media (max-width:560px){
+    header h1 { font-size:17px; }
+    #cardInner p { font-size:16.5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>THE WHEEL OF THE YEAR</h1>
+  <p>Eight Festivals &middot; One Turning Year</p>
+  <div class="rule"></div>
+</header>
+
+<div id="band">
+  <div id="stage">
+    <svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="A turning wheel marked with the eight festivals of the year"></svg>
+  </div>
+</div>
+<div id="controls">Drag to turn &middot; Tap a festival</div>
+
+<div id="card">
+  <div id="cardInner">
+    <span class="tag" id="cardTag">Fire Festival &middot; Cross-Quarter</span>
+    <h2 id="cardName">SAMHAIN</h2>
+    <div class="date" id="cardDate">31 October &ndash; 1 November</div>
+    <p id="cardText"></p>
+  </div>
+</div>
+
+<div id="plaque">
+  <span class="tag">Armory Plaque</span>
+  <div class="rule"></div>
+  <p>The Wheel of the Year gathers eight festivals &mdash; the two solstices, the two equinoxes, and the four cross-quarter days that fall between them &mdash; into one turning circle. On the wheel, a small disc marks a solar festival, fixed by the sun itself; a diamond marks a fire festival, the old cross-quarter days of the farming year.</p>
+  <p>The festivals have deep roots in Celtic and Germanic custom, but the wheel as a single eightfold calendar is modern: first sketched by Jacob Grimm in 1835, and fixed in the form shown here in the 1950s by the founders of Wicca. It is presented as its practitioners keep it today &mdash; a calendar of seasons, work, and remembrance.</p>
+  <p class="small">Dates are the northern hemisphere&rsquo;s. In the southern hemisphere the same wheel is kept six months on, following the local seasons.</p>
+</div>
+
+<script>
+"use strict";
+var PAL = {"wedgeA": "#181009", "wedgeB": "#100a05", "wedgeSel": "#3d2a10", "wedgeStroke": "#050403", "ring": "#b07a2a", "ringHi": "#f2c46a", "name": "#c8a55e", "nameSel": "#f6d789", "glyph": "#d9a950", "glyphSel": "#f6d789", "flameCore": "#f6d789", "dot": "#8a6a30", "hub": "#caa252", "hubFill": "#0d0805"};
+
+var FESTIVALS = [
+  { name:"YULE",       kind:"Solar Festival \u00B7 Solstice",        date:"Around 21 December",
+    glyph:"sun", scale:0.92, solar:true,
+    text:"The winter solstice \u2014 the longest night of the year. From this point the light begins, slowly, to grow again. Evergreens brought indoors, fires lit and feasts held carry the household through the deepest dark." },
+  { name:"IMBOLC",     kind:"Fire Festival \u00B7 Cross-Quarter",    date:"1\u20132 February",
+    glyph:"flame", scale:1.0, solar:false,
+    text:"The first stirrings of spring, felt more than seen \u2014 ewes coming into milk, the ground beginning to soften. The festival is linked with Brigid, goddess and later saint, and with candles lit against the remaining dark." },
+  { name:"OSTARA",     kind:"Solar Festival \u00B7 Equinox",         date:"Around 20 March",
+    glyph:"egg", scale:1.0, solar:true,
+    text:"The spring equinox \u2014 day and night stand equal, and from here the light wins. Eggs, hares and the earliest flowers mark the earth waking and the sowing season opening." },
+  { name:"BELTANE",    kind:"Fire Festival \u00B7 Cross-Quarter",    date:"30 April \u2013 1 May",
+    glyph:"flower", scale:1.0, solar:false,
+    text:"The height of spring, tipping toward summer. Fires were lit on the hills and cattle driven between them for protection; the world is in flower, and the veil between worlds is said to be thin." },
+  { name:"LITHA",      kind:"Solar Festival \u00B7 Solstice",        date:"Around 21 June",
+    glyph:"sun", scale:1.18, solar:true,
+    text:"The summer solstice \u2014 the longest day, the sun at its height and at its turning in a single moment. Bonfires and hilltop watches greet the light that now begins its long retreat." },
+  { name:"LUGHNASADH", kind:"Fire Festival \u00B7 Cross-Quarter",    date:"1 August",
+    glyph:"wheat", scale:1.0, solar:false,
+    text:"The first harvest: grain cut and the first loaves baked. The festival is named for the god Lugh, who was said to have founded funeral games in honour of his foster-mother Tailtiu \u2014 skill, effort, and gratitude for what the work has earned." },
+  { name:"MABON",      kind:"Solar Festival \u00B7 Equinox",         date:"Around 22 September",
+    glyph:"apple", scale:1.0, solar:true,
+    text:"The autumn equinox \u2014 day and night equal once more, now tipping toward the dark. The second harvest of fruit and grain is gathered in with thanksgiving before winter. The name Mabon, borrowed from Welsh legend, is a modern addition to an older harvest feast." },
+  { name:"SAMHAIN",    kind:"Fire Festival \u00B7 Cross-Quarter",    date:"31 October \u2013 1 November",
+    glyph:"moon", scale:1.0, solar:false,
+    text:"The final harvest, and the turning of the year into its dark half. The dead are remembered, the veil is said to be at its thinnest, and many who keep the wheel count Samhain as the year\u2019s beginning." }
+];
+
+var SVGNS = "http://www.w3.org/2000/svg";
+var svg = document.getElementById("wheel");
+var CX = 300, CY = 300;
+
+function el(tag, attrs){
+  var n = document.createElementNS(SVGNS, tag);
+  for (var k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+}
+function polar(r, deg){
+  var rad = deg * Math.PI / 180;
+  return [CX + r * Math.sin(rad), CY - r * Math.cos(rad)];
+}
+function arcPath(r, a0, a1){
+  var p0 = polar(r, a0), p1 = polar(r, a1);
+  var large = ((a1 - a0 + 360) % 360) > 180 ? 1 : 0;
+  return "M " + p0[0].toFixed(2) + " " + p0[1].toFixed(2) +
+         " A " + r + " " + r + " 0 " + large + " 1 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2);
+}
+function sectorPath(rIn, rOut, a0, a1){
+  var o0 = polar(rOut, a0), o1 = polar(rOut, a1), i1 = polar(rIn, a1), i0 = polar(rIn, a0);
+  return "M " + o0[0].toFixed(2) + " " + o0[1].toFixed(2) +
+    " A " + rOut + " " + rOut + " 0 0 1 " + o1[0].toFixed(2) + " " + o1[1].toFixed(2) +
+    " L " + i1[0].toFixed(2) + " " + i1[1].toFixed(2) +
+    " A " + rIn + " " + rIn + " 0 0 0 " + i0[0].toFixed(2) + " " + i0[1].toFixed(2) + " Z";
+}
+
+/* ---- glyph painters: drawn around (0,0), stroke style ---- */
+function glyphSun(s){
+  var g = el("g", {});
+  g.appendChild(el("circle", {cx:0, cy:0, r:11.5*s, fill:PAL.glyph, stroke:"none"}));
+  for (var i=0;i<8;i++){
+    var a = i*45, p0 = polar0(16.5*s, a), p1 = polar0(24*s, a);
+    g.appendChild(el("line", {x1:p0[0], y1:p0[1], x2:p1[0], y2:p1[1], stroke:PAL.glyph, "stroke-width":3.2, "stroke-linecap":"round"}));
+  }
+  return g;
+}
+function polar0(r, deg){ var rad = deg*Math.PI/180; return [r*Math.sin(rad), -r*Math.cos(rad)]; }
+function glyphMoon(){
+  var g = el("g", {});
+  g.appendChild(el("path", {d:"M 13.5,-16.5 A 19.5,19.5 0 1,0 13.5,16.5 A 15,15 0 1,1 13.5,-16.5 Z", fill:PAL.glyph, stroke:"none"}));
+  var st = polar0(26, 55);
+  g.appendChild(el("circle", {cx:st[0]-6, cy:st[1]+4, r:2.4, fill:PAL.glyph, stroke:"none"}));
+  return g;
+}
+function glyphFlame(){
+  var g = el("g", {});
+  g.appendChild(el("path", {d:"M 0,-22 C 6,-13.5 13,-8 13,3 C 13,13 7,20 0,20 C -7,20 -13,13 -13,3 C -13,-4 -8.5,-8.5 -5,-13 C -3.8,-9.5 -2.2,-7.2 0.6,-5.6 C -0.6,-11.5 0.4,-17.5 0,-22 Z", fill:PAL.glyph, stroke:"none"}));
+  g.appendChild(el("path", {d:"M 0,-4 C 4,1.5 6,4.5 6,8.5 C 6,13 3.4,15.8 0,15.8 C -3.4,15.8 -6,13 -6,8.5 C -6,4.5 -4,1.5 0,-4 Z", fill:PAL.flameCore, stroke:"none"}));
+  return g;
+}
+function glyphEgg(){
+  var g = el("g", {});
+  g.appendChild(el("ellipse", {cx:0, cy:1, rx:13.5, ry:17.5, fill:"none", stroke:PAL.glyph, "stroke-width":3.2}));
+  g.appendChild(el("polyline", {points:"-12.5,1 -7.5,-3 -2.5,1 2.5,-3 7.5,1 12.5,-3", fill:"none", stroke:PAL.glyph, "stroke-width":2.6, "stroke-linejoin":"round", "stroke-linecap":"round"}));
+  g.appendChild(el("circle", {cx:0, cy:-8.5, r:2.2, fill:PAL.glyph, stroke:"none"}));
+  g.appendChild(el("circle", {cx:0, cy:10.5, r:2.2, fill:PAL.glyph, stroke:"none"}));
+  return g;
+}
+function glyphFlower(){
+  var g = el("g", {});
+  for (var i=0;i<5;i++){
+    var p = polar0(10.5, i*72);
+    g.appendChild(el("circle", {cx:p[0], cy:p[1], r:7, fill:"none", stroke:PAL.glyph, "stroke-width":3}));
+  }
+  g.appendChild(el("circle", {cx:0, cy:0, r:4.4, fill:PAL.glyph, stroke:"none"}));
+  return g;
+}
+function glyphWheat(){
+  var g = el("g", {});
+  g.appendChild(el("line", {x1:0, y1:21, x2:0, y2:-13, stroke:PAL.glyph, "stroke-width":3, "stroke-linecap":"round"}));
+  var rows = [-12,-4,4,12];
+  for (var i=0;i<rows.length;i++){
+    var y = rows[i];
+    g.appendChild(el("path", {d:"M 0," + y + " C -6," + (y-1) + " -9.5," + (y-5) + " -10.5," + (y-11), fill:"none", stroke:PAL.glyph, "stroke-width":2.7, "stroke-linecap":"round"}));
+    g.appendChild(el("path", {d:"M 0," + y + " C 6," + (y-1) + " 9.5," + (y-5) + " 10.5," + (y-11), fill:"none", stroke:PAL.glyph, "stroke-width":2.7, "stroke-linecap":"round"}));
+  }
+  g.appendChild(el("line", {x1:-4, y1:-24, x2:-1.5, y2:-14, stroke:PAL.glyph, "stroke-width":1.8, "stroke-linecap":"round"}));
+  g.appendChild(el("line", {x1:0, y1:-25, x2:0, y2:-14, stroke:PAL.glyph, "stroke-width":1.8, "stroke-linecap":"round"}));
+  g.appendChild(el("line", {x1:4, y1:-24, x2:1.5, y2:-14, stroke:PAL.glyph, "stroke-width":1.8, "stroke-linecap":"round"}));
+  return g;
+}
+function glyphApple(){
+  var g = el("g", {});
+  g.appendChild(el("path", {d:"M 0,-9 C -3.5,-14.5 -12,-15 -16,-8 C -20.5,-0.5 -17,12.5 -9.5,18.5 C -5.5,21.5 -2.5,20 0,20 C 2.5,20 5.5,21.5 9.5,18.5 C 17,12.5 20.5,-0.5 16,-8 C 12,-15 3.5,-14.5 0,-9 Z", fill:"none", stroke:PAL.glyph, "stroke-width":3.1, "stroke-linejoin":"round"}));
+  g.appendChild(el("path", {d:"M 0,-9.5 C 0.5,-14.5 3,-18 7,-20", fill:"none", stroke:PAL.glyph, "stroke-width":3, "stroke-linecap":"round"}));
+  g.appendChild(el("path", {d:"M 7,-19.5 C 13,-21 18,-18.5 19,-14.5 C 14.5,-11.5 8.5,-13.5 7,-19.5 Z", fill:PAL.glyph, stroke:"none"}));
+  return g;
+}
+var GLYPHS = { sun:glyphSun, moon:glyphMoon, flame:glyphFlame, egg:glyphEgg, flower:glyphFlower, wheat:glyphWheat, apple:glyphApple };
+
+/* ---- build the wheel ---- */
+var defs = el("defs", {});
+svg.appendChild(defs);
+var wheelG = el("g", {id:"wheelTurn"});
+svg.appendChild(wheelG);
+
+/* outer dotted ring */
+for (var d=0; d<24; d++){
+  var dp = polar(290, d*15);
+  wheelG.appendChild(el("circle", {cx:dp[0], cy:dp[1], r:(d%3===0?3:1.8), fill:PAL.dot, stroke:"none"}));
+}
+wheelG.appendChild(el("circle", {cx:CX, cy:CY, r:283, fill:"none", stroke:PAL.ring, "stroke-width":1.6, opacity:0.85}));
+wheelG.appendChild(el("circle", {cx:CX, cy:CY, r:252, fill:"none", stroke:PAL.ring, "stroke-width":2.2}));
+wheelG.appendChild(el("circle", {cx:CX, cy:CY, r:96, fill:"none", stroke:PAL.ring, "stroke-width":2.2}));
+
+var wedgeEls = [], nameEls = [], glyphEls = [], markerEls = [];
+
+FESTIVALS.forEach(function(f, i){
+  var mid = i * 45;
+  f.mid = mid;
+  var wedge = el("path", {
+    d: sectorPath(98, 250, mid - 21.9, mid + 21.9),
+    fill: (i % 2 === 0 ? PAL.wedgeA : PAL.wedgeB),
+    stroke: PAL.wedgeStroke, "stroke-width": 1.4, "class": "wedge"
+  });
+  wedge.setAttribute("data-i", i);
+  wheelG.appendChild(wedge);
+  wedgeEls.push(wedge);
+
+  /* name along the outer ring */
+  var bottom = (mid > 90 && mid < 270);
+  var arc = bottom ? arcPathReverse(268, mid + 20.5, mid - 20.5) : arcPath(268, mid - 20.5, mid + 20.5);
+  var pid = "arc" + i;
+  var pd = el("path", {id: pid, d: arc, fill:"none"});
+  defs.appendChild(pd);
+  var txt = el("text", {fill: PAL.name, "font-size": 19.5, "letter-spacing": 2.5,
+    "font-family": "Cinzel, Georgia, serif", "font-weight": 600});
+  var tp = el("textPath", {href: "#" + pid, startOffset: "50%", "text-anchor": "middle"});
+  tp.textContent = f.name;
+  txt.appendChild(tp);
+  wheelG.appendChild(txt);
+  nameEls.push(txt);
+
+  /* glyph, kept upright against the wheel's turn (counter-rotated by JS) */
+  var gp = polar(174, mid);
+  var gWrap = el("g", {transform: "translate(" + gp[0].toFixed(1) + " " + gp[1].toFixed(1) + ")"});
+  var gIn = GLYPHS[f.glyph](f.scale || 1);
+  gIn.setAttribute("class", "glyphIn");
+  gWrap.appendChild(gIn);
+  wheelG.appendChild(gWrap);
+  glyphEls.push(gWrap);
+  f.gx = gp[0]; f.gy = gp[1];
+
+  /* solar disc / fire diamond marker near the hub */
+  var mp = polar(112, mid);
+  var mk;
+  if (f.solar) {
+    mk = el("circle", {cx:mp[0], cy:mp[1], r:4.6, fill:PAL.ringHi, stroke:"none"});
+  } else {
+    mk = el("rect", {x:mp[0]-4.2, y:mp[1]-4.2, width:8.4, height:8.4, fill:PAL.ringHi, stroke:"none",
+      transform:"rotate(45 " + mp[0] + " " + mp[1] + ")"});
+  }
+  wheelG.appendChild(mk);
+  markerEls.push(mk);
+});
+
+function arcPathReverse(r, a0, a1){
+  var p0 = polar(r, a0), p1 = polar(r, a1);
+  return "M " + p0[0].toFixed(2) + " " + p0[1].toFixed(2) +
+         " A " + r + " " + r + " 0 0 0 " + p1[0].toFixed(2) + " " + p1[1].toFixed(2);
+}
+
+/* ---- hub (does not turn) ---- */
+var hub = el("g", {});
+hub.appendChild(el("circle", {cx:CX, cy:CY, r:92, fill:PAL.hubFill, stroke:"none"}));
+hub.appendChild(el("circle", {cx:CX, cy:CY, r:80, fill:"none", stroke:PAL.hub, "stroke-width":1.6}));
+hub.appendChild(el("circle", {cx:CX, cy:CY, r:34, fill:"none", stroke:PAL.hub, "stroke-width":1.6}));
+for (var s=0;s<8;s++){
+  var sp0 = polar(36, s*45), sp1 = polar(78, s*45);
+  hub.appendChild(el("line", {x1:sp0[0], y1:sp0[1], x2:sp1[0], y2:sp1[1], stroke:PAL.hub, "stroke-width":1.6}));
+}
+hub.appendChild(el("circle", {cx:CX, cy:CY, r:13, fill:PAL.ringHi, stroke:"none"}));
+for (var r2=0;r2<8;r2++){
+  var rp0 = polar(17.5, r2*45), rp1 = polar(24.5, r2*45);
+  hub.appendChild(el("line", {x1:rp0[0], y1:rp0[1], x2:rp1[0], y2:rp1[1], stroke:PAL.ringHi, "stroke-width":2.6, "stroke-linecap":"round"}));
+}
+svg.appendChild(hub);
+
+/* ---- selection + card ---- */
+var cardTag = document.getElementById("cardTag");
+var cardName = document.getElementById("cardName");
+var cardDate = document.getElementById("cardDate");
+var cardText = document.getElementById("cardText");
+var selected = -1;
+function select(i){
+  if (selected >= 0){
+    wedgeEls[selected].setAttribute("fill", (selected % 2 === 0 ? PAL.wedgeA : PAL.wedgeB));
+    wedgeEls[selected].setAttribute("stroke", PAL.wedgeStroke);
+    wedgeEls[selected].setAttribute("stroke-width", 1.4);
+    nameEls[selected].setAttribute("fill", PAL.name);
+  }
+  selected = i;
+  var f = FESTIVALS[i];
+  wedgeEls[i].setAttribute("fill", PAL.wedgeSel);
+  wedgeEls[i].setAttribute("stroke", PAL.ringHi);
+  wedgeEls[i].setAttribute("stroke-width", 2.6);
+  nameEls[i].setAttribute("fill", PAL.nameSel);
+  cardTag.textContent = f.kind;
+  cardName.textContent = f.name;
+  cardDate.textContent = f.date;
+  cardText.textContent = f.text;
+}
+
+/* ---- turning: slow idle spin + drag ---- */
+var rot = 0, dragging = false, dragMoved = 0, startAngle = 0, startRot = 0, lastInteract = 0, lastT = null;
+function angleOf(e){
+  var rect = svg.getBoundingClientRect();
+  var x = (e.clientX - rect.left) / rect.width * 600 - CX;
+  var y = (e.clientY - rect.top) / rect.height * 600 - CY;
+  return Math.atan2(x, -y) * 180 / Math.PI;
+}
+svg.addEventListener("pointerdown", function(e){
+  dragging = true; dragMoved = 0;
+  startAngle = angleOf(e); startRot = rot;
+  svg.setPointerCapture(e.pointerId);
+});
+svg.addEventListener("pointermove", function(e){
+  if (!dragging) return;
+  var d = angleOf(e) - startAngle;
+  while (d > 180) d -= 360;
+  while (d < -180) d += 360;
+  rot = startRot + d;
+  if (Math.abs(d) > dragMoved) dragMoved = Math.abs(d);
+});
+function endDrag(){ dragging = false; lastInteract = performance.now(); }
+svg.addEventListener("pointerup", endDrag);
+svg.addEventListener("pointercancel", endDrag);
+
+wedgeEls.forEach(function(w, i){
+  w.addEventListener("click", function(){
+    if (dragMoved > 5) return;
+    select(i);
+  });
+});
+
+function frame(t){
+  if (lastT === null) lastT = t;
+  var dt = t - lastT; lastT = t;
+  if (!dragging && (t - lastInteract) > 3000) rot += dt * 0.0015; /* a full turn in four minutes */
+  wheelG.setAttribute("transform", "rotate(" + rot.toFixed(3) + " " + CX + " " + CY + ")");
+  for (var i=0;i<glyphEls.length;i++){
+    var f = FESTIVALS[i];
+    glyphEls[i].setAttribute("transform",
+      "translate(" + f.gx.toFixed(1) + " " + f.gy.toFixed(1) + ") rotate(" + (-rot).toFixed(3) + ")");
+  }
+  requestAnimationFrame(frame);
+}
+select(7); /* Samhain \u2014 the festival this season is walking toward */
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

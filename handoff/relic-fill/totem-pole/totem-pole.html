@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Totem Pole — Pacific Northwest Coast — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:12px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>TOTEM POLE</h1>
+  <p>Pacific Northwest Coast &middot; A Formline Carving Study</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Totem pole miniature, in the carving traditions of the Haida, Tlingit, Tsimshian and neighbouring nations of the Pacific Northwest Coast. Poles such as this record clan crests, histories and memorials &mdash; and crest designs are the hereditary property of specific families and clans. This piece is a miniature study of the carving <em>form</em> &mdash; its formlines, ovoids and U-forms, in generic figures &mdash; not a copy of any family&rsquo;s crest pole. Presented as witness, not spectacle.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.28;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 7.5, 16);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 1.12 : 1.30, 0);
+  var DEF_YAW = 0.34, DEF_PITCH = 0.10, DEF_DIST = portrait ? 5.75 : 4.60;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 2.1, camDistMax = 8.5;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x54402a, 0x0a0603, 0.8));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.9);
+  key.position.set(1.9, 4.4, 4.3);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.6; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.2, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.75);
+  fill.position.set(-1.2, 1.2, 3.2);
+  scene.add(fill);
+
+  // ---------- western red cedar texture: vertical grain, tool marks,
+  // knots, and the pale wear of age along the edges ----------
+  function cedarTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 1024;
+    var g = c.getContext('2d');
+    g.fillStyle = '#9a6c3a'; g.fillRect(0, 0, 512, 1024);
+    var i, x, y, w, gr;
+    for (i = 0; i < 110; i++) {                    // broad grain bands
+      x = Math.random() * 512; w = 3 + Math.random() * 16;
+      var dark = Math.random() < 0.58;
+      gr = g.createLinearGradient(x - w, 0, x + w, 0);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(0.5, dark ? 'rgba(70,42,18,0.25)' : 'rgba(205,150,90,0.30)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - w, 0, w * 2, 1024);
+    }
+    for (i = 0; i < 520; i++) {                    // fine vertical grain lines
+      x = Math.random() * 512;
+      g.strokeStyle = Math.random() < 0.6 ? 'rgba(52,30,12,0.20)' : 'rgba(214,160,100,0.14)';
+      g.lineWidth = 0.6 + Math.random() * 0.9;
+      g.beginPath();
+      g.moveTo(x, -10);
+      g.bezierCurveTo(x + (Math.random() - 0.5) * 9, 340, x + (Math.random() - 0.5) * 9, 680, x + (Math.random() - 0.5) * 6, 1034);
+      g.stroke();
+    }
+    for (i = 0; i < 5; i++) {                      // knots
+      x = 40 + Math.random() * 432; y = Math.random() * 1024;
+      gr = g.createRadialGradient(x, y, 1, x, y, 15 + Math.random() * 12);
+      gr.addColorStop(0, 'rgba(38,20,7,0.85)');
+      gr.addColorStop(0.55, 'rgba(84,50,20,0.45)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, 28, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 46; i++) {                     // adze / tool facets
+      x = Math.random() * 512; y = Math.random() * 1024;
+      g.strokeStyle = 'rgba(46,26,10,0.16)'; g.lineWidth = 1 + Math.random();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 14 + Math.random() * 26, y + (Math.random() - 0.5) * 5); g.stroke();
+    }
+    for (i = 0; i < 130; i++) {                    // weathering: pale worn flecks
+      x = Math.random() * 512; y = Math.random() * 1024;
+      g.fillStyle = 'rgba(216,186,142,0.10)';
+      g.fillRect(x, y, 1 + Math.random() * 3, 4 + Math.random() * 14);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  var woodTex = cedarTexture();
+  var poleTex = woodTex.clone();
+  poleTex.needsUpdate = true;
+  poleTex.repeat.set(2, 1);
+
+  // ---------- materials: the traditional palette ONLY ----------
+  // black = primary formline, vermilion red = secondary formlines,
+  // blue-green = tertiary, natural cedar showing through elsewhere.
+  var cedarMat = new THREE.MeshStandardMaterial({
+    color: 0xf2ddc4, map: woodTex, bumpMap: woodTex, bumpScale: 0.3,
+    metalness: 0.0, roughness: 0.88, envMapIntensity: 0.35
+  });
+  var poleMat = new THREE.MeshStandardMaterial({
+    color: 0xeed3ae, map: poleTex, bumpMap: poleTex, bumpScale: 0.5,
+    metalness: 0.0, roughness: 0.92, envMapIntensity: 0.3
+  });
+  var blackMat = new THREE.MeshStandardMaterial({   // primary formline black
+    color: 0x2a1d11, bumpMap: woodTex, bumpScale: 0.25,
+    metalness: 0.0, roughness: 0.7, envMapIntensity: 0.35
+  });
+  var redMat = new THREE.MeshStandardMaterial({     // vermilion
+    color: 0xb03318, bumpMap: woodTex, bumpScale: 0.25,
+    metalness: 0.0, roughness: 0.75, envMapIntensity: 0.35
+  });
+  var tealMat = new THREE.MeshStandardMaterial({    // blue-green tertiary
+    color: 0x358075, bumpMap: woodTex, bumpScale: 0.25,
+    metalness: 0.0, roughness: 0.75, envMapIntensity: 0.35
+  });
+  var paleMat = new THREE.MeshStandardMaterial({    // teeth & claws: pale worn cedar / bone tone
+    color: 0xd9c096, bumpMap: woodTex, bumpScale: 0.15,
+    metalness: 0.0, roughness: 0.85, envMapIntensity: 0.25
+  });
+  var stoneMat = new THREE.MeshStandardMaterial({
+    color: 0x4c463e, bumpMap: woodTex, bumpScale: 0.3,
+    metalness: 0.0, roughness: 1.0, envMapIntensity: 0.2
+  });
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function roughen(geo, amp) {
+    geo.computeVertexNormals();
+    var pos = geo.attributes.position, nor = geo.attributes.normal;
+    var i, x, y, z, d;
+    for (i = 0; i < pos.count; i++) {
+      x = pos.getX(i); y = pos.getY(i); z = pos.getZ(i);
+      d = Math.sin(x * 41.3 + y * 57.1 + z * 31.7) * 0.55
+        + Math.sin(x * 93.0 + y * 19.0 - z * 47.0) * 0.30
+        + Math.sin(y * 67.0 + z * 61.0) * 0.15;
+      pos.setXYZ(i,
+        x + nor.getX(i) * d * amp,
+        y + nor.getY(i) * d * amp,
+        z + nor.getZ(i) * d * amp);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function extrude(shape, depth, bevel) {
+    var geo = new THREE.ExtrudeGeometry(shape, {
+      depth: depth, bevelEnabled: true, bevelThickness: bevel,
+      bevelSize: bevel * 0.9, bevelSegments: 3, curveSegments: 16, steps: 1
+    });
+    geo.translate(0, 0, -depth / 2);
+    return geo;
+  }
+  // THE OVOID — the building block of formline: a rounded rectangle held
+  // in tension, top edge sprung upward, lower edge pulled up between its
+  // two corners. Used for eyes and joints throughout.
+  function ovoidShape(w, h) {
+    var s = new THREE.Shape();
+    var x = w / 2, y = h / 2;
+    s.moveTo(-x, -y * 0.32);
+    s.bezierCurveTo(-x, y * 0.55, -x * 0.55, y, 0, y);
+    s.bezierCurveTo(x * 0.55, y, x, y * 0.55, x, -y * 0.32);
+    s.bezierCurveTo(x, -y * 0.92, x * 0.5, -y * 0.80, 0, -y * 0.76);
+    s.bezierCurveTo(-x * 0.5, -y * 0.80, -x, -y * 0.92, -x, -y * 0.32);
+    return s;
+  }
+  // THE U-FORM — a thick band bent into a U; fills and connects.
+  function uShape(w, h, t) {
+    var s = new THREE.Shape();
+    var x = w / 2, y = h / 2;
+    s.moveTo(-x, y);
+    s.lineTo(-x, -y * 0.25);
+    s.bezierCurveTo(-x, -y, -x * 0.4, -y, 0, -y);
+    s.bezierCurveTo(x * 0.4, -y, x, -y, x, -y * 0.25);
+    s.lineTo(x, y);
+    s.lineTo(x - t, y);
+    s.lineTo(x - t, -y * 0.22);
+    s.bezierCurveTo(x - t, -y + t, x * 0.35, -y + t, 0, -y + t);
+    s.bezierCurveTo(-x * 0.35, -y + t, -(x - t), -y + t, -(x - t), -y * 0.22);
+    s.lineTo(-x + t, y);
+    s.closePath();
+    return s;
+  }
+  // a pointed leaf / teardrop — split-U halves, fins, claws, feathers
+  function leafShape(w, h) {
+    var s = new THREE.Shape();
+    var x = w / 2, y = h / 2;
+    s.moveTo(0, y);
+    s.bezierCurveTo(x, y * 0.35, x, -y * 0.5, 0, -y);
+    s.bezierCurveTo(-x, -y * 0.5, -x, y * 0.35, 0, y);
+    return s;
+  }
+  // flat painted element laid on a carved face
+  function flat(shape, mat, x, y, z, parent, rz) {
+    var m = new THREE.Mesh(new THREE.ShapeGeometry(shape, 16), mat);
+    m.position.set(x, y, z);
+    if (rz) m.rotation.z = rz;
+    m.castShadow = false; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  // a carved figure panel: thick black formline silhouette behind,
+  // cedar face proud in front of it — the swelling black outline IS
+  // the primary formline of the figure.
+  function panel(shape, depth, x, y, z, parent) {
+    var back = mesh(roughen(extrude(shape, depth * 0.8, 0.018), 0.002), blackMat, x, y, z, parent);
+    back.scale.set(1.10, 1.06, 1);
+    var face = mesh(roughen(extrude(shape, depth, 0.022), 0.0025), cedarMat, x, y, z + depth * 0.14, parent);
+    return face;
+  }
+  // a formline eye: black ovoid, tertiary inner ovoid, black pupil
+  function eye(x, y, z, w, h, parent) {
+    flat(ovoidShape(w, h), blackMat, x, y, z, parent);
+    flat(ovoidShape(w * 0.62, h * 0.62), tealMat, x, y, z + 0.002, parent);
+    var p = new THREE.Mesh(new THREE.CircleGeometry(w * 0.17, 14), blackMat);
+    p.position.set(x, y, z + 0.004); p.castShadow = false;
+    parent.add(p);
+  }
+  // a split-U: two tapered halves turning away from one another
+  function splitU(x, y, z, w, h, mat, parent) {
+    var a = flat(leafShape(w, h), mat, x - w * 0.42, y, z, parent, -0.38);
+    var b = flat(leafShape(w, h), mat, x + w * 0.42, y, z, parent, 0.38);
+    a.scale.y = -1; b.scale.y = -1;   // points turn downward-out, classic split-U
+    return [a, b];
+  }
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ============================================================
+  // BASE — a low dark stone the miniature pole stands on
+  // ============================================================
+  var base = mesh(roughen(new THREE.BoxGeometry(1.12, 0.12, 0.84), 0.004), stoneMat, 0, 0.06, 0, turntable);
+  base.castShadow = true;
+  var BASE_TOP = 0.12;
+
+  // ============================================================
+  // THE POLE — one western red cedar trunk, grain running vertical.
+  // Frontal poles are carved on the face; the back stays plain cedar.
+  // Four crest figures stack and interlock, top to base:
+  //   RAVEN — KILLER WHALE — BEAR — EAGLE
+  // ============================================================
+  var poleGroup = new THREE.Group();
+  poleGroup.position.y = BASE_TOP;
+  turntable.add(poleGroup);
+
+  var pole = mesh(new THREE.CylinderGeometry(0.26, 0.315, 2.5, 36), poleMat, 0, 1.25, 0, poleGroup);
+  roughen(pole.geometry, 0.0035);
+  // slightly domed cap where the cedar was cut
+  var cap = mesh(new THREE.CylinderGeometry(0.247, 0.263, 0.05, 36), poleMat, 0, 2.51, 0, poleGroup);
+  cap.castShadow = false;
+
+  var FZ = 0.255;   // relief panels sit embedded in the pole face, proud of it
+
+  // ------------------------------------------------------------
+  // EAGLE — at the base: fierce ovoid eyes, a strongly down-curved
+  // hooked beak, wings wrapping the pole, talons gripping the foot.
+  // ------------------------------------------------------------
+  (function eagle() {
+    var g = new THREE.Group(); poleGroup.add(g);
+    // wings first (behind head): swept shapes wrapping toward the sides
+    [-1, 1].forEach(function (sgn) {
+      var ws = new THREE.Shape();
+      ws.moveTo(0, 0.30);
+      ws.bezierCurveTo(sgn * 0.15, 0.24, sgn * 0.23, 0.08, sgn * 0.235, -0.10);
+      ws.bezierCurveTo(sgn * 0.15, -0.22, sgn * 0.05, -0.20, 0, -0.08);
+      ws.bezierCurveTo(sgn * -0.03, 0.02, sgn * -0.02, 0.18, 0, 0.30);
+      var wBack = mesh(roughen(extrude(ws, 0.07, 0.016), 0.002), blackMat, sgn * 0.20, 0.44, 0.13, g);
+      wBack.scale.set(1.08, 1.05, 1); wBack.rotation.y = sgn * -0.52;
+      var wFace = mesh(roughen(extrude(ws, 0.085, 0.02), 0.002), cedarMat, sgn * 0.20, 0.44, 0.145, g);
+      wFace.rotation.y = sgn * -0.52;
+      // feather U-forms in vermilion, split-U tips in blue-green
+      var fz = 0.245;
+      flat(uShape(0.11, 0.15, 0.032), redMat, sgn * 0.335, 0.47, fz, g, sgn * 0.5);
+      flat(uShape(0.09, 0.12, 0.028), redMat, sgn * 0.315, 0.315, fz + 0.01, g, sgn * 0.35);
+      splitU(sgn * 0.345, 0.20, fz + 0.005, 0.045, 0.10, tealMat, g);
+    });
+    // head
+    panel(ovoidShape(0.40, 0.36), 0.11, 0, 0.56, FZ, g);
+    var hz = FZ + 0.105;
+    // brow formlines sweeping into the eyes
+    flat(uShape(0.13, 0.07, 0.026), blackMat, -0.105, 0.665, hz, g, 0.15);
+    flat(uShape(0.13, 0.07, 0.026), blackMat, 0.105, 0.665, hz, g, -0.15);
+    eye(-0.105, 0.615, hz + 0.002, 0.118, 0.09, g);
+    eye(0.105, 0.615, hz + 0.002, 0.118, 0.09, g);
+    // the great hooked beak: black, jutting forward, tip curling down
+    var bs = new THREE.Shape();
+    bs.moveTo(-0.088, 0.115);
+    bs.bezierCurveTo(-0.105, 0.0, -0.082, -0.135, -0.022, -0.205);
+    bs.bezierCurveTo(0.012, -0.245, 0.058, -0.215, 0.052, -0.155);
+    bs.bezierCurveTo(0.047, -0.115, 0.026, -0.095, 0.034, -0.01);
+    bs.bezierCurveTo(0.042, 0.05, 0.062, 0.095, 0.088, 0.115);
+    bs.closePath();
+    mesh(roughen(extrude(bs, 0.15, 0.02), 0.002), blackMat, 0, 0.475, FZ + 0.10, g);
+    // breast: vermilion U-form over a blue-green ovoid joint design
+    flat(uShape(0.17, 0.15, 0.042), redMat, 0, 0.315, hz - 0.01, g);
+    flat(ovoidShape(0.10, 0.075), tealMat, 0, 0.335, hz - 0.004, g);
+    // talons gripping the foot of the pole
+    [-1, 1].forEach(function (sgn) {
+      for (var tI = 0; tI < 3; tI++) {
+        var claw = mesh(extrude(leafShape(0.035, 0.11), 0.035, 0.008), blackMat,
+          sgn * 0.085 + (tI - 1) * 0.045, 0.155, FZ + 0.03, g);
+        claw.rotation.x = 0.5; claw.rotation.z = (tI - 1) * -0.3;
+      }
+      flat(ovoidShape(0.09, 0.07), cedarMat, sgn * 0.085, 0.225, hz - 0.012, g);
+    });
+  })();
+
+  // ------------------------------------------------------------
+  // BEAR — short broad muzzle, bared teeth, ears ringed in black,
+  // forepaws with claws resting on the Eagle below.
+  // ------------------------------------------------------------
+  (function bear() {
+    var g = new THREE.Group(); g.position.y = -0.03; poleGroup.add(g);
+    // ears: cedar rounds ringed by the black formline
+    [-1, 1].forEach(function (sgn) {
+      var eB = mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.07, 20), blackMat, sgn * 0.175, 1.315, FZ - 0.01, g);
+      eB.rotation.x = Math.PI / 2;
+      var eF = mesh(new THREE.CylinderGeometry(0.046, 0.046, 0.075, 20), cedarMat, sgn * 0.175, 1.315, FZ - 0.005, g);
+      eF.rotation.x = Math.PI / 2;
+      flat(ovoidShape(0.045, 0.036), redMat, sgn * 0.175, 1.315, FZ + 0.036, g);
+    });
+    // head
+    panel(ovoidShape(0.52, 0.47), 0.115, 0, 1.075, FZ, g);
+    var hz = FZ + 0.108;
+    eye(-0.128, 1.155, hz, 0.128, 0.096, g);
+    eye(0.128, 1.155, hz, 0.128, 0.096, g);
+    // forehead split-U in vermilion between the ears
+    splitU(0, 1.235, hz, 0.055, 0.11, redMat, g);
+    // broad muzzle, pale worn cedar, with a black ovoid nose
+    flat(ovoidShape(0.27, 0.175), paleMat, 0, 0.955, hz + 0.002, g);
+    flat(ovoidShape(0.115, 0.062), blackMat, 0, 1.005, hz + 0.005, g);
+    // mouth line and bared teeth hanging below it
+    flat(uShape(0.20, 0.075, 0.024), blackMat, 0, 0.905, hz + 0.004, g);
+    [-0.068, -0.023, 0.023, 0.068].forEach(function (tx) {
+      mesh(new THREE.BoxGeometry(0.026, 0.045, 0.02), paleMat, tx, 0.862, hz + 0.002, g);
+    });
+    // chest design: a vermilion ovoid holding a small black face-form,
+    // blue-green U-forms at the shoulders
+    flat(ovoidShape(0.17, 0.13), redMat, 0, 0.755, hz - 0.015, g);
+    flat(ovoidShape(0.095, 0.07), blackMat, 0, 0.755, hz - 0.009, g);
+    flat(uShape(0.10, 0.12, 0.03), tealMat, -0.20, 0.79, hz - 0.015, g, 0.3);
+    flat(uShape(0.10, 0.12, 0.03), tealMat, 0.20, 0.79, hz - 0.015, g, -0.3);
+    // forepaws with claws, resting down onto the Eagle's head
+    [-1, 1].forEach(function (sgn) {
+      panel(ovoidShape(0.115, 0.15), 0.08, sgn * 0.225, 0.775, FZ - 0.01, g);
+      for (var cI = 0; cI < 3; cI++) {
+        var claw = flat(leafShape(0.026, 0.07), blackMat,
+          sgn * 0.225 + (cI - 1) * 0.034, 0.685, FZ + 0.078, g, (cI - 1) * -0.25);
+        claw.scale.y = -1;
+      }
+    });
+  })();
+
+  // ------------------------------------------------------------
+  // KILLER WHALE — dorsal fin rising into the Raven above, blowhole,
+  // teal eye-patches, a grinning mouth of teeth, tail flukes below
+  // wrapping onto the Bear's ears.
+  // ------------------------------------------------------------
+  (function whale() {
+    var g = new THREE.Group(); g.position.y = -0.07; poleGroup.add(g);
+    // tail flukes first (they tuck behind the body, tips wrapping wide)
+    [-1, 1].forEach(function (sgn) {
+      var fs = new THREE.Shape();
+      fs.moveTo(0, 0.05);
+      fs.bezierCurveTo(sgn * 0.13, 0.075, sgn * 0.21, 0.02, sgn * 0.225, -0.07);
+      fs.bezierCurveTo(sgn * 0.14, -0.045, sgn * 0.06, -0.05, 0, -0.035);
+      fs.closePath();
+      var fl = mesh(roughen(extrude(fs, 0.07, 0.015), 0.002), blackMat, sgn * 0.05, 1.335, FZ - 0.055, g);
+      fl.rotation.y = sgn * -0.35;
+    });
+    // body / head: one broad ovoid mass
+    panel(ovoidShape(0.58, 0.60), 0.115, 0, 1.63, FZ, g);
+    var hz = FZ + 0.108;
+    // dorsal fin rising from the top of the head, into Raven's tail
+    var fin = mesh(roughen(extrude(leafShape(0.15, 0.30), 0.07, 0.016), 0.002), blackMat, 0.02, 1.99, FZ - 0.03, g);
+    fin.rotation.z = -0.18;
+    flat(leafShape(0.07, 0.17), redMat, 0.035, 1.975, FZ + 0.03, g, -0.18);
+    // blowhole: a small black split form at the crown
+    splitU(0, 1.885, hz, 0.04, 0.085, blackMat, g);
+    // eye patches (blue-green ovoids) with the eye itself inside
+    [-1, 1].forEach(function (sgn) {
+      flat(ovoidShape(0.15, 0.105), tealMat, sgn * 0.185, 1.735, hz, g);
+      var p = new THREE.Mesh(new THREE.CircleGeometry(0.021, 14), blackMat);
+      p.position.set(sgn * 0.175, 1.735, hz + 0.004); p.castShadow = false; g.add(p);
+      flat(ovoidShape(0.055, 0.042), redMat, sgn * 0.185, 1.585, hz, g);
+    });
+    // the grin: a black formline arc and a row of conical teeth
+    var mouth = new THREE.Mesh(new THREE.RingGeometry(0.155, 0.183, 28, 1, Math.PI * 1.06, Math.PI * 0.88), blackMat);
+    mouth.position.set(0, 1.565, hz + 0.002); mouth.castShadow = false; g.add(mouth);
+    for (var tI = 0; tI < 7; tI++) {
+      var ta = Math.PI * 1.14 + tI * (Math.PI * 0.72 / 6);
+      mesh(new THREE.ConeGeometry(0.013, 0.042, 8), paleMat,
+        Math.cos(ta) * 0.155, 1.565 + Math.sin(ta) * 0.155, hz, g).rotation.x = Math.PI;
+    }
+    // pectoral fins at the sides: black U-swept forms with red inner U
+    [-1, 1].forEach(function (sgn) {
+      var pf = mesh(roughen(extrude(leafShape(0.11, 0.30), 0.06, 0.014), 0.002), blackMat, sgn * 0.315, 1.52, 0.14, g);
+      pf.rotation.z = sgn * 2.25; pf.rotation.y = sgn * -0.5;
+      flat(uShape(0.07, 0.13, 0.024), redMat, sgn * 0.345, 1.47, 0.235, g, sgn * 0.6);
+    });
+  })();
+
+  // ------------------------------------------------------------
+  // RAVEN — at the top: ovoid eye, and the long, straight, pointed
+  // beak running down the body; tail feathers flank the Whale's fin.
+  // ------------------------------------------------------------
+  (function raven() {
+    var g = new THREE.Group(); g.position.y = -0.15; poleGroup.add(g);
+    // tail feathers first: they overlap the Killer Whale below
+    [-1, 1].forEach(function (sgn) {
+      var tf = flat(leafShape(0.085, 0.24), blackMat, sgn * 0.105, 1.955, FZ + 0.108, g, sgn * 0.28);
+      tf.scale.y = -1;
+      var tf2 = flat(leafShape(0.045, 0.15), redMat, sgn * 0.105, 1.965, FZ + 0.115, g, sgn * 0.28);
+      tf2.scale.y = -1;
+    });
+    // body
+    panel(ovoidShape(0.46, 0.52), 0.11, 0, 2.22, FZ, g);
+    var hz = FZ + 0.075;
+    // wings folded at the sides, black with vermilion U-feathers
+    [-1, 1].forEach(function (sgn) {
+      var ws = new THREE.Shape();
+      ws.moveTo(0, 0.20);
+      ws.bezierCurveTo(sgn * 0.11, 0.12, sgn * 0.135, -0.05, sgn * 0.10, -0.20);
+      ws.bezierCurveTo(sgn * 0.045, -0.13, sgn * 0.01, -0.05, 0, 0.05);
+      ws.closePath();
+      var w = mesh(roughen(extrude(ws, 0.07, 0.015), 0.002), blackMat, sgn * 0.215, 2.20, 0.15, g);
+      w.rotation.y = sgn * -0.5;
+      flat(uShape(0.075, 0.13, 0.024), redMat, sgn * 0.295, 2.22, 0.225, g, sgn * 0.45);
+      // shoulder joint: the classic ovoid, in blue-green
+      flat(ovoidShape(0.085, 0.065), tealMat, sgn * 0.175, 2.335, FZ + 0.098, g);
+    });
+    // chest: a bold vermilion U-form
+    flat(uShape(0.16, 0.20, 0.045), redMat, 0, 2.13, FZ + 0.10, g, Math.PI);
+    // head
+    panel(ovoidShape(0.335, 0.30), 0.115, 0, 2.475, FZ + 0.01, g);
+    var ez = FZ + 0.118;
+    eye(-0.088, 2.505, ez, 0.112, 0.086, g);
+    eye(0.088, 2.505, ez, 0.112, 0.086, g);
+    // crest split-U on the forehead, vermilion
+    splitU(0, 2.575, ez, 0.05, 0.10, redMat, g);
+    // THE BEAK — long, straight, pointed, running down the breast,
+    // jutting furthest from the pole of anything on it
+    var bk = mesh(roughen(extrude(leafShape(0.105, 0.52), 0.13, 0.018), 0.002), blackMat, 0, 2.245, FZ + 0.115, g);
+    bk.rotation.z = Math.PI;
+    // a fine vermilion line down the beak's ridge
+    var bl = flat(leafShape(0.02, 0.40), redMat, 0, 2.26, FZ + 0.208, g);
+    bl.scale.y = -1;
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate (yaw + pitch), pinch / wheel
+  // zoom, double-tap resets, slow idle auto-rotate ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;                      // slow idle turn
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

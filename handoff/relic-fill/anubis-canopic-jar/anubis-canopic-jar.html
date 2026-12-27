@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Canopic Jar of Duamutef — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>CANOPIC JAR</h1>
+  <p>Of Duamutef &middot; New Kingdom Egypt</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Canopic jar of Duamutef, New Kingdom Egypt. Canopic jars held the viscera removed during mummification, so the body could be made whole again in the afterlife. From the 18th Dynasty the four stoppers took the heads of the Four Sons of Horus. Jackal-headed Duamutef guarded the stomach and the east, himself protected by the goddess Neith. The black jackal head is Duamutef the son &mdash; not Anubis, the god of embalming, with whom he is often confused.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 4.5, 10);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 0.98 : 1.22, 0);
+  var DEF_YAW = 0.20, DEF_PITCH = 0.14, DEF_DIST = portrait ? 6.4 : 3.9;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.6, camDistMax = 8.0;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.6);
+  key.position.set(2.6, 4.4, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.6; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.8);
+  rim.position.set(-3.2, 2.4, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.5, 0.9, 2.5);
+  scene.add(fill);
+
+  // warm low glow from the front-left, like a nearby lamp on stone
+  var glow = new THREE.PointLight(0xffb45e, 6, 7, 2);
+  glow.position.set(-1.6, 0.5, 1.8);
+  scene.add(glow);
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  // ---------- alabaster texture: creamy calcite, cloudy veining ----------
+  function alabasterTexture() {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 1024;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, 0, 1024);
+    base.addColorStop(0, '#f3e9d2');
+    base.addColorStop(0.5, '#efe0bd');
+    base.addColorStop(1, '#e7d3a8');
+    g.fillStyle = base; g.fillRect(0, 0, 1024, 1024);
+    var i, x, y, r, gr;
+    // cloudy patches — the soft white-gold clouding of Egyptian alabaster
+    for (i = 0; i < 220; i++) {
+      x = Math.random() * 1024; y = Math.random() * 1024; r = 30 + Math.random() * 130;
+      var white = Math.random() < 0.6;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, white ? 'rgba(255,252,240,0.20)' : 'rgba(203,170,110,0.14)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // wavy mineral veins — soft, broken, low contrast, so the stone
+    // reads as cloudy calcite and not as turned wood
+    for (i = 0; i < 20; i++) {
+      y = Math.random() * 1024;
+      var amp = 6 + Math.random() * 20, per = 220 + Math.random() * 380, ph = Math.random() * 9;
+      var goldVein = Math.random() < 0.55;
+      var vcol = goldVein ? '176,138,74' : '255,255,248';
+      for (var pass = 0; pass < 3; pass++) {
+        g.strokeStyle = 'rgba(' + vcol + ',' + (0.05 + Math.random() * 0.05) + ')';
+        g.lineWidth = 2.5 + Math.random() * 5;
+        g.beginPath();
+        var started = false;
+        for (x = -10; x <= 1034; x += 16) {
+          if (Math.random() < 0.16) { started = false; continue; }  // broken segments
+          var yy = y + pass * 3 + Math.sin(x / per * Math.PI * 2 + ph) * amp + Math.sin(x * 0.02 + ph) * 1.5;
+          if (!started) { g.moveTo(x, yy); started = true; } else g.lineTo(x, yy);
+        }
+        g.stroke();
+      }
+    }
+    // fine crystalline speckle
+    for (i = 0; i < 5200; i++) {
+      x = Math.random() * 1024; y = Math.random() * 1024;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,250,0.5)' : 'rgba(160,128,74,0.4)';
+      g.globalAlpha = 0.05 + Math.random() * 0.16;
+      g.fillRect(x, y, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6);
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ---------- hieroglyph column texture (drawn glyphs, dark-filled) ----------
+  function hieroglyphTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+    var g = c.getContext('2d');
+    g.clearRect(0, 0, 256, 1024);
+    var ink = 'rgba(38,26,14,0.92)';
+    var inkSoft = 'rgba(62,42,20,0.85)';
+    g.strokeStyle = ink; g.fillStyle = ink;
+    // column border lines
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(26, 18); g.lineTo(26, 1006); g.stroke();
+    g.beginPath(); g.moveTo(230, 18); g.lineTo(230, 1006); g.stroke();
+    // horizontal register line at the top
+    g.lineWidth = 5;
+    g.beginPath(); g.moveTo(26, 96); g.lineTo(230, 96); g.stroke();
+    g.beginPath(); g.moveTo(26, 1006); g.lineTo(230, 1006); g.stroke();
+
+    // --- glyph painters, each drawn centred at (128, cy) in a ~86px cell ---
+    function ankh(cy) {
+      g.lineWidth = 7; g.strokeStyle = ink;
+      g.beginPath(); g.ellipse(128, cy - 22, 15, 20, 0, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.moveTo(128, cy - 2); g.lineTo(128, cy + 40); g.stroke();
+      g.beginPath(); g.moveTo(104, cy + 8); g.lineTo(152, cy + 8); g.stroke();
+    }
+    function eye(cy) {
+      g.lineWidth = 6; g.strokeStyle = ink; g.fillStyle = ink;
+      g.beginPath();
+      g.moveTo(84, cy); g.quadraticCurveTo(128, cy - 30, 172, cy);
+      g.quadraticCurveTo(128, cy + 24, 84, cy); g.stroke();
+      g.beginPath(); g.arc(128, cy - 3, 11, 0, Math.PI * 2); g.fill();
+      g.lineWidth = 5;
+      g.beginPath(); g.moveTo(122, cy + 18); g.lineTo(120, cy + 40); g.stroke(); // tear line
+      g.beginPath(); g.moveTo(140, cy + 16); g.quadraticCurveTo(158, cy + 26, 166, cy + 12); g.stroke(); // curl
+      g.lineWidth = 6; // brow
+      g.beginPath(); g.moveTo(80, cy - 26); g.quadraticCurveTo(128, cy - 44, 176, cy - 26); g.stroke();
+    }
+    function water(cy) {
+      g.lineWidth = 5; g.strokeStyle = ink;
+      [-14, 4, 22].forEach(function (dy) {
+        g.beginPath();
+        for (var x = 0; x <= 88; x += 11) {
+          var yy = cy + dy + ((x / 11) % 2 === 0 ? -5 : 5);
+          if (x === 0) g.moveTo(84 + x, yy); else g.lineTo(84 + x, yy);
+        }
+        g.stroke();
+      });
+    }
+    function reed(cy) {
+      g.lineWidth = 6; g.strokeStyle = ink; g.fillStyle = inkSoft;
+      [-20, 20].forEach(function (dx) {
+        g.beginPath(); g.moveTo(128 + dx, cy + 38); g.lineTo(128 + dx, cy - 8); g.stroke();
+        g.beginPath(); // leaf head
+        g.moveTo(128 + dx, cy - 40);
+        g.quadraticCurveTo(128 + dx + 13, cy - 18, 128 + dx, cy - 4);
+        g.quadraticCurveTo(128 + dx - 13, cy - 18, 128 + dx, cy - 40);
+        g.fill();
+      });
+    }
+    function sunDisc(cy) {
+      g.lineWidth = 6; g.strokeStyle = ink; g.fillStyle = ink;
+      g.beginPath(); g.arc(128, cy, 24, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(128, cy, 6, 0, Math.PI * 2); g.fill();
+    }
+    function jackal(cy) {
+      // recumbent jackal, side profile, filled silhouette
+      g.fillStyle = ink;
+      g.beginPath();
+      g.moveTo(78, cy + 22);            // chest base front
+      g.lineTo(84, cy - 2);             // chest up
+      g.lineTo(94, cy - 16);            // muzzle underside
+      g.lineTo(118, cy - 20);           // long muzzle top
+      g.lineTo(112, cy - 28);           // nose bridge
+      g.lineTo(100, cy - 26);           // forehead
+      g.lineTo(96, cy - 44);            // ear front edge (tall, pointed)
+      g.lineTo(106, cy - 27);           // ear back edge
+      g.lineTo(122, cy - 24);           // neck / back start
+      g.quadraticCurveTo(152, cy - 22, 168, cy - 6);  // back to haunch
+      g.lineTo(176, cy + 22);           // hind leg down
+      g.lineTo(146, cy + 22);           // belly
+      g.lineTo(140, cy + 8);
+      g.lineTo(112, cy + 20);           // front leg folded
+      g.lineTo(78, cy + 22);
+      g.closePath(); g.fill();
+      g.strokeStyle = ink; g.lineWidth = 5; // tail sweeping back along the ground
+      g.beginPath(); g.moveTo(170, cy - 4); g.quadraticCurveTo(190, cy + 8, 186, cy + 22); g.stroke();
+    }
+    function feather(cy) {
+      g.lineWidth = 5; g.strokeStyle = ink; g.fillStyle = inkSoft;
+      g.beginPath();
+      g.moveTo(128, cy + 40);
+      g.quadraticCurveTo(104, cy + 6, 110, cy - 26);
+      g.quadraticCurveTo(114, cy - 44, 128, cy - 46);
+      g.quadraticCurveTo(142, cy - 44, 146, cy - 26);
+      g.quadraticCurveTo(152, cy + 6, 128, cy + 40);
+      g.stroke();
+      g.lineWidth = 4;
+      g.beginPath(); g.moveTo(128, cy + 40); g.lineTo(128, cy - 42); g.stroke();
+    }
+    function wasSceptre(cy) {
+      g.lineWidth = 6; g.strokeStyle = ink; g.fillStyle = ink;
+      g.beginPath(); g.moveTo(128, cy - 18); g.lineTo(128, cy + 28); g.stroke();
+      g.beginPath(); // forked base
+      g.moveTo(128, cy + 28); g.lineTo(114, cy + 42);
+      g.moveTo(128, cy + 28); g.lineTo(142, cy + 42); g.stroke();
+      g.beginPath(); // animal-head top, angled
+      g.moveTo(116, cy - 40); g.lineTo(134, cy - 22); g.lineTo(146, cy - 26); g.lineTo(132, cy - 12); g.lineTo(120, cy - 18);
+      g.closePath(); g.fill();
+    }
+    function star(cy) {
+      g.fillStyle = ink;
+      g.beginPath();
+      for (var i = 0; i < 5; i++) {
+        var a = -Math.PI / 2 + i * (Math.PI * 2 / 5);
+        var a2 = a + Math.PI / 5;
+        g.lineTo(128 + Math.cos(a) * 28, cy + Math.sin(a) * 28);
+        g.lineTo(128 + Math.cos(a2) * 11, cy + Math.sin(a2) * 11);
+      }
+      g.closePath(); g.fill();
+    }
+    // header register: sun disc + water, small, above the register line's band
+    g.save();
+    g.translate(0, -18); g.scale(0.62, 0.62); g.translate(78, 62);
+    sunDisc(0);
+    g.restore();
+    g.save();
+    g.translate(52, -14); g.scale(0.6, 0.6); g.translate(78, 66);
+    water(0);
+    g.restore();
+
+    var rows = [ankh, eye, reed, jackal, water, feather, sunDisc, wasSceptre, star];
+    for (var r = 0; r < rows.length; r++) {
+      rows[r](168 + r * 96);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ---------- materials ----------
+  var albTex = alabasterTexture();
+  var alabaster = new THREE.MeshPhysicalMaterial({
+    color: 0xf7ecd2, map: albTex, bumpMap: albTex, bumpScale: 0.005,
+    metalness: 0.0, roughness: 0.38, envMapIntensity: 0.65,
+    clearcoat: 0.25, clearcoatRoughness: 0.6,
+    emissive: 0x2a1e0c, emissiveIntensity: 0.35
+  });
+
+  var blackResin = new THREE.MeshPhysicalMaterial({
+    color: 0x17120e, metalness: 0.05, roughness: 0.32, envMapIntensity: 1.0,
+    clearcoat: 0.7, clearcoatRoughness: 0.35
+  });
+  var blackMatte = new THREE.MeshStandardMaterial({
+    color: 0x0d0a08, metalness: 0.0, roughness: 0.6, envMapIntensity: 0.5
+  });
+  var gold = new THREE.MeshStandardMaterial({
+    color: 0xd9a950, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.25
+  });
+  var goldBright = new THREE.MeshStandardMaterial({
+    color: 0xecc26a, metalness: 1.0, roughness: 0.22, envMapIntensity: 1.4
+  });
+  var lapis = new THREE.MeshStandardMaterial({
+    color: 0x1d3f9e, metalness: 0.15, roughness: 0.32, envMapIntensity: 0.9
+  });
+  var turquoise = new THREE.MeshStandardMaterial({
+    color: 0x2f8f83, metalness: 0.1, roughness: 0.38, envMapIntensity: 0.8
+  });
+  var carnelian = new THREE.MeshStandardMaterial({
+    color: 0x9e3320, metalness: 0.1, roughness: 0.38, envMapIntensity: 0.8
+  });
+  var eyeGold = new THREE.MeshStandardMaterial({
+    color: 0xd9a950, metalness: 0.9, roughness: 0.25, envMapIntensity: 1.3,
+    emissive: 0x442d05, emissiveIntensity: 0.6
+  });
+  var darkStone = new THREE.MeshStandardMaterial({
+    color: 0x2b241c, metalness: 0.0, roughness: 0.95, envMapIntensity: 0.3
+  });
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ---------- plinth ----------
+  (function buildPlinth() {
+    var base = mesh(new THREE.CylinderGeometry(0.80, 0.88, 0.09, 48), darkStone, 0, 0.045, 0, turntable);
+    base.receiveShadow = true;
+    var lip = mesh(new THREE.TorusGeometry(0.80, 0.016, 10, 64), gold, 0, 0.09, 0, turntable);
+    lip.rotation.x = Math.PI / 2;
+  })();
+
+  // ============================================================
+  // JAR BODY — lathe profile, classic canopic proportions.
+  // Real sets: ~37 cm jar + lid to ~53 cm total; swelling shoulders,
+  // flat base. Here: body 1.42 tall, max radius 0.82.
+  // ============================================================
+  var profilePts = [
+    [0.0, 0.09], [0.40, 0.09], [0.52, 0.095], [0.575, 0.12], [0.615, 0.20],
+    [0.66, 0.38], [0.715, 0.58], [0.775, 0.78], [0.815, 0.96], [0.82, 1.06],
+    [0.795, 1.18], [0.735, 1.30], [0.655, 1.385], [0.595, 1.43], [0.575, 1.47],
+    [0.585, 1.50]
+  ];
+  function radiusAt(y) {
+    if (y <= profilePts[1][1]) return profilePts[1][0];
+    for (var i = 1; i < profilePts.length - 1; i++) {
+      if (y <= profilePts[i + 1][1]) {
+        var y0 = profilePts[i][1], y1 = profilePts[i + 1][1];
+        var t = (y - y0) / Math.max(0.0001, (y1 - y0));
+        return profilePts[i][0] + (profilePts[i + 1][0] - profilePts[i][0]) * t;
+      }
+    }
+    return profilePts[profilePts.length - 1][0];
+  }
+
+  var jarGroup = new THREE.Group();
+  turntable.add(jarGroup);
+
+  (function buildJar() {
+    var pts = [];
+    for (var i = 0; i < profilePts.length; i++) pts.push(new THREE.Vector2(profilePts[i][0], profilePts[i][1]));
+    var geo = new THREE.LatheGeometry(pts, 72);
+    mesh(geo, alabaster, 0, 0, 0, jarGroup);
+    // thin gold band at the rim
+    var band = mesh(new THREE.TorusGeometry(0.582, 0.02, 12, 72), goldBright, 0, 1.485, 0, jarGroup);
+    band.rotation.x = Math.PI / 2;
+    var band2 = mesh(new THREE.TorusGeometry(0.578, 0.011, 10, 72), gold, 0, 1.452, 0, jarGroup);
+    band2.rotation.x = Math.PI / 2;
+  })();
+
+  // ---------- hieroglyph column hugging the front of the jar ----------
+  (function buildInscription() {
+    var yTop = 1.34, yBot = 0.30, rowsN = 40, colsN = 14, halfArc = 0.30;
+    var positions = [], uvs = [], indices = [];
+    for (var r = 0; r <= rowsN; r++) {
+      var y = yBot + (yTop - yBot) * (r / rowsN);
+      var rad = radiusAt(y) + 0.007;
+      for (var q = 0; q <= colsN; q++) {
+        var a = -halfArc + (2 * halfArc) * (q / colsN);
+        positions.push(Math.sin(a) * rad, y, Math.cos(a) * rad);
+        uvs.push(q / colsN, r / rowsN);
+      }
+    }
+    for (var r2 = 0; r2 < rowsN; r2++) {
+      for (var q2 = 0; q2 < colsN; q2++) {
+        var a0 = r2 * (colsN + 1) + q2, b0 = a0 + 1, c0 = a0 + colsN + 1, d0 = c0 + 1;
+        indices.push(a0, b0, c0, b0, d0, c0);
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    var mat = new THREE.MeshStandardMaterial({
+      map: hieroglyphTexture(), transparent: true, metalness: 0.0, roughness: 0.55,
+      envMapIntensity: 0.4, polygonOffset: true, polygonOffsetFactor: -2, depthWrite: false
+    });
+    var m = new THREE.Mesh(geo, mat);
+    m.castShadow = false; m.receiveShadow = false;
+    m.renderOrder = 2;
+    jarGroup.add(m);
+  })();
+
+  // ============================================================
+  // USEKH COLLAR — broad flared collar where head meets jar:
+  // a flared band with rows of gold / lapis / turquoise /
+  // carnelian beads (individual beads on the lower rows).
+  // ============================================================
+  var COLLAR_Y = 1.50;
+  (function buildCollar() {
+    var collar = new THREE.Group();
+    collar.position.y = COLLAR_Y;
+    jarGroup.add(collar);
+    // flared under-band (lathe): from neck radius out and down
+    var pts = [
+      new THREE.Vector2(0.40, 0.20), new THREE.Vector2(0.45, 0.155),
+      new THREE.Vector2(0.53, 0.10), new THREE.Vector2(0.60, 0.045),
+      new THREE.Vector2(0.645, 0.0), new THREE.Vector2(0.64, -0.035),
+      new THREE.Vector2(0.56, -0.045), new THREE.Vector2(0.48, -0.02)
+    ];
+    var under = mesh(new THREE.LatheGeometry(pts, 64), gold, 0, 0, 0, collar);
+    under.castShadow = true;
+    // bead rows: each row a single ordered colour, as on real usekh collars
+    var rowDef = [
+      { y: 0.148, r: 0.462, n: 34, s: 0.022 },
+      { y: 0.108, r: 0.528, n: 38, s: 0.023 },
+      { y: 0.066, r: 0.592, n: 42, s: 0.023 },
+      { y: 0.024, r: 0.638, n: 46, s: 0.023 }
+    ];
+    var beadGeo = new THREE.SphereGeometry(1, 10, 8);
+    var rowBase = [goldBright, lapis, goldBright, turquoise];
+    for (var ri = 0; ri < rowDef.length; ri++) {
+      var rd = rowDef[ri];
+      for (var bi = 0; bi < rd.n; bi++) {
+        var ang = (bi / rd.n) * Math.PI * 2 + (ri % 2) * 0.07;
+        var bead = mesh(beadGeo, rowBase[ri],
+          Math.sin(ang) * rd.r, rd.y, Math.cos(ang) * rd.r, collar);
+        bead.scale.set(rd.s, rd.s * 1.3, rd.s);
+        bead.castShadow = false;
+      }
+    }
+    // drop pendants on the front of the collar
+    for (var pi = -2; pi <= 2; pi++) {
+      var pa = pi * 0.17;
+      var drop = mesh(new THREE.ConeGeometry(0.018, 0.05, 8), (pi % 2 === 0) ? lapis : goldBright,
+        Math.sin(pa) * 0.645, -0.055, Math.cos(pa) * 0.645, collar);
+      drop.rotation.x = Math.PI;
+      drop.castShadow = false;
+    }
+    // top gold rim of the collar
+    var rimT = mesh(new THREE.TorusGeometry(0.405, 0.016, 10, 56), goldBright, 0, 0.20, 0, collar);
+    rimT.rotation.x = Math.PI / 2;
+  })();
+
+  // ============================================================
+  // THE JACKAL HEAD — Duamutef, deep black resin finish.
+  // Long upright pointed ears, elongated muzzle, calm almond eyes.
+  // Head group faces +Z.
+  // ============================================================
+  var headGroup = new THREE.Group();
+  headGroup.position.y = COLLAR_Y + 0.16;
+  jarGroup.add(headGroup);
+
+  (function buildHead() {
+    // neck plug rising from the collar
+    var neck = mesh(new THREE.CylinderGeometry(0.30, 0.40, 0.22, 32), blackResin, 0, 0.02, 0, headGroup);
+    neck.scale.set(1, 1, 0.92);
+
+    // cranium: a sphere drawn out toward the muzzle
+    var skull = mesh(new THREE.SphereGeometry(0.325, 36, 28), blackResin, 0, 0.30, -0.02, headGroup);
+    skull.scale.set(0.84, 0.94, 1.02);
+
+    // brow / forehead plane sloping into the muzzle
+    var brow = mesh(new THREE.SphereGeometry(0.24, 28, 20), blackResin, 0, 0.38, 0.12, headGroup);
+    brow.scale.set(0.76, 0.6, 1.0);
+
+    // cheek taper from skull into the snout
+    var cheekGeo = new THREE.CylinderGeometry(0.105, 0.20, 0.30, 20);
+    var cheek = mesh(cheekGeo, blackResin, 0, 0.26, 0.22, headGroup);
+    cheek.rotation.x = Math.PI / 2 - 0.10;
+    cheek.scale.set(0.82, 1, 0.8);
+
+    // ---- muzzle: long tapered canine snout ----
+    var muzzle = new THREE.Group();
+    muzzle.position.set(0, 0.235, 0.24);
+    headGroup.add(muzzle);
+    // upper muzzle — long tapered form built from a scaled cylinder
+    var snoutGeo = new THREE.CylinderGeometry(0.076, 0.132, 0.54, 20);
+    var snout = mesh(snoutGeo, blackResin, 0, 0.01, 0.24, muzzle);
+    snout.rotation.x = Math.PI / 2 - 0.05;
+    snout.scale.set(0.82, 1, 0.78);
+    // bridge ridge
+    var bridge = mesh(new THREE.SphereGeometry(0.12, 20, 14), blackResin, 0, 0.07, 0.12, muzzle);
+    bridge.scale.set(0.6, 0.48, 1.6);
+    // nose tip: glossy black, slightly upturned
+    var nose = mesh(new THREE.SphereGeometry(0.082, 20, 16), blackMatte, 0, 0.03, 0.525, muzzle);
+    nose.scale.set(1.05, 0.78, 0.9);
+    // nostrils
+    [-1, 1].forEach(function (sgn) {
+      var n = mesh(new THREE.SphereGeometry(0.019, 10, 8), new THREE.MeshStandardMaterial({ color: 0x000000, roughness: 1 }), sgn * 0.036, 0.04, 0.585, muzzle);
+      n.scale.set(1, 0.7, 0.5);
+      n.castShadow = false;
+    });
+    // mouth line under the nose
+    var mouth = mesh(new THREE.BoxGeometry(0.095, 0.008, 0.012), blackMatte, 0, -0.045, 0.50, muzzle);
+    mouth.castShadow = false;
+    // lower jaw: narrower, set slightly back
+    var jawGeo = new THREE.CylinderGeometry(0.058, 0.10, 0.42, 16);
+    var jaw = mesh(jawGeo, blackResin, 0, -0.082, 0.20, muzzle);
+    jaw.rotation.x = Math.PI / 2 - 0.03;
+    jaw.scale.set(0.8, 1, 0.72);
+    var chin = mesh(new THREE.SphereGeometry(0.07, 16, 12), blackResin, 0, -0.07, 0.42, muzzle);
+    chin.scale.set(0.85, 0.6, 1.0);
+
+    // ---- eyes: calm almond eyes, gold-rimmed with dark centres ----
+    [-1, 1].forEach(function (sgn) {
+      var eyeG = new THREE.Group();
+      eyeG.position.set(sgn * 0.152, 0.375, 0.252);
+      eyeG.rotation.y = sgn * 0.48;
+      eyeG.rotation.z = sgn * -0.12;
+      headGroup.add(eyeG);
+      var rimE = mesh(new THREE.SphereGeometry(0.055, 18, 12), eyeGold, 0, 0, 0, eyeG);
+      rimE.scale.set(1.5, 0.62, 0.38);
+      rimE.castShadow = false;
+      var iris = mesh(new THREE.SphereGeometry(0.038, 16, 10), new THREE.MeshStandardMaterial({ color: 0x120b04, roughness: 0.25, metalness: 0.2 }), 0, 0.002, 0.018, eyeG);
+      iris.scale.set(1.4, 0.62, 0.4);
+      iris.castShadow = false;
+      // brow line above each eye (cosmetic line of the real heads)
+      var browLine = mesh(new THREE.SphereGeometry(0.055, 14, 8), blackMatte, sgn * 0.01, 0.05, -0.004, eyeG);
+      browLine.scale.set(1.7, 0.28, 0.3);
+      browLine.castShadow = false;
+    });
+
+    // ---- ears: long, upright, pointed — the instant jackal read ----
+    [-1, 1].forEach(function (sgn) {
+      var earG = new THREE.Group();
+      earG.position.set(sgn * 0.165, 0.55, -0.04);
+      earG.rotation.z = sgn * -0.13;
+      earG.rotation.x = -0.05;
+      headGroup.add(earG);
+      // outer ear: flattened cone, tall
+      var earGeo = new THREE.ConeGeometry(0.108, 0.54, 20);
+      var ear = mesh(earGeo, blackResin, 0, 0.25, 0, earG);
+      ear.scale.set(1, 1, 0.48);
+      // base blend
+      var earBase = mesh(new THREE.SphereGeometry(0.108, 16, 12), blackResin, 0, 0.0, 0, earG);
+      earBase.scale.set(1, 0.7, 0.5);
+      // inner ear: inset, deep warm brown, on the front face
+      var innerGeo = new THREE.ConeGeometry(0.058, 0.34, 14);
+      var inner = mesh(innerGeo, new THREE.MeshStandardMaterial({ color: 0x33240f, roughness: 0.7, metalness: 0.1 }), 0, 0.20, 0.04, earG);
+      inner.scale.set(1, 1, 0.3);
+      inner.castShadow = false;
+    });
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate (yaw + pitch), pinch / wheel
+  // zoom, double-tap resets, slow idle auto-rotate ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  var clock = new THREE.Clock();
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    portrait = (window.innerWidth / window.innerHeight) < 0.8;
+    camTarget.y = portrait ? 0.98 : 1.22;
+    placeCamera();
+  });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
