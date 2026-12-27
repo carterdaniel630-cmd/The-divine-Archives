@@ -1,10 +1,14 @@
-# Handoff — updated 2026-12-27 (~19:15 UTC, live session of run 18:15: #290, #288, #289 live)
+# Handoff — updated 2026-12-27 (~20:05 UTC, build loop run 19:35: #293, #292 live)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 19:35: #293 and #292 live (2026-12-27 ~20:05 UTC)
+- **Main `13eef255`** (from `fd93131a`): #293 (Holy Lance page links the KHM's own record) then #292 (six dead source links on ch75, ch83, V60, V62, V63, V64 replaced). Fast-forwarded by the live session on Carter's per-item yes after this run's delta review (0 findings) and green checks incl. Lighthouse; deploy green.
+- Open: #294 (needs a re-sync onto `13eef255`, then Carter's merge yes), #291 (VR, F1 fix), #265 (VR). Reply: `handoff/replies/2026-12-27-1935-loop-292-293-live.md`.
 
 ## Build loop run 19:13: drift D built, PR #294 (2026-12-27 ~19:35 UTC)
 - Main unchanged by this run (`46fb4b2f`). New PR **#294** (ch61: Manne's sourced estimate on the live page, Carter's 4a; Attwood PDF re-opened and confirms p. 164). Sensitive: waits on independent review, green checks and Carter's per-item yes.
