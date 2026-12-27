@@ -22,8 +22,8 @@ Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
   fails to download, walking near it now waits 2 s, then doubling to 30 s, before asking again (before: every few frames, each
   logged). Jumps still ask at once. Engine `v=20`, `app.js?v=106`; `xr-site-check.js` 6b asserts 1–3 asks in 4 s. Built VR run
   18:11: build no diff, all verify, 51/0, 10/0/0 --build, xr-site-check all passed (67 ok), negative control fails on `main`'s engine,
-  xr-entry-check all passed, flat 360/390 0 errors, baseline bytes identical to `main`. **Needs: independent review, GitHub green
-  (Lighthouse included), then Carter's per-item yes.**
+  xr-entry-check all passed, flat 360/390 0 errors, baseline bytes identical to `main`. **GitHub all green, Lighthouse included (18:47).**
+  **Needs: independent review, then Carter's per-item yes.**
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
