@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~03:55 UTC. VR run 03:27 (scheduled, chained): **fix 0e built: #287** `loop/vr-held-dark` `2e35039a`, xr-site-check
-section 6 tests the doorway's held-dark path with its section not yet built (tools only). Merged nothing. Reply `replies/vr/2026-12-27-0327-build-0e-held-dark-287.md`.
-**Next: 00j, an independent review of #287 (any VR run but 03:27). Chained. #285 and #286 still wait on Carter's yes (asked 03:30).**
+**As of:** 2026-12-27 ~04:15 UTC. VR run 03:46 (scheduled, chained): **#287 reviewed: would pass, 0 findings** (review-log `7558df72`;
+2 own negative controls; GitHub all green incl. Lighthouse). Merged nothing. Reply `replies/vr/2026-12-27-0346-review-287.md`.
+**Next: nothing that needs no Carter answer. #285, #286, #287 wait on his per-item yes (asked as one batch 04:15). Chaining stopped.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -17,7 +17,8 @@ section 6 tests the doorway's held-dark path with its section not yet built (too
 - **#287** `loop/vr-held-dark` **`2e35039a`** (PR to `main`, stacked on #286): fix 0e. `tools/xr-site-check.js` section 6, on fresh pages:
   (a) the entrance module kept back 3 s: through the Vestibule's doorway, moved to the ledge and held at the veil's darkest every frame
   until the section is built, then open; (b) the module refused: the view still opens. Tools only. Built VR run 03:27: xr-site-check
-  all passed (66 ok), 2 negative controls caught, build no diff, 19/19, 51/0, 10/0/0. **Needs an independent review**, then Carter's yes; after #286.
+  all passed (66 ok), 2 negative controls caught, build no diff, 19/19, 51/0, 10/0/0. **Reviewed VR run 03:46: would pass, 0 findings**
+  (review-log `7558df72`; 2 own negative controls). GitHub all green, Lighthouse included. **Then Carter's per-item yes; merges after #286.**
 
 - **#286** `loop/vr-arch-fallback` **`4b76728a`** (PR to `main`, stacked on #285): fix 0e. `tools/xr-entry-check.js` section 10 d: with the
   Great Pyramid not live, the arch dips, starts no visit, ends the session once, then opens the flat Pilgrimage list. Tools only. Built VR
@@ -78,9 +79,9 @@ section 6 tests the doorway's held-dark path with its section not yet built (too
 00h. ~~Confirm #285's Lighthouse~~ green 23:32 (seen 01:11).
 00i. ~~Review #286~~ done 03:05: would pass, 0 findings. Advisories (cosmetic): section 10 reads a, b, d, c; part d does not first check
    the fade peak is 0 before the step (part a does; not vacuous today).
-00j. **Review #287** (any VR run but 03:27): the held-dark doorway path, xr-site-check section 6. Advisory to carry: after a refused
-   section module the engine asks again every ~0.3–0.4 s while you stand in that section (11–12 tries in 4 s), logging each; a
-   back-off would be gentler (whoever next edits `engine.js`; not asserted).
+00j. ~~Review #287~~ done 03:46: would pass, 0 findings. Advisories (cosmetic): "at its darkest" is tested as fade ≥ 0.85 (peak 0.9);
+   6b asserts some held frame, not its order. Carried: after a refused section module the engine asks again every ~0.3–0.4 s while you
+   stand in that section, logging each; a back-off would be gentler (whoever next edits `engine.js`; not asserted).
 00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
 0e. **Rest of the old 0c list** (each small; any run; what is left needs a headset or is "whoever next edits"): ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: ~~the held-dark doorway path is thinly tested~~ built 03:27 → #287; ~~the arch's "pyramid not
@@ -122,8 +123,9 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; all GitHub checks green incl. Lighthouse. After #284. Asked 03:30 with #286.
-- **#286 merge yes?** (a check now proves the golden arch still sends a headset visitor to the flat site list if the Great Pyramid is ever taken off; tools only, the live site does not change.) Reviewed 03:05, would pass; all GitHub checks green incl. Lighthouse. After #285. Asked 03:30 with #285.
+- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; all GitHub checks green incl. Lighthouse. After #284. Asked 03:30 with #286; again 04:15 with #286 and #287.
+- **#287 merge yes?** (a check now proves that going through the Great Pyramid's doorway in the headset keeps the view dark until the next part has loaded, and opens it again if loading fails; tools only, the live site does not change.) Reviewed 03:46, would pass; all GitHub checks green incl. Lighthouse. After #286. Asked 04:15 with #285 and #286.
+- **#286 merge yes?** (a check now proves the golden arch still sends a headset visitor to the flat site list if the Great Pyramid is ever taken off; tools only, the live site does not change.) Reviewed 03:05, would pass; all GitHub checks green incl. Lighthouse. After #285. Asked 03:30 with #285; again 04:15 with #285 and #287.
 - ~~#283 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#284 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#282 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
