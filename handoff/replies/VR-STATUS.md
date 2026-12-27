@@ -1,9 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~04:15 UTC. VR run 03:46 (scheduled, chained): **#287 reviewed: would pass, 0 findings** (review-log `7558df72`;
-2 own negative controls; GitHub all green incl. Lighthouse). Merged nothing. Reply `replies/vr/2026-12-27-0346-review-287.md`.
-**Next: nothing that needs no Carter answer. Carter said yes to #285, #286, #287 (12-27 ~04:45, "a"); the build loop merges them after #281–#284.**
-
+**As of:** 2026-12-27 ~08:15 UTC. VR run 08:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
+while merges wait). `main` still `c81528a6`: build loop run 06:42 re-synced #281→#287 cleanly but its push was refused by that session's
+safety check, so nothing merged yet (`replies/2026-12-27-0642-loop-drift-a-c-review-vr-resync.md`). Reply `replies/vr/2026-12-27-0811-hold-for-merges.md`.
+Previous: VR run 03:46 reviewed #287 (would pass, 0 findings; review-log `7558df72`).
+**Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
   **#273** hand-back veil, **#275** inspector honesty flags, **#277** check timing, **#278** markers in stone.
