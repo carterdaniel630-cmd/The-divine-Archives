@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2090,
+ "count": 2092,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -11741,6 +11741,24 @@
     "relic:v62"
    ],
    "from": "sources/v62-inca-khipu.md"
+  },
+  {
+   "id": "source:khm-at/15eb184907",
+   "type": "source",
+   "label": "https://khm.at/en/object/100443",
+   "links": [
+    "relic:v05"
+   ],
+   "from": "sources/v05-holy-lance.md"
+  },
+  {
+   "id": "source:khm-at/cf87b26155",
+   "type": "source",
+   "label": "https://www.khm.at/en/visit/locations/imperial-treasury-vienna",
+   "links": [
+    "relic:v05"
+   ],
+   "from": "sources/v05-holy-lance.md"
   },
   {
    "id": "source:kingjamesbibleonline-org/38f9b1dbb7",
