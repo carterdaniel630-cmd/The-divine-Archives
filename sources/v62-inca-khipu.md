@@ -17,5 +17,7 @@ Per the project sourcing standard, this citation log records the real, checkable
 
 - G. Urton, *Signs of the Inka Khipu* (University of Texas Press, 2003)
 - S. Hyland, "Writing with Twisted Cords: The Inscriptive Capacity of Andean Khipus", *Current Anthropology* 58.3 (2017), https://www.journals.uchicago.edu/doi/10.1086/691682
-- Harvard Gazette, "Student finds clue to deciphering khipus" (2017), https://news.harvard.edu/gazette/story/2017/01/in-search-of-khipus-meaning/
+- Harvard Gazette, "A student mines voices from the Incan past" (J. Radsken, 25 August 2017), https://news.harvard.edu/gazette/story/2017/08/a-students-mines-voices-from-the-incan-past
 - R. T. Zuidema, *The Ceque System of Cuzco* (Brill, 1964)
+
+**Link check 2026-12-27 (build loop):** the Gazette URL logged as "Student finds clue to deciphering khipus" (https://news.harvard.edu/gazette/story/2017/01/in-search-of-khipus-meaning/) returned 404 and could not be opened; replaced by the Gazette's article on the same work, "A student mines voices from the Incan past" (25 August 2017; opened 2026-12-27: Manny Medrano with Gary Urton matched six khipus to a 1670 Spanish census of Recuay tributaries). The Harvard Khipu Database Project link (https://khipukamayuq.fas.harvard.edu/) did not resolve in the 2026-12-25 check and is left for Carter (see the 2026-12-27 dead-links reply).

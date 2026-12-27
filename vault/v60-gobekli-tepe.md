@@ -55,7 +55,7 @@ Neolithic Prehistory (ch42) and Palaeolithic Prehistory (ch41). Compare the Lion
 *The site and its excavation*
 
 - UNESCO, "Göbekli Tepe", https://whc.unesco.org/en/list/1572/
-- German Archaeological Institute, "Göbekli Tepe", https://www.dainst.org/en/projects/goebekli-tepe
+- German Archaeological Institute, "Göbekli Tepe" (project page), https://dainst.org/en/research/projects/noslug/5746
 - K. Schmidt, *Göbekli Tepe: A Stone Age Sanctuary in South-Eastern Anatolia* (ex oriente, 2012)
 
 *Revisions and debates*

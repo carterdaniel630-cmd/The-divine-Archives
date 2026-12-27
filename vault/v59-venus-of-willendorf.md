@@ -48,7 +48,7 @@ Palaeolithic Prehistory (ch41) and The Great Goddess (ch48), which discusses the
 
 *The figure*
 
-- Natural History Museum Vienna, "Venus of Willendorf", https://www.nhm-wien.ac.at/en/venus_of_willendorf
+- Natural History Museum Vienna, "The stone the Venus of Willendorf is made of: the puzzle of the 29,500-year-old figurine's origin may be solved" (press release, 28 February 2022), https://www.nhm-wien.ac.at/en/press/the_stone_the_venus_of_willendorf_is_made_of_the_puzzle_of_the_29500-year-old_figurines_origin_may_be_solved
 - Smarthistory, "Nude woman (Venus of Willendorf)", https://smarthistory.org/venus-of-willendorf/
 
 *Studies*
