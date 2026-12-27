@@ -1,0 +1,23 @@
+[
+  {
+    "owner": "carterdaniel630-cmd",
+    "repo": "the-divine-archives",
+    "branch": "staging/ready-line",
+    "source_dir": "/home/hatch/workspace/your_files/staging-push/armory-batch-01-push",
+    "commit_sha": "5ad94c6339b4b051fd677778a72672db9f9f7761",
+    "paths": [
+      "handoff/armory/batch-01/batch-01-manifest.md",
+      "handoff/armory/batch-01/cover-note.md",
+      "handoff/armory/batch-01/builds/gematria-v4.html",
+      "handoff/armory/batch-01/builds/hnefatafl-v2.html",
+      "handoff/armory/batch-01/builds/library-rescue-v7.html",
+      "handoff/armory/batch-01/builds/oracle-bones-of-anyang-v3.html",
+      "handoff/armory/batch-01/builds/senet-v2.html",
+      "handoff/armory/batch-01/builds/spirit-board-v3.html",
+      "handoff/armory/batch-01/builds/the-alchemist-s-magnum-opus-v2.html",
+      "handoff/armory/batch-01/builds/the-antikythera-mechanism-v2.html",
+      "handoff/armory/batch-01/builds/the-astrolabe-v2.html",
+      "handoff/armory/batch-01/builds/the-royal-game-of-ur-v2.html"
+    ]
+  }
+]
