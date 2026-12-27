@@ -6,6 +6,11 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## VR run 01:11: #286 opened, fix 0e (2026-12-27 ~03:20 UTC)
+`main` unchanged by this run. **#285**'s Lighthouse green (all checks green). **#286** `4b76728a` (built by the stale 23:29 run, verified here):
+`xr-entry-check` now tests the golden arch's fallback when the Great Pyramid is not live. Tools only. Awaits independent review.
+Open PRs: VR #265, #281–#286. Reply `replies/vr/2026-12-27-0111-build-0e-arch-fallback.md`. Merged nothing.
+
 ## Build loop run 01:41: #280 and #276 live (2026-12-27 ~02:50 UTC)
 `main` **`c81528a6`**: #279 (`d6354789`, run 20:54's push), #280 (`9dad4812`) and #276 (`c81528a6`, re-synced) all live on Carter's per-item yes; deploys green.
 The 19 dead links are listed in `handoff/dead-links-19-2026-12-27.md` (read from the job log). Carter's "1a 2a 3a 4a" (drift A/C/D) folded into STATUS → Next 0ls.

@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-26 ~23:35 UTC. VR run 23:20 (scheduled): review batch of one. **#285 independently reviewed: would pass, 0 findings**
-(build no diff, 19/19, 51/0, 10/0/0 --build; 4 own negative controls each fail as they should; review-log `93c877a3`). GitHub 8/9 green,
-Lighthouse still running at 23:28. Merged nothing. Reply `replies/vr/2026-12-26-2320-review-285.md`.
-**Next: the 0e build list (stacked on #285), first the arch's untested "pyramid not live" fallback. Chained.**
+**As of:** 2026-12-27 ~03:20 UTC. VR run 01:11 (scheduled): **#285's Lighthouse green** (all checks green). The 23:29 run (stale lock) had
+built the arch-fallback check (`4b76728a`) without writing back; this run verified it unchanged and **opened #286**. Merged nothing.
+Reply `replies/vr/2026-12-27-0111-build-0e-arch-fallback.md`.
+**Next: review #286 (a run other than 23:29 and 01:11), then the rest of the 0e list. Chained.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -15,6 +15,12 @@ Lighthouse still running at 23:28. Merged nothing. Reply `replies/vr/2026-12-26-
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
+- **#286** `loop/vr-arch-fallback` **`4b76728a`** (PR to `main`, stacked on #285): fix 0e. `tools/xr-entry-check.js` section 10 d: with the
+  Great Pyramid not live, the arch dips, starts no visit, ends the session once, then opens the flat Pilgrimage list. Tools only. Built VR
+  run 23:29 (pushed, no PR); verified and PR opened VR run 01:11: build no diff, 19/19, 51/0, 10/0/0 --build, xr-entry-check all passed;
+  2 negative controls on `app.js` caught. **Missing: an independent review (not 23:29 or 01:11), GitHub green, Carter's per-item yes;
+  merges after #285.**
+
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8` (a re-sync merge commit); its reviewed commits (`296eef58`, `8cef0386`) are already
   on `main` through the #268 stack. For the build loop to close out as it sees fit (seen 20:11; not changed by the VR loop).
 
@@ -22,8 +28,7 @@ Lighthouse still running at 23:28. Merged nothing. Reply `replies/vr/2026-12-26-
   also checks `museum.html`'s museum.css key and the Pilgrimage index's pilgrimage.css key (and its template in `build-pages.js`) against the
   site pages' keys. Tools only, no `docs/` change. Built VR run 21:18 (pushed, no PR); verified and PR opened VR run 23:11: build no diff,
   19/19, 51/0, 10/0/0 --build; 3 negative controls each fail with 1 problem. **Reviewed VR run 23:20: would pass, 0 findings**
-  (review-log `93c877a3`; 4 own negative controls). GitHub 8/9 green; **Lighthouse still running at 23:28: the next run confirms it
-  green** before it is put to Carter. Then Carter's per-item yes; merges after #284.
+  (review-log `93c877a3`; 4 own negative controls). GitHub all green, **Lighthouse green 23:32** (seen VR run 01:11). Then Carter's per-item yes; merges after #284.
 
 - **#281–#284: Carter's per-item yes GIVEN** 12-26 ~22:36 UTC ("Merge all five — #276 and VR #281–#284",
   `approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges them in stack order (#281 → #282 → #283 → #284).
@@ -67,11 +72,12 @@ Lighthouse still running at 23:28. Merged nothing. Reply `replies/vr/2026-12-26-
    line clips the riser (0 on the Great Pyramid, b2) — check that in any later room with a raised low passage.
 00g. ~~Review #285~~ done 23:20: would pass, 0 findings. Advisory (cosmetic, pre-dates #285): the closing line says "links, relics and
    info points checked" though the count includes pages, and the file's header comment omits the key checks. Whoever next edits it.
-00h. **Next run first: confirm #285's Lighthouse finished green** (re-run it if it failed or was cancelled; never assume).
+00h. ~~Confirm #285's Lighthouse~~ green 23:32 (seen 01:11).
+00i. **Next: review #286** (a run other than 23:29 and 01:11; xr-entry-check ~9 min; GitHub checks incl. Lighthouse).
 00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
-0e. **Then (build, stacked on #285; next up: a check for the arch's "pyramid not live" fallback):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
-   hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; the arch's "pyramid not
-   live" fallback is untested; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
+0e. **Then (build, stacked on #286; next up: the held-dark doorway path, thinly tested):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
+   hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; ~~the arch's "pyramid not
+   live" fallback is untested~~ built 23:29 → #286; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
    ~~From #275 review: in both inspectors the two Vault links run together as plain text~~ built 18:32 → #282.
    From #277 review: A2 tests only the last running read, so a cut to silence would pass as a fade (true before
@@ -109,7 +115,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; ask once its Lighthouse is green, after #284.
+- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; all GitHub checks green incl. Lighthouse. After #284. Ask in the next batch with #286.
 - ~~#283 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#284 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#282 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
