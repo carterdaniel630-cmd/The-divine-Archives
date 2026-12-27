@@ -170,7 +170,7 @@ window.VAULT = {
         manifest: "",
         rights: "The Imperial Treasury (Kunsthistorisches Museum Wien) publishes its own photographs of the Holy Lance; they are not copied here.",
         external: [
-          { label: "Kunsthistorisches Museum Wien — Imperial Treasury", href: "https://www.khm.at/en/visit/locations/imperial-treasury-vienna" }
+          { label: "Kunsthistorisches Museum Wien — The Holy Lance (Imperial Treasury)", href: "https://khm.at/en/object/100443" }
         ]
       }
     },

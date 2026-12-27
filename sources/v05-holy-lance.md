@@ -26,3 +26,5 @@ Per the project sourcing standard, this citation log records the real, checkable
 - "The Spear of Destiny (Ravenscroft book)", https://en.wikipedia.org/wiki/The_Spear_of_Destiny_(Ravenscroft)
 - "Spear of Destiny", Encyclopedia.com, https://www.encyclopedia.com/science/encyclopedias-almanacs-transcripts-and-maps/spear-destiny
 - "Nazi Myths Debunked: Hitler, Wagner and the Spear of Destiny", *All About History*, https://www.historyanswers.co.uk/history-of-war/nazi-myths-debunked-hitler-wagner-and-the-spear-of-destiny/
+
+**Link check 2026-12-27 (build loop):** the page link for the Imperial Treasury (https://www.khm.at/en/visit/locations/imperial-treasury-vienna) returned 404; the Vault page now links the museum's own object record for the lance, https://khm.at/en/object/100443 (opened 2026-12-27: "Die Heilige Lanze", Carolingian winged lance, 8th century, silver sleeve 2nd half of 11th c., gold sleeve 3rd quarter of 14th c., L. 50.7 cm, inv. Schatzkammer WS XIII 19, on view in the Kaiserliche Schatzkammer Wien). It carries the claim the old link did (the lance is held in the Imperial Treasury, Vienna). No text changed.
