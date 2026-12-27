@@ -1,10 +1,14 @@
-# Handoff — updated 2026-12-27 (~20:05 UTC, build loop run 19:35: #293, #292 live)
+# Handoff — updated 2026-12-27 (~20:45 UTC, VR run 19:27: #291 F1 fixed and re-synced; VR #295 opened)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## VR run 19:27: #291 F1 fixed and re-synced; VR #295 opened (2026-12-27 ~20:45 UTC)
+- Main unchanged (`13eef255`). **#291** F1 fixed (test only) and re-synced onto main: `2d454759`, GitHub all green incl. Lighthouse; needs a review of that delta, then the build loop merges it on Carter's yes already on file.
+- New **#295** (`loop/vr-reentry`, stacked on #291): getting back into the Great Pyramid after a headset visit (a press cut off by the headset's menu left a stuck teleport aim; back facing the arch). Needs independent review, green, Carter's per-item yes. Reply `handoff/replies/vr/2026-12-27-1927-reentry-fix-and-291-f1.md`.
 
 ## Build loop run 19:35: #293 and #292 live (2026-12-27 ~20:05 UTC)
 - **Main `13eef255`** (from `fd93131a`): #293 (Holy Lance page links the KHM's own record) then #292 (six dead source links on ch75, ch83, V60, V62, V63, V64 replaced). Fast-forwarded by the live session on Carter's per-item yes after this run's delta review (0 findings) and green checks incl. Lighthouse; deploy green.
