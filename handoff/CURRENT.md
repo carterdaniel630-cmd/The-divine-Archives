@@ -1,4 +1,4 @@
-# Handoff — updated 2026-12-27 (~17:55 UTC, build loop run 13:15/17:21)
+# Handoff — updated 2026-12-27 (~19:15 UTC, live session of run 18:15: #290, #288, #289 live)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
@@ -9,6 +9,9 @@ time and are kept as written. Build sessions still cannot open the live address;
 ## Build loop run 19:13: drift D built, PR #294 (2026-12-27 ~19:35 UTC)
 - Main unchanged by this run (`46fb4b2f`). New PR **#294** (ch61: Manne's sourced estimate on the live page, Carter's 4a; Attwood PDF re-opened and confirms p. 164). Sensitive: waits on independent review, green checks and Carter's per-item yes.
 - Reply: `handoff/replies/2026-12-27-1913-loop-drift-d-ch61.md`.
+
+## Live session (run 18:15): #290, #288, #289 live (2026-12-27 ~19:15 UTC)
+`main` **`fd93131a`**: storefront walk fixes + Pantheon door (#290), chapter drift A (#288), drift C ch17 (#289), one fast-forward of the stacked heads from `46fb4b2f` on Carter's "1a 2a 3a"; GitHub green incl. Lighthouse on each head; deploy green. Open PRs: #291, #292, #293 (reviewed, need Carter's yes); old #265. Reply `replies/2026-12-27-1915-live-290-288-289-live.md`.
 
 ## Build loop run 18:57: review batch #292, #293, #291 (2026-12-27 ~19:50 UTC)
 - Main unchanged (`46fb4b2f`). #292, #293, VR #291 independently reviewed: would pass, 0 findings each (review-log `393ea63b`); GitHub all green. All three wait on Carter's per-item yes.
