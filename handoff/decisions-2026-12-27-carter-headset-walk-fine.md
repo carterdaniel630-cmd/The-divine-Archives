@@ -13,3 +13,6 @@ into the arch).
   of 10 menu cases already fine).
 - Nothing changes in the queue: #291 then #295 still merge on his yes on file (`decisions-2026-12-27-carter-a-295-merge-yes.md`).
   Once #295 is live, the re-entry check stays a "when convenient" item for him; no run asks him again.
+
+## Follow-up, ~22:45 UTC
+Carter: "i t works". Taken as a repeat of the walk above (re-entry works for him); #295 was still not live. No queue change.
