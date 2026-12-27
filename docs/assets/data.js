@@ -267,7 +267,7 @@ window.ARCHIVE = {
     { id: "ch32", title: "The Witch Trials", kind: "tradition",
       era: "08-early-modern", eraLabel: "Early Modern \u00b7 The Witch Trials",
       source: "eras/08-early-modern/ch32-witch-trials-early-modern.md",
-      status: "published", pending: false,
+      status: "published", pending: true,
       summary: "The two-and-a-half centuries in which early modern Europe hunted, tortured, and killed tens of thousands of its own people \u2014 overwhelmingly poor women \u2014 for a crime that, as imagined, did not exist. Told per the project's standard as documented persecution, not validation: the fabricated diabolical witch, the Malleus Maleficarum, torture and the chain-reaction panics, the gender and the regional exceptions, Salem, and the debunked Murray witch-cult myth \u2014 with a symbology section on the Devil's mark, the scripted confession, and the inverted sabbath." },
     { id: "ch33", title: "African Traditional Religion", kind: "tradition",
       era: "08-early-modern", eraLabel: "Early Modern \u00b7 African Traditional Religion",
