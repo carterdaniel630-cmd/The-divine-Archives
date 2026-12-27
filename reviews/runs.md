@@ -313,3 +313,5 @@
 2026-12-27 22:26 UTC reviewer loop #299 need Carter (1 finding F1, fixed 86e90466 by the same run as builder; delta review pending)
 2026-12-27 22:33 UTC reviewer loop #291 need Carter (would pass, 0 findings; F1 delta review, VR run 22:11)
 2026-12-27 22:33 UTC reviewer loop #295 need Carter (would pass, 0 findings; VR run 22:11)
+2026-12-27 22:36 UTC reviewer loop #300 need Carter (would pass, 0 findings; run 22:28)
+2026-12-27 22:36 UTC reviewer loop #299 need Carter (would pass, 0 findings; F1 delta review, run 22:28)
