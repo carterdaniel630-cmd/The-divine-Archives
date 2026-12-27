@@ -411,11 +411,3 @@ astrology, and one of Mesopotamia&rsquo;s longest-lived exports.
   documented name-numerology) &mdash; [Jewish Virtual Library: Gematria](https://www.jewishvirtuallibrary.org/gematria-2).
 - Celestial divination series <em>Enuma Anu Enlil</em> and planet&ndash;god
   identifications &mdash; standard Assyriological reference works.
-
-*Note on sourcing:* Researched from primary-text translations and current scholarship
-rather than memory alone, per the project standard. The most contested points &mdash;
-the Ur death-pit deaths, the function of Hammurabi&rsquo;s stele, and the dating and
-biblical relationship of the <em>Enuma Elish</em> &mdash; are flagged as live disputes
-rather than resolved. Reviewer note: dates follow conventional (middle) chronology;
-if you want the Sumerian-vs-Akkadian layering or the Enuma Elish / Genesis 1
-comparison expanded or trimmed, I&rsquo;ll revise in place.

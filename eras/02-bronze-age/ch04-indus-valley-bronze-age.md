@@ -298,12 +298,3 @@ question the next chapter, on the early Vedic world, must take up.
 *Decline and the Indo-Aryan question (ancient DNA)*
 - V. Shinde et al., &ldquo;An Ancient Harappan Genome Lacks Ancestry from Steppe Pastoralists or Iranian Farmers,&rdquo; *Cell* (2019); V. Narasimhan et al., *Science* (2019).
 - [Scroll.in: two genetic studies and the Indo-Aryan migration](https://scroll.in/article/936872/two-new-genetic-studies-upheld-aryan-migration-theory-so-why-did-indian-media-report-the-opposite).
-
-*Note on sourcing:* Researched from current scholarship and primary excavation reports
-rather than memory alone, per the project standard. Because the Indus script is
-undeciphered, this chapter deliberately carries more &ldquo;genuinely open&rdquo; than
-any other; interpretations (proto-Shiva, mother-goddess, ritual bathing) are presented
-as interpretations, and the politically charged Indo-Aryan question is reported without
-being adjudicated. Reviewer note: if you'd like the continuity-with-Hinduism material
-expanded here or deferred wholesale to the early-Vedic chapter, say so and I'll adjust
-in place.
