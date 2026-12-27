@@ -18,3 +18,5 @@ Per the project sourcing standard, this citation log records the real, checkable
 
 - Linda Hall Library, "The Diamond Sutra", https://www.lindahall.org/about/news/scientist-of-the-day/the-diamond-sutra/
 - The Art Newspaper, "The world's oldest printed book and rare ancient manuscripts from the Mogao caves in China to go on show in London" (2024), https://www.theartnewspaper.com/2024/08/05/the-worlds-oldest-printed-book-and-rare-ancient-manuscripts-from-the-mogao-caves-in-china-to-go-on-show-in-london
+
+**Unlinked 2026-12-27 (build loop, Carter's 2a, `handoff/decisions-2026-12-27-carter-2a-12-dead-links-unlink-note.md`):** https://www.cabinet.ox.ac.uk/worlds-earliest-dated-printed-book-diamond-sutra-868-ce is dead (the weekly link check from GitHub, 2026-12-25 and 2026-12-27; no page making the same claim was found, `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`). The citation stays on the page with the link removed and the words "page no longer online (checked 27 Dec 2026)". No claim changed. The address is kept here for anyone looking for an archived copy.
