@@ -13,7 +13,8 @@
 //     ledge, dark until that section is built;
 //  3. back: the Vestibule's exit portal hands the visitor to the museum, in the headset, a step in front of the arch
 //     facing it (Carter's headset walk, 2026-12-27; before, facing the hall), dark then open; the controllers are the museum's again (its teleport aims); the GPU memory of the
-//     visit is freed; walking into the arch again opens a second visit, whose hand-back is made late (the museum's first
+//     visit is freed (counted there, facing the arch, after the first visit and after the second; the walk back in is placed
+//     with no frame drawn from anywhere else, VR-STATUS 000f); walking into the arch again opens a second visit, whose hand-back is made late (the museum's first
 //     frame back carries a time before the hand-back ran) and still opens without a second dip (VR fix piece 0a);
 //     a third visit, and ending the session during it puts the flat
 //     museum at that same spot; 0 script errors throughout;
@@ -46,7 +47,6 @@ const check = (ok, msg) => { console.log((ok ? "  ok   " : "  FAIL ") + msg); if
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const angd = (a, b) => { let d = a - b; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return Math.abs(d); };
 const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the arch (app.js portalPose) and a step in front of it, facing it
-const HALL = BACK.yaw + Math.PI;   // the same spot, facing the hall
 
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -83,9 +83,11 @@ const HALL = BACK.yaw + Math.PI;   // the same spot, facing the hall
   });
   const stopSampler = (pg0 = page) => pg0.evaluate(() => { window.__smpOn = false; return { smp: window.__smp, ft: window.__ft }; });
   // step the head into the arch, 10 cm a frame (as a walking head moves), from 2.4 m in front of it
+  // from wherever the head is in the rig when it starts (0 on the first visit; visit() below leaves it where it is)
   const walkIn = async () => {
+    const z0 = await page.evaluate(() => window.__fx.head.z);
     for (let k = 0; k < 30; k++) {
-      await page.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; }, k);
+      await page.evaluate(([z0, k]) => { window.__fx.head.z = z0 - 1.4 - k * 0.1; }, [z0, k]);
       await page.waitForTimeout(50);
       if (await page.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) break;
     }
@@ -284,8 +286,14 @@ const HALL = BACK.yaw + Math.PI;   // the same spot, facing the hall
     return stopSampler();
   };
   const visit = async () => {
-    await page.evaluate(() => { window.__fx.head = { x: 0, z: 0, yaw: 0 }; }); await frames(3);   // the head's new pose drawn first, then the rig placed by it
+    // the rig placed so the head, where it is, stands in front of the arch facing it. Before, the head was first moved
+    // back to the rig's middle and drawn for 3 frames with the rig still where the hand-back left it: a view from 4.3 m
+    // behind the visitor, which drew two Rotunda rooms' upper panels for the first time and made section 4's GPU count
+    // grow when it was taken facing the arch (VR-STATUS 000f, VR run 2026-12-27 22:33: the check's own first upload, not
+    // a leak; the counts then held from the second visit to the third)
     await page.evaluate(([x, z]) => window.__MU.xrPlace(x, z, 0), [AX, AZ + 2.4]); await frames(5);
+    const st = await page.evaluate(() => window.__MU.state());
+    check(Math.hypot(st.x - AX, st.z - (AZ + 2.4)) < 0.05 && angd(st.yaw, 0) < 0.05, `placed in front of the arch for the walk in, facing it (${st.x.toFixed(2)}, ${st.z.toFixed(2)}, yaw ${st.yaw.toFixed(2)})`);
     await walkIn();
     await page.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return window.__MU.away() === "great-pyramid" && s.xr && s.built.includes("v") && !s.xr.held; }, null, { timeout: 90000 }).catch(() => {});
     await frames(5);
@@ -320,11 +328,10 @@ const HALL = BACK.yaw + Math.PI;   // the same spot, facing the hall
     const am = await page.evaluate(() => window.__MU.xrMove());
     check(am.aiming, `the museum's trigger aims its teleport again (marker ${am.marker})`);
     await page.evaluate(() => window.__fx.press("selectend")); await frames(20);
-    // after the museum's own arc and marker have been drawn once: at the hand-back's spot, facing the hall (as this count
-    // was always taken before the hand-back faced the arch), and the second visit's count below the same way. Taken facing
-    // the arch, both counts are higher and the second is higher than the first, with the old museum code too (VR run
-    // 2026-12-27 19:27, open: VR-STATUS Next)
-    await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [BACK.x, BACK.z, HALL]); await frames(20);
+    // after the museum's own arc and marker have been drawn once: at the hand-back's spot, facing the arch, the way the
+    // hand-back leaves you; the second visit's count below the same way (VR-STATUS 000f: counted facing the hall until
+    // the check's own stray view was found, see visit())
+    await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [BACK.x, BACK.z, BACK.yaw]); await frames(20);
     R1 = await page.evaluate(() => window.__MU.state());
   }
   console.log("4. again: a second visit and back (nothing kept), a third ended by leaving VR");
@@ -336,7 +343,7 @@ const HALL = BACK.yaw + Math.PI;   // the same spot, facing the hall
     const r2pre = await page.evaluate(() => window.__MU.state());   // where the hand-back put you, before turning for the count
     check(late === 2, `the late hand-back was staged: the museum's first frame back came 40 ms "before" the hand-back (${late})`);
     handBackVeil(H4, "a late hand-back (its first frame's time before the hand-back ran) is ");
-    await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [BACK.x, BACK.z, HALL]); await frames(20);
+    await page.evaluate(([x, z, yaw]) => window.__MU.xrPlace(x, z, yaw), [BACK.x, BACK.z, BACK.yaw]); await frames(20);
     const r2 = await page.evaluate(() => ({ s: window.__MU.state(), m: window.__MU.xrMove() }));
     check(Math.hypot(r2pre.x - BACK.x, r2pre.z - BACK.z) < 0.05 && angd(r2pre.yaw, BACK.yaw) < 0.05, `the second hand-back too puts you a step in front of the arch, facing it (${r2pre.x.toFixed(2)}, ${r2pre.z.toFixed(2)}, yaw ${r2pre.yaw.toFixed(2)})`);
     check(r2.s.geometries <= R1.geometries && r2.s.textures <= R1.textures, `a visit frees its GPU memory: geometries ${R1.geometries} → ${r2.s.geometries}, textures ${R1.textures} → ${r2.s.textures} (after the first visit and after the second, at the same spot)`);
