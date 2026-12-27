@@ -5,8 +5,8 @@
 // "running" are the browser's own states, not the modules' word for them.
 //  A. in the stand-in headset (Quest 2 user agent, two controllers, stick walking on), after a real click on Enter VR:
 //     1. before the arch: the museum's sound runs; there is no site sound;
-//     2. through the arch: the site's sound runs, on; the museum's level falls (under 15% of before the arch) before its
-//        context is paused (suspended): faded, not cut, though it keeps drawing (held dark) while the engine downloads;
+//     2. through the arch: the site's sound runs, on; the museum's level falls (under 15% of before the arch, with a read
+//        part-way down on the way) before its context is paused (suspended): faded, not cut, though it keeps drawing (held dark) while the engine downloads;
 //     3. in the Vestibule the stone hush plays and no wind; on the ledge outside the wind and no hush; in the King's
 //        Chamber the fans; a trigger tap, a teleport and the head's own steps play no footstep; stick walking does;
 //     4. back through the exit portal: the site's context is closed, the museum's runs again, one context left running;
@@ -99,9 +99,14 @@ const running = (a) => a.filter((s) => s === "running").length;
       const before = pre.length ? pre.reduce((n, s) => n + s.rms, 0) / pre.length : 0, lastOn = during.length ? during[during.length - 1] : null;
       // tau 0.3 s for 0.9 s leaves about 5% of the level; under 15% is faded, a frame's duck(1) leaves it near full.
       // The reads are 40 ms timers, so a slow container gets fewer of them in the 0.9 s (5 were seen on 2026-12-26):
-      // 3 running reads while away are enough to see the level fall, and the last one is the one tested
-      check(pre.length >= 3 && before > 0.001 && lastOn && during.length >= 3 && lastOn.rms < 0.15 * before,
-        `2. the museum's sound fades before its pause (level ${before.toFixed(4)} before the arch, ${lastOn ? lastOn.rms.toFixed(4) : "?"} at its last running read, ${during.length} reads in the 0.9 s)`);
+      // 3 running reads while away are enough to see the level fall, and the last one is the one tested.
+      // A cut to silence would also end low, so the reads before the last must sit part-way down on average: their mean
+      // 15–60% of the level before the arch. One read in that band is not enough: the bed itself swings (its lowest read
+      // before the arch was 0.46 of its mean on 2026-12-26). A cut at the arch leaves them near 0, a cut later near full;
+      // seen on 2026-12-26: 0.39 0.35 0.29 0.24 0.19 then 0.00 (mean 0.29). VR-STATUS 0e, from the #277 review
+      const mid = during.slice(0, -1), midMean = mid.length ? mid.reduce((n, s) => n + s.rms, 0) / mid.length : 0;
+      check(pre.length >= 3 && before > 0.001 && lastOn && during.length >= 3 && lastOn.rms < 0.15 * before && midMean >= 0.15 * before && midMean <= 0.6 * before,
+        `2. the museum's sound fades before its pause (level ${before.toFixed(4)} before the arch, ${lastOn ? lastOn.rms.toFixed(4) : "?"} at its last running read, the reads before it ${(midMean / (before || 1)).toFixed(2)} of it on average, lowest read before the arch ${pre.length ? (Math.min(...pre.map((s) => s.rms)) / (before || 1)).toFixed(2) : "?"} of the mean, ${during.length} reads in the 0.9 s: ${during.map((s) => (s.rms / (before || 1)).toFixed(2)).join(" ")})`);
     }
     const site = await page.evaluate(() => import("./pilgrimage/sites/great-pyramid/site.js?v=1").then((m) => { const r = (id) => { const q = m.default.regions.find((x) => x.id === id); return { x: (q.x0 + q.x1) / 2, z: (q.z0 + q.z1) / 2, y: q.y }; }; return { V0: { x: m.default.V0.x, z: m.default.V0.z }, ledge: r("ledge"), kc: r("kc"), D: { entZ: m.default.D.entZ, entY: m.default.D.entY } }; }));
     // 3. where you are: the Vestibule (inside), the ledge (outside), the King's Chamber (fans)
