@@ -1,10 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~13:15 UTC. VR run 13:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
-while merges wait). `main` still `c81528a6`; #281→#287 open. #281–#285 re-synced 11:42–11:43 and all green; #286/#287 not yet re-synced.
-The build loop's LOCK (11:42) is still held with nothing after it (that run stopped, inferred); stale at 13:12, so its next run should merge.
-No new Carter ruling. Reply `replies/vr/2026-12-27-1311-hold-build-loop-quiet.md`. Previous: VR run 12:11 held (stack moving again).
-**If the next build-loop run also lands no merge, the next VR run notifies Carter once.**
+**As of:** 2026-12-27 ~14:15 UTC. VR run 14:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2). `main` still `c81528a6`;
+#281→#287 open, all green. #281–#285 re-synced 11:42; #286/#287 are still run 09:42's heads and need restacking onto #285 `be4477aa`
+(`loop/NOTE-run-0942-vr-stack.md`). The build loop's run 13:15 holds LOCK, no push since 13:15 (stale at 14:45). No new Carter ruling.
+Reply `replies/vr/2026-12-27-1411-hold-notify-stuck.md`. **Carter notified once at 14:1x that the approved merges are still stuck**;
+later VR runs do not repeat it unless something changes (a merge lands, or a new failure).
 **Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -125,7 +125,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **Approved VR merges stuck (told 12-27 11:11):** the build loop's push of the re-synced #281→#287 stack was refused by the session's
+- **Approved VR merges stuck (told 12-27 11:11; told again 14:11, no merge after the build loop's 11:45 and 13:15 runs):** the build loop's push of the re-synced #281→#287 stack was refused by the session's
   approval check at 06:42. **Update 12:11:** the build loop's run 11:45 pushed the re-synced #281–#285, so it is moving again (no merge
   yet). If a merge lands, this item closes; if the stack stalls again, Carter's options stay: allow it in the build loop task's approval
   setting, or have a live session do the push and merges.
