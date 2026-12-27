@@ -1,10 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~14:15 UTC. VR run 14:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2). `main` still `c81528a6`;
-#281→#287 open, all green. #281–#285 re-synced 11:42; #286/#287 are still run 09:42's heads and need restacking onto #285 `be4477aa`
-(`loop/NOTE-run-0942-vr-stack.md`). The build loop's run 13:15 holds LOCK, no push since 13:15 (stale at 14:45). No new Carter ruling.
-Reply `replies/vr/2026-12-27-1411-hold-notify-stuck.md`. **Carter notified once at 14:1x that the approved merges are still stuck**;
-later VR runs do not repeat it unless something changes (a merge lands, or a new failure).
+**As of:** 2026-12-27 ~15:15 UTC. VR run 15:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2). No change since 14:11:
+`main` still `c81528a6`; #281→#287 open, all green. #286/#287 are still run 09:42's heads on ac139c15 (same tree as #285 `be4477aa`,
+checked 15:11), so they need only an ancestry merge onto be4477aa (`loop/NOTE-run-0942-vr-stack.md`). The build loop's 13:15 LOCK is
+stale (no push since 13:15). No new Carter ruling. Reply `replies/vr/2026-12-27-1511-hold-unchanged.md`. **Carter was notified once at
+14:1x that the approved merges are stuck**; later VR runs do not repeat it unless something changes (a merge lands, or a new failure).
 **Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
