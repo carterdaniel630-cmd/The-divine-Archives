@@ -33,3 +33,20 @@ religion; the motives behind the Bacchanalia suppression; the sincerity of the i
 cult), and reserves the salvation-oriented **mystery religions** for the Late Antiquity
 era. Written to be educational, with attention to Rome as the institutional counterpoint
 to the Axial Age's inward turns.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/04-axial-age/ch13-rome-axial-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 26, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from standard reference scholarship (Oxford Classical
+Dictionary, Britannica, Encyclopedia.com) and specialist summaries rather than memory
+alone, per the project standard. The chapter distinguishes the **well-documented**
+historical religion (the priesthoods, divination, household cult, the datable Bacchanalia
+and Magna Mater episodes, the imperial cult) from the **legendary** foundation stories
+(Romulus, Numa), flags the genuinely contested questions (the earliest layer of the
+religion; the motives behind the Bacchanalia suppression; the sincerity of the imperial
+cult), and reserves the salvation-oriented **mystery religions** for the Late Antiquity
+era. Written to be educational, with attention to Rome as the institutional counterpoint
+to the Axial Age's inward turns.

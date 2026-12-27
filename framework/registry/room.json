@@ -332,6 +332,7 @@
    "type": "room",
    "label": "Gnosticism",
    "parent": "wing:05-late-antiquity",
+   "status": "pending",
    "href": "museum.html#ch17",
    "links": [
     "chapter:ch17",

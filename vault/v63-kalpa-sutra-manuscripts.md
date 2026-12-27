@@ -54,6 +54,6 @@ Jainism (ch52). Compare the Diamond Sutra (V30) for a Buddhist book, and the Boo
 *The manuscripts*
 
 - Victoria and Albert Museum, "Kalpasutra", https://collections.vam.ac.uk/search/?q=kalpasutra
-- British Library, "Jain manuscripts", https://www.bl.uk/collection-guides/jain-manuscripts
+- British Library, Asian and African studies blog, "Jain manuscripts in the British Library" (P. Manzo, 11 March 2016), https://britishlibrary.typepad.co.uk/asian-and-african/2016/03/jain-manuscripts-in-the-british-library.html
 - Metropolitan Museum of Art, "Kalpasutra" (manuscript pages), https://www.metmuseum.org/art/collection/search?q=kalpasutra
 - Cleveland Museum of Art, "The Kalpa Sutra and the Jain tradition", https://www.clevelandart.org/

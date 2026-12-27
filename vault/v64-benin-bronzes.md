@@ -63,7 +63,7 @@ African Traditional Religion (ch33) and Sacred Kingship (ch49). Compare the Kebr
 *Returns*
 
 - German Federal Foreign Office, "Joint declaration on the return of Benin Bronzes" (2022), https://www.auswaertiges-amt.de/en
-- Horniman Museum, "Returning Benin objects", https://www.horniman.ac.uk/story/benin-objects-returned-to-nigeria/
+- Horniman Museum, "Six objects to return to Nigeria as Horniman formally transfers ownership of 'Benin Bronzes'" (28 November 2022), https://www.horniman.ac.uk/story/six-objects-to-return-to-nigeria-as-horniman-formally-transfers-ownership-of-benin-bronzes/
 - *The Art Newspaper*, reports on the Nigerian presidential declaration (2023), https://www.theartnewspaper.com/
 
 *Metal*

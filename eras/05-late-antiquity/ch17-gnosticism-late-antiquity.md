@@ -110,9 +110,7 @@ hostility colored everything. The **Nag Hammadi library** transformed the field 
 Gnostic and related works directly, among them the **Apocryphon of John**, the **Gospel of
 Truth**, the **Gospel of Philip**, and the poetic **Thunder, Perfect Mind**. Separately, the
 lost **Gospel of Judas** (recovered and published in 2006) portrays **Judas** not as a traitor
-but as the one disciple who truly understood Jesus and did his secret will. A special place belongs to the
-**Pistis Sophia** — the fullest Gnostic scripture of all, known from the Askew Codex a century and a half
-*before* Nag Hammadi — which this archive treats in its own chapter (**Chapter 45**).
+but as the one disciple who truly understood Jesus and did his secret will.
 
 A special case is the **Gospel of Thomas**, also found at Nag Hammadi: a collection of **114
 secret sayings** ("the hidden words that the living Jesus spoke"), attributed to Didymos Judas
@@ -226,7 +224,9 @@ founded by the prophet **Mani** in third-century Persia, carried a comparable vi
 imprisoned in darkness from Rome to China. Forward, the Gnostic impulse resurfaces again and
 again in this archive: in the medieval dualist heresies of the **Bogomils** and **Cathars**, and
 in the modern occult and psychological revivals — from the **Theosophists** to **Carl Jung**, who
-saw in the Gnostic myths a map of the psyche.
+saw in the Gnostic myths a map of the psyche. The fullest Gnostic scripture of all, the
+**Pistis Sophia** &mdash; known a century and a half before Nag Hammadi &mdash; has its own chapter
+(Chapter 45).
 
 ---
 
@@ -295,15 +295,3 @@ saw in the Gnostic myths a map of the psyche.
   Hearer, standard treatments.
 - The Corpus Hermeticum and Hermes Trismegistus — [TheCollector: Hermes Trismegistus & the Founding
   of Hermeticism](https://www.thecollector.com/hermes-trismegistus-hermeticism/).
-
-*Note on sourcing:* Researched from standard reference scholarship (Internet Encyclopedia of
-Philosophy, Britannica, Wikipedia's sourced overviews, and the mainstream scholarship of Ehrman,
-Williams, King, and Pagels they summarize) rather than memory alone, per the project standard. The
-chapter foregrounds the crucial shift from knowing the Gnostics only through **hostile
-heresiologists** to reading their **own words** at Nag Hammadi, flags the live debate over whether
-**"Gnosticism" is even a coherent category**, corrects the heresiologists' likely-slanderous
-libertine accusations against the Gnostics' own mostly-ascetic texts, keeps the well-attested
-teachings separate from the contested origins and the debated dating of the **Gospel of Thomas**,
-and reserves the **Roman mystery cults** and **Manichaeism's** fuller treatment for their own
-places. Written to be educational, and to let a much-maligned family of traditions be understood on
-its own terms as well as its critics'.

@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2084,
+ "count": 2092,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -1208,6 +1208,15 @@
     "site:delphi"
    ],
    "from": "sources/pilgrimage-delphi.md"
+  },
+  {
+   "id": "source:bangordailynews-com/e892823e4c",
+   "type": "source",
+   "label": "https://www.bangordailynews.com/2011/04/24/news/revered-hindu-guru-sathya-sai-baba-dies-at-age-84/",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
    "id": "source:bbc-com/4a11627550",
@@ -3150,6 +3159,15 @@
    "from": "sources/ch22-patristic-christianity.md"
   },
   {
+   "id": "source:britishlibrary-typepad-co-uk/b1d70e25cf",
+   "type": "source",
+   "label": "https://britishlibrary.typepad.co.uk/asian-and-african/2016/03/jain-manuscripts-in-the-british-library.html",
+   "links": [
+    "relic:v63"
+   ],
+   "from": "sources/v63-kalpa-sutra-manuscripts.md"
+  },
+  {
    "id": "source:britishmuseum-org/05b9979fd8",
    "type": "source",
    "label": "https://www.britishmuseum.org/about-us/british-museum-story/contested-objects-collection/benin-bronzes",
@@ -4444,6 +4462,15 @@
    "id": "source:dainst-org/be96f6bfcf",
    "type": "source",
    "label": "https://www.dainst.org/en/projects/goebekli-tepe",
+   "links": [
+    "relic:v60"
+   ],
+   "from": "sources/v60-gobekli-tepe.md"
+  },
+  {
+   "id": "source:dainst-org/e4810d626f",
+   "type": "source",
+   "label": "https://dainst.org/en/research/projects/noslug/5746",
    "links": [
     "relic:v60"
    ],
@@ -10284,6 +10311,15 @@
    "from": "sources/v64-benin-bronzes.md"
   },
   {
+   "id": "source:horniman-ac-uk/abf068f259",
+   "type": "source",
+   "label": "https://www.horniman.ac.uk/story/six-objects-to-return-to-nigeria-as-horniman-formally-transfers-ownership-of-benin-bronzes/",
+   "links": [
+    "relic:v64"
+   ],
+   "from": "sources/v64-benin-bronzes.md"
+  },
+  {
    "id": "source:hprweb-com/5898d02d66",
    "type": "source",
    "label": "https://www.hprweb.com/2017/06/the-explosive-growth-of-pentecostal-charismatic-christianity-in-the-global-south-and-its-implications-for-catholic-evangelization/",
@@ -11705,6 +11741,24 @@
     "relic:v62"
    ],
    "from": "sources/v62-inca-khipu.md"
+  },
+  {
+   "id": "source:khm-at/15eb184907",
+   "type": "source",
+   "label": "https://khm.at/en/object/100443",
+   "links": [
+    "relic:v05"
+   ],
+   "from": "sources/v05-holy-lance.md"
+  },
+  {
+   "id": "source:khm-at/cf87b26155",
+   "type": "source",
+   "label": "https://www.khm.at/en/visit/locations/imperial-treasury-vienna",
+   "links": [
+    "relic:v05"
+   ],
+   "from": "sources/v05-holy-lance.md"
   },
   {
    "id": "source:kingjamesbibleonline-org/38f9b1dbb7",
@@ -13501,6 +13555,15 @@
    "from": "sources/v62-inca-khipu.md"
   },
   {
+   "id": "source:news-harvard-edu/e90a28a570",
+   "type": "source",
+   "label": "https://news.harvard.edu/gazette/story/2017/08/a-students-mines-voices-from-the-incan-past",
+   "links": [
+    "relic:v62"
+   ],
+   "from": "sources/v62-inca-khipu.md"
+  },
+  {
    "id": "source:news-mit-edu/c55396354f",
    "type": "source",
    "label": "https://news.mit.edu/1999/rubber-0714",
@@ -15279,6 +15342,15 @@
     "site:chichen-itza"
    ],
    "from": "sources/pilgrimage-chichen-itza.md"
+  },
+  {
+   "id": "source:rex-libraries-wsu-edu/3bb4d1865e",
+   "type": "source",
+   "label": "https://rex.libraries.wsu.edu/esploro/outputs/graduate/Revisiting-Wassons-Soma-exploring-the-effects/99900525200801842",
+   "links": [
+    "chapter:ch75"
+   ],
+   "from": "sources/ch75-siberian-arctic-shamanism.md"
   },
   {
    "id": "source:rezavisblastfromthepast-co-in/16adb86302",

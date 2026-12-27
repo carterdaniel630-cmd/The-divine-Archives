@@ -465,13 +465,3 @@ comes due.
   such as R. E. Friedman, *Who Wrote the Bible?*, and later fragmentary/supplementary
   models).
 - The Tel Dan Stele; the Mesha Stele (Moabite Stone); the Ketef Hinnom scrolls.
-
-*Note on sourcing:* Researched from current biblical scholarship, archaeology, and
-epigraphy rather than memory alone, per the project standard. This chapter carefully
-distinguishes the **historical** reconstruction from the **biblical** narrative, and
-flags the live debates — the meaning of "his Asherah," the scale of the United
-Monarchy, the origin of Yahweh, and the composition of the Torah — as disputes to be
-reported, not resolved. Reviewer note: written with an emphasis on *how we know*
-(method, inscriptions, comparative texts) to keep it educational; the exilic
-transformation and the birth of Judaism proper are deliberately held for the
-Second Temple chapter in the next era.

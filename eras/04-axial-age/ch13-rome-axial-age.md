@@ -348,14 +348,3 @@ popes carry to this day.
 *Foreign cults and the imperial cult*
 - The *Senatus consultum de Bacchanalibus*;
   on Magna Mater, [Brewminate: The Cult of Cybele in Ancient Rome](https://brewminate.com/magna-mater-the-cult-of-cybele-in-ancient-rome/).
-
-*Note on sourcing:* Researched from standard reference scholarship (Oxford Classical
-Dictionary, Britannica, Encyclopedia.com) and specialist summaries rather than memory
-alone, per the project standard. The chapter distinguishes the **well-documented**
-historical religion (the priesthoods, divination, household cult, the datable Bacchanalia
-and Magna Mater episodes, the imperial cult) from the **legendary** foundation stories
-(Romulus, Numa), flags the genuinely contested questions (the earliest layer of the
-religion; the motives behind the Bacchanalia suppression; the sincerity of the imperial
-cult), and reserves the salvation-oriented **mystery religions** for the Late Antiquity
-era. Written to be educational, with attention to Rome as the institutional counterpoint
-to the Axial Age's inward turns.
