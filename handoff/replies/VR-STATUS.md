@@ -1,9 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~12:15 UTC. VR run 12:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
-while merges wait). `main` still `c81528a6`; #281→#287 open. **Moving again:** the build loop's run 11:45 pushed the re-synced stack that was
-refused at 06:42 (#281 `cda8802d` … #285 `be4477aa`, 11:42–11:43); #286/#287 not yet re-synced. No new Carter ruling. Reply
-`replies/vr/2026-12-27-1211-hold-stack-resynced.md`. Previous: VR run 11:11 held and notified Carter once that the merges were stuck.
+**As of:** 2026-12-27 ~13:15 UTC. VR run 13:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
+while merges wait). `main` still `c81528a6`; #281→#287 open. #281–#285 re-synced 11:42–11:43 and all green; #286/#287 not yet re-synced.
+The build loop's LOCK (11:42) is still held with nothing after it (that run stopped, inferred); stale at 13:12, so its next run should merge.
+No new Carter ruling. Reply `replies/vr/2026-12-27-1311-hold-build-loop-quiet.md`. Previous: VR run 12:11 held (stack moving again).
+**If the next build-loop run also lands no merge, the next VR run notifies Carter once.**
 **Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
