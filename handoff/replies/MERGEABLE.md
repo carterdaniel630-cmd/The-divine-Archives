@@ -4,12 +4,13 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-27 ~17:55 UTC (build loop run 13:15/17:21: VR #281–#287 live. Earlier lines: git history.)
+**As of:** 2026-12-27 ~18:45 UTC (build loop run 18:15: reviewed #290, 0 findings; re-synced it onto `46fb4b2f`. Earlier lines: git history.)
 
 ## Mergeable now
 - (none at 02:25)
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #290 storefront walk fixes + Pantheon door** `loop/storefront-walk-fixes` `9e38aeea` (diff from `46e20b39`, re-synced by merge commit onto `main` `46fb4b2f`, no shared files): Books page single-book door for The Pantheon ($4.99, `/l/ypuqo`); the Doorway card shows its three covers (Books page and Museum Shop); Shop intro says clothing, not prints. Built run 04:43; reviewed run 18:15 (wrote none of it): would pass, 0 findings (review-log `92970115`); Gumroad page not opened (not permitted), price rests on atlas's live check. Local: build no diff, verify 19/19, 51/0, 10/0/0 --build, phone 390/540 0 script errors on both heads. GitHub green on `46e20b39` incl. Lighthouse; on `9e38aeea` started at push. **Per item** (a new door on a store page). **Missing:** Carter's yes; GitHub green on `9e38aeea`.
 - **PR #288 chapter drift A** `loop/chapter-drift-a` `51823458`: 12 early chapters' unshown "Note on sourcing" moved word for word to their source logs (Carter's 2a). Built run 04:43, verified and reviewed run 06:42 (wrote none of it): 0 findings (review-log `ca5efe49`). GitHub green (run 06:42). **Per item** (no class clearly fits). **Missing:** Carter's yes; then a re-sync onto `main` `46fb4b2f` and green.
 - **PR #289 chapter drift C, ch17** `loop/chapter-drift-c-ch17` `c62d31f8`: markdown follows the live Pistis Sophia wording (Carter's 3a); ch17 back to `pending`. Same build, review and checks as #288. **Per item.** **Missing:** Carter's yes; then a re-sync onto `main` and green.
 
