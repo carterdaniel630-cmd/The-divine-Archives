@@ -5,7 +5,10 @@
 // real XR render path; it says nothing about a real headset's frame time. `left` adds a left-hand controller
 // (window.__fx.lctrl, window.__fx.lsource) beside the right one; `leftOnly` (with `controller`) connects that left
 // controller alone, no right one. __fx.press(type, hand) sends select* and squeeze* (grip) events from the right hand, or
-// the left with hand "left"; __fx.pulses logs every haptic pulse asked of either hand.
+// the left with hand "left"; __fx.pulses logs every haptic pulse asked of either hand. __fx.system(state, { drop }) puts the
+// headset's system menu (or its browser) over the session: the session's visibility becomes state ("visible-blurred" or
+// "hidden"; no frames are drawn while hidden) and, with drop, its controllers are taken away, as a Quest does, with no
+// selectend for a press under way; __fx.system("visible") takes the menu away and gives back the controllers it took.
 function fakeXR(opts) {
   const o = opts || {};
   try { delete window.XRWebGLBinding; } catch (e) { /* not there */ }
@@ -37,8 +40,9 @@ function fakeXR(opts) {
     updateRenderState(s) { Object.assign(this.renderState, s); }
     async requestReferenceSpace(type) { if (type === "local-floor" && !this.floor) throw new DOMException("no floor", "NotSupportedError"); return { type, getOffsetReferenceSpace() { return this; } }; }
     requestAnimationFrame(cb) {
-      return window.requestAnimationFrame((t) => {
+      const tick = (t) => {
         if (this.ended) return;
+        if (this.visibilityState === "hidden") { window.requestAnimationFrame(tick); return; }
         const h = window.__fx.head, y = this.floor ? (window.__fx.headY || 1.6) : 0;
         const pose = { transform: { matrix: mat(h.x, y, h.z, h.yaw) }, views: ["left", "right"].map((eye, i) => ({ eye, projectionMatrix: persp(1.6, 0.9, 0.05, 140), transform: { matrix: mat(h.x + (i ? 0.032 : -0.032), y, h.z, h.yaw) } })) };
         window.__fx.frames++;
@@ -52,11 +56,18 @@ function fakeXR(opts) {
         const frame = { session: this, getViewerPose: () => pose, getPose };
         window.__fx.lastFrame = frame;
         cb(t, frame);
-      });
+      };
+      return window.requestAnimationFrame(tick);
     }
     cancelAnimationFrame(id) { window.cancelAnimationFrame(id); }
     async end() { if (this.ended) return; this.ended = true; setTimeout(() => this.dispatchEvent(new Event("end")), 0); }
   }
+  window.__fx.system = (state, so) => {
+    const ses = window.__fx.session, src = (e) => { const v = new Event("inputsourceschange"); Object.assign(v, e, { session: ses }); ses.dispatchEvent(v); };
+    ses.visibilityState = state; ses.dispatchEvent(new Event("visibilitychange"));
+    if (state !== "visible" && so && so.drop && ses.inputSources.length) { const r = ses.inputSources.slice(); window.__fx.taken = r; ses.inputSources = []; src({ added: [], removed: r }); }
+    if (state === "visible" && window.__fx.taken) { const r = window.__fx.taken; window.__fx.taken = null; ses.inputSources = r.slice(); src({ added: r.slice(), removed: [] }); }
+  };
   const xr = new EventTarget();
   xr.isSessionSupported = async (mode) => mode === "immersive-vr" && !o.unsupported;
   xr.requestSession = async (mode, init) => {

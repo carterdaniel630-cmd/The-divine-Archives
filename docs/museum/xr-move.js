@@ -78,8 +78,12 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
     rig.add(ctrl); rig.add(grip);
     const h = { i, ctrl, grip, source: (sources && sources[i]) || null, held: null, armed: true, onPanel: false };
     h.fns = {
-      connected: (e) => { h.source = e.data; dbg.controllers = hands.filter((x) => x.source).length; },
-      disconnected: () => { h.source = null; if (aim === h) stopAim(false); dbg.controllers = hands.filter((x) => x.source).length; },
+      // a controller taken away mid-press (the headset's system menu or browser over the session) never sends its
+      // selectend: three.js drops a select event whose source is gone. The press is let go here, and a controller that
+      // comes back starts unpressed; before, its old press carried on into a teleport aim that never ended, and while it
+      // aimed every dip (the golden arch, a site's portals) was refused (Carter's headset walk, 2026-12-27)
+      connected: (e) => { h.source = e.data; h.held = null; h.onPanel = false; dbg.controllers = hands.filter((x) => x.source).length; },
+      disconnected: () => { h.source = null; if (aim === h) stopAim(false); h.held = null; h.onPanel = false; dbg.controllers = hands.filter((x) => x.source).length; },
       selectstart: () => { if (live && !aim && !fade) { h.held = 0; h.onPanel = !!(onPanel && onPanel(h.ctrl)); if (h.onPanel) dbg.panelPresses++; } },
       selectend: () => {
         if (!live) { h.held = null; h.onPanel = false; return; }
@@ -343,6 +347,11 @@ export function createXRMove({ renderer, camera, rig, floorY = 0, floorAt = null
 
   function update(dt) {
     cool = Math.max(0, cool - dt);
+    // the system menu over the session (visibility "visible-blurred" or "hidden") has the controllers: a press or an aim
+    // under way is let go without a teleport, as when its controller is taken away
+    const ses = renderer.xr.getSession && renderer.xr.getSession();
+    if (ses && ses.visibilityState && ses.visibilityState !== "visible") { if (aim) stopAim(false); for (const h of hands) { h.held = null; h.onPanel = false; } dbg.blurred = true; }
+    else dbg.blurred = false;
     // the dip-to-dark of a teleport
     if (fade) {
       fade.t += dt;

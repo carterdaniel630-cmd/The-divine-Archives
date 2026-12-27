@@ -30,7 +30,7 @@ import { createSound } from "./sound.js?v=2";
 import { portal as goldenPortal } from "../pilgrimage/portal.js?v=1";
 import { createSecret } from "./secret.js?v=4";
 import { createXR, probeXR, XRProbe } from "./xr.js?v=1";
-import { createXRMove } from "./xr-move.js?v=12";
+import { createXRMove } from "./xr-move.js?v=13";
 import { createArches, ARCH } from "./xr-arches.js?v=1";
 import { createXRHeight } from "./xr-height.js?v=2";
 import { createXRWalk } from "./xr-walk.js?v=3";
@@ -1738,7 +1738,7 @@ function portalTick(dt, xr) {
 // (or leaveSite) ends the visit. In the headset the golden arch opens it (portalTick): the museum keeps drawing, held
 // dark, while the engine downloads; then the engine takes the frames, the controllers and the view (dark until its first
 // section is built). Back through the site's exit portal, the museum takes them again, dark, and opens the view with
-// the visitor a step in front of the arch, facing the hall. If the session ends during the visit, the visit ends too and
+// the visitor a step in front of the arch, facing it. If the session ends during the visit, the visit ends too and
 // the flat museum opens at that same spot.
 const XR_SITE = "great-pyramid";
 async function visitSite(id) {
@@ -1787,8 +1787,8 @@ function leaveSite() {
   $("mu-bar").hidden = a.bar; $("mu-fade").classList.remove("gold", "on");
   S.paused = a.paused; S.dirty = true; S.where = null;
   if (a.xr && renderer.xr.isPresenting) {
-    // still in the headset: the controllers back in the museum's rig, the head a step in front of the arch facing the
-    // hall, the view dark and then opening (the site's exit portal took it dark)
+    // still in the headset: the controllers back in the museum's rig, the head a step in front of the arch facing it,
+    // the view dark and then opening (the site's exit portal took it dark)
     S.xrMove.attach(); S.xrMove.setWalk(a.walk); S.xrMove.darken();
     if (S.xrRead) S.xrRead.attach(S.xrMove.all);
     if (S.xrGrab) S.xrGrab.attach();
@@ -1805,8 +1805,10 @@ function leaveSite() {
   } else { resize(); locate(); }
   renderer.setAnimationLoop(museumLoop);
 }
-// a step (1.9 m) in front of the golden arch, facing away from it into the hall: where a visit from the headset comes back
-function archFront() { const P = portalPose(), ox = Math.sin(P.ry) * 1.9, oz = Math.cos(P.ry) * 1.9; return { x: P.px + ox, z: P.pz + oz, yaw: Math.atan2(-ox, -oz) }; }
+// a step (1.9 m) in front of the golden arch, facing it: where a visit from the headset comes back (and the flat museum
+// stands if the session ended during it), with the way back in in view (Carter's headset walk, 2026-12-27; before, it
+// faced away into the hall)
+function archFront() { const P = portalPose(), ox = Math.sin(P.ry) * 1.9, oz = Math.cos(P.ry) * 1.9; return { x: P.px + ox, z: P.pz + oz, yaw: Math.atan2(ox, oz) }; }
 // in the headset: turn and move the rig so the head stands at (x, z) facing yaw
 function xrPutHead(x, z, yaw) {
   // the head's latest pose in the rig: the headset's own camera has it (the museum's camera was not drawn with during a visit)
