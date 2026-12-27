@@ -309,3 +309,4 @@
 2026-12-27 19:45 UTC reviewer loop #293 #292 (delta) need Carter (yes on file)
 2026-12-27 21:35 UTC reviewer loop #296 #297 need Carter (0 findings; merge per item, #297 sacred object)
 2026-12-27 21:40 UTC reviewer loop #298 need Carter (0 findings; merge per item)
+2026-12-27 22:20 UTC reviewer loop reverse-map need Carter (would be fixed, 2 wording findings corrected; build loop run 22:02)
