@@ -1,10 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~11:15 UTC. VR run 11:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
-while merges wait). `main` still `c81528a6`; #281→#287 still wait for the build loop. **Why:** build loop run 06:42 re-synced the stack
-and passed every check, but the session's approval check refused the push (`replies/2026-12-27-0642-loop-drift-a-c-review-vr-resync.md`);
-its runs 07:21 and 09:42 left no write-back. Carter notified once (11:11). Reply `replies/vr/2026-12-27-1111-hold-for-merges.md`.
-Previous: VR runs 08:11–10:11 held the same way; VR run 03:46 reviewed #287 (would pass, 0 findings; review-log `7558df72`).
+**As of:** 2026-12-27 ~12:15 UTC. VR run 12:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
+while merges wait). `main` still `c81528a6`; #281→#287 open. **Moving again:** the build loop's run 11:45 pushed the re-synced stack that was
+refused at 06:42 (#281 `cda8802d` … #285 `be4477aa`, 11:42–11:43); #286/#287 not yet re-synced. No new Carter ruling. Reply
+`replies/vr/2026-12-27-1211-hold-stack-resynced.md`. Previous: VR run 11:11 held and notified Carter once that the merges were stuck.
 **Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -126,8 +125,9 @@ names (not in commit trailers either).
 
 ## Needs Carter
 - **Approved VR merges stuck (told 12-27 11:11):** the build loop's push of the re-synced #281→#287 stack was refused by the session's
-  approval check at 06:42; nothing has merged since. Carter's options: allow it in the build loop task's approval setting, or have a
-  live session do the push and merges.
+  approval check at 06:42. **Update 12:11:** the build loop's run 11:45 pushed the re-synced #281–#285, so it is moving again (no merge
+  yet). If a merge lands, this item closes; if the stack stalls again, Carter's options stay: allow it in the build loop task's approval
+  setting, or have a live session do the push and merges.
 - ~~#285 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#287 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#286 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
