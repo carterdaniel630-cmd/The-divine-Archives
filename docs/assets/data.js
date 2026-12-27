@@ -166,7 +166,7 @@ window.ARCHIVE = {
 
     { id: "ch17", title: "Gnosticism", kind: "tradition",
       era: "05-late-antiquity", eraLabel: "Late Antiquity · Gnosticism",
-      status: "published",
+      status: "published", pending: true,
       source: "eras/05-late-antiquity/ch17-gnosticism-late-antiquity.md",
       summary: "The secret knowledge and the false god: the losing side of early Christianity, silenced by the victors and recovered in 1945 when a jar of Coptic codices surfaced at Nag Hammadi. The dazzling myth of Sophia's fall and the blind creator Yaldabaoth, the divine spark trapped in matter and freed by gnosis, the inverted reading of Genesis, the schools of Valentinus and Basilides, the Gospels of Thomas and Judas — with the number-name Abraxas (365), the liberating serpent, and an honest reckoning with whether 'Gnosticism' is even one thing." },
 

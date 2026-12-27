@@ -384,13 +384,3 @@ distantly, **Islam**, **Gnosticism**, and the esoteric traditions of **Kabbalah*
 *The literature*
 - [My Jewish Learning: Apocrypha and Pseudepigrapha](https://www.myjewishlearning.com/article/apocrypha-and-pseudepigrapha/);
   on the canon, and Philo of Alexandria for the allegorical/cosmic readings.
-
-*Note on sourcing:* Researched from standard scholarship (Cohen; the Dead Sea Scrolls
-literature; Josephus and Philo as primary witnesses) rather than memory alone, per the
-project standard. The most sensitive matter — the **Zoroastrian and Hellenistic
-influence** on Second Temple theology — is deliberately reported as a real but
-unresolved debate (resonance, not proven dependence), and the diversity of "Judaisms"
-is kept front and center. Written to be educational (how the exile reshaped the
-religion; why there was no single Bible yet). The birth of Christianity and the rise
-of Rabbinic Judaism out of this matrix are reserved for the Late Antiquity chapters of
-the next era.

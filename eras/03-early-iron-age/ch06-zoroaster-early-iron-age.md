@@ -378,12 +378,3 @@ touched.
   ([Britannica: hvarenah](https://www.britannica.com/topic/hvarenah)); the
   **sudreh** and **kusti** (72 threads = 72 Yasna chapters) and the **Navjote**
   initiation.
-
-*Note on sourcing:* Researched from Encyclopaedia Iranica, standard reference works,
-and primary-text translations rather than memory alone, per the project standard.
-The genuinely contested matters — Zarathustra's date, monotheism vs. dualism, the
-meaning of the Faravahar, and above all the direction and extent of influence on the
-Abrahamic traditions — are flagged as live debates rather than resolved. Reviewer
-note: the eschatological-influence question is deliberately left open here and
-cross-referenced forward to the Second Temple Judaism and Christianity chapters,
-where the receiving side of the exchange can be examined directly.
