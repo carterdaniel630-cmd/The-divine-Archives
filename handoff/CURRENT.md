@@ -1,10 +1,15 @@
-# Handoff — updated 2026-12-27 (~02:50 UTC, build loop run 01:41)
+# Handoff — updated 2026-12-27 (~17:55 UTC, build loop run 13:15/17:21)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop run 13:15/17:21: VR #281–#287 live (2026-12-27 ~17:55 UTC)
+`main` **`46fb4b2f`**: the seven approved VR fixes (#281–#287) live, one fast-forward of the stacked heads from `c81528a6`, on Carter's per-item yes on each; deploy green.
+#286/#287 re-stacked onto #285's live head by tree-preserving merges first. Open PRs: #288, #289 (drift A/C, reviewed 0 findings, need Carter's yes); old #265 (work already on `main`).
+Reply `replies/2026-12-27-1721-loop-vr-281-287-live.md`.
 
 ## VR run 03:46: #287 reviewed (2026-12-27 ~04:15 UTC)
 `main` unchanged by this run. **#287** `2e35039a` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
