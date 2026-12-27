@@ -1,0 +1,152 @@
+# CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
+
+## Build loop run 19:35: #293 and #292 live (2026-12-27 ~20:05 UTC)
+- **Main `13eef255`** (from `fd93131a`): #293 (Holy Lance page links the KHM's own record) then #292 (six dead source links on ch75, ch83, V60, V62, V63, V64 replaced). Fast-forwarded by the live session on Carter's per-item yes after this run's delta review (0 findings) and green checks incl. Lighthouse; deploy green.
+- Open: #294 (needs a re-sync onto `13eef255`, then Carter's merge yes), #291 (VR, F1 fix), #265 (VR). Reply: `handoff/replies/2026-12-27-1935-loop-292-293-live.md`.
+
+## Build loop run 19:13: drift D built, PR #294 (2026-12-27 ~19:35 UTC)
+- Main unchanged by this run (`46fb4b2f`). New PR **#294** (ch61: Manne's sourced estimate on the live page, Carter's 4a; Attwood PDF re-opened and confirms p. 164). Sensitive: waits on independent review, green checks and Carter's per-item yes.
+- Reply: `handoff/replies/2026-12-27-1913-loop-drift-d-ch61.md`.
+
+## Live session (run 18:15): #290, #288, #289 live (2026-12-27 ~19:15 UTC)
+`main` **`fd93131a`**: storefront walk fixes + Pantheon door (#290), chapter drift A (#288), drift C ch17 (#289), one fast-forward of the stacked heads from `46fb4b2f` on Carter's "1a 2a 3a"; GitHub green incl. Lighthouse on each head; deploy green. Open PRs: #291, #292, #293 (reviewed, need Carter's yes); old #265. Reply `replies/2026-12-27-1915-live-290-288-289-live.md`.
+
+## Build loop run 18:57: review batch #292, #293, #291 (2026-12-27 ~19:50 UTC)
+- Main unchanged (`46fb4b2f`). #292, #293, VR #291 independently reviewed: would pass, 0 findings each (review-log `393ea63b`); GitHub all green. All three wait on Carter's per-item yes.
+- Reply: `handoff/replies/2026-12-27-1857-loop-review-292-293-291.md`.
+
+## Build loop run 18:25: dead links, #292 and #293 opened (2026-12-27 ~19:05 UTC)
+- Main unchanged by this run (`46fb4b2f`; the live session is merging #290, #288, #289 on Carter's yes).
+- New PRs: **#292** (6 dead source links replaced, `b67cc229`) and **#293** (Holy Lance museum link, `0137d774`, sacred object). Both wait on independent review, green checks and Carter's per-item yes.
+- 12 dead links with no same-claim page go to Carter (STATUS Needs Carter (3)); 2 new ones in ch02 (Giza Project host) to re-check Monday.
+- Reply: `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`.
+
+## Build loop run 13:15/17:21: VR #281–#287 live (2026-12-27 ~17:55 UTC)
+`main` **`46fb4b2f`**: the seven approved VR fixes (#281–#287) live, one fast-forward of the stacked heads from `c81528a6`, on Carter's per-item yes on each; deploy green.
+#286/#287 re-stacked onto #285's live head by tree-preserving merges first. Open PRs: #288, #289 (drift A/C, reviewed 0 findings, need Carter's yes); old #265 (work already on `main`).
+Reply `replies/2026-12-27-1721-loop-vr-281-287-live.md`.
+
+## VR run 03:46: #287 reviewed (2026-12-27 ~04:15 UTC)
+`main` unchanged by this run. **#287** `2e35039a` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
+xr-site-check 66 ok, 2 own negative controls; review-log `7558df72`). GitHub all green incl. Lighthouse. #285, #286, #287 asked of Carter
+as one batch; VR chaining stopped. Open PRs: VR #265, #281–#287. Reply `replies/vr/2026-12-27-0346-review-287.md`. Merged nothing.
+
+## VR run 03:27: #287 opened, fix 0e (2026-12-27 ~03:55 UTC)
+`main` unchanged by this run. New PR **#287** `loop/vr-held-dark` `2e35039a` (stacked on #286; tools only): xr-site-check section 6 tests the
+doorway portal's held-dark path with its section not yet built, and with it refused. Awaits independent review. Open PRs: VR #265, #281–#287.
+Reply `replies/vr/2026-12-27-0327-build-0e-held-dark-287.md`. Merged nothing.
+
+## VR run 03:05: #286 reviewed (2026-12-27 ~03:30 UTC)
+`main` unchanged by this run. **#286** `4b76728a` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
+xr-entry-check all passed, 2 own negative controls; review-log `158e00cf`). GitHub all green incl. Lighthouse. #285 and #286 asked of
+Carter as one batch. Open PRs: VR #265, #281–#286. Reply `replies/vr/2026-12-27-0305-review-286.md`. Merged nothing.
+
+## VR run 01:11: #286 opened, fix 0e (2026-12-27 ~03:20 UTC)
+`main` unchanged by this run. **#285**'s Lighthouse green (all checks green). **#286** `4b76728a` (built by the stale 23:29 run, verified here):
+`xr-entry-check` now tests the golden arch's fallback when the Great Pyramid is not live. Tools only. Awaits independent review.
+Open PRs: VR #265, #281–#286. Reply `replies/vr/2026-12-27-0111-build-0e-arch-fallback.md`. Merged nothing.
+
+## Build loop run 01:41: #280 and #276 live (2026-12-27 ~02:50 UTC)
+`main` **`c81528a6`**: #279 (`d6354789`, run 20:54's push), #280 (`9dad4812`) and #276 (`c81528a6`, re-synced) all live on Carter's per-item yes; deploys green.
+The 19 dead links are listed in `handoff/dead-links-19-2026-12-27.md` (read from the job log). Carter's "1a 2a 3a 4a" (drift A/C/D) folded into STATUS → Next 0ls.
+Open PRs: VR #265, #281–#285 (VR loop). Reply `replies/2026-12-27-0141-loop-merges-280-276.md`.
+
+## VR run 23:20: #285 reviewed (2026-12-26 ~23:35 UTC)
+`main` unchanged (`e79455e1`). **#285** `e01fb0f1` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
+4 own negative controls; review-log `93c877a3`). GitHub 8/9 green, Lighthouse still running. Needs Carter's per-item yes, after #284.
+Reply `replies/vr/2026-12-26-2320-review-285.md`. Merged nothing.
+
+## VR run 23:11: #285 opened, fix 0e (2026-12-26 ~23:30 UTC)
+`main` unchanged (`e79455e1`). New PR **#285** `loop/vr-page-keys` `e01fb0f1` (stacked on #284; tools only): verify-pilgrimage also checks
+`museum.html` and the Pilgrimage index's style keys. Built by the 21:18 run, which died before opening it; this run verified it (all green,
+3 negative controls fail) and opened it. Needs an independent review, then Carter's yes. Carter's yes for #281–#284 is recorded
+(`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges them. Reply `replies/vr/2026-12-26-2311-build-0e-page-keys-285.md`.
+
+## Build loop run 20:54: #271 live; #279 and #280 stacked (2026-12-26 ~21:25 UTC)
+`main` = **`e79455e1`**: **#271 is live** (ch32 Witch Trials sources + Carter's four wording fixes; ch32 `pending: true`), fast-forward from
+`345efc21` after a delta review by this run, which wrote none of it (would pass, 0 findings; review-log `f5329eb4`), all GitHub checks green
+incl. Lighthouse, local build no diff; deploy green. **#279** delta-reviewed (0 findings) and, with **#280**, has Carter's per-item yes
+(`decisions-2026-12-26-carter-1a-2ok-279-280-merge.md`): stacked by merge commits, #279 `d6354789` (onto main) → #280 `9dad4812`
+(onto #279); diffs from main are only the reviewed books.html and shop.html lines; local checks clean on both. They fast-forward once
+Lighthouse is green on each head. VR stack #281–#284 is now behind main (VR loop re-syncs). Reply `replies/2026-12-26-2054-review-271-279-delta.md`.
+
+## VR run 21:01: #283 and #284 reviewed (2026-12-26 ~21:25 UTC)
+`main` = `345efc21`, unchanged by this run. **#283** (arcade keys) and **#284** (no lowering through stone) reviewed by a run that wrote
+neither: both would pass, 0 findings; GitHub 9/9 green on each, Lighthouse included. Each needs Carter's per-item yes, in stack order
+#281 → #282 → #283 → #284. Reply `replies/vr/2026-12-26-2101-review-283-284.md`; review-log `6a5a146c`.
+
+## VR run 20:29: #283 and #284 opened, fix 0e (2026-12-26 ~21:20 UTC)
+`main` = `345efc21`, unchanged by this run. Opened, stacked on #282: **#283** `loop/vr-arcade-keys` `f1044026` (the hidden arcade loads the
+current engine and style keys; verify-pilgrimage now checks every Pilgrimage page's keys) and **#284** `loop/vr-duck-walls` `c56878a8` (in the
+headset a low passage behind stone no longer lowers the view; engine `v=19`, `app.js?v=105`). Both verified locally; both need an independent
+review, then Carter's per-item yes. Reply `replies/vr/2026-12-26-2029-build-0e-arcade-keys-duck-walls-283-284.md`.
+
+## Build loop run 20:42: #271 wording fixes built; #279 codes fixed (2026-12-26 ~21:05 UTC)
+`main` = `345efc21`, unchanged by this run. **#271** `e79455e1`: re-synced, Carter's four ch32 wording fixes in, ch32 back to pending;
+Carter's merge yes on file, waits on a delta review by another run and green. **#279** `bb3dea84`: re-synced, five dead Gumroad codes
+replaced with atlas's verified ones; waits on a delta review and Carter's yes. Reply `replies/2026-12-26-2042-loop-271-fixes-279-codes.md`.
+
+## VR run 20:11: #282 reviewed (2026-12-26 ~20:45 UTC)
+`main` = `345efc21`, unchanged by this run (#268 → #278 are live). **#282** `loop/vr-inspector-links` `f9ede779`: independent review would pass,
+0 findings; GitHub 9/9 green. Needs Carter's per-item yes, after #281. Reply `replies/vr/2026-12-26-2011-review-282.md`.
+
+## VR run 18:32: #282 opened, fix 0e second item (2026-12-26 ~18:50 UTC)
+`main` = `741982a8`, unchanged by this run. **#282** `loop/vr-inspector-links` `f9ede779`, stacked on #281: in the relic inspector (museum
+Vault cases, a site's relic copies) the links are buttons, as on the room card, instead of run-together text. Needs an independent
+review, then Carter's per-item yes. Reply `replies/vr/2026-12-26-1832-build-0e-inspector-links-282.md`.
+
+## VR run 18:10: #281 reviewed (2026-12-26 ~18:45 UTC)
+`main` = `741982a8`, unchanged by this run. **#281** `loop/vr-site-hidden-sound` `3db24733` (a site's own page pauses its sound while
+hidden) reviewed by a run that wrote none of it: would pass, 0 findings; GitHub 9/9 green. Needs Carter's per-item yes; merges after #278.
+Reply `replies/vr/2026-12-26-1810-review-hidden-sound-281.md`; review-log `77654fa5`. Next VR piece: the rest of 0e (small fixes).
+
+## Build loop run 17:52: #267 live; #279 and #280 reviewed (2026-12-26 ~18:15 UTC)
+`main` = `741982a8`: **#267** (the Doorway door on the Museum Shop, $12.99) is live, fast-forward on Carter's yes
+(`approval-merge-259-267-2026-12-25.md`); deploy green. **#279** and **#280** reviewed by a run that wrote neither: clean on every
+site check, GitHub all green incl. Lighthouse, but the Gumroad product pages could not be opened (page reads refused), so titles
+and prices there are unchecked; put to Carter. Reply `replies/2026-12-26-1752-review-279-280.md` (review) and
+`replies/2026-12-26-1752-loop-267-live.md`.
+
+## VR run 17:47: #281 opened, fix 0e (2026-12-26 ~18:30 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#281** `loop/vr-site-hidden-sound` `3db24733`, stacked on #278: a Pilgrimage site's own page
+pauses its sound while the tab is hidden, as a visit from the museum already did. Needs an independent review, then Carter's per-item yes.
+Reply `replies/vr/2026-12-26-1747-build-0e-hidden-sound-281.md`.
+
+## Build loop run 17:43: #274 live; flag B #279 and flag C #280 opened (2026-12-26 ~18:15 UTC)
+`main` = `d9d41de0`: **#274** (storefront repoint) is live, merged by the live session on Carter's "a"; deploy green. **#279**
+`a4a6f5df`: Books page doors for Vols. I–V. **#280** `1cd016a0` (stacked on #267): Game-Asset Pack One door on the shop's games
+shelf. Both need review and Carter's yes. #276 reviewed (run 15:24), waits on Carter. #245's after-the-fact review was already on
+file (2026-12-25). Reply `replies/2026-12-26-1743-loop-flag-b-c-built.md`.
+
+## VR run 17:31: #278 reviewed (2026-12-26 ~18:05 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#278** (fix 0d, the two info markers moved out of the stone) reviewed by a run that wrote none
+of it: would pass, 0 findings; GitHub 8/8 green. Needs Carter's per-item yes; merges after #277. Next VR piece: 0e (small fixes).
+Reply `replies/vr/2026-12-26-1731-review-markers-278.md`.
+
+## VR run 17:07: #278 opened, fix 0d (2026-12-26 ~17:45 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#278** `loop/vr-markers-stone` `5fa8fe29`, stacked on #277: the North Face Corridor's and
+the granite leaf's info markers moved out of the stone, so they can be pointed at in the headset; the read check now needs all 36.
+Not yet reviewed. Reply `replies/vr/2026-12-26-1707-build-0d-markers-278.md`.
+
+## VR run 16:52: #277 reviewed (2026-12-26 ~17:10 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#277** (fix 0c, the headset checks' own timing, tools only) reviewed by a run that wrote none of it:
+would pass, 0 findings; GitHub 7/7 green. Needs Carter's per-item yes; merges after #275. Next VR piece: 0d (two info markers sit in stone).
+Reply `replies/vr/2026-12-26-1652-review-check-timing-277.md`.
+
+## VR run 16:11: #277 opened, fix 0c (2026-12-26 ~16:55 UTC)
+`main` = `d9d41de0`, unchanged by this run. **#277** `loop/vr-check-timing` `337b50b3`, stacked on #275, tools only: the headset checks
+no longer fail on a slow machine (stick walk by distance, sound read count), and the read check says why a point is not reached. It found
+two info markers (`nfc`, `leaf`) sit in stone, so they can't be pointed at in the headset: next fix 0d. Needs a review by another run.
+Reply `handoff/replies/vr/2026-12-26-1611-build-0c-277.md`.
+
+## Build loop run 15:10: #271 reviewed, #276 opened, drift note reviewed (2026-12-26 ~15:50 UTC)
+`main` = `965c8580`, unchanged. **#271** (SF42 ch32) reviewed, passes with 0 open findings; F1 fixed and re-synced (`0e2dda01`); four wording
+questions for Carter. **#276** (new): `md-to-chapter.js` turns `### ` into `<h3>` (chapter drift B); needs a review by another run. Chapter-drift
+note reviewed: A, C, D go to Carter. #274/#267 merges held by the live session's claim. Reply `handoff/replies/2026-12-26-1510-loop-drift-review-271.md`.
+
+## Build loop run 13:41: #270 live, #274 reviewed, #267 stacked (2026-12-26 ~14:25 UTC)
+`main` = `965c8580` (**#270** review-checks tool fix, fast-forward ~14:22, deploy green). **The store links on the live site are dead**
+(Gumroad store renamed to thedivinearchives; the old clipyield address 404s): **#274** repoints all 17, reviewed 0 findings, green; needs
+Carter's per-item yes. **#267** (Doorway door) now stacked on #274 with its new link repointed: delta review owed. #271 (SF42 ch32) built
+run 05:56, unreviewed. Runs 05:56–11:41 died before write-back (their branches were pushed). Reply `replies/2026-12-26-1341-loop-270-live-review-274.md`.
+

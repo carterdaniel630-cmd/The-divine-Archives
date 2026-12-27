@@ -4,12 +4,14 @@
 meaning Carter's bar and Claude's own. Nothing merges unless it is listed here AND Carter approves that
 specific item. Approval is per item, never blanket. Updated at every checkpoint; the build loop keeps it current.
 
-**As of:** 2026-12-27 ~20:45 UTC (build loop session 19:42, live with Carter: #294 live `c595eae9` on his "1a"; deploy green.)
+**As of:** 2026-12-27 ~21:15 UTC (build loop run 20:41: #296 and #297 built, waiting on review and Carter's per-item yes.)
 
 ## Mergeable now
 - (none at 02:25)
 
 ## Waiting to qualify (not mergeable, and what is still missing)
+- **PR #296 dead links, 10 pages unlinked** (Carter's 2a) `loop/dead-links-unlink` `38f804b0`: built run 20:41; local green; GitHub green incl. Lighthouse. **Per item.** **Missing:** independent review (0 open findings, filed on `review-log`); Carter's per-item yes.
+- **PR #297 dead links, V76 Star Tablet** (Carter's 2a; sacred object) `loop/dead-links-unlink-v76` `13e535a3`: built run 20:41; local green; GitHub green incl. Lighthouse. **Per item, never by class.** **Missing:** independent review; Carter's per-item yes, knowingly as a sacred object.
 - **PR #291 VR, per item: a refused Pilgrimage section is retried with a wait** `loop/vr-refused-backoff` **`2d454759`**: built and verified (VR run 18:11); reviewed run 18:57 (0 findings, review-log `393ea63b`) and VR run 19:11 (1 finding F1 in the check, review-log `6cf0e81f`). **F1 fixed VR run 19:27** (`dbdd5628`, `tools/xr-site-check.js` 6b only; both negative controls now fail), then re-synced onto `main` `13eef255` (`2d454759`, content only). **Not merge-ready yet.** **Per item.** **Carter's yes on file** (`decisions-2026-12-27-carter-1a-2a-291-292-293-merge-vr-sites-unparked.md` 1). **Missing:** a review of the delta `7f762938..2d454759` by a run that wrote none of it (VR-STATUS Next 000d); GitHub green incl. Lighthouse on `2d454759`.
 - **PR #295 VR, per item: back into the Great Pyramid after a headset visit** `loop/vr-reentry` `834c8a90` (**stacked on #291**; own change `1e21447d`): a press cut off by the headset's menu no longer leaves a stuck teleport aim (which refused the arch and the site's exit portal); back facing the arch. Built and verified VR run 19:27 (reply `replies/vr/2026-12-27-1927-reentry-fix-and-291-f1.md`; picture `handoff/previews/vr-reentry/back-facing-arch.jpg`). **Missing:** independent review (VR-STATUS Next 000e), GitHub green incl. Lighthouse, Carter's per-item yes; merges after #291.
 
