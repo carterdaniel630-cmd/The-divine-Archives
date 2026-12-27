@@ -24,6 +24,7 @@
 //     a. its module kept back 3 s: through the doorway the visitor is moved to its start and held at the veil's darkest,
 //        every frame, until the section is built; the frames never stop; the view opens only then, on the ledge;
 //     b. its module refused: the view still opens again after the dip (never left dark for good), nothing uncaught.
+//        Standing there, it is asked for again 1 to 3 times in 4 s (a wait between tries), not every few frames.
 // It says nothing about a real headset's frame time or comfort: those need Carter in a headset.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -440,7 +441,10 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     await F.p.waitForFunction(() => { const s = window.__PG.state(); return s.region !== "v" && s.region !== "v-door" && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 30000 }).catch(() => {});
     const n0 = F.asked.length; await sleep(4000);
     const H7 = await stopSampler(F.p), t1 = await F.p.evaluate(() => window.__PG.state()), n1 = F.asked.length;
-    console.log(`       (the entrance's module asked for ${n0}× by the time the view opened, ${n1}× after 4 s more: the engine tries again while you stand in its section; ${F.logged.length} refusals logged, none uncaught)`);
+    console.log(`       (the entrance's module asked for ${n0}× by the time the view opened, ${n1}× after 4 s more; ${F.logged.length} refusals logged, none uncaught)`);
+    // while you stand in its section the engine tries again, but with a wait between tries (2 s, then doubling): over 4 s,
+    // one or two more asks, not one every few frames
+    check(n1 - n0 >= 1 && n1 - n0 <= 3, `standing in the refused section, it is asked for again with a wait between tries (${n1 - n0} more in 4 s; want 1 to 3)`);
     check(went && n0 >= 1 && !t1.built.includes("s1") && !t1.xr.held && t1.xr.move.fade === 0, `through the doorway with its section refused: the view opens again (held ${t1.xr.held}, veil ${t1.xr.move.fade}; asked ${n0})`);
     check(H7.smp.some((s) => s.fade >= 0.85 && s.held), "after being held dark while it was tried");
     check(F.errs.length === 0, `no uncaught script errors (the refused download is caught and logged)${F.errs.length ? " — " + F.errs.slice(0, 3).join(" | ") : ""}`);
