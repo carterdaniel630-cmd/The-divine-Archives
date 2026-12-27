@@ -1,9 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~22:35 UTC. VR run 22:11 (scheduled): **review batch: #291's F1 delta and #295, both would pass,
-0 findings** (re-ran: #291 both negative controls fail; #295 control 10 FAILED, section 7 all passed, flat 360/390 0 errors;
-GitHub green incl. Lighthouse on both heads). Filed review-log `c422fd50`; reply `replies/vr/2026-12-27-2211-review-291-delta-and-295.md`.
-The 20:38 run's lock was stale (93 min, no output) and was overwritten. **Next: 000f (GPU count facing the arch), then 000b's plan.**
+**As of:** 2026-12-27 ~23:25 UTC. VR run 22:33 (scheduled): **000f built → #302** (the GPU count facing the arch grew because the
+check's own walk-in drew a stray view from 4.3 m behind the visitor, uploading two Rotunda rooms' upper panels for the first time:
+not a leak; check fixed, all passed, both negative controls fail). **000b planned:** a second headset site first needs a way to
+choose a site in the headset (one arch, Pyramid only): to Carter. Reply `replies/vr/2026-12-27-2233-gpu-count-302-and-sites-plan.md`.
+**Next: review #302 (a run that wrote none of it), then 000b per Carter's answer.**
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
@@ -22,18 +23,23 @@ The 20:38 run's lock was stale (93 min, no output) and was overwritten. **Next: 
   (#296 live `38f804b0`; #297/#298 in flight under the live claim), so the build loop re-syncs, re-checks, waits for green, then merges.
 - **#295** `loop/vr-reentry` **`834c8a90`** (PR to `main`, **stacked on #291**): 000a, re-entry after a headset visit. Reviewed VR run
   22:11 (would pass, 0 findings); green incl. Lighthouse on `834c8a90`. **Carter's per-item yes on file** (`decisions-2026-12-27-carter-a-295-merge-yes.md`); the build loop merges it after #291 (re-sync, green first).
+- **#302** `loop/vr-gpu-count` **`edc9dfdb`** (PR to `main`, **stacked on #295**): 000f, `tools/xr-site-check.js` only. Built and
+  verified VR run 22:33 (all passed; controls FAIL 159 → 165 and 404 → 502). **Needs:** independent review, GitHub green incl.
+  Lighthouse (not yet read), then Carter's per-item yes; merges after #295.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 000d. ~~Review #291's F1 delta~~ done 22:11: would pass, 0 findings. 000e. ~~Review #295~~ done 22:11: would pass, 0 findings.
    Advisory (22:11): xr-site-check 2 b2's known timing flake failed in both negative-control runs (passed on both branch heads); watch it.
-000f. **GPU count facing the arch (own finding 19:27, pre-existing):** at the hand-back spot facing the arch, the museum's
-   `renderer.info.memory` geometries/textures grow per visit (159 → 165, 46 → 50; old code too, 156 → 170); facing the hall they
-   hold. The museum scene's geometry list stays the same (480). Find what is uploaded; bug fix, any run, after #295.
+000g. **Review #302** (a run that wrote none of it; read its CI first). Its probe method is in the 22:33 reply.
+000f. ~~GPU count facing the arch~~ built 22:33 → #302: the check's own stray view, not a leak (traced per geometry).
 000b. **More Pilgrimage sites in the headset** (`decisions-2026-12-27-carter-headset-walk-reentry-more-sites.md` 2, un-parked
-   by `decisions-2026-12-27-carter-1a-2a-291-292-293-merge-vr-sites-unparked.md` 2): queued behind the above. Plan first in
-   VR-STATUS: which live sites, in what order (by value), one piece and PR per site, the Great Pyramid's pattern; anything
-   sensitive or restricted (e.g. Golgotha and the Tomb) to Carter first. Then build per site; merge per item.
+   by `decisions-2026-12-27-carter-1a-2a-291-292-293-merge-vr-sites-unparked.md` 2). **Planned 22:33** (reply has the detail):
+   live besides the Pyramid: Göbekli Tepe, Newgrange, Delphi, Library of Alexandria, Qumran, Persepolis, Mogao, Borobudur,
+   Angkor Wat, Chichén Itzá (Stonehenge, Mount Ararat, Golgotha are preview: not planned until live). **Blocked on Carter:** the
+   museum's one arch opens only the Pyramid in the headset (`app.js` `XR_SITE`); choosing a site there is interaction design
+   (Needs Carter). Then, one piece and PR per site, each with its own headset check: 1 Newgrange, 2 Delphi, 3 Göbekli Tepe,
+   4 Persepolis, 5 Chichén Itzá, 6 Library of Alexandria; to Carter one by one first: Angkor Wat, Borobudur, Mogao, Qumran.
 000a. ~~Re-entry fix~~ built 19:27 → #295. 000c. ~~F1 on #291~~ fixed 19:27 (`dbdd5628`).
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -101,6 +107,14 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **More sites in the headset: how do you pick one there? (000b; nothing built until answered.)** Today the golden arch opens
+  only the Great Pyramid in the headset. (a) stepping into the arch shows the list of sites as a panel in the headset; sites ready
+  for the headset open in it, the rest say "not in the headset yet" (recommended: one arch, like the flat site list);
+  (b) one arch per site in the Rotunda; (c) keep the arch for the Pyramid and add a small chooser plaque beside it.
+  Also: the plan treats Angkor Wat, Borobudur, Mogao caves and Qumran as sites to ask you about one by one (living worship or
+  sacred texts and images); the first six (Newgrange, Delphi, Göbekli Tepe, Persepolis, Chichén Itzá, Alexandria) go ahead in
+  that order. Say if that split is wrong.
+- **#302 merge yes?** asked once it is reviewed and green (a check fix only; nothing on the site changes).
 - **Headset walking extras (census item 6, per Carter's 3b of 12-27):** stick walking stays opt-in, teleport the default. His
   12-09 note also asked for smooth turn, a crouch button (for seated players), a small jump, and seated parity. Add them as extra
   settings, all off by default? (a) all four; (b) smooth turn, crouch button and seated parity, no jump (recommended: a jump is the
