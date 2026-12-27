@@ -18,3 +18,5 @@ Per the project sourcing standard. New standalone chapter split 2026-09 from the
 - Not-supported: the 80,400 figure (propaganda), the flat "bloodthirsty" caricature, and the Moctezuma-mistook-Cortés-for-Quetzalcoatl story (likely post-conquest fabrication).
 - Genuinely open: precise sacrifice scale; whether Ometeotl "monotheism" is genuine or a modern (León-Portilla) reconstruction.
 - Cross-links: Maya (ch29), Inca (ch44); Mesopotamia/Egypt temple-mountains (ch2–3).
+
+**Unlinked 2026-12-27 (build loop, Carter's 2a, `handoff/decisions-2026-12-27-carter-2a-12-dead-links-unlink-note.md`):** https://www.thearchaeologist.org/blog/aztec-human-sacrifice-separating-propaganda-from-archaeological-fact is dead (the weekly link check from GitHub, 2026-12-25 and 2026-12-27; no page making the same claim was found, `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`). The citation stays on the page with the link removed and the words "page no longer online (checked 27 Dec 2026)". No claim changed. The address is kept here for anyone looking for an archived copy.
