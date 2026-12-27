@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2092,
+ "count": 2096,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -8538,6 +8538,15 @@
    "from": "sources/v07-ark-of-the-covenant.md"
   },
   {
+   "id": "source:en-wikipedia-org/e8d945b9d1",
+   "type": "source",
+   "label": "https://en.wikipedia.org/wiki/Paliurus_spina-christi",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
+  },
+  {
    "id": "source:en-wikipedia-org/e92bd5c90b",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/El_Caracol,_Chichen_Itza",
@@ -15731,6 +15740,15 @@
    "from": "sources/ch81-tengri-mongols.md"
   },
   {
+   "id": "source:sci-odu-edu/6be0a4e69a",
+   "type": "source",
+   "label": "https://sci.odu.edu/lmusselm/plant/bible/thorn.php",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
+  },
+  {
    "id": "source:scielo-org-za/95ba70fcb8",
    "type": "source",
    "label": "https://www.scielo.org.za/scielo.php?script=sci_arttext&pid=S0259-01902006000100011",
@@ -17368,6 +17386,24 @@
     "chapter:ch81"
    ],
    "from": "sources/ch81-tengri-mongols.md"
+  },
+  {
+   "id": "source:treesandshrubsonline-org/ba96fec051",
+   "type": "source",
+   "label": "https://www.treesandshrubsonline.org/articles/ziziphus/",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
+  },
+  {
+   "id": "source:treesandshrubsonline-org/bcc03f8f14",
+   "type": "source",
+   "label": "https://www.treesandshrubsonline.org/articles/paliurus/paliurus-spina-christi/",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
   },
   {
    "id": "source:tribuneindia-com/18cb84bc31",

@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Crown of Thorns: a turnable rendition · The Divine Archives</title>
+<meta name="description" content="Turn a modelled rendition of the Crown of Thorns: the woven crown of the Gospels, and the ring of rushes bound with gold thread that Notre-Dame de Paris holds. A rendition, not a replica.">
+<link rel="canonical" href="https://www.getconexto.com/vault/crown-of-thorns-viewer.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%9C%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0a0603; color: #e8d9b0; font-family: Georgia, 'Times New Roman', serif; }
+  #page { max-width: 900px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 26px; font-weight: normal; letter-spacing: .04em; color: #f3d58c; text-align: center; }
+  .sub { text-align: center; color: #b98f4e; font-style: italic; margin: 6px 0 14px; font-size: 15px; }
+  #stage-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #050403; border: 1px solid #3a2a12; border-radius: 8px; overflow: hidden; }
+  #stage { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage.grabbing { cursor: grabbing; }
+  #veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #050403; color: #c9a24b; font-style: italic; font-size: 17px; z-index: 2; }
+  #veil.hidden { display: none; }
+  #fail { display: none; margin-top: 10px; padding: 12px; border: 1px solid #7a2a2a; color: #e8c9c9; background: #1a0808; border-radius: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 6px; }
+  .bar button { background: #1a1008; color: #f3d58c; border: 1px solid #b98f4e; border-radius: 20px; padding: 10px 18px; font-family: inherit; font-size: 15px; cursor: pointer; }
+  .bar button.active { background: #b98f4e; color: #1a1008; font-weight: bold; }
+  .bar button:active { opacity: .8; }
+  .hint { text-align: center; color: #9a8a6a; font-size: 13px; font-style: italic; margin: 4px 0 14px; }
+  .card { background: #14100a; border: 1px solid #3a2a12; border-radius: 8px; padding: 16px 18px; line-height: 1.6; }
+  .card h2 { font-size: 19px; font-weight: normal; color: #f3d58c; margin-bottom: 6px; }
+  .card p { font-size: 15px; color: #e8d9b0; margin-bottom: 8px; }
+  .card .label { color: #b98f4e; font-style: italic; font-size: 14px; }
+  .card .hyp { color: #c9a24b; }
+  .back { display: block; text-align: center; margin: 0 0 10px; font-size: 14px; }
+  .back a, .foot a { color: #c9a24b; }
+  .foot { text-align: center; color: #9a8a6a; font-size: 13px; margin-top: 16px; line-height: 1.5; }
+  noscript p { margin-top: 10px; color: #e8d9b0; }
+</style>
+</head>
+<body>
+<div id="page">
+  <p class="back"><a href="crown-of-thorns.html">&larr; The Crown of Thorns, Vault entry V06</a></p>
+  <h1>The Crown of Thorns</h1>
+  <p class="sub">A modelled rendition, not a replica &middot; Vault V06</p>
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="veil">Opening the crown&hellip;</div>
+  </div>
+  <div class="bar" id="viewBar">
+    <button id="btnGospel" class="active">The Gospel Crown &mdash; woven thorns</button>
+    <button id="btnParis">The Paris Relic &mdash; bundled rushes</button>
+    <button id="btnReset">Reset view</button>
+  </div>
+  <p class="hint">Drag to turn it &middot; scroll or pinch to zoom</p>
+  <div class="card" id="infoCard"></div>
+  <div id="fail"></div>
+  <noscript><p>The turnable crown needs JavaScript. The Vault entry tells the full story without it.</p></noscript>
+  <p class="foot">The history, the sources and what is and is not known are on the <a href="crown-of-thorns.html">Vault entry</a>.</p>
+</div>
+<script>
+  // If the 3D module cannot load at all (old browser, blocked script), say so instead of a stuck veil.
+  setTimeout(function () {
+    if (window.__cotStarted) return;
+    var f = document.getElementById('fail'), v = document.getElementById('veil');
+    f.style.display = 'block'; f.textContent = 'The 3D view did not start. The description and the Vault entry still tell the full story.';
+    v.classList.add('hidden');
+  }, 12000);
+</script>
+<script type="importmap">{ "imports": { "three": "../assets/vendor/three/three.module.min.js" } }</script>
+<script type="module">
+import * as THREE from 'three';
+(function () {
+  'use strict';
+  window.__cotStarted = true;
+  var veil = document.getElementById('veil');
+  var fail = document.getElementById('fail');
+  function showFail(msg) {
+    fail.style.display = 'block';
+    fail.textContent = msg;
+    veil.classList.add('hidden');
+  }
+
+  var canvas = document.getElementById('stage');
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+  } catch (e) { showFail('This device could not start 3D. The description below still tells the full story.'); return; }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoftShadowMap was removed in the site's three.js (r186)
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050403);
+  scene.fog = new THREE.Fog(0x050403, 9, 16);
+
+  var camera = new THREE.PerspectiveCamera(40, 4 / 3, 0.1, 100);
+  var HOME_POS = new THREE.Vector3(0, 3.0, 5.8);
+  var HOME_TGT = new THREE.Vector3(0, 1.4, 0);
+  camera.position.copy(HOME_POS);
+
+  // ---- Lights: candlelight, warm, hushed ----
+  // Intensities re-tuned for the site's three.js (r186), which measures light physically: the
+  // build was tuned on the older scale. Ambient and directional x PI; candles x PI x 2.2 with the
+  // old linear falloff (decay 1), so they reach the crown about as before.
+  var LK = Math.PI, CK = Math.PI * 2.2;
+  scene.add(new THREE.AmbientLight(0x2a1c0e, 1.0 * LK));
+  var key = new THREE.DirectionalLight(0xffd9a0, 1.1 * LK);
+  key.position.set(3, 6, 4); key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  var candleL = new THREE.PointLight(0xff9a3c, 1.4 * CK, 9, 1); candleL.position.set(-2.6, 1.6, 1.8); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffb060, 1.1 * CK, 9, 1); candleR.position.set(2.6, 1.3, -1.2); scene.add(candleR);
+  var rim = new THREE.DirectionalLight(0x9fb0da, 0.35 * LK); rim.position.set(-2, 3, -4); scene.add(rim);
+
+  // deterministic pseudo-random, shared by every builder below
+  function hash01(n) { var x = Math.sin(n * 12.9898) * 43758.5453; return x - Math.floor(x); }
+
+  // ---- Procedural surface textures (canvas) ----
+  function makeCanvas(w, h) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    return [c, c.getContext('2d')];
+  }
+  // Bark: long grain running along U (the tube's length axis), cracked,
+  // knotty, grey-brown and dry — ancient wood, not fresh-cut.
+  function barkTexture() {
+    var mc = makeCanvas(512, 256), ctx = mc[1];
+    ctx.fillStyle = '#6e4a28'; ctx.fillRect(0, 0, 512, 256);
+    var i, x, y;
+    // long streaks along the grain
+    for (i = 0; i < 700; i++) {
+      var sx = hash01(i * 3.1) * 512, sy = hash01(i * 7.7) * 256;
+      var len = 20 + hash01(i * 5.3) * 90, dark = hash01(i * 9.1) > 0.45;
+      ctx.strokeStyle = dark ? 'rgba(38,22,10,0.35)' : 'rgba(146,108,62,0.30)';
+      ctx.lineWidth = 0.6 + hash01(i * 4.7) * 1.8;
+      ctx.beginPath(); ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + len, sy + (hash01(i * 6.3) - 0.5) * 6);
+      ctx.stroke();
+    }
+    // deep lengthwise cracks
+    for (i = 0; i < 46; i++) {
+      var cx = hash01(i * 11.3) * 512, cy = hash01(i * 13.7) * 256;
+      var clen = 30 + hash01(i * 17.9) * 120;
+      ctx.strokeStyle = 'rgba(16,8,3,0.55)'; ctx.lineWidth = 1 + hash01(i * 19.3) * 1.4;
+      ctx.beginPath(); ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + clen * 0.5, cy + (hash01(i * 23.1) - 0.5) * 8);
+      ctx.lineTo(cx + clen, cy + (hash01(i * 29.7) - 0.5) * 10);
+      ctx.stroke();
+    }
+    // knots: dark heart, pale ring
+    for (i = 0; i < 12; i++) {
+      x = hash01(i * 31.7) * 512; y = hash01(i * 37.3) * 256;
+      var kr = 3 + hash01(i * 41.1) * 5;
+      ctx.fillStyle = 'rgba(24,12,4,0.8)';
+      ctx.beginPath(); ctx.ellipse(x, y, kr, kr * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(160,124,74,0.5)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(x, y, kr + 2.5, (kr + 2.5) * 0.6, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // dry grey weathering wash
+    for (i = 0; i < 260; i++) {
+      ctx.fillStyle = 'rgba(168,156,138,' + (0.03 + hash01(i * 43.9) * 0.07).toFixed(3) + ')';
+      ctx.fillRect(hash01(i * 47.3) * 512, hash01(i * 53.1) * 256, 8 + hash01(i * 59.7) * 40, 1 + hash01(i * 61.3) * 3);
+    }
+    var tex = new THREE.CanvasTexture(mc[0]);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  // Rush fibre: fine lengthwise fibres along U, with darker node bands
+  // crossing the stem at intervals, as a real rush is jointed.
+  function rushTexture() {
+    var mc = makeCanvas(512, 128), ctx = mc[1];
+    ctx.fillStyle = '#d3ba74'; ctx.fillRect(0, 0, 512, 128);
+    var i;
+    for (i = 0; i < 380; i++) {
+      var sy = hash01(i * 3.7) * 128, sx = hash01(i * 5.9) * 512;
+      var len = 30 + hash01(i * 7.3) * 110, dark = hash01(i * 9.7) > 0.5;
+      ctx.strokeStyle = dark ? 'rgba(120,94,38,0.30)' : 'rgba(240,222,160,0.30)';
+      ctx.lineWidth = 0.5 + hash01(i * 11.1) * 1.1;
+      ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + len, sy + (hash01(i * 13.3) - 0.5) * 3); ctx.stroke();
+    }
+    // node bands: a dark line with a pale shoulder after it
+    for (i = 0; i < 4; i++) {
+      var nx = 40 + i * 128 + hash01(i * 17.7) * 30;
+      ctx.fillStyle = 'rgba(96,72,26,0.55)'; ctx.fillRect(nx, 0, 3, 128);
+      ctx.fillStyle = 'rgba(246,230,170,0.5)'; ctx.fillRect(nx + 3, 0, 2, 128);
+    }
+    var tex = new THREE.CanvasTexture(mc[0]);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+  var barkTex = barkTexture();
+  var rushTex = rushTexture();
+
+  // ---- Materials ----
+  function branchMat(hex, rough) {
+    var m = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.04 });
+    m.map = barkTex; m.bumpMap = barkTex; m.bumpScale = 0.6;
+    return m;
+  }
+  var branchMats = [branchMat(0xb08a58, 0.85), branchMat(0xbb9868, 0.8), branchMat(0x9c7a48, 0.88)];
+  var vineMat = branchMat(0x8a683c, 0.9); // thin binding withies, darker
+  var stubMat = new THREE.MeshStandardMaterial({ color: 0x8a683c, roughness: 0.9, metalness: 0.03 }); // dry twig stubs (spike geometry, no vertex tint)
+  var thornMat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.62, metalness: 0.04 }); // thick woody spikes; vertex colors carry a faint blood tint at the tips only (restrained, Carter's explicit order)
+  function rushMat(hex, rough) {
+    var m = new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: 0.0 });
+    m.map = rushTex; m.bumpMap = rushTex; m.bumpScale = 0.25;
+    return m;
+  }
+  var rushMats = [rushMat(0xd9c07a, 0.9), rushMat(0xc9ad5e, 0.92), rushMat(0xe6d194, 0.88)];
+  var goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.35, metalness: 0.85 });
+  var velvetMat = new THREE.MeshStandardMaterial({ color: 0x4a0f16, roughness: 0.95 });
+  var stoneMat = new THREE.MeshStandardMaterial({ color: 0x1a1008, roughness: 0.6, metalness: 0.1 });
+  var glassMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0 });
+
+  // ---- Pedestal + cushion + case (shared) ----
+  var pedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.4, 0.35, 48), stoneMat);
+  pedestal.position.y = 0.175; pedestal.receiveShadow = true; scene.add(pedestal);
+  var cushion = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.42, 3.0), velvetMat);
+  cushion.position.y = 0.56; cushion.castShadow = true; cushion.receiveShadow = true; scene.add(cushion);
+  var cushionTop = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.1, 2.7), new THREE.MeshStandardMaterial({ color: 0x5c1420, roughness: 0.9 }));
+  cushionTop.position.y = 0.8; cushionTop.receiveShadow = true; scene.add(cushionTop);
+  // worn gilt piping along the cushion's top edge
+  var pipeMat = new THREE.MeshStandardMaterial({ color: 0x8a6a30, roughness: 0.5, metalness: 0.7 });
+  [[0, 0.83, 1.36, 2.76, 0.035, 0.035], [0, 0.83, -1.36, 2.76, 0.035, 0.035],
+   [1.36, 0.83, 0, 0.035, 0.035, 2.76], [-1.36, 0.83, 0, 0.035, 0.035, 2.76]].forEach(function (p) {
+    var pipe = new THREE.Mesh(new THREE.BoxGeometry(p[3], p[4], p[5]), pipeMat);
+    pipe.position.set(p[0], p[1], p[2]); scene.add(pipe);
+  });
+  var glassCase = new THREE.Mesh(new THREE.BoxGeometry(4.4, 4.0, 4.4), glassMat);
+  glassCase.position.y = 2.2; scene.add(glassCase);
+  var caseBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.08, 4.6), goldMat);
+  caseBase.position.y = 0.38; scene.add(caseBase);
+
+  // ---- GOSPEL CROWN: headband circlet of WOVEN branches ----
+  // A headband/circlet on the brow (the Gospels do not describe the
+  // shape; this rendition chooses the circlet), NOT a helmet cap, NOT a
+  // beanie, NOT twisted barbed wire. Three woody
+  // strands weave over and under each other around the band, studded
+  // with stout rose-prickle-like SPIKES — fat-based, curved, sharp,
+  // medium length, a medium-high count spread across ALL FOUR
+  // surfaces: outside, inside, top, and below — the whole ring
+  // bristles in every direction.
+  // Tradition names Ziziphus spina-christi and Paliurus spina-christi;
+  // nobody knows which plant, if either, was used. Both carry PAIRED
+  // spines at the node (in Paliurus one straight, one hooked) — the pattern
+  // followed here: at every station the outward spines come as a
+  // straight-and-curved pair, as they grow on the living branch.
+  // Rose "thorns" are botanically prickles, but their broad-based
+  // curved shape is the visual model. A faint blood tint at the spike
+  // tips only, restrained — Carter's explicit order.
+  var gospel = new THREE.Group();
+  var R = 1.25, CROWN_Y = 1.15, BASE_Y = 0.98;
+
+  // 1) Woven strands: each strand undulates up and down as it travels
+  // around the circlet; phase offsets make the strands cross over and
+  // under each other — a woven plait, NOT a helical twist.
+  var WEAVE_FREQ = 12, WEAVE_AMP = 0.13, PTS = 420;
+  function weavePoint(theta, phase) {
+    var w = Math.sin(theta * WEAVE_FREQ + phase);
+    var radial = R + 0.04 * Math.cos(theta * WEAVE_FREQ + phase);
+    return new THREE.Vector3(
+      radial * Math.cos(theta),
+      BASE_Y + WEAVE_AMP * w,
+      radial * Math.sin(theta)
+    );
+  }
+  // Branch tube with a living cross-section: the radius swells and
+  // pinches along its length and every ring of vertices carries a
+  // small deterministic jitter, so the strand reads as a gnarled,
+  // hand-bent branch under its bark texture — never a smooth pipe.
+  function branchTube(curve, radius, phase, mat) {
+    var TUB = 360, RAD = 12;
+    var frames = curve.computeFrenetFrames(TUB, true);
+    var pos = [], uv = [], idx = [];
+    for (var i = 0; i <= TUB; i++) {
+      var t = i / TUB;
+      var c = curve.getPoint(t);
+      var N = frames.normals[i % TUB], B = frames.binormals[i % TUB];
+      var swell = 1
+        + 0.16 * Math.sin(t * Math.PI * 2 * WEAVE_FREQ + phase + 1.1)
+        + 0.06 * Math.sin(t * Math.PI * 2 * 29 + phase * 2.3)
+        + 0.05 * Math.sin(t * Math.PI * 2 * 61 + phase)
+        + 0.09 * Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 7 + phase * 3.1)), 3); // knot bulges
+      for (var j = 0; j <= RAD; j++) {
+        var a = (j / RAD) * Math.PI * 2;
+        var jit = 1 + (hash01((i % TUB) * 131 + j * 17 + phase * 977) - 0.5) * 0.13;
+        var r = radius * swell * jit;
+        var vx = Math.cos(a) * r, vy = Math.sin(a) * r;
+        pos.push(c.x + N.x * vx + B.x * vy, c.y + N.y * vx + B.y * vy, c.z + N.z * vx + B.z * vy);
+        uv.push(t * 28, j / RAD);
+      }
+    }
+    for (var i2 = 0; i2 < TUB; i2++) {
+      for (var j2 = 0; j2 < RAD; j2++) {
+        var a0 = i2 * (RAD + 1) + j2, b0 = a0 + 1;
+        var a1 = a0 + RAD + 1, b1 = a1 + 1;
+        idx.push(a0, a1, b0, b0, a1, b1);
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    var mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    return mesh;
+  }
+  function weaveCurve(phase, radius, mat) {
+    var pts = [];
+    for (var i = 0; i <= PTS; i++) {
+      pts.push(weavePoint((i / PTS) * Math.PI * 2, phase));
+    }
+    var curve = new THREE.CatmullRomCurve3(pts, true);
+    gospel.add(branchTube(curve, radius, phase, mat));
+    return curve;
+  }
+  weaveCurve(0, 0.102, branchMats[0]); // strand A — the branches carry the visual weight
+  weaveCurve(Math.PI * 2 / 3, 0.10, branchMats[1]); // strand B, woven over/under A
+  weaveCurve(Math.PI * 4 / 3, 0.096, branchMats[2]); // strand C, woven over/under both
+  weaveCurve(Math.PI / 3, 0.046, vineMat); // a thin withy strand threading the gaps of the weave
+
+  // Binding withies: at six irregular stations a thin dry vine wraps
+  // the whole band cross-section, lashing the weave together the way
+  // a hand-made wreath is lashed.
+  [0.35, 1.42, 2.63, 3.71, 4.88, 5.83].forEach(function (th, wi) {
+    var centre = weavePoint(th, 0);
+    var tangent = new THREE.Vector3(-Math.sin(th), 0, Math.cos(th));
+    for (var w = 0; w < 2; w++) {
+      var wrap = new THREE.Mesh(new THREE.TorusGeometry(0.175, 0.02, 6, 24), vineMat);
+      var off = centre.clone().addScaledVector(tangent, (w - 0.5) * 0.055 + (hash01(wi * 7 + w) - 0.5) * 0.02);
+      wrap.position.copy(off);
+      wrap.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), tangent);
+      wrap.castShadow = true;
+      gospel.add(wrap);
+    }
+  });
+
+  // 2) THORNS — slender, as they grow on rose and jujube: a narrow
+  // flared base where the thorn springs from the bark, a thin curved
+  // shaft, and a fine point. NOT pegs, NOT cones: the base is barely
+  // a tenth the shaft's length across, and no two thorns share a
+  // length, an angle, or a station. Each thorn is rings along a
+  // quadratic bezier — broad root, curved taper, sharp point. The
+  // straight variant follows the other half of the Ziziphus pair.
+  function spikeGeometry(bend) {
+    var segs = 7, rings = 12, geo = new THREE.BufferGeometry();
+    var pos = [], norm = [], col = [], idx = [];
+    var p0 = new THREE.Vector3(0, 0, 0);
+    var p1 = new THREE.Vector3(0.13 * bend, 0.28, 0); // control: bend toward +X
+    var p2 = new THREE.Vector3(0.235 * bend, 0.46 + 0.04 * (1 - bend), 0); // tip
+    var curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+    var baseR = 0.05;
+    for (var r = 0; r <= rings; r++) {
+      var t = r / rings;
+      var c = curve.getPoint(t);
+      var tan = curve.getTangent(t).normalize();
+      var side = new THREE.Vector3(1, 0, 0).cross(tan).normalize();
+      if (side.lengthSq() < 0.5) side.set(0, 0, 1);
+      var side2 = new THREE.Vector3().crossVectors(tan, side).normalize();
+      // quick flare at the root, then a thin shaft to a fine point
+      var rad = baseR * Math.pow(1 - t, 0.85) * (1 - 0.2 * t);
+      for (var s = 0; s < segs; s++) {
+        var a = (s / segs) * Math.PI * 2;
+        var vx = Math.cos(a) * rad, vy = Math.sin(a) * rad;
+        var v = c.clone().addScaledVector(side, vx).addScaledVector(side2, vy);
+        pos.push(v.x, v.y, v.z);
+        var n = new THREE.Vector3().addScaledVector(side, vx).addScaledVector(side2, vy).normalize();
+        norm.push(n.x, n.y, n.z);
+        // colour: dark weathered wood along the shaft, lightening a
+        // little toward the point, with a faint dried-blood tint at
+        // the very tip only (restrained, Carter's order).
+        var tip = Math.max(0, (t - 0.72) / 0.28); tip = tip * tip * (3 - 2 * tip);
+        var shaft = 0.32 + 0.14 * t; // subtle lengthwise lightening
+        col.push(shaft + (0.44 - shaft) * tip, shaft * 0.62 + (0.09 - shaft * 0.62) * tip, shaft * 0.38 + (0.06 - shaft * 0.38) * tip);
+      }
+    }
+    for (var r2 = 0; r2 < rings; r2++) {
+      for (var s2 = 0; s2 < segs; s2++) {
+        var a0 = r2 * segs + s2, b0 = r2 * segs + (s2 + 1) % segs;
+        var a1 = (r2 + 1) * segs + s2, b1 = (r2 + 1) * segs + (s2 + 1) % segs;
+        idx.push(a0, b0, a1, b0, b1, a1);
+      }
+    }
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.setIndex(idx);
+    return geo;
+  }
+  var curvedSpikeGeo = spikeGeometry(1.0);   // the hooked half of the pair
+  var straightSpikeGeo = spikeGeometry(0.22); // the straight half of the pair
+  var dummy = new THREE.Object3D();
+  var upVec = new THREE.Vector3(0, 1, 0);
+  var SPIKE_STATIONS = 20, curvedXf = [], straightXf = [], stubXf = [];
+  // One thorn, grown at a point on a named strand, in a named
+  // direction — with its own length, lean, and tangential drift.
+  // Nothing here is uniform: every call draws fresh variation.
+  function growThorn(list, theta, phase, dir, sMin, sMax, seed) {
+    var c = weavePoint(theta, phase);
+    var N = new THREE.Vector3(Math.cos(theta), 0, Math.sin(theta));
+    var T = new THREE.Vector3(-Math.sin(theta), 0, Math.cos(theta));
+    var d = dir.clone()
+      .addScaledVector(T, (hash01(seed * 3.3) - 0.5) * 0.75)
+      .addScaledVector(N, (hash01(seed * 5.1) - 0.5) * 0.3);
+    d.normalize();
+    list.push({ p: c, dir: d, spin: hash01(seed * 7.7) * Math.PI * 2, s: sMin + (sMax - sMin) * hash01(seed * 9.3) });
+  }
+  var OUT = function (th) { return new THREE.Vector3(Math.cos(th), 0.2, Math.sin(th)); };
+  for (var st = 0; st < SPIKE_STATIONS; st++) {
+    // irregular spacing: each station drifts off the even grid
+    var th = (st / SPIKE_STATIONS) * Math.PI * 2 + (hash01(st * 3.7) - 0.5) * 0.17;
+    var cSt = weavePoint(th, 0);
+    var N2 = new THREE.Vector3(Math.cos(th), 0, Math.sin(th));
+    var T2 = new THREE.Vector3(-Math.sin(th), 0, Math.cos(th));
+    // OUTSIDE — a PAIRED spine, as Ziziphus grows them: one straight,
+    // one curved, side by side along the band, radially outward.
+    // (Offsets are small against the now-slender thorns, so the pair
+    // reads as two thorns from one node, not two pegs in a row.)
+    growThorn(straightXf, th, 0, OUT(th), 0.6, 1.12, st * 4 + 1);
+    straightXf[straightXf.length - 1].p.addScaledVector(T2, -0.075);
+    growThorn(curvedXf, th, 0, OUT(th), 0.62, 1.18, st * 4 + 5);
+    curvedXf[curvedXf.length - 1].p.addScaledVector(T2, 0.075);
+    // INSIDE — toward where the head would be; most stations, not all
+    if (hash01(st * 6.1) > 0.25) growThorn(curvedXf, th, 0, N2.clone().multiplyScalar(-1).add(new THREE.Vector3(0, 0.2, 0)), 0.5, 0.9, st * 4 + 2);
+    // TOP — up off the band, slight outward lean; most stations
+    if (hash01(st * 8.3) > 0.2) growThorn(straightXf, th, 0, new THREE.Vector3(0, 1, 0).addScaledVector(N2, 0.25), 0.55, 1.05, st * 4 + 3);
+    // BELOW — down and outward, shorter, resting toward the cushion
+    if (hash01(st * 10.9) > 0.35) growThorn(curvedXf, th, 0, new THREE.Vector3(0, -1, 0).addScaledVector(N2, 0.55), 0.4, 0.68, st * 4 + 4);
+    // A dry broken twig stub at most stations — snapped, leafless,
+    // the brittleness of old wood (plain wood, NO tip tint).
+    if (st % 3 !== 2) {
+      var stubDir = N2.clone().add(new THREE.Vector3(0, 0.5 + 0.4 * hash01(st * 9), 0)).addScaledVector(T2, (hash01(st * 11) - 0.5) * 0.8);
+      stubDir.normalize();
+      stubXf.push({ p: cSt.clone(), dir: stubDir, spin: hash01(st * 13) * Math.PI * 2, s: 0.5 + 0.3 * hash01(st * 17) });
+    }
+  }
+  // Scattered thorns between stations, springing from whichever
+  // strand passes there — thorn branches are thorny everywhere,
+  // not only at measured points.
+  var STRAND_PHASES = [0, Math.PI * 2 / 3, Math.PI * 4 / 3];
+  for (var sc = 0; sc < 30; sc++) {
+    var thS = hash01(sc * 21.7) * Math.PI * 2;
+    var phS = STRAND_PHASES[sc % 3];
+    var NS = new THREE.Vector3(Math.cos(thS), 0, Math.sin(thS));
+    var pick = hash01(sc * 27.3);
+    var dirS, listS;
+    if (pick < 0.55) { dirS = NS.clone().add(new THREE.Vector3(0, 0.25 * (hash01(sc * 29.1) - 0.3), 0)); listS = hash01(sc * 31.7) > 0.5 ? curvedXf : straightXf; }
+    else if (pick < 0.8) { dirS = new THREE.Vector3(0, 1, 0).addScaledVector(NS, 0.3); listS = straightXf; }
+    else { dirS = NS.clone().multiplyScalar(-1).add(new THREE.Vector3(0, 0.15, 0)); listS = curvedXf; }
+    growThorn(listS, thS, phS, dirS, 0.5, 1.1, 500 + sc * 4);
+  }
+  function buildSpikes(geo, mat, list, tinted) {
+    var mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    var colObj = new THREE.Color();
+    for (var q = 0; q < list.length; q++) {
+      var sp = list[q];
+      dummy.position.copy(sp.p);
+      dummy.quaternion.setFromUnitVectors(upVec, sp.dir);
+      dummy.rotateY(sp.spin);
+      dummy.scale.set(sp.s, sp.s, sp.s);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(q, dummy.matrix);
+      if (tinted) { // slight per-spike age variation in brightness
+        var b = 0.85 + 0.25 * hash01(q * 23 + list.length);
+        mesh.setColorAt(q, colObj.setRGB(b, b, b));
+      }
+    }
+    mesh.castShadow = true;
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    return mesh;
+  }
+  gospel.add(buildSpikes(curvedSpikeGeo, thornMat, curvedXf, true));
+  gospel.add(buildSpikes(straightSpikeGeo, thornMat, straightXf, true));
+  gospel.add(buildSpikes(curvedSpikeGeo, stubMat, stubXf, false));
+
+  gospel.position.y = 0;
+  scene.add(gospel);
+
+  // ---- PARIS RELIC: bundled rushes bound with gold thread, NO thorns ----
+  // Same build treatment as the Gospel Crown — same finish, same
+  // presentation, same resting height — but the form stays honest:
+  // a circlet of bundled RUSHES, bound with gold thread. NO thorns,
+  // NO red tips, NO blood. One slender bundle ring: twenty-four
+  // individual rush stems twisted together like rope around a solid
+  // core, gathered into a thinner, refined band and cinched at
+  // intervals with gold thread bindings. Each stem is its own thin
+  // tube in its own shade of straw/gold, wrapped in a fibre texture
+  // with jointed node bands, so the bundle reads as many stems,
+  // not one solid ring.
+  var paris = new THREE.Group();
+  var PARIS_Y = BASE_Y; // same resting height as the Gospel Crown
+  var PARIS_RUSHES = 24;
+  var PARIS_TWISTS = 9; // full twists of the bundle around the circlet
+  var PARIS_BUNDLE_R = 0.085; // bundle cross-section radius — thinner, refined band
+  var parisRushMats = [
+    rushMat(0xd9c07a, 0.88), rushMat(0xc9ad5e, 0.9), rushMat(0xe6d194, 0.86),
+    rushMat(0xbfa052, 0.91), rushMat(0xdfc983, 0.87)
+  ];
+  var parisGoldMat = new THREE.MeshStandardMaterial({ color: 0xd4af5a, roughness: 0.3, metalness: 0.9 });
+  var PARIS_PTS = 280;
+  // Solid core stem along the bundle centreline, so the bundle
+  // reads as a full gathered ring rather than a hollow tube.
+  (function () {
+    var corePts = [];
+    for (var cj = 0; cj <= PARIS_PTS; cj++) {
+      var ct0 = (cj / PARIS_PTS) * Math.PI * 2;
+      var coreR = R + 0.02 * Math.sin(ct0 * 3 + 1.2);
+      corePts.push(new THREE.Vector3(
+        coreR * Math.cos(ct0),
+        PARIS_Y + 0.02 * Math.cos(ct0 * 2 + 0.6),
+        coreR * Math.sin(ct0)
+      ));
+    }
+    var coreCurve = new THREE.CatmullRomCurve3(corePts, true);
+    var core = new THREE.Mesh(new THREE.TubeGeometry(coreCurve, 260, 0.05, 8, true), parisRushMats[1]);
+    core.castShadow = true; core.receiveShadow = true;
+    paris.add(core);
+  })();
+  // Twenty-four slender rush stems spiralling around the centreline.
+  for (var pr = 0; pr < PARIS_RUSHES; pr++) {
+    var phi = (pr / PARIS_RUSHES) * Math.PI * 2;
+    var rho = 0.045 + 0.04 * hash01(pr * 7 + 3); // distance from bundle centre
+    var rushR = 0.026 + 0.010 * hash01(pr * 13 + 5); // slender stem thickness
+    var ptsP = [];
+    for (var pj = 0; pj <= PARIS_PTS; pj++) {
+      var tp = (pj / PARIS_PTS) * Math.PI * 2;
+      // gentle organic undulation of the bundle centreline
+      var centreR = R + 0.02 * Math.sin(tp * 3 + 1.2);
+      var centreY = PARIS_Y + 0.02 * Math.cos(tp * 2 + 0.6);
+      // this stem spirals around the bundle centre as it travels
+      var spin = tp * PARIS_TWISTS + phi;
+      var offR = Math.cos(spin) * rho;
+      var offY = Math.sin(spin) * rho;
+      var rrP = centreR + offR;
+      ptsP.push(new THREE.Vector3(
+        rrP * Math.cos(tp),
+        centreY + offY,
+        rrP * Math.sin(tp)
+      ));
+    }
+    var curveP = new THREE.CatmullRomCurve3(ptsP, true);
+    var tubeP = new THREE.Mesh(
+      new THREE.TubeGeometry(curveP, 260, rushR, 6, true),
+      parisRushMats[pr % parisRushMats.length]
+    );
+    tubeP.castShadow = true; tubeP.receiveShadow = true;
+    paris.add(tubeP);
+  }
+  // Loose fibres: two fine dry strands standing slightly proud of the
+  // bundle over a short arc — the fray of an ancient textile object.
+  [3, 14].forEach(function (stemIdx, fi) {
+    var phiF = (stemIdx / PARIS_RUSHES) * Math.PI * 2;
+    var rhoF = 0.045 + 0.04 * hash01(stemIdx * 7 + 3) + 0.018;
+    var startF = 0.6 + fi * 2.4, spanF = 0.7;
+    var fPts = [];
+    for (var fj = 0; fj <= 40; fj++) {
+      var tf = startF + (fj / 40) * spanF;
+      var lift = Math.sin((fj / 40) * Math.PI) * 0.02; // bows outward mid-arc
+      var centreRF = R + 0.02 * Math.sin(tf * 3 + 1.2);
+      var centreYF = PARIS_Y + 0.02 * Math.cos(tf * 2 + 0.6);
+      var spinF = tf * PARIS_TWISTS + phiF;
+      var rrF = centreRF + Math.cos(spinF) * (rhoF + lift);
+      fPts.push(new THREE.Vector3(rrF * Math.cos(tf), centreYF + Math.sin(spinF) * (rhoF + lift), rrF * Math.sin(tf)));
+    }
+    var fCurve = new THREE.CatmullRomCurve3(fPts);
+    var fibre = new THREE.Mesh(new THREE.TubeGeometry(fCurve, 48, 0.006, 5, false),
+      new THREE.MeshStandardMaterial({ color: 0xeee0ac, roughness: 0.95 }));
+    fibre.castShadow = true;
+    paris.add(fibre);
+  });
+  // Gold thread bindings — cinch the bundle at sixteen stations.
+  // Each binding is a slim gold band (ring plane square to the
+  // bundle, so it truly cinches it) plus a fine gold thread coil
+  // wound twice around the bundle, so the thread reads as thread.
+  var PARIS_BINDINGS = 16;
+  for (var pg = 0; pg < PARIS_BINDINGS; pg++) {
+    var ag = (pg / PARIS_BINDINGS) * Math.PI * 2 + 0.1;
+    var radialG = new THREE.Vector3(Math.cos(ag), 0, Math.sin(ag));
+    var tangentG = new THREE.Vector3(-Math.sin(ag), 0, Math.cos(ag));
+    var centreG = new THREE.Vector3(R * Math.cos(ag), PARIS_Y, R * Math.sin(ag));
+    var bandG = new THREE.Mesh(new THREE.TorusGeometry(PARIS_BUNDLE_R + 0.045, 0.018, 8, 32), parisGoldMat);
+    bandG.position.copy(centreG);
+    bandG.rotation.set(0, -ag, 0); // torus normal along the bundle, ring cinches it
+    bandG.castShadow = true;
+    paris.add(bandG);
+    // fine thread coil: two turns around the bundle at this station
+    var coilPts = [];
+    var COIL_TURNS = 2, COIL_PTS = 48;
+    for (var cp = 0; cp <= COIL_PTS; cp++) {
+      var ct = cp / COIL_PTS;
+      var ca = ct * COIL_TURNS * Math.PI * 2;
+      var coilR = 0.125; // sits just proud of the outer rushes
+      coilPts.push(new THREE.Vector3().copy(centreG)
+        .addScaledVector(radialG, Math.cos(ca) * coilR)
+        .addScaledVector(new THREE.Vector3(0, 1, 0), Math.sin(ca) * coilR)
+        .addScaledVector(tangentG, (ct - 0.5) * 0.07));
+    }
+    var coilCurve = new THREE.CatmullRomCurve3(coilPts);
+    var coil = new THREE.Mesh(new THREE.TubeGeometry(coilCurve, 64, 0.008, 5, false), parisGoldMat);
+    coil.castShadow = true;
+    paris.add(coil);
+  }
+  paris.visible = false;
+  scene.add(paris);
+
+  // ---- Info cards ----
+  var GOSPEL_HTML = '<h2>The Gospel Crown &mdash; woven thorns</h2>'
+    + '<p>The soldiers &ldquo;wove&rdquo; a crown of thorns and set it on his head &mdash; Mark 15:17, Matthew 27:29, John 19:2. The Gospels do not describe its shape; this rendition shows it as a circlet on the brow. Three slim woody strands weave over and under each other, lashed here and there with thin withies, and thorny everywhere &mdash; slender spikes modelled on a rose&rsquo;s broad-rooted prickles, curved beside straight, no two the same length or lean &mdash; on every surface: outside, inside, top, and below, so the whole ring bristles. A faint blood tint at the spike tips only. A parody of royal insignia, an act of mockery.</p>'
+    + '<p class="label">A modelled rendition, not a replica. The Gospels name no plant. Tradition names two, <em>Ziziphus spina-christi</em> and <em>Paliurus spina-christi</em>; which was used, if either, is not known. Both carry paired spines at each node (in <em>Paliurus</em>, one straight and one hooked), the pattern followed here.</p>';
+  var PARIS_HTML = '<h2>The Paris Relic &mdash; bundled rushes</h2>'
+    + '<p>This is what Paris actually holds: a circlet of bundled rushes bound with gold thread &mdash; <strong>no thorns</strong>. Slender rush stems twisted together into one slim, refined band, cinched at intervals with gold thread bindings. Documented from 1238 (Paris); earlier history by tradition; never dated. Kept at Notre-Dame de Paris, in the reliquary of 2024.</p>'
+    + '<p class="hyp">The idea that this rush ring once held thorny branches is a <strong>hypothesis</strong>, not a fact. The ring has not been radiocarbon-dated; its age before the 13th century is unknown.</p>'
+    + '<p class="label">The two forms are never the same object: the Gospel crown is what the soldiers wove; the Paris relic is what survives.</p>';
+  var infoCard = document.getElementById('infoCard');
+  var btnGospel = document.getElementById('btnGospel');
+  var btnParis = document.getElementById('btnParis');
+  function showGospel() {
+    gospel.visible = true; paris.visible = false;
+    btnGospel.classList.add('active'); btnParis.classList.remove('active');
+    infoCard.innerHTML = GOSPEL_HTML;
+  }
+  function showParis() {
+    gospel.visible = false; paris.visible = true;
+    btnParis.classList.add('active'); btnGospel.classList.remove('active');
+    infoCard.innerHTML = PARIS_HTML;
+  }
+  btnGospel.addEventListener('click', showGospel);
+  btnParis.addEventListener('click', showParis);
+  showGospel();
+
+  // ---- Orbit controls: drag with weight, wheel/pinch zoom ----
+  var rig = new THREE.Group(); scene.add(rig);
+  var yaw = 0.35, pitch = 0.32, dist = 5.4;
+  var vYaw = 0, vPitch = 0, dragging = false, lastX = 0, lastY = 0;
+  var pointers = new Map(); var pinchDist = 0;
+  function applyCam() {
+    var y = HOME_TGT.y + Math.sin(pitch) * dist;
+    var h = Math.cos(pitch) * dist;
+    camera.position.set(HOME_TGT.x + Math.sin(yaw) * h, y, HOME_TGT.z + Math.cos(yaw) * h);
+    camera.lookAt(HOME_TGT);
+  }
+  function onDown(e) {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 1) { dragging = true; lastX = e.clientX; lastY = e.clientY; vYaw = 0; vPitch = 0; canvas.classList.add('grabbing'); }
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      pinchDist = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      dragging = false;
+    }
+  }
+  function onMove(e) {
+    if (!pointers.has(e.pointerId)) return;
+    var prev = pointers.get(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchDist > 0) { dist = Math.max(2.6, Math.min(9, dist - (d - pinchDist) * 0.012)); }
+      pinchDist = d; return;
+    }
+    if (dragging) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw -= dx * 0.008; pitch = Math.max(0.05, Math.min(1.1, pitch + dy * 0.006));
+      vYaw = -dx * 0.008; vPitch = dy * 0.006;
+    }
+  }
+  function onUp(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size < 2) pinchDist = 0;
+    if (pointers.size === 0) { dragging = false; canvas.classList.remove('grabbing'); }
+  }
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    dist = Math.max(2.6, Math.min(9, dist + e.deltaY * 0.004));
+  }, { passive: false });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    yaw = 0.35; pitch = 0.32; dist = 5.4; vYaw = 0; vPitch = 0;
+  });
+
+  // ---- Resize + render loop ----
+  function resize() {
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== Math.floor(w * renderer.getPixelRatio()) || canvas.height !== Math.floor(h * renderer.getPixelRatio())) {
+      renderer.setSize(w, h, false);
+    }
+    camera.aspect = w / h; camera.updateProjectionMatrix();
+  }
+  var lastT = performance.now(); var frames = 0; var idleT = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(50, now - lastT); lastT = now;
+    if (!dragging && pointers.size === 0) {
+      if (Math.abs(vYaw) > 0.0001 || Math.abs(vPitch) > 0.0001) {
+        yaw += vYaw; pitch = Math.max(0.05, Math.min(1.1, pitch + vPitch));
+        vYaw *= 0.94; vPitch *= 0.94;
+      } else {
+        idleT += dt;
+        if (idleT > 4000) yaw += dt * 0.00004; // slow drift when idle
+      }
+    } else { idleT = 0; }
+    // candle flicker
+    var t = now * 0.001;
+    candleL.intensity = CK * (1.4 + Math.sin(t * 11) * 0.12 + Math.sin(t * 23) * 0.06);
+    candleR.intensity = CK * (1.1 + Math.sin(t * 9 + 2) * 0.1 + Math.sin(t * 19 + 1) * 0.05);
+    resize(); applyCam(); renderer.render(scene, camera);
+    frames++;
+    if (frames === 3) veil.classList.add('hidden');
+  }
+  requestAnimationFrame(loop);
+  setTimeout(function () { if (frames === 0) showFail('The 3D view did not start. The description below still tells the full story.'); }, 12000);
+})();
+</script>
+</body>
+</html>

@@ -175,7 +175,7 @@ window.VAULT = {
       }
     },
     {
-      id: "v06", slug: "crown-of-thorns", status: "published", pending: false,
+      id: "v06", slug: "crown-of-thorns", status: "published", pending: true,
       era: "07-high-medieval", year: 1238, chapters: ["ch28", "ch60", "ch49"],
       title: "The Crown of Thorns", category: "relics",
       source: "vault/v06-crown-of-thorns.md",
@@ -200,6 +200,7 @@ window.VAULT = {
       },
       study: {
         manifest: "",
+        rendition: { href: "crown-of-thorns-viewer.html", label: "Turn a 3D rendition of the crown: the woven crown of the Gospels and the ring of rushes Paris holds (a rendition, not a replica)" },
         rights: "Photographs of the relic belong to the cathedral and to their photographers and are not republished here.",
         external: [
           { label: "Notre-Dame de Paris — official site", href: "https://www.notredamedeparis.fr/en/" }
