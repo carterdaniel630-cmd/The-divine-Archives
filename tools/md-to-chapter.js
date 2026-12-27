@@ -10,6 +10,7 @@
      *Recently added — pending full review.*   (optional; ignored)
      <dek paragraph>
      ## Section ...
+     ### Sub-heading            -> <h3> (a line on its own, inside a section)
      ## The evidence, honestly   -> 3 bold-led paragraphs (supported/…/open)
      ## Sources                  -> bullet list (optional *italic* subheads)
    ========================================================================== */
@@ -154,7 +155,10 @@ function convert(id, md) {
       const blocks = parseBlocks(content);
       for (const b of blocks) {
         const bl = b.split("\n");
-        if (bl.every((l) => /^-\s+/.test(l.trim()) || !l.trim())) {
+        if (bl.length === 1 && /^###\s+\S/.test(bl[0])) {
+          // sub-heading inside a section ("### The canon" -> <h3>), as hand-built in ch22
+          out.push(`    <h3>${inline(bl[0].replace(/^###\s+/, "").trim())}</h3>`);
+        } else if (bl.every((l) => /^-\s+/.test(l.trim()) || !l.trim())) {
           // bullet list
           let ul = "    <ul>";
           for (const l of bl) {
