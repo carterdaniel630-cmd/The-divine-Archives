@@ -6,6 +6,10 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## Build loop run 18:57: review batch #292, #293, #291 (2026-12-27 ~19:50 UTC)
+- Main unchanged (`46fb4b2f`). #292, #293, VR #291 independently reviewed: would pass, 0 findings each (review-log `393ea63b`); GitHub all green. All three wait on Carter's per-item yes.
+- Reply: `handoff/replies/2026-12-27-1857-loop-review-292-293-291.md`.
+
 ## Build loop run 18:25: dead links, #292 and #293 opened (2026-12-27 ~19:05 UTC)
 - Main unchanged by this run (`46fb4b2f`; the live session is merging #290, #288, #289 on Carter's yes).
 - New PRs: **#292** (6 dead source links replaced, `b67cc229`) and **#293** (Holy Lance museum link, `0137d774`, sacred object). Both wait on independent review, green checks and Carter's per-item yes.
