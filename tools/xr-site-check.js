@@ -18,7 +18,12 @@
 //     a third visit, and ending the session during it puts the flat
 //     museum at that same spot; 0 script errors throughout;
 //  5. on a fresh page with the engine's download refused: walking into the arch hands straight back to the museum, in the
-//     headset, controllers and view the museum's, stick walking still on as its setting says.
+//     headset, controllers and view the museum's, stick walking still on as its setting says;
+//  6. on fresh pages (no section loaded yet), the Vestibule's doorway portal when the entrance section is not built (the
+//     review of #262, advisory 1: before, the section was already built, so "dark until built" held for one frame):
+//     a. its module kept back 3 s: through the doorway the visitor is moved to its start and held at the veil's darkest,
+//        every frame, until the section is built; the frames never stop; the view opens only then, on the ledge;
+//     b. its module refused: the view still opens again after the dip (never left dark for good), nothing uncaught.
 // It says nothing about a real headset's frame time or comfort: those need Carter in a headset.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -50,7 +55,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
   const ends = []; await page.exposeFunction("__noteEnd", () => ends.push(Date.now()));
   // a sampler in the page, run right after every headset frame has been drawn (the stand-in session's own frame callback):
   // who has the view, how dark it is, and when the frame came
-  const startSampler = () => page.evaluate(() => {
+  const startSampler = (pg0 = page) => pg0.evaluate(() => {
     window.__smp = []; window.__ft = []; window.__smpOn = true;
     const ses = window.__fx.session;
     if (!ses.__wrapped) {
@@ -62,12 +67,12 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
         cb(t, f);
         if (!window.__smpOn) return;
         const pg = window.__PG && window.__PG.state(), site = pg && pg.xr, mu = window.__MU.xrMove();
-        window.__smp.push({ t: performance.now(), away: window.__MU.away(), site: !!site, fade: site ? site.move.fade : mu.fade, held: site ? site.held : mu.held, built: pg ? pg.built.length : 0, duck: site ? site.duck : null, region: pg ? pg.region : null });
+        window.__smp.push({ t: performance.now(), away: window.__MU.away(), site: !!site, fade: site ? site.move.fade : mu.fade, held: site ? site.held : mu.held, built: pg ? pg.built.length : 0, s1: !!(pg && pg.built.includes("s1")), duck: site ? site.duck : null, region: pg ? pg.region : null });
         window.__ft.push(performance.now());
       });
     }
   });
-  const stopSampler = () => page.evaluate(() => { window.__smpOn = false; return { smp: window.__smp, ft: window.__ft }; });
+  const stopSampler = (pg0 = page) => pg0.evaluate(() => { window.__smpOn = false; return { smp: window.__smp, ft: window.__ft }; });
   // step the head into the arch, 10 cm a frame (as a walking head moves), from 2.4 m in front of it
   const walkIn = async () => {
     for (let k = 0; k < 30; k++) {
@@ -361,6 +366,85 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     check(f.m.walkOn === true && f.set === "on", `stick walking is still on (${f.m.walkOn}), as the walking setting says (${f.set})`);
     check(err5.length === 0, `no uncaught script errors (the refused download is caught and logged)${err5.length ? " — " + err5.slice(0, 3).join(" | ") : ""}`);
     await p5.close();
+  }
+  // a fresh page (its own module map, so no section has been loaded yet) in the headset in front of the arch, walking on,
+  // with the entrance section's module (s1-entrance.js) answered by `onS1`; the visitor walks into the arch and is left
+  // standing in the Vestibule facing its doorway portal, with the entrance section not yet built
+  const freshVisit = async (onS1) => {
+    const p = await ctx.newPage();
+    const errs = [], logged = []; p.on("pageerror", (e) => errs.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource|fonts\.(googleapis|gstatic)/.test(m.text())) logged.push(m.text()); });
+    const asked = []; await p.route(/\/pilgrimage\/sites\/great-pyramid\/s1-entrance\.js/, (r) => { asked.push(Date.now()); return onS1(r); });
+    await p.addInitScript(() => { try { localStorage.setItem("mu-seen", "1"); localStorage.setItem("mu-vr-walk", "on"); localStorage.setItem("pg-seen-great-pyramid", "1"); } catch (e) { /* */ } });
+    await p.addInitScript(fakeXR, { controller: true, left: true });
+    await p.goto(`http://localhost:${PORT}/museum.html`, { waitUntil: "load" });
+    await p.waitForFunction(() => window.__MU && window.__MU.state().built.length > 0, null, { timeout: 120000 });
+    await p.waitForFunction(() => window.__MU.exhibits().some((e) => e.type === "pilgrimage"), null, { timeout: 60000 });
+    await sleep(1500);
+    await p.evaluate(([x, z]) => { window.__MU.place(x, z, 0, 0); window.__fx.head = { x: 0, z: 0, yaw: 0 }; window.__fx.ctrl = { x: 0.2, y: 1.3, z: -0.3, yaw: 0, pitch: -0.5 }; }, [AX, AZ + 2.4]);
+    await p.click("#mu-vr-btn", { force: true });
+    await p.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 2, null, { timeout: 30000 });
+    for (let k = 0; k < 30; k++) {
+      await p.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; }, k);
+      await p.waitForTimeout(50);
+      if (await p.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) break;
+    }
+    await p.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return window.__MU.away() === "great-pyramid" && s && s.xr && s.built.includes("v") && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 90000 }).catch(() => {});
+    await p.evaluate(([x, z]) => window.__PG.xrPlace(x, z, 0, 0), [V0.x, V0.z - 3.9]);   // facing the doorway (-z), as in 2c
+    const fr = (n) => p.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+    await fr(30); await sleep(800);
+    return { p, errs, logged, asked, fr, s0: await p.evaluate(() => window.__PG.state()) };
+  };
+  // the head (room-scale) a step at a time into the doorway's portal, until its dip has started
+  const intoDoorway = async (p) => {
+    for (let k = 0; k < 20; k++) { await p.evaluate(() => { window.__fx.head.z -= 0.1; }); await p.waitForTimeout(50); if (await p.evaluate(() => { const s = window.__PG.state(); return s.xr.move.fade > 0 || (s.region !== "v" && s.region !== "v-door"); })) return true; }
+    return false;
+  };
+  const HOLD_MS = 3000;   // how long the entrance section's module is kept back in 6a
+
+  console.log("6. the doorway portal when its section is still downloading, and when it fails (the held-dark path, #262 review advisory 1)");
+  {
+    // a. the entrance's module kept back HOLD_MS after it is asked for: through the doorway in the dark, held there, then open
+    let free; const gate = new Promise((r) => { free = r; });
+    const F = await freshVisit(async (r) => { await gate; await r.continue(); });
+    check(F.s0.region === "v" && !F.s0.built.includes("s1") && F.asked.length === 0, `test setup (a): in the Vestibule facing the doorway, the entrance section never built nor asked for (built ${F.s0.built}; asked ${F.asked.length})`);
+    await startSampler(F.p);
+    const went = await intoDoorway(F.p);
+    await F.p.waitForFunction(() => window.__PG.state().region !== "v" && window.__PG.state().region !== "v-door", null, { timeout: 20000 }).catch(() => {});
+    const tAsk = Date.now(); while (!F.asked.length && Date.now() - tAsk < 20000) await sleep(50);
+    await sleep(HOLD_MS);
+    const mid = await F.p.evaluate(() => window.__PG.state());
+    free();
+    await F.p.waitForFunction(() => { const s = window.__PG.state(); return s.built.includes("s1") && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 60000 }).catch(() => {});
+    await F.fr(3);
+    const H6 = await stopSampler(F.p), t1 = await F.p.evaluate(() => window.__PG.state());
+    const j0 = H6.smp.findIndex((s) => s.fade >= 0.85), js = H6.smp.findIndex((s) => s.s1), jo = H6.smp.findIndex((s, i) => i > j0 && s.fade < 0.85);
+    const waiting = j0 >= 0 ? H6.smp.slice(j0, js < 0 ? H6.smp.length : js) : [];
+    const waitMs = waiting.length ? waiting[waiting.length - 1].t - waiting[0].t : 0;
+    check(went && F.asked.length === 1 && mid.region !== "v" && mid.region !== "v-door" && !mid.built.includes("s1"), `through the doorway while its section downloads: moved to its start (${mid.region}), the section asked for once (${F.asked.length}), not built yet`);
+    check(mid.xr.held && mid.xr.move.fade >= 0.85, `held dark while it is kept back (held ${mid.xr.held}, veil ${mid.xr.move.fade})`);
+    check(waiting.length > 10 && waitMs >= HOLD_MS - 500 && waiting.every((s) => s.fade >= 0.85 && s.held), `every frame from the dip's darkest until the section is built is at its darkest and held (${waiting.length} frames over ${(waitMs / 1000).toFixed(1)} s; lightest ${waiting.length ? Math.min(...waiting.map((s) => s.fade)) : "?"})`);
+    check(js >= 0 && jo >= js, `the view opens only once the section is built (first built frame ${js}, first open frame ${jo})`);
+    const gaps = H6.ft.slice(1).map((t, i) => t - H6.ft[i]), maxGap = gaps.length ? Math.max(...gaps) : Infinity;
+    check(maxGap < 3000, `the headset frames never stop while it waits (longest gap ${maxGap.toFixed(0)} ms)`);
+    check(t1.built.includes("s1") && /ledge|recess|mouth/.test(t1.region) && Math.abs(t1.y - t1.foot - 1.6) < 0.1 && t1.xr.move.fade === 0, `then open on the ledge at your own height (${t1.region}, ${(t1.y - t1.foot).toFixed(2)} m, veil ${t1.xr.move.fade})`);
+    check(F.errs.length === 0 && F.logged.length === 0, `0 script errors${F.errs.concat(F.logged).length ? " — " + F.errs.concat(F.logged).slice(0, 3).join(" | ") : ""}`);
+    await F.p.close();
+  }
+  {
+    // b. the entrance's module refused (a dropped connection): the view is not left dark for good
+    const F = await freshVisit((r) => r.abort());
+    check(F.s0.region === "v" && !F.s0.built.includes("s1") && F.asked.length === 0, `test setup (b): in the Vestibule facing the doorway, the entrance section never asked for (asked ${F.asked.length})`);
+    await startSampler(F.p);
+    const went = await intoDoorway(F.p);
+    await F.p.waitForFunction(() => { const s = window.__PG.state(); return s.region !== "v" && s.region !== "v-door" && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 30000 }).catch(() => {});
+    const n0 = F.asked.length; await sleep(4000);
+    const H7 = await stopSampler(F.p), t1 = await F.p.evaluate(() => window.__PG.state()), n1 = F.asked.length;
+    console.log(`       (the entrance's module asked for ${n0}× by the time the view opened, ${n1}× after 4 s more: the engine tries again while you stand in its section; ${F.logged.length} refusals logged, none uncaught)`);
+    check(went && n0 >= 1 && !t1.built.includes("s1") && !t1.xr.held && t1.xr.move.fade === 0, `through the doorway with its section refused: the view opens again (held ${t1.xr.held}, veil ${t1.xr.move.fade}; asked ${n0})`);
+    check(H7.smp.some((s) => s.fade >= 0.85 && s.held), "after being held dark while it was tried");
+    check(F.errs.length === 0, `no uncaught script errors (the refused download is caught and logged)${F.errs.length ? " — " + F.errs.slice(0, 3).join(" | ") : ""}`);
+    await F.p.close();
   }
   await b.close(); srv.close();
   console.log(failed ? `${failed} FAILED` : "all passed");
