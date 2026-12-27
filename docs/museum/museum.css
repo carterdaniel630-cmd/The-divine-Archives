@@ -202,11 +202,13 @@ body.mu-in-sky .mu-tag { bottom: 6.2rem; }
 .mu-ritual .mu-insp-panel .rp-step .rp-quote { border-left-color:var(--gold); }
 .mu-ritual .mu-insp-panel .rp-src { color:var(--ink-dim); }
 .mu-ritual .mu-insp-panel .rp-src a { color:var(--gold-bright); }
-.mu-ritual .mu-insp-panel .mu-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.4rem; }
-.mu-ritual .mu-insp-panel .mu-actions a, .mu-ritual .mu-insp-panel .mu-actions button { display:inline-block; background:var(--gold); color:#1a1008; border:0; border-radius:3px;
+/* every inspector's row of links is buttons, as on the room card (the relic inspector's two Vault links ran together as text) */
+.mu-insp-panel .mu-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1rem; }
+.mu-ritual .mu-insp-panel .mu-actions { margin-top:.4rem; }
+.mu-insp-panel .mu-actions a, .mu-insp-panel .mu-actions button { display:inline-block; background:var(--gold); color:#1a1008; border:0; border-radius:3px;
   padding:.5rem .85rem; font-family:var(--font-display); font-size:.64rem; letter-spacing:.1em; text-transform:uppercase; text-decoration:none; cursor:pointer; }
-.mu-ritual .mu-insp-panel .mu-actions .ghost { background:none; color:var(--gold); border:1px solid var(--line); }
-.mu-ritual .mu-insp-panel .mu-actions button:disabled { opacity:.5; cursor:default; }
+.mu-insp-panel .mu-actions .ghost { background:none; color:var(--gold); border:1px solid var(--line); }
+.mu-insp-panel .mu-actions button:disabled { opacity:.5; cursor:default; }
 /* the same walkthrough as plain text in the Room guide */
 .mu-guide .mu-rit-guide { padding-left:1.2rem; font-size:.86rem; }
 .mu-guide .mu-rit-guide li { margin:.6rem 0; }

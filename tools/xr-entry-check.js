@@ -19,7 +19,8 @@
 //     never opens a reading; seated re-anchors its height; pending elements outside Egypt are veiled; outside the pilot
 //     rooms nothing opens; the flat card still opens the same way.
 // 10. the golden Pilgrimage arch: walking or teleporting into it keeps VR and opens the Great Pyramid on the museum's page
-//     (D-C (c); the visit itself is tools/xr-site-check.js); on the flat screen stepping in still opens the site's page;
+//     (D-C (c); the visit itself is tools/xr-site-check.js); were the Great Pyramid not live, the dip, then the session
+//     ends and the site list opens flat, with no visit; on the flat screen stepping in still opens the site's page;
 // 11. teleporting at an archway (xr-arches.js): the pilot's five arches, both ways, the door signs included, land the
 //     visitor just inside with the dip; the floor arc (also aimed at the floor a few metres past a near arch), the wall
 //     beside an arch, a door outside the pilot and an arch
@@ -790,6 +791,35 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       const inn = await page.evaluate(() => ({ x: window.__MU.xr(), away: window.__MU.away(), u: location.pathname }));
       check(inn.x.presenting && inn.away === "great-pyramid" && /museum\.html$/.test(inn.u), `a teleport into the arch keeps VR and opens the Great Pyramid on this page (${inn.away})`);
       check(ends.length === 0, `the VR session does not end (${JSON.stringify(ends)})`);
+      check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
+      await ctx.close();
+    }
+    // d. the arch's fallback when the Great Pyramid is not live (app.js portalTick, Carter's (a), 2026-11-28): the arch reads
+    // the site list when it is stepped into, so the page's own list is edited first (as it would read were the site's status
+    // anything but "live"). Walking in dips the view, then the session ends and the site list opens flat; no visit starts.
+    {
+      const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
+      const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
+      await live(page);
+      const ids = await page.evaluate((id) => { const s = window.PILGRIMAGE.sites.find((x) => x.id === id); s.status = "planned"; return window.PILGRIMAGE.sites.filter((x) => x.status === "live").map((x) => x.id); }, "great-pyramid");
+      const want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
+      await enter(page, frames, AZ + 2.4);
+      const ends = [];
+      await page.exposeFunction("__noteEnd", (u) => ends.push(u));
+      await page.evaluate(() => window.__fx.session.addEventListener("end", () => window.__noteEnd(location.pathname)));
+      await page.evaluate(() => { window.__fx.head.z = -1.4; }); await frames(10);
+      let fadeSeen = 0, away = null, moved = false;
+      for (let k = 0; k < 30; k++) {
+        const s = await page.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; return null; }, k).then(() => page.waitForTimeout(50))
+          .then(() => page.evaluate(() => ({ away: window.__MU.away(), peak: window.__MU.xrMove().fadePeak, xr: window.__MU.xr().presenting }))).catch(() => null);
+        if (!s) { moved = true; break; }   // the page has started to change: that is the outcome
+        fadeSeen = Math.max(fadeSeen, s.peak); away = away || s.away; if (!s.xr) break;
+      }
+      await page.waitForURL(new RegExp(want.replace(/[.]/g, "\\.") + "$"), { timeout: 15000 }).catch(() => {});
+      check(fadeSeen >= 0.45, `not live: the view dips to dark in the headset first (peak ${fadeSeen}${moved ? ", page changing" : ""})`);
+      check(away === null, `not live: no visit starts on the museum's page (${away})`);
+      check(ends.length === 1 && /museum\.html$/.test(ends[0]), `not live: the VR session ends, once, on the museum's page (${JSON.stringify(ends)})`);
+      check(page.url().endsWith(want), `not live: then ${want} opens flat (${page.url().replace(/^.*\/\/[^/]+/, "")})`);
       check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
       await ctx.close();
     }
