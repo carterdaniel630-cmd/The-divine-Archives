@@ -119,7 +119,8 @@ names (not in commit trailers either).
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
 - ~~#295 merge yes?~~ answered 12-27 ~22:40: "a", yes, after #291 (`decisions-2026-12-27-carter-a-295-merge-yes.md`); the build loop merges it.
-  Once live, in the headset: leave the Great Pyramid, open the headset's menu or browser, come back, and walk into
+  Carter walked the live VR 12-27 ~22:40: "fine" (`decisions-2026-12-27-carter-headset-walk-fine.md`; before #291/#295 were live).
+  Once #295 is live, when convenient (no run asks again): leave the Great Pyramid, open the headset's menu mid-press, come back, walk into
   the arch you now face. Picture: `handoff/previews/vr-reentry/back-facing-arch.jpg`.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
