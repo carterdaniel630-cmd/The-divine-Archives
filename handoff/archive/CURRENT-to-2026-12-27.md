@@ -156,3 +156,6 @@ note reviewed: A, C, D go to Carter. #274/#267 merges held by the live session's
 Carter's per-item yes. **#267** (Doorway door) now stacked on #274 with its new link repointed: delta review owed. #271 (SF42 ch32) built
 run 05:56, unreviewed. Runs 05:56–11:41 died before write-back (their branches were pushed). Reply `replies/2026-12-26-1341-loop-270-live-review-274.md`.
 
+## Build loop session 19:42: #294 live (2026-12-27 ~20:45 UTC)
+- **Main `c595eae9`** (from `13eef255`): #294, ch61 drift D (Manne's sourced "probable" 20,000–25,000 estimate restored, labelled as his estimate and disputed). Carter re-read Attwood p. 164 himself ("it's ok") and gave the per-item yes ("1a"); re-synced, local green, GitHub green incl. Lighthouse; deploy green. ch61 stays pending.
+- Open: #291 (VR, F1 fixed, needs a delta review), #295 (VR re-entry, stacked on #291), #265 (VR). Reply: `handoff/replies/2026-12-27-1942-loop-294-live.md`.
