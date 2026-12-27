@@ -60,5 +60,5 @@ The Inca (ch44). Compare the Dresden Codex (V31) and the Codex Mendoza (V51), a 
 
 - G. Urton, *Signs of the Inka Khipu* (University of Texas Press, 2003)
 - S. Hyland, "Writing with Twisted Cords: The Inscriptive Capacity of Andean Khipus", *Current Anthropology* 58.3 (2017), https://www.journals.uchicago.edu/doi/10.1086/691682
-- Harvard Gazette, "Student finds clue to deciphering khipus" (2017), https://news.harvard.edu/gazette/story/2017/01/in-search-of-khipus-meaning/
+- Harvard Gazette, "A student mines voices from the Incan past" (J. Radsken, 25 August 2017), https://news.harvard.edu/gazette/story/2017/08/a-students-mines-voices-from-the-incan-past
 - R. T. Zuidema, *The Ceque System of Cuzco* (Brill, 1964)

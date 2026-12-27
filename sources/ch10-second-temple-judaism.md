@@ -34,3 +34,19 @@ is kept front and center. Written to be educational (how the exile reshaped the
 religion; why there was no single Bible yet). The birth of Christianity and the rise
 of Rabbinic Judaism out of this matrix are reserved for the Late Antiquity chapters of
 the next era.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/04-axial-age/ch10-second-temple-judaism-axial-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 28, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from standard scholarship (Cohen; the Dead Sea Scrolls
+literature; Josephus and Philo as primary witnesses) rather than memory alone, per the
+project standard. The most sensitive matter — the **Zoroastrian and Hellenistic
+influence** on Second Temple theology — is deliberately reported as a real but
+unresolved debate (resonance, not proven dependence), and the diversity of "Judaisms"
+is kept front and center. Written to be educational (how the exile reshaped the
+religion; why there was no single Bible yet). The birth of Christianity and the rise
+of Rabbinic Judaism out of this matrix are reserved for the Late Antiquity chapters of
+the next era.

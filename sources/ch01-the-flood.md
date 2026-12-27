@@ -113,3 +113,17 @@ presented as such and can be cut if you'd prefer a drier opening.
   Berossus) are in. In the dated entries above, the Wikipedia links are turned into plain mentions marked "no longer
   cited", so the record of what those checks read stays. No claim on the page changes; no source was re-opened in
   this change (copied from the published list).
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `themes/ch01-the-flood.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 24, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* This draft relies on web research into primary translations
+and current scholarship rather than memory alone, per the project standard.
+Where the record is genuinely contested — the dating of the biblical borrowing,
+the reality of the Black Sea event, the reach of deep diffusion — the draft
+flags the dispute rather than resolving it. Reviewer: the George Smith
+"undressing" anecdote is traditional (via Budge) and possibly embellished; it is
+presented as such and can be cut if you'd prefer a drier opening.
