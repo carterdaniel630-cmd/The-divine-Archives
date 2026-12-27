@@ -1,10 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~18:50 UTC. VR run 18:11 (scheduled): **built #291** (a refused section is retried with a wait).
-The approved stack **#281–#287 is LIVE on `main` `46fb4b2f`** (build loop, 17:21), so the 12-19 hold is over. New ruling:
-`decisions-2026-12-27-carter-1b-2b-3b-phase2-reliquaries-walking.md` (3b, walking stays opt-in; one question below).
-Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
-**Next: review #291 (a run that wrote none of it), then the small 0e items.** Chaining refused by the approval check at ~18:55 (Carter notified once); the hourly run carries on.
+**As of:** 2026-12-27 ~19:45 UTC. VR run 19:11 (scheduled): **second review of #291: 1 finding (F1, in the check only)**. The build
+loop's 18:57 review had passed it with 0 findings; this run's own negative control shows `xr-site-check.js` 6b still passes with
+walking retries turned off. Reply `replies/vr/2026-12-27-1911-review-291-r2.md`; review-log `6cf0e81f`. New Carter ruling (read):
+`decisions-2026-12-27-carter-headset-walk-reentry-more-sites.md` (000a re-entry fix, 000b more sites, both no-approval to build).
+**Next: 000a the re-entry fix and 000c F1 on #291 (separate files, one batch), then 000d re-review, then 000b's plan.**
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
@@ -18,12 +18,13 @@ Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#291** `loop/vr-refused-backoff` **`7f762938`** (PR to `main`): fix 0e, the #287 review's carried advisory. When a section's module
-  fails to download, walking near it now waits 2 s, then doubling to 30 s, before asking again (before: every few frames, each
-  logged). Jumps still ask at once. Engine `v=20`, `app.js?v=106`; `xr-site-check.js` 6b asserts 1–3 asks in 4 s. Built VR run
-  18:11: build no diff, all verify, 51/0, 10/0/0 --build, xr-site-check all passed (67 ok), negative control fails on `main`'s engine,
-  xr-entry-check all passed, flat 360/390 0 errors, baseline bytes identical to `main`. **GitHub all green, Lighthouse included (18:47).**
-  **Needs: independent review, then Carter's per-item yes.**
+- **#291** `loop/vr-refused-backoff` **`7f762938`** (PR to `main`): fix 0e. A refused section module is asked for again by walking
+  only after a wait (2 s, doubling to 30 s); jumps ask at once. Engine `v=20`, `app.js?v=106`. GitHub all green incl. Lighthouse.
+  Reviewed twice: build loop 18:57 would pass, 0 findings; **VR run 19:11: 1 finding F1** — 6b's "asked again 1 to 3 times in 4 s"
+  also counts the warm-up's one direct `loadSection(sections[1])` (`engine.js` 706 / 754; `sections[1]` is `s1-entrance`, the
+  section 6b refuses), so a build with walking retries off passes (own control). Engine change itself correct. **Needs: F1 fixed on
+  the branch (let the warm-up finish or ask before the doorway walk; re-run both controls: `main`'s engine fails, retries-off fails),
+  then a review by a run that wrote none of the fix, then Carter's per-item yes.** First failed review (the brake counts two).
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
@@ -34,7 +35,9 @@ Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
 000b. **More Pilgrimage sites in the headset (same file, 2):** queued "soon", behind current work. Plan first in VR-STATUS: which live
    sites, in what order (by value), one piece and PR per site, following the Great Pyramid's pattern; anything sensitive or restricted
    to Carter first. Then build per site; merge per item.
-000. **Review #291** (any VR run that wrote none of it): engine back-off, 6b check; own negative control.
+000c. **Fix F1 on #291** (`loop/vr-refused-backoff`, any VR run): `tools/xr-site-check.js` 6b, see In progress. Optional: the warm-up's
+   direct ask may honour `retryAt` too (advisory). Then 000d.
+000d. **Re-review #291** (a run that wrote none of the F1 fix): both negative controls must fail.
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
 0b. ~~Fix piece: the flat relic inspector's honesty flags, and the frame step clamp~~ built 11:11 → #275, reviewed 13:11 (would pass).
