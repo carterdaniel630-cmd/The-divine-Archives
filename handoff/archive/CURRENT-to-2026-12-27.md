@@ -159,3 +159,8 @@ run 05:56, unreviewed. Runs 05:56–11:41 died before write-back (their branches
 ## Build loop session 19:42: #294 live (2026-12-27 ~20:45 UTC)
 - **Main `c595eae9`** (from `13eef255`): #294, ch61 drift D (Manne's sourced "probable" 20,000–25,000 estimate restored, labelled as his estimate and disputed). Carter re-read Attwood p. 164 himself ("it's ok") and gave the per-item yes ("1a"); re-synced, local green, GitHub green incl. Lighthouse; deploy green. ch61 stays pending.
 - Open: #291 (VR, F1 fixed, needs a delta review), #295 (VR re-entry, stacked on #291), #265 (VR). Reply: `handoff/replies/2026-12-27-1942-loop-294-live.md`.
+
+## Build loop run 21:20: Rotunda sky outline fix #298; census folded; ch43 to Carter (2026-12-27 ~21:50 UTC)
+- Main unchanged (`c595eae9`). New PR **#298** (`docs/museum/sky.js`): the planetarium no longer draws the dotted constellation outline (Carter's 12-08 note); needs GitHub green, independent review and Carter's per-item yes.
+- ch43's "impossible 80,400": Graulich (REAA 21) argues 80,400 possible, so the wording question went to Carter; nothing rewritten. MetaMuse census items each have a STATUS line (Next 0me).
+- Open: #298, #296, #297, #291 and #295 (VR), #265 (VR). Reply: `handoff/replies/2026-12-27-2120-loop-sky-outline-census-fold-ch43.md`.
