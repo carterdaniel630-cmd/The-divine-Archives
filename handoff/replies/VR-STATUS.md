@@ -21,7 +21,7 @@ The 20:38 run's lock was stale (93 min, no output) and was overwritten. **Next: 
   VR run 22:11 (would pass, 0 findings); green incl. Lighthouse on `2d454759`; **Carter's per-item yes on file**. `main` has moved
   (#296 live `38f804b0`; #297/#298 in flight under the live claim), so the build loop re-syncs, re-checks, waits for green, then merges.
 - **#295** `loop/vr-reentry` **`834c8a90`** (PR to `main`, **stacked on #291**): 000a, re-entry after a headset visit. Reviewed VR run
-  22:11 (would pass, 0 findings); green incl. Lighthouse on `834c8a90`. **Needs:** Carter's per-item yes; merges after #291.
+  22:11 (would pass, 0 findings); green incl. Lighthouse on `834c8a90`. **Carter's per-item yes on file** (`decisions-2026-12-27-carter-a-295-merge-yes.md`); the build loop merges it after #291 (re-sync, green first).
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
@@ -118,8 +118,8 @@ names (not in commit trailers either).
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
-- **#295 merge yes? (re-entry after a headset visit; reviewed, 0 findings, green):** (a) yes, after #291 (recommended);
-  (b) not yet. Once live, in the headset: leave the Great Pyramid, open the headset's menu or browser, come back, and walk into
+- ~~#295 merge yes?~~ answered 12-27 ~22:40: "a", yes, after #291 (`decisions-2026-12-27-carter-a-295-merge-yes.md`); the build loop merges it.
+  Once live, in the headset: leave the Great Pyramid, open the headset's menu or browser, come back, and walk into
   the arch you now face. Picture: `handoff/previews/vr-reentry/back-facing-arch.jpg`.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
