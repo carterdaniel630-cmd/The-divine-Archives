@@ -27,6 +27,13 @@ Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
+000a. **Re-entry fix (Carter's headset walk 12-27, `decisions-2026-12-27-carter-headset-walk-reentry-more-sites.md` 1):** after leaving
+   the Great Pyramid he could not get back in through the arch (he had opened the headset's browser over the session). Reproduce in
+   the simulated headset: blur/hidden and session end mid-visit and just after return; then fix the real cause, and bring the visitor
+   back facing the arch. Bug fix, any run; live on his per-item yes.
+000b. **More Pilgrimage sites in the headset (same file, 2):** queued "soon", behind current work. Plan first in VR-STATUS: which live
+   sites, in what order (by value), one piece and PR per site, following the Great Pyramid's pattern; anything sensitive or restricted
+   to Carter first. Then build per site; merge per item.
 000. **Review #291** (any VR run that wrote none of it): engine back-off, 6b check; own negative control.
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -111,6 +118,7 @@ names (not in commit trailers either).
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
+- **Carter's headset walk 12-27:** the Great Pyramid opened from the arch; re-entry after leaving failed (→ Next 000a). Recorded, no question open.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
   0.9 m on). If that feels like too many, or a glide felt better, say so.
