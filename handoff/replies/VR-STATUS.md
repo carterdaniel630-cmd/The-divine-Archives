@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~16:15 UTC. VR run 16:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2). No change to the PRs since 15:11:
-`main` still `c81528a6`; #281→#287 open, all clean. #286/#287 are still run 09:42's heads on ac139c15 (same tree as #285 `be4477aa`),
-so they need only an ancestry merge onto be4477aa (`loop/NOTE-run-0942-vr-stack.md`). **The build loop took a fresh LOCK at 15:42**, so it
-is running again. No new Carter ruling. Reply `replies/vr/2026-12-27-1611-hold-build-loop-active.md`. **Carter was notified once at
+**As of:** 2026-12-27 ~17:15 UTC. VR run 17:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2). No change to the PRs since 15:11:
+`main` still `c81528a6`; #281→#287 open. #286/#287 are still run 09:42's heads on ac139c15 (same tree as #285 `be4477aa`),
+so they need only an ancestry merge onto be4477aa (`loop/NOTE-run-0942-vr-stack.md`). The build loop's LOCK of 15:42 is still in place.
+No new Carter ruling. Reply `replies/vr/2026-12-27-1711-hold-no-change.md`. **Carter was notified once at
 14:1x that the approved merges are stuck**; later VR runs do not repeat it unless something changes (a merge lands, or a new failure).
 **Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
