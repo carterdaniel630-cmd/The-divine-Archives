@@ -455,11 +455,3 @@ origin remains in the dark.
   [Penn Museum, Expedition: Reflections on the Mesopotamian Flood](https://www.penn.museum/sites/expedition/reflections-on-the-mesopotamian-flood/).
 - Black Sea deluge hypothesis (Ryan & Pitman 1997) and its disputed status —
   [Science: Black Sea Flood Theory Put to Test](https://www.science.org/content/article/black-sea-flood-theory-put-test).
-
-*Note on sourcing:* This draft relies on web research into primary translations
-and current scholarship rather than memory alone, per the project standard.
-Where the record is genuinely contested — the dating of the biblical borrowing,
-the reality of the Black Sea event, the reach of deep diffusion — the draft
-flags the dispute rather than resolving it. Reviewer: the George Smith
-"undressing" anecdote is traditional (via Budge) and possibly embellished; it is
-presented as such and can be cut if you'd prefer a drier opening.

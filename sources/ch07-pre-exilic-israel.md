@@ -39,3 +39,19 @@ reported, not resolved. Reviewer note: written with an emphasis on *how we know*
 (method, inscriptions, comparative texts) to keep it educational; the exilic
 transformation and the birth of Judaism proper are deliberately held for the
 Second Temple chapter in the next era.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/03-early-iron-age/ch07-pre-exilic-israel-early-iron-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 33, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from current biblical scholarship, archaeology, and
+epigraphy rather than memory alone, per the project standard. This chapter carefully
+distinguishes the **historical** reconstruction from the **biblical** narrative, and
+flags the live debates — the meaning of "his Asherah," the scale of the United
+Monarchy, the origin of Yahweh, and the composition of the Torah — as disputes to be
+reported, not resolved. Reviewer note: written with an emphasis on *how we know*
+(method, inscriptions, comparative texts) to keep it educational; the exilic
+transformation and the birth of Judaism proper are deliberately held for the
+Second Temple chapter in the next era.

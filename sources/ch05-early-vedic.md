@@ -39,3 +39,18 @@ resolved, and the politically charged questions are reported, not adjudicated.
 Reviewer note: this chapter runs long by design (the expanded Depth Standard); if
 you'd prefer the Atharvaveda folk-magic material or the Indo-European comparative
 section expanded into their own subsections, say so and I'll revise in place.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/02-bronze-age/ch05-early-vedic-bronze-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 34, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from current scholarship and standard translations
+rather than memory alone, per the project standard. The genuinely contested points —
+the date of the Rigveda, the interpolation status of the varna verse, the identity of
+soma, and the Indus/Indo-Aryan relationship — are flagged as disputes rather than
+resolved, and the politically charged questions are reported, not adjudicated.
+Reviewer note: this chapter runs long by design (the expanded Depth Standard); if
+you'd prefer the Atharvaveda folk-magic material or the Indo-European comparative
+section expanded into their own subsections, say so and I'll revise in place.

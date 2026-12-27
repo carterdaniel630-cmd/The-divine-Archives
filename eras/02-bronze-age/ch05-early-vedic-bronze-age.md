@@ -432,12 +432,3 @@ turned inside out.
 
 *On dating and the Indo-Aryan question*
 - Ancient DNA: V. Shinde et al., *Cell* (2019); V. Narasimhan et al., *Science* (2019).
-
-*Note on sourcing:* Researched from current scholarship and standard translations
-rather than memory alone, per the project standard. The genuinely contested points —
-the date of the Rigveda, the interpolation status of the varna verse, the identity of
-soma, and the Indus/Indo-Aryan relationship — are flagged as disputes rather than
-resolved, and the politically charged questions are reported, not adjudicated.
-Reviewer note: this chapter runs long by design (the expanded Depth Standard); if
-you'd prefer the Atharvaveda folk-magic material or the Indo-European comparative
-section expanded into their own subsections, say so and I'll revise in place.
