@@ -48,7 +48,7 @@ Palaeolithic Prehistory (ch41) and The Great Goddess (ch48), which discusses the
 
 *The figure*
 
-- Natural History Museum Vienna, "Venus of Willendorf", https://www.nhm-wien.ac.at/en/venus_of_willendorf
+- Natural History Museum Vienna, "Venus of Willendorf", page no longer online (checked 27 Dec 2026)
 - Smarthistory, "Nude woman (Venus of Willendorf)", https://smarthistory.org/venus-of-willendorf/
 
 *Studies*
