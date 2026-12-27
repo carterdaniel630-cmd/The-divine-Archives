@@ -13,3 +13,9 @@ Against the batch sent run 21:53 (STATUS → Needs Carter):
    plain featured piece; the turnable relic goes on its plinth when the fill's files land. New build: its merge is per item.
 6. **"Send a note to make it hand it over"**: a request to atlas/MetaMuse for the relic-fill files:
    `handoff/request-2026-12-27-atlas-relic-fill-files.md`.
+
+## Same answer in the run-21:35 session (~22:05 UTC)
+Carter, replying to run 21:35's report: "1a 2a 3 whatever you recommend." That is: shop first with a plain featured piece (1a);
+#298 live once its speed check is green (2a); #296, #297 merge yes and ch43 reworded to show both sides (the recommended options).
+It matches the answers above; nothing new. The live session's claim (`handoff/loop/CLAIM-merge-296-297-298.md`) carries the merges,
+so this session did not touch them.
