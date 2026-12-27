@@ -33,7 +33,7 @@ Older Next entries: `handoff/archive/STATUS-to-2026-12-25.md` (0kt–0kp moved w
 Older open work (not repeated here): `handoff/replies/BACKLOG.md` (census, P0–P4). Older Next entries: the archive below.
 
 ## Parked / on hold (do not build)
-- Protection charter D1–D3. Email list. Pythia Pantheon entry. VR beyond the pilot (the pilot runs in `VR-LOOP.md` since 2026-11-15), multilingual, Divine Casualties rebuild, ballgame,
+- Protection charter D1–D3. Email list. Pythia Pantheon entry. VR beyond the pilot (the pilot runs in `VR-LOOP.md` since 2026-11-15; **un-parked 12-27 for headset versions of the other live Pilgrimage sites**, `decisions-2026-12-27-carter-1a-2a-291-292-293-merge-vr-sites-unparked.md` 2), multilingual, Divine Casualties rebuild, ballgame,
   music (Council 7a). Room eggs (Council 3). Early China pilot. Background sound in videos: closed (Council 7b).
 - **Gallery docent** (parked 2026-10-26, operating split 4). **Relic builds originate on the Muse side** (operating split 1):
   the loop only takes in finished armory rounds.
