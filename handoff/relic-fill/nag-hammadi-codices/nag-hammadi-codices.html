@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Nag Hammadi Codices — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE NAG HAMMADI CODICES</h1>
+  <p>Upper Egypt &middot; c. 350 CE &middot; Coptic on Papyrus</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">The Sealed Jar &middot; Egypt, 1945</span>
+  <div class="rule"></div>
+  <p>Thirteen leather-bound books of papyrus, written in Coptic, found in December 1945 inside a sealed clay jar about a metre tall near Nag Hammadi in Egypt, by the farmer Muhammad Ali al-Samman. Scraps tucked inside the covers date to the 340s, so they were bound after the mid-300s &mdash; among the oldest bound books that survive. Each is a single folded gathering of papyrus leaves sewn into dark tooled leather, its fore-edge flap folding around the book and tied shut with a leather thong. The books now live in the Coptic Museum in Cairo. Shown as one representative codex, pages about 254 by 158 millimetres. Why they were buried, no one knows for certain &mdash; the idea that monks hid them after a bishop&rsquo;s letter of 367 banned writings like these is plausible, but it is not proven.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 16, 34);
+
+  var camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.38, 0);
+  var theta = 0.62, phi = 1.08;
+  var camDist = 4.2, camDistMin = 1.4, camDistMax = 9;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 1.55 / tanH;
+    var needH = 1.05 / tanV;
+    return Math.max(3.2, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.42));
+  var key = new THREE.DirectionalLight(0xffe2b0, 3.4);
+  key.position.set(3.0, 5.0, 3.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.0; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.6, 2.6, -3.4); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 0.38);
+  front.position.set(0.5, 2.2, 5.5); scene.add(front);
+  // chiaroscuro candle warmth — low warm points left/right, deep shadows elsewhere
+  var candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 0.85, 12, 0.55, 0.65, 1.2); topSpot.position.set(0.4, 5.8, 0.6); topSpot.target.position.set(0, 0.6, 0); scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var codex = new THREE.Group();
+  turntable.add(codex);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || codex).add(m);
+    return m;
+  }
+
+  // ============================================================
+  // MEASUREMENTS — Codex II leaves: 254 x 158 mm (1 unit = 10 cm).
+  // Book lies flat, spine along the left (-x), head at +z.
+  // ============================================================
+  var BW = 1.58, BL = 2.54, COV_T = 0.04, BLOCK_H = 0.15;
+
+  // ---------- tooled leather texture: dark reddish-brown, blind-stamped ----------
+  function leatherTextures(seed) {
+    var W = 512, H = 824, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var b = document.createElement('canvas'); b.width = 256; b.height = 412;
+    var bg = b.getContext('2d');
+    var i, x, y;
+    // base — dark reddish-brown, sun-darkened in patches
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#5e3320'); base.addColorStop(0.35, '#52301e');
+    base.addColorStop(0.65, '#472a1b'); base.addColorStop(1, '#3e2517');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (i = 0; i < 26; i++) {
+      x = rng() * W; y = rng() * H;
+      var rr = 40 + rng() * 130;
+      var rg = g.createRadialGradient(x, y, 1, x, y, rr);
+      rg.addColorStop(0, rng() < 0.5 ? 'rgba(120,66,34,0.16)' : 'rgba(28,14,7,0.16)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, rr, 0, 6.2832); g.fill();
+    }
+    // grain
+    for (i = 0; i < 5200; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(24,12,6,' + (0.05 + rng() * 0.10).toFixed(3) + ')' : 'rgba(150,96,58,' + (0.04 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, 0.4 + rng() * 1.4, 0, 6.2832); g.fill();
+    }
+    // creases — long fine cracks
+    for (i = 0; i < 40; i++) {
+      x = rng() * W; y = rng() * H;
+      var len = 20 + rng() * 90, ang = rng() * 6.2832;
+      g.strokeStyle = rng() < 0.6 ? 'rgba(22,11,5,' + (0.18 + rng() * 0.22).toFixed(3) + ')' : 'rgba(160,104,62,' + (0.10 + rng() * 0.14).toFixed(3) + ')';
+      g.lineWidth = 0.8 + rng() * 0.8;
+      g.beginPath(); g.moveTo(x, y);
+      g.quadraticCurveTo(x + Math.cos(ang) * len * 0.5, y + Math.sin(ang) * len * 0.5 + (rng() - 0.5) * 8, x + Math.cos(ang) * len, y + Math.sin(ang) * len);
+      g.stroke();
+    }
+    // edge wear — lighter, rubbed edges
+    g.strokeStyle = 'rgba(168,110,66,0.28)'; g.lineWidth = 14;
+    g.strokeRect(6, 6, W - 12, H - 12);
+    g.strokeStyle = 'rgba(20,10,5,0.35)'; g.lineWidth = 4;
+    g.strokeRect(2, 2, W - 4, H - 4);
+
+    // bump canvas for tooling
+    bg.fillStyle = '#808080'; bg.fillRect(0, 0, 256, 412);
+    var BS = 0.5; // bump-canvas scale factor
+
+    function stampCircle(cx, cy, r, ctx, bs) {
+      // concentric-circle stamp — the common Coptic decorative motif
+      ctx.strokeStyle = 'rgba(26,13,6,0.85)'; ctx.lineWidth = 3;
+      for (var k = 3; k >= 1; k--) { ctx.beginPath(); ctx.arc(cx, cy, r * k / 3, 0, 6.2832); ctx.stroke(); }
+      ctx.fillStyle = 'rgba(26,13,6,0.85)'; ctx.beginPath(); ctx.arc(cx, cy, r * 0.16, 0, 6.2832); ctx.fill();
+      ctx.strokeStyle = 'rgba(180,120,72,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 3, 0, 6.2832); ctx.stroke();
+      if (bs) {
+        bs.strokeStyle = 'rgba(40,40,40,0.9)'; bs.lineWidth = 2.4;
+        for (var k2 = 3; k2 >= 1; k2--) { bs.beginPath(); bs.arc(cx * BS, cy * BS, r * k2 / 3 * BS, 0, 6.2832); bs.stroke(); }
+        bs.fillStyle = 'rgba(40,40,40,0.9)'; bs.beginPath(); bs.arc(cx * BS, cy * BS, r * 0.16 * BS, 0, 6.2832); bs.fill();
+      }
+    }
+    function tooledLine(x0, y0, x1, y1, ctx, bs) {
+      ctx.strokeStyle = 'rgba(24,12,6,0.8)'; ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = 'rgba(175,116,68,0.45)'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x0 + 2.4, y0 + 2.4); ctx.lineTo(x1 + 2.4, y1 + 2.4); ctx.stroke();
+      if (bs) {
+        bs.strokeStyle = 'rgba(52,52,52,0.9)'; bs.lineWidth = 2;
+        bs.beginPath(); bs.moveTo(x0 * BS, y0 * BS); bs.lineTo(x1 * BS, y1 * BS); bs.stroke();
+      }
+    }
+
+    // blind-tooled double border frame
+    var m1 = 34, m2 = 52;
+    tooledLine(m1, m1, W - m1, m1, g, bg); tooledLine(m1, H - m1, W - m1, H - m1, g, bg);
+    tooledLine(m1, m1, m1, H - m1, g, bg); tooledLine(W - m1, m1, W - m1, H - m1, g, bg);
+    tooledLine(m2, m2, W - m2, m2, g, bg); tooledLine(m2, H - m2, W - m2, H - m2, g, bg);
+    tooledLine(m2, m2, m2, H - m2, g, bg); tooledLine(W - m2, m2, W - m2, H - m2, g, bg);
+    // stamp band between the border lines — concentric circles
+    var bi;
+    for (bi = 0; bi <= 10; bi++) {
+      var sx = 70 + bi * (W - 140) / 10;
+      stampCircle(sx, 43, 7, g, bg); stampCircle(sx, H - 43, 7, g, bg);
+    }
+    for (bi = 1; bi <= 15; bi++) {
+      var sy = 70 + bi * (H - 140) / 15;
+      stampCircle(43, sy, 7, g, bg); stampCircle(W - 43, sy, 7, g, bg);
+    }
+    // central field: diamond lattice of small stamps + large central medallion
+    var di, dj;
+    for (di = 0; di <= 6; di++) for (dj = 0; dj <= 8; dj++) {
+      var px = 110 + di * (W - 220) / 6, py = 140 + dj * (H - 280) / 8;
+      if (Math.hypot(px - W / 2, py - H / 2) < 95) continue;
+      g.save(); g.globalAlpha = 0.55; stampCircle(px, py, 8, g, null); g.restore();
+    }
+    g.save(); g.globalAlpha = 0.9;
+    stampCircle(W / 2, H / 2, 62, g, bg); stampCircle(W / 2, H / 2, 34, g, bg); stampCircle(W / 2, H / 2, 12, g, bg);
+    g.restore();
+    // extra grain on the bump so light breaks up on the leather
+    for (i = 0; i < 1400; i++) {
+      var gv = 105 + ((rng() * 50) | 0);
+      bg.fillStyle = 'rgba(' + gv + ',' + gv + ',' + gv + ',0.5)';
+      bg.fillRect(rng() * 256, rng() * 412, 1.5, 1.5);
+    }
+    function toTex(cv, srgb) {
+      var t = new THREE.CanvasTexture(cv);
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8; return t;
+    }
+    return { map: toTex(c, true), bump: toTex(b, false) };
+  }
+
+  var leatherTex = leatherTextures(4117);
+  var leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex.map, bumpMap: leatherTex.bump, bumpScale: 0.7, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.45 });
+  var leatherInner = new THREE.MeshStandardMaterial({ map: leatherTex.map, bumpMap: leatherTex.bump, bumpScale: 0.5, roughness: 0.92, metalness: 0.0, color: 0xb99a7c, envMapIntensity: 0.35 });
+  var leatherDark = new THREE.MeshStandardMaterial({ color: 0x2e1a0e, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.3 });
+
+  // ---------- papyrus textures ----------
+  function papyrusBase(g, W, H, rng) {
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#d3ac6d'); base.addColorStop(0.5, '#c9a265'); base.addColorStop(1, '#c29a5c');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // fibre strips — alternating horizontal / vertical laid fibres
+    var sy2, sx2;
+    for (sy2 = 0; sy2 < H; sy2 += 56) {
+      var horiz = (sy2 / 56) % 2 === 0;
+      g.fillStyle = horiz ? 'rgba(160,120,66,0.25)' : 'rgba(235,205,150,0.22)';
+      g.fillRect(0, sy2, W, 56);
+      g.strokeStyle = 'rgba(110,80,44,0.30)'; g.lineWidth = 0.7;
+      for (var li = 0; li < 56; li += 3) {
+        g.beginPath();
+        if (horiz) { g.moveTo(0, sy2 + li); g.lineTo(W, sy2 + li + (rng() - 0.5) * 2); }
+        else { var xx = li * W / 56; g.moveTo(xx, sy2); g.lineTo(xx + (rng() - 0.5) * 2, sy2 + 56); }
+        g.stroke();
+      }
+    }
+    for (sx2 = 0; sx2 < W; sx2 += 64) { g.fillStyle = 'rgba(110,80,44,0.20)'; g.fillRect(sx2, 0, 1.5, H); }
+    // age spots and stains
+    var i;
+    for (i = 0; i < 40; i++) {
+      var x = rng() * W, y = rng() * H, r = 3 + rng() * 22;
+      var sg = g.createRadialGradient(x, y, 1, x, y, r);
+      sg.addColorStop(0, 'rgba(120,84,42,' + (0.10 + rng() * 0.18).toFixed(3) + ')'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    for (i = 0; i < 900; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(100,70,36,' + (0.06 + rng() * 0.1).toFixed(3) + ')' : 'rgba(240,214,160,' + (0.06 + rng() * 0.1).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 0.4 + rng() * 1.2, 0, 6.2832); g.fill();
+    }
+    // darkened edges
+    var eg = g.createLinearGradient(0, 0, 0, H);
+    eg.addColorStop(0, 'rgba(96,64,30,0.55)'); eg.addColorStop(0.08, 'rgba(96,64,30,0)');
+    eg.addColorStop(0.92, 'rgba(96,64,30,0)'); eg.addColorStop(1, 'rgba(96,64,30,0.55)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    var eg2 = g.createLinearGradient(0, 0, W, 0);
+    eg2.addColorStop(0, 'rgba(96,64,30,0.5)'); eg2.addColorStop(0.06, 'rgba(96,64,30,0)');
+    eg2.addColorStop(0.94, 'rgba(96,64,30,0)'); eg2.addColorStop(1, 'rgba(96,64,30,0.5)');
+    g.fillStyle = eg2; g.fillRect(0, 0, W, H);
+  }
+
+  // pseudo-Coptic uncial hand — stylised pen strokes that read as ancient script
+  function drawScript(g, x0, y0, lineW, lines, rng) {
+    g.lineCap = 'round';
+    for (var li = 0; li < lines; li++) {
+      var y = y0 + li * 24;
+      var x = x0 + (li % 4 === 0 ? 0 : rng() * 12);
+      var end = x0 + lineW - rng() * 70;
+      var rubric = (li % 9 === 5);
+      g.strokeStyle = rubric ? 'rgba(148,38,24,0.85)' : 'rgba(72,42,22,0.88)';
+      g.lineWidth = rubric ? 1.7 : 1.5;
+      while (x < end) {
+        var w = 6 + rng() * 9;
+        var r = rng();
+        g.beginPath();
+        if (r < 0.28) { g.arc(x + w / 2, y - 1, w / 2.5, 0.3, 5.6); }
+        else if (r < 0.52) { g.moveTo(x, y - 8); g.lineTo(x, y + 6); g.arc(x + w / 2, y, w / 2.7, 4.5, 1.7); }
+        else if (r < 0.68) { g.moveTo(x, y - 8); g.lineTo(x, y + 6); g.moveTo(x, y - 8); g.lineTo(x + w, y - 8); g.moveTo(x, y); g.lineTo(x + w, y); }
+        else if (r < 0.84) { g.moveTo(x, y - 8); g.lineTo(x + w / 2, y + 6); g.lineTo(x + w, y - 8); }
+        else { g.moveTo(x, y - 8); g.lineTo(x, y + 6); g.arc(x + w / 2, y - 3, w / 3, 3.4, 6.0); }
+        g.stroke();
+        x += w + 2.5 + rng() * 3;
+      }
+    }
+  }
+
+  function pageTexture(seed, withScript) {
+    var W = 512, H = 800, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    papyrusBase(g, W, H, rng);
+    if (withScript) drawScript(g, 52, 80, W - 104, 27, rng);
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }
+
+  function pageEdgeTexture(seed) {
+    var W = 512, H = 128, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#c7a061'; g.fillRect(0, 0, W, H);
+    for (var y = 0; y < H; y += 2) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(154,114,60,0.9)' : 'rgba(224,190,138,0.9)';
+      g.fillRect(0, y, W, 1);
+    }
+    // a few darker gaps where leaves separate
+    for (var i = 0; i < 12; i++) {
+      var gy = rng() * H;
+      g.fillStyle = 'rgba(70,48,24,0.55)'; g.fillRect(0, gy, W, 2);
+    }
+    for (var x = 0; x < W; x += 7) { g.fillStyle = 'rgba(110,78,40,0.25)'; g.fillRect(x, 0, 1, H); }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }
+
+  var papyrusInnerTex = pageTexture(901, false);
+  var scriptPageTex = pageTexture(903, true);
+  var edgeTex = pageEdgeTexture(905);
+
+  var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.3 });
+  var pageTopMat = new THREE.MeshStandardMaterial({ map: scriptPageTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.35 });
+  var pageBottomMat = new THREE.MeshStandardMaterial({ map: papyrusInnerTex, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.3 });
+  var coverInnerMat = new THREE.MeshStandardMaterial({ map: papyrusInnerTex, roughness: 0.92, metalness: 0.0, color: 0xd8c49a, envMapIntensity: 0.3 });
+
+  // ============================================================
+  // LOWER COVER — lies flat; turn-ins visible as a papyrus rim
+  // ============================================================
+  var lowerCoverMats = [leatherMat, leatherMat, leatherMat, leatherDark, leatherMat, leatherMat];
+  var lower = new THREE.Mesh(new THREE.BoxGeometry(BW, COV_T, BL), lowerCoverMats);
+  lower.position.set(0, COV_T / 2, 0);
+  lower.castShadow = true; lower.receiveShadow = true;
+  codex.add(lower);
+  // turn-in rim: thin papyrus lip around the inside of the lower cover
+  (function () {
+    var rimM = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.10, 0.012, BL - 0.10), coverInnerMat);
+    rimM.position.set(0, COV_T + 0.004, 0); rimM.receiveShadow = true; codex.add(rimM);
+  })();
+
+  // ============================================================
+  // PAGE BLOCK — the single quire: folded papyrus leaves, sewn
+  // ============================================================
+  var blockMats = [edgeMat, leatherDark, pageTopMat, pageBottomMat, edgeMat, edgeMat];
+  var block = new THREE.Mesh(new THREE.BoxGeometry(BW - 0.10, BLOCK_H, BL - 0.10), blockMats);
+  block.position.set(0.02, COV_T + 0.012 + BLOCK_H / 2, 0);
+  block.castShadow = true; block.receiveShadow = true;
+  codex.add(block);
+  var BLOCK_TOP = COV_T + 0.012 + BLOCK_H;
+
+  // ============================================================
+  // UPPER COVER — hinged at the spine, slightly open
+  // ============================================================
+  var OPEN = 0.52; // ~30 degrees — the book lies open for reading
+  var hinge = new THREE.Group();
+  hinge.position.set(-BW / 2, BLOCK_TOP, 0);
+  hinge.rotation.z = OPEN;
+  codex.add(hinge);
+  var upperCoverMats = [leatherMat, leatherMat, leatherMat, coverInnerMat, leatherMat, leatherMat];
+  var upper = new THREE.Mesh(new THREE.BoxGeometry(BW, COV_T, BL), upperCoverMats);
+  upper.position.set(BW / 2, COV_T / 2, 0);
+  upper.castShadow = true; upper.receiveShadow = true;
+  hinge.add(upper);
+
+  // ---------- fore-edge flap — the upper cover's long wrap-around flap, unfastened ----------
+  (function () {
+    var FLAP = 0.70, SEG = 18;
+    var geo = new THREE.PlaneGeometry(FLAP, BL - 0.06, SEG, 1);
+    var pos = geo.attributes.position;
+    for (var i = 0; i < pos.count; i++) {
+      var px = pos.getX(i); // -FLAP/2 .. FLAP/2
+      var t = (px + FLAP / 2) / FLAP;
+      var nx = BW + 0.55 * t;          // extends outward from the fore-edge
+      var ny = COV_T / 2 - 0.52 * Math.pow(t, 1.7); // droops down under its own weight
+      pos.setX(i, nx);
+      pos.setY(i, ny);
+      pos.setZ(i, pos.getZ(i) * 0.96);
+    }
+    geo.computeVertexNormals();
+    var flap = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      map: leatherTex.map, bumpMap: leatherTex.bump, bumpScale: 0.6,
+      roughness: 0.88, metalness: 0.0, envMapIntensity: 0.4, side: THREE.DoubleSide
+    }));
+    flap.castShadow = true; flap.receiveShadow = true;
+    hinge.add(flap);
+    // the long tie fastened to the flap's centre — droops and pools on the ground
+    var tipLocal = new THREE.Vector3(BW + 0.55, COV_T / 2 - 0.52, 0);
+    var tipWorld = tipLocal.clone();
+    tipWorld.applyAxisAngle(new THREE.Vector3(0, 0, 1), OPEN);
+    tipWorld.add(hinge.position);
+    var pts = [
+      tipWorld,
+      new THREE.Vector3(tipWorld.x + 0.07, 0.28, 0.05),
+      new THREE.Vector3(tipWorld.x - 0.03, 0.12, 0.10),
+      new THREE.Vector3(tipWorld.x - 0.14, 0.03, 0.07),
+      new THREE.Vector3(tipWorld.x - 0.24, 0.018, -0.02),
+      new THREE.Vector3(tipWorld.x - 0.18, 0.018, -0.10)
+    ];
+    var curve = new THREE.CatmullRomCurve3(pts);
+    var tie = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.014, 10), leatherDark);
+    tie.castShadow = true; tie.receiveShadow = true;
+    codex.add(tie);
+    // little knot where the tie meets the flap
+    var knot = new THREE.Mesh(new THREE.SphereGeometry(0.024, 10, 8), leatherDark);
+    knot.position.copy(tipWorld); knot.castShadow = true;
+    codex.add(knot);
+  })();
+
+  // ============================================================
+  // SPINE — leather backstrip lining, ends folded over head and tail
+  // ============================================================
+  (function () {
+    var strip = mesh(new THREE.CylinderGeometry(0.052, 0.052, BL + 0.42, 14), leatherDark, -BW / 2 - 0.02, COV_T + BLOCK_H / 2, 0);
+    strip.rotation.x = Math.PI / 2;
+    strip.scale.x = 1; strip.scale.y = 1; strip.scale.z = 0.72;
+    // folded tabs over the head and tail of the quire
+    [1, -1].forEach(function (s) {
+      var tab = mesh(new THREE.BoxGeometry(0.14, 0.02, 0.16), leatherDark, -BW / 2 + 0.03, BLOCK_TOP + 0.005, s * (BL / 2 + 0.10));
+      tab.rotation.x = s * -0.25;
+    });
+    // sewing stays visible where the quire meets the spine — two small leather tabs
+    [0.6, -0.6].forEach(function (z) {
+      mesh(new THREE.BoxGeometry(0.05, 0.05, 0.10), leatherDark, -BW / 2 + 0.005, COV_T + BLOCK_H / 2, z);
+    });
+  })();
+
+  // ============================================================
+  // HEAD & TAIL TIES — thongs at the centres of head and tail
+  // ============================================================
+  [1, -1].forEach(function (s) {
+    var loop = mesh(new THREE.TorusGeometry(0.05, 0.013, 8, 24), leatherDark, 0, 0.045, s * (BL / 2 + 0.02));
+    loop.rotation.x = Math.PI / 2 - s * 0.35;
+    loop.rotation.y = 0.2;
+  });
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.16; placeCamera(); }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

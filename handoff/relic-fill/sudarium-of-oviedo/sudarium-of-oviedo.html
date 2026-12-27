@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Sudarium of Oviedo — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE SUDARIUM OF OVIEDO</h1>
+  <p>Linen Face Cloth &middot; 84 &times; 53 cm &middot; C&aacute;mara Santa, Oviedo</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Venerated Relic &middot; Tradition and Record Below</span>
+  <div class="rule"></div>
+  <p>A plain piece of linen, 84 by 53 centimetres, in a simple weave &mdash; no image, no writing, only brownish stains and flecks, some of them arranged with a symmetry that suggests a folded cloth once laid over a face. John&rsquo;s Gospel tells of a sudarium, a face cloth, found folded by itself in the empty tomb, and this cloth is venerated as that one. It is kept folded in the Arca Santa, the oak-and-silver reliquary chest of Oviedo Cathedral, and shown only three times a year; it rests here in an open chest in the manner of that ark. The record must be stated as plainly as the tradition: the cloth is firm in documents only from 1075, and radiocarbon tests in 1990, 1992 and 2007 dated the linen to around 700 CE &mdash; centuries after the crucifixion, whatever the faithful hold. Both are left standing here. The witness decides.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+
+  // ============================================================
+  // SILVER-GILT PLATE — repoussé arcades of standing figures in
+  // the Romanesque manner of the Arca Santa's frontal.
+  // ============================================================
+  function plateCanvases() {
+    const W = 1024, H = 448, rng = makeRng(1075);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const b = document.createElement('canvas'); b.width = W; b.height = H;
+    const bg = b.getContext('2d');
+    // aged silver-gilt ground
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, '#c8a24e'); grad.addColorStop(0.5, '#b28c3a'); grad.addColorStop(1, '#96702c');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    bg.fillStyle = '#7d7d7d'; bg.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) {
+      const x = rng() * W, y = rng() * H;
+      g.fillStyle = rng() < 0.55
+        ? 'rgba(70,48,14,' + (0.04 + rng() * 0.08).toFixed(3) + ')'
+        : 'rgba(255,232,170,' + (0.04 + rng() * 0.07).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.4, 1 + rng() * 1.8);
+    }
+    // tarnish darkening in the recesses
+    for (let i = 0; i < 22; i++) {
+      const x = rng() * W, y = rng() * H, r = 30 + rng() * 90;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, 'rgba(52,36,10,' + (0.05 + rng() * 0.08).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    function archFigure(gg, x, y, w, h, shade) {
+      // arch
+      gg.beginPath();
+      gg.moveTo(x - w / 2, y + h);
+      gg.lineTo(x - w / 2, y + h * 0.3);
+      gg.quadraticCurveTo(x, y - h * 0.18, x + w / 2, y + h * 0.3);
+      gg.lineTo(x + w / 2, y + h);
+      gg.stroke();
+      // standing figure inside: head, shoulders, robe fall
+      gg.beginPath(); gg.arc(x, y + h * 0.30, w * 0.13, 0, TAU); gg.stroke();
+      gg.beginPath();
+      gg.moveTo(x - w * 0.16, y + h * 0.92);
+      gg.quadraticCurveTo(x - w * 0.13, y + h * 0.48, x, y + h * 0.44);
+      gg.quadraticCurveTo(x + w * 0.13, y + h * 0.48, x + w * 0.16, y + h * 0.92);
+      gg.stroke();
+      gg.beginPath(); gg.moveTo(x, y + h * 0.46); gg.lineTo(x, y + h * 0.9); gg.stroke();
+      if (shade) { gg.fillStyle = shade; gg.fillRect(x - w / 2 + 2, y + 2, w - 4, h - 2); }
+    }
+    // two registers of arcades
+    const rows = [ { y: 66, h: 128, n: 8 }, { y: 246, h: 128, n: 8 } ];
+    for (const row of rows) {
+      const w = W / row.n;
+      for (let i = 0; i < row.n; i++) {
+        const x = w * (i + 0.5);
+        g.strokeStyle = 'rgba(66,44,12,0.75)'; g.lineWidth = 3;
+        archFigure(g, x, row.y, w * 0.72, row.h, null);
+        g.strokeStyle = 'rgba(255,236,180,0.35)'; g.lineWidth = 1.4;
+        g.save(); g.translate(0, 2); archFigure(g, x, row.y, w * 0.72, row.h, null); g.restore();
+        bg.strokeStyle = 'rgba(235,235,235,0.9)'; bg.lineWidth = 4;
+        archFigure(bg, x, row.y, w * 0.72, row.h, null);
+        // columns between arches
+        g.fillStyle = 'rgba(80,56,16,0.8)';
+        g.fillRect(w * i + 2, row.y + 6, 3, row.h - 4);
+        bg.fillStyle = 'rgba(200,200,200,0.7)';
+        bg.fillRect(w * i + 2, row.y + 6, 3, row.h - 4);
+      }
+    }
+    // inscription band between the registers — the ark's bands name its treasures
+    g.fillStyle = 'rgba(84,58,16,0.9)'; g.fillRect(0, 208, W, 26);
+    bg.fillStyle = 'rgba(40,40,40,0.8)'; bg.fillRect(0, 208, W, 26);
+    g.fillStyle = '#e8cc82';
+    g.font = '600 17px Georgia, serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('✦ A R C A   S A N C T A ✦ O V E T E N S I S ✦ E C C L E S I A ✦', W / 2, 222);
+    // beaded borders top and bottom
+    for (const yy of [14, H - 14]) {
+      for (let x = 12; x < W; x += 22) {
+        g.fillStyle = 'rgba(255,238,180,0.85)';
+        g.beginPath(); g.arc(x, yy, 4.4, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(70,48,14,0.6)';
+        g.beginPath(); g.arc(x + 1.4, yy + 1.6, 4.4, 0, TAU); g.fill();
+        bg.fillStyle = 'rgba(240,240,240,0.9)';
+        bg.beginPath(); bg.arc(x, yy, 4.4, 0, TAU); bg.fill();
+      }
+    }
+    return { color: c, bump: b };
+  }
+
+  // ============================================================
+  // THE LINEN — plain 1/1 weave, yellowed, with the stain pattern:
+  // a diffuse field of blood-and-fluid staining with flecks laid
+  // out with fold symmetry. No image — as the record states.
+  // ============================================================
+  function linenCanvas() {
+    const W = 1024, H = 640, rng = makeRng(2007);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#d8ccae'); grad.addColorStop(0.5, '#cec09e'); grad.addColorStop(1, '#c2b28c');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    // plain weave: fine cross-hatching both ways
+    for (let y = 0; y < H; y += 3) {
+      g.fillStyle = 'rgba(120,102,66,' + (0.05 + (y % 6 === 0 ? 0.04 : 0)).toFixed(3) + ')';
+      g.fillRect(0, y, W, 1);
+    }
+    for (let x = 0; x < W; x += 3) {
+      g.fillStyle = 'rgba(255,250,235,' + (0.04 + (x % 6 === 0 ? 0.03 : 0)).toFixed(3) + ')';
+      g.fillRect(x, 0, 1, H);
+    }
+    // age yellowing and grime
+    for (let i = 0; i < 30; i++) {
+      const x = rng() * W, y = rng() * H, r = 30 + rng() * 120;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, rng() < 0.7
+        ? 'rgba(150,118,64,' + (0.05 + rng() * 0.08).toFixed(3) + ')'
+        : 'rgba(96,74,40,' + (0.05 + rng() * 0.07).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // fold creases — long soft lines where the cloth has been folded for centuries
+    for (const fx of [0.30, 0.52, 0.74]) {
+      const x = W * fx + (rng() - 0.5) * 20;
+      const cg = g.createLinearGradient(x - 9, 0, x + 9, 0);
+      cg.addColorStop(0, 'rgba(90,72,40,0)');
+      cg.addColorStop(0.5, 'rgba(90,72,40,0.16)');
+      cg.addColorStop(1, 'rgba(90,72,40,0)');
+      g.fillStyle = cg; g.fillRect(x - 9, 0, 18, H);
+    }
+    // ---- the staining ----
+    // one principal diffuse field (right of centre on the top fold)
+    const sx = W * 0.58, sy = H * 0.44;
+    for (let i = 0; i < 26; i++) {
+      const a = rng() * TAU, d = Math.pow(rng(), 1.6) * 150;
+      const x = sx + Math.cos(a) * d * 1.25, y = sy + Math.sin(a) * d * 0.8;
+      const r = 16 + rng() * 56;
+      const gr = g.createRadialGradient(x, y, 1, x, y, r);
+      gr.addColorStop(0, 'rgba(112,62,38,' + (0.08 + rng() * 0.12).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(112,62,38,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // darker flecks, several in near-mirror pairs across the fold line (fold symmetry)
+    function fleck(x, y, r, a) {
+      const gr = g.createRadialGradient(x, y, 0.4, x, y, r);
+      gr.addColorStop(0, 'rgba(84,44,26,' + a.toFixed(3) + ')');
+      gr.addColorStop(0.7, 'rgba(96,54,30,' + (a * 0.55).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(96,54,30,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    const foldX = W * 0.52;
+    for (let i = 0; i < 15; i++) {
+      const x = foldX - 30 - rng() * 190, y = H * (0.2 + rng() * 0.58);
+      const r = 5 + rng() * 15, a = 0.22 + rng() * 0.36;
+      fleck(x, y, r, a);
+      fleck(foldX + (foldX - x) * (0.9 + rng() * 0.2), y + (rng() - 0.5) * 10, r * (0.85 + rng() * 0.3), a * 0.9); // its fold-twin
+    }
+    for (let i = 0; i < 12; i++) fleck(rng() * W, rng() * H, 3 + rng() * 8, 0.1 + rng() * 0.2);
+    // two faint linear runs — fluid that ran and dried
+    g.strokeStyle = 'rgba(100,56,32,0.13)'; g.lineCap = 'round';
+    for (const run of [{ x: W * 0.60, y: H * 0.30, l: 120, w: 7 }, { x: W * 0.66, y: H * 0.55, l: 84, w: 5 }]) {
+      g.lineWidth = run.w;
+      g.beginPath(); g.moveTo(run.x, run.y);
+      g.quadraticCurveTo(run.x + 14, run.y + run.l * 0.5, run.x + 4, run.y + run.l); g.stroke();
+    }
+    return c;
+  }
+
+  function toTex(cv) {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  const plate = plateCanvases();
+  const plateBump = new THREE.CanvasTexture(plate.bump); plateBump.anisotropy = 8;
+  const plateMat = new THREE.MeshStandardMaterial({
+    map: toTex(plate.color), bumpMap: plateBump, bumpScale: 0.7,
+    color: 0xd9bd7a, metalness: 0.92, roughness: 0.42, envMapIntensity: 1.15
+  });
+  const platePlainMat = new THREE.MeshStandardMaterial({
+    color: 0xb08d3e, metalness: 0.95, roughness: 0.38, envMapIntensity: 1.2
+  });
+  const trimMat = new THREE.MeshStandardMaterial({ color: 0xd9b968, metalness: 1.0, roughness: 0.26, envMapIntensity: 1.35 });
+  const velvetMat = new THREE.MeshStandardMaterial({ color: 0x4d0f1c, roughness: 1.0, metalness: 0.0, envMapIntensity: 0.12 });
+
+  // ============================================================
+  // THE CHEST — oak ark faced in silver-gilt, lid open, the folded
+  // cloth resting inside on deep red. 84 x 53 cm cloth inside a
+  // chest of 1.92 x 0.82 footprint (1 unit = 50 cm).
+  // ============================================================
+  const chest = new THREE.Group();
+  const CW = 1.92, CD = 0.84, CH = 0.60; // width, depth, body height
+  function plate_(w, h, d, mat) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+  // body shell: front/back/side plates over a dark core
+  const core = plate_(CW - 0.04, CH - 0.02, CD - 0.04, new THREE.MeshStandardMaterial({ color: 0x241407, roughness: 0.9 }));
+  core.position.y = CH / 2; chest.add(core);
+  const frontP = plate_(CW, CH, 0.045, plateMat); frontP.position.set(0, CH / 2, CD / 2); chest.add(frontP);
+  const backP = plate_(CW, CH, 0.045, plateMat); backP.position.set(0, CH / 2, -CD / 2); chest.add(backP);
+  const leftP = plate_(0.045, CH, CD, plateMat); leftP.position.set(-CW / 2, CH / 2, 0); chest.add(leftP);
+  const rightP = plate_(0.045, CH, CD, plateMat); rightP.position.set(CW / 2, CH / 2, 0); chest.add(rightP);
+  const bottomP = plate_(CW, 0.05, CD, platePlainMat); bottomP.position.y = 0.025; chest.add(bottomP);
+  // interior: velvet walls and cushion floor, seen through the open top
+  const innerFloor = plate_(CW - 0.16, 0.05, CD - 0.16, velvetMat); innerFloor.position.y = CH - 0.20; chest.add(innerFloor);
+  const innerFront = plate_(CW - 0.16, 0.24, 0.03, velvetMat); innerFront.position.set(0, CH - 0.09, CD / 2 - 0.10); chest.add(innerFront);
+  const innerBack = plate_(CW - 0.16, 0.24, 0.03, velvetMat); innerBack.position.set(0, CH - 0.09, -CD / 2 + 0.10); chest.add(innerBack);
+  const innerL = plate_(0.03, 0.24, CD - 0.16, velvetMat); innerL.position.set(-CW / 2 + 0.10, CH - 0.09, 0); chest.add(innerL);
+  const innerR = plate_(0.03, 0.24, CD - 0.16, velvetMat); innerR.position.set(CW / 2 - 0.10, CH - 0.09, 0); chest.add(innerR);
+  // rim trim around the mouth + corner posts + bun feet
+  const rimF = plate_(CW + 0.05, 0.05, 0.07, trimMat); rimF.position.set(0, CH + 0.01, CD / 2); chest.add(rimF);
+  const rimB = plate_(CW + 0.05, 0.05, 0.07, trimMat); rimB.position.set(0, CH + 0.01, -CD / 2); chest.add(rimB);
+  const rimL = plate_(0.07, 0.05, CD + 0.05, trimMat); rimL.position.set(-CW / 2, CH + 0.01, 0); chest.add(rimL);
+  const rimR = plate_(0.07, 0.05, CD + 0.05, trimMat); rimR.position.set(CW / 2, CH + 0.01, 0); chest.add(rimR);
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (sgn) {
+    const post = plate_(0.075, CH + 0.06, 0.075, trimMat);
+    post.position.set(sgn[0] * CW / 2, CH / 2, sgn[1] * CD / 2); chest.add(post);
+    const foot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), trimMat);
+    foot.scale.set(1, 0.6, 1); foot.position.set(sgn[0] * (CW / 2 - 0.06), -0.015, sgn[1] * (CD / 2 - 0.06));
+    foot.castShadow = true; chest.add(foot);
+  });
+
+  // pitched lid, hinged at the back rim, opened back past vertical
+  const lid = new THREE.Group();
+  lid.position.set(0, CH + 0.03, -CD / 2);
+  const slopeLen = Math.hypot(CD / 2, 0.30);
+  const slopeAng = Math.atan2(0.30, CD / 2);
+  const lidF = plate_(CW + 0.04, 0.04, slopeLen, plateMat); // front slope: lip low, ridge high
+  lidF.position.set(0, 0.15, CD * 0.75); lidF.rotation.x = slopeAng; lid.add(lidF);
+  const lidB = plate_(CW + 0.04, 0.04, slopeLen, plateMat); // back slope: hinge low, ridge high
+  lidB.position.set(0, 0.15, CD * 0.25); lidB.rotation.x = -slopeAng; lid.add(lidB);
+  // gable ends (triangles spanning the lid's depth, ridge at centre)
+  const plateMatDS = plateMat.clone(); plateMatDS.side = THREE.DoubleSide;
+  const gableShape = new THREE.Shape();
+  gableShape.moveTo(0, 0); gableShape.lineTo(CD, 0); gableShape.lineTo(CD / 2, 0.32); gableShape.closePath();
+  const gableGeo = new THREE.ShapeGeometry(gableShape);
+  const gableR = new THREE.Mesh(gableGeo, plateMatDS);
+  gableR.rotation.y = Math.PI / 2; gableR.position.set(CW / 2 + 0.02, 0, CD);
+  gableR.castShadow = true; lid.add(gableR);
+  const gableL = new THREE.Mesh(gableGeo, plateMatDS);
+  gableL.rotation.y = -Math.PI / 2; gableL.position.set(-CW / 2 - 0.02, 0, 0);
+  gableL.castShadow = true; lid.add(gableL);
+  const ridge = plate_(CW + 0.06, 0.05, 0.08, trimMat); ridge.position.set(0, 0.315, CD / 2); lid.add(ridge);
+  lid.rotation.x = -1.92; // opened back
+  chest.add(lid);
+
+  // ---- the folded cloth resting inside ----
+  const linenTex = toTex(linenCanvas());
+  const clothMat = new THREE.MeshStandardMaterial({ map: linenTex, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.25 });
+  function roundedCloth(w, h, d, seed) {
+    const geo = new THREE.BoxGeometry(w, h, d, 10, 3, 8);
+    const pos = geo.attributes.position, rng = makeRng(seed);
+    const jit = [];
+    for (let i = 0; i < pos.count; i++) jit.push((rng() - 0.5) * 0.012);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      // ease the corners in — folded cloth has no hard edges
+      const cx = Math.abs(x) / (w / 2), cz = Math.abs(z) / (d / 2);
+      const squeeze = 1 - 0.10 * Math.pow(Math.max(cx, cz), 6);
+      pos.setXYZ(i, x, y * squeeze + jit[i] * (y > 0 ? 1 : 0.3), z);
+    }
+    geo.computeVertexNormals();
+    const m = new THREE.Mesh(geo, clothMat);
+    m.castShadow = true; m.receiveShadow = true;
+    return m;
+  }
+  const fold1 = roundedCloth(1.30, 0.11, 0.60, 41);
+  fold1.position.set(-0.02, CH - 0.115, 0.01); fold1.rotation.y = 0.02;
+  chest.add(fold1);
+  const fold2 = roundedCloth(1.16, 0.09, 0.54, 87);
+  fold2.position.set(0.03, CH - 0.02, -0.01); fold2.rotation.y = -0.035;
+  chest.add(fold2);
+
+  chest.position.y = 0.06;
+  const tilt = new THREE.Group();
+  tilt.add(chest);
+  const spin = new THREE.Group();
+  spin.add(tilt);
+  spin.position.set(0, 0.02, 0);
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.34));
+  const key = new THREE.DirectionalLight(0xffe2b0, 2.8);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.0; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 0.9);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.5);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.5, 14, 0.42, 0.65, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.8);
+  topSpot.target.position.set(0, 0.55, 0.05);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  // ---------- archival mount card ----------
+  const cardTex = (function () {
+    const c = document.createElement('canvas'); c.width = 640; c.height = 448;
+    const g = c.getContext('2d');
+    const rng = makeRng(818);
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, 640, 448);
+    for (let i = 0; i < 2400; i++) {
+      const x = rng() * 640, y = rng() * 448;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, 640 - 36, 448 - 36);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(3.1, 0.05, 2.3),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 })
+  );
+  card.position.set(0, 0.025, 0);
+  card.castShadow = true; card.receiveShadow = true;
+  turntable.add(card);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.8, 4.4), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, 0.78, 0);
+  const theta = 0.52, phi = 1.0;
+  let camDist = 4.2, camDistMin = 1.4, camDistMax = 10;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(3.0, 1.35 / tanH, 1.3 / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: the stone turns in the hand ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.22, Math.max(-0.22, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.13; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

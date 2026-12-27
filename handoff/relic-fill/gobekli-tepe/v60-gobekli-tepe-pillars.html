@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>GÖBEKLI TEPE'S PILLARS — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>G&Ouml;BEKLI TEPE'S PILLARS</h1>
+  <p>Central T-pillars of Enclosure D &middot; &#350;anl&#305;urfa, Turkey &middot; c. 9600&ndash;8200 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Reconstruction after Enclosure D &middot; G&ouml;bekli Tepe, &#350;anl&#305;urfa Province, Turkey &middot; UNESCO World Heritage Site</span>
+  <div class="rule"></div>
+  <p>Two great T-shaped pillars stand at the heart of Enclosure D &mdash; Pillar 18 and Pillar 31, each about five and a half metres of pale limestone, ringed here by the smaller pillars of the enclosure wall. The T-shaped tops are heads seen in profile: carved arms run down the broad sides, bend at the elbow, and the hands meet at the front above a carved belt. On Pillar 18 a fox leaps across the torso, and from the belt&rsquo;s buckle hangs a fox-pelt loincloth; Pillar 31 carries a wild boar and a long-horned bull. Abstract signs &mdash; H-shapes, a crescent, a ringed disc &mdash; are cut near the top. They were raised some 11,500 years ago by people who hunted and gathered, before pottery, before metal, and before full farming &mdash; roughly six thousand years before Stonehenge. Who the pillars are meant to be &mdash; ancestors, spirits, gods &mdash; and what the animals mean is still debated; the builders left no writing. Readings of the carvings as a comet record, or as the work of a lost civilisation, have no support in the evidence.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 2.55, fitW: 6.5, fitH: 6.9, fitFloor: 9.0, theta: 0.30, phi: 1.10, minD: 1.6, maxD: 30, exposure: 1.14 };
+
+  // ============================================================
+  // V60 — GÖBEKLI TEPE'S PILLARS (Enclosure D, c. 9600–8200 BCE)
+  // Twin 5.5 m T-pillars (P18: fox / P31: boar + aurochs), with
+  // carved arms, hands meeting above a belt, ringed by smaller
+  // enclosure pillars and low wall stubs on a slab floor.
+  // ============================================================
+
+  // ---- limestone base: 11,500 years of weather, not a fresh quarry block ----
+  function limestone(g, W, H, rng, base, dark, light) {
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // broad tonal drift — no two spans of the surface the same tone
+    for (let i = 0; i < 26; i++) {
+      const x = rng() * W, y = rng() * H, r = 40 + rng() * 130;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      const tone = rng();
+      gr.addColorStop(0, tone < 0.45 ? 'rgba(110,94,66,0.20)' : (tone < 0.75 ? 'rgba(226,210,175,0.13)' : 'rgba(140,118,84,0.18)'));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // mineral staining: grey-brown blooms and faint iron-oxide weep
+    for (let i = 0; i < 16; i++) {
+      const x = rng() * W, y = rng() * H, r = 24 + rng() * 80;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, rng() < 0.6 ? 'rgba(88,78,60,0.22)' : 'rgba(146,104,62,0.16)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // rain weep: thin vertical streaks running down the face
+    for (let i = 0; i < 12; i++) {
+      const x = rng() * W, y0 = rng() * H * 0.5, len = 60 + rng() * 200, w = 3 + rng() * 9;
+      const gr = g.createLinearGradient(0, y0, 0, y0 + len);
+      gr.addColorStop(0, 'rgba(80,68,48,0.20)'); gr.addColorStop(1, 'rgba(80,68,48,0)');
+      g.fillStyle = gr; g.fillRect(x - w / 2, y0, w, len);
+    }
+    for (let i = 0; i < 2400; i++) {
+      const v = rng();
+      g.fillStyle = v < 0.5 ? dark + (0.05 + rng() * 0.10).toFixed(3) + ')'
+                            : light + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 0.8 + rng() * 4.5, 0, TAU); g.fill();
+    }
+    for (let i = 0; i < 200; i++) { // pits, flint flecks, tooling — deep, shadowed
+      const x = rng() * W, y = rng() * H, r = 1 + rng() * 5;
+      g.fillStyle = 'rgba(58,46,30,0.68)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(236,224,196,0.5)'; g.lineWidth = 1;
+      g.beginPath(); g.arc(x, y, r, -2.7, -0.7); g.stroke();
+    }
+    for (let i = 0; i < 12; i++) { // weather cracks
+      let x = rng() * W, y = rng() * H;
+      g.strokeStyle = 'rgba(70,56,38,' + (0.3 + rng() * 0.3).toFixed(2) + ')';
+      g.lineWidth = 1 + rng() * 1.5;
+      g.beginPath(); g.moveTo(x, y);
+      for (let k = 0; k < 6; k++) { x += (rng() - 0.5) * 60; y += rng() * 60; g.lineTo(x, y); }
+      g.stroke();
+    }
+  }
+  // edge wear for a stone face: grime in the borders, pale chips on the arrises
+  function edgeWear(g, W, H, rng) {
+    const d = Math.min(30, W * 0.09);
+    let gr;
+    gr = g.createLinearGradient(0, 0, 0, d); gr.addColorStop(0, 'rgba(66,54,36,0.30)'); gr.addColorStop(1, 'rgba(66,54,36,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, d);
+    gr = g.createLinearGradient(0, H, 0, H - d); gr.addColorStop(0, 'rgba(66,54,36,0.34)'); gr.addColorStop(1, 'rgba(66,54,36,0)');
+    g.fillStyle = gr; g.fillRect(0, H - d, W, d);
+    gr = g.createLinearGradient(0, 0, d, 0); gr.addColorStop(0, 'rgba(66,54,36,0.30)'); gr.addColorStop(1, 'rgba(66,54,36,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, d, H);
+    gr = g.createLinearGradient(W, 0, W - d, 0); gr.addColorStop(0, 'rgba(66,54,36,0.30)'); gr.addColorStop(1, 'rgba(66,54,36,0)');
+    g.fillStyle = gr; g.fillRect(W - d, 0, d, H);
+    const chips = Math.floor((W + H) / 55);
+    for (let i = 0; i < chips; i++) {           // pale worn chips straddling the edges
+      const edge = Math.floor(rng() * 4), r = 3 + rng() * 10;
+      let x, y;
+      if (edge === 0) { x = rng() * W; y = 0; } else if (edge === 1) { x = rng() * W; y = H; }
+      else if (edge === 2) { x = 0; y = rng() * H; } else { x = W; y = rng() * H; }
+      g.fillStyle = 'rgba(240,230,200,' + (0.25 + rng() * 0.3).toFixed(2) + ')';
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    for (let i = 0; i < Math.floor(chips / 2); i++) {  // dark spalls
+      const edge = Math.floor(rng() * 4), r = 2 + rng() * 7;
+      let x, y;
+      if (edge === 0) { x = rng() * W; y = 0; } else if (edge === 1) { x = rng() * W; y = H; }
+      else if (edge === 2) { x = 0; y = rng() * H; } else { x = W; y = rng() * H; }
+      g.fillStyle = 'rgba(60,48,30,' + (0.3 + rng() * 0.3).toFixed(2) + ')';
+      g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+  }
+  const DARK = 'rgba(96,82,60,', LIGHT = 'rgba(226,212,180,';
+  function stoneCanvas(W, H, seed) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'), rng = makeRng(seed);
+    limestone(g, W, H, rng, '#bfa87c', DARK, LIGHT);
+    edgeWear(g, W, H, rng);
+    return c;
+  }
+  function stoneGrad(g, x0, y0, x1, y1) {
+    const gr = g.createLinearGradient(x0, y0, x1, y1);
+    gr.addColorStop(0, '#d6c49c'); gr.addColorStop(0.55, '#bfa87c'); gr.addColorStop(1, '#a68c5e');
+    return gr;
+  }
+  // carved relief: dark offset shadow, stone body close to the wall's own tone,
+  // incised outline — then weather sprinkled INTO the carving so it ages with the stone
+  function carveShape(g, pathFn, x, y, s, flip) {
+    g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.scale(s, s);
+    g.save(); g.translate(2.4, 3.4); g.fillStyle = 'rgba(52,40,24,0.6)'; pathFn(g); g.fill(); g.restore();
+    g.fillStyle = stoneGrad(g, -120, -120, 120, 120); pathFn(g); g.fill();
+    g.strokeStyle = 'rgba(52,40,24,0.75)'; g.lineWidth = 2.4; pathFn(g); g.stroke();
+    g.save(); pathFn(g); g.clip();
+    for (let i = 0; i < 46; i++) {   // pits and stains worn into the relief itself
+      const px = -20 + Math.random() * 260, py = -20 + Math.random() * 230, r = 1 + Math.random() * 5;
+      g.fillStyle = Math.random() < 0.55 ? 'rgba(70,56,36,0.35)' : 'rgba(232,220,192,0.28)';
+      g.beginPath(); g.arc(px, py, r, 0, TAU); g.fill();
+    }
+    g.restore();
+    g.restore();
+  }
+  function incise(g, pathFn, x, y, s, flip, w) {
+    g.save(); g.translate(x, y); if (flip) g.scale(-1, 1); g.scale(s, s);
+    g.strokeStyle = 'rgba(56,42,26,0.85)'; g.lineWidth = w || 2.2; g.lineCap = 'round'; pathFn(g); g.stroke();
+    g.restore();
+  }
+  // ============================================================
+  // Animal reliefs — carved silhouettes, stone-on-stone
+  // ============================================================
+
+  // leaping fox, facing right (Pillar 18's torso)
+  function foxPath(g) {
+    g.beginPath();
+    g.moveTo(8, 126);                        // tail tip
+    g.quadraticCurveTo(16, 98, 36, 88);      // tail upper edge to rump
+    g.quadraticCurveTo(72, 70, 118, 72);     // back
+    g.quadraticCurveTo(138, 70, 148, 60);    // neck
+    g.lineTo(154, 34);                       // rear ear tip
+    g.lineTo(163, 54);                       // ear notch
+    g.lineTo(173, 32);                       // front ear tip
+    g.lineTo(181, 56);                       // forehead
+    g.quadraticCurveTo(197, 60, 211, 68);    // snout to nose
+    g.lineTo(206, 75);                       // nose to mouth
+    g.quadraticCurveTo(192, 79, 184, 85);    // jaw
+    g.quadraticCurveTo(176, 93, 172, 101);   // throat to chest
+    g.lineTo(197, 129);                      // foreleg front edge (extended forward)
+    g.lineTo(187, 133);                      // paw
+    g.lineTo(162, 109);                      // foreleg back edge
+    g.quadraticCurveTo(140, 113, 118, 113);  // belly
+    g.lineTo(89, 135);                       // rear leg front edge (extended back)
+    g.lineTo(66, 141);                       // rear paw front
+    g.lineTo(58, 138);                       // rear paw back
+    g.lineTo(70, 112);                       // rear leg back edge up
+    g.quadraticCurveTo(52, 108, 40, 106);    // rump to tail base lower
+    g.quadraticCurveTo(20, 112, 8, 126);     // tail lower edge to tip
+    g.closePath();
+  }
+  function foxDetails(g, x, y, s, flip) {
+    incise(g, function (q) {                 // second foreleg, tucked behind
+      q.beginPath(); q.moveTo(150, 104); q.lineTo(172, 126); q.lineTo(164, 130); q.lineTo(142, 108); q.closePath();
+    }, x, y, s, flip, 1.6);
+    incise(g, function (q) {                 // second hind leg, extended back
+      q.beginPath(); q.moveTo(96, 110); q.lineTo(52, 130); q.lineTo(46, 125); q.lineTo(88, 104); q.closePath();
+    }, x, y, s, flip, 1.6);
+    incise(g, function (q) { q.beginPath(); q.arc(173, 63, 2.6, 0, TAU); }, x, y, s, flip, 2.0);
+    incise(g, function (q) {                 // tail fur strokes
+      q.beginPath(); q.moveTo(18, 112); q.quadraticCurveTo(30, 100, 44, 96);
+      q.moveTo(14, 118); q.quadraticCurveTo(30, 108, 48, 102);
+    }, x, y, s, flip, 1.6);
+    incise(g, function (q) {                 // rib strokes
+      q.beginPath(); q.moveTo(96, 84); q.quadraticCurveTo(92, 96, 94, 106);
+      q.moveTo(110, 84); q.quadraticCurveTo(107, 96, 108, 106);
+    }, x, y, s, flip, 1.4);
+  }
+
+  // wild boar, facing left (Pillar 31)
+  function boarPath(g) {
+    g.beginPath();
+    g.moveTo(14, 98);                        // snout tip
+    g.quadraticCurveTo(18, 80, 36, 70);      // snout to forehead
+    g.lineTo(46, 56); g.lineTo(52, 68); g.lineTo(62, 54); g.lineTo(68, 66);   // bristled back
+    g.lineTo(78, 52); g.lineTo(84, 64); g.lineTo(94, 52); g.lineTo(100, 64);
+    g.lineTo(110, 54); g.lineTo(116, 66); g.lineTo(126, 56); g.lineTo(132, 68);
+    g.lineTo(142, 60);
+    g.quadraticCurveTo(162, 62, 174, 78);    // rump
+    g.lineTo(180, 88);
+    g.lineTo(172, 120); g.lineTo(164, 120);  // rear leg
+    g.lineTo(158, 100);
+    g.quadraticCurveTo(132, 108, 106, 108);  // belly
+    g.lineTo(98, 136); g.lineTo(90, 136);    // front leg
+    g.lineTo(84, 106);
+    g.quadraticCurveTo(52, 104, 32, 102);    // chest to snout underside
+    g.quadraticCurveTo(20, 100, 14, 98);
+    g.closePath();
+  }
+  function boarDetails(g, x, y, s, flip) {
+    incise(g, function (q) {                 // tusk
+      q.beginPath(); q.moveTo(26, 94); q.lineTo(40, 88); q.lineTo(30, 100); q.closePath();
+    }, x, y, s, flip, 1.6);
+    incise(g, function (q) { q.beginPath(); q.arc(48, 78, 2.6, 0, TAU); }, x, y, s, flip, 2.0);
+    incise(g, function (q) {                 // tail
+      q.beginPath(); q.moveTo(178, 88); q.quadraticCurveTo(190, 96, 188, 110);
+    }, x, y, s, flip, 1.8);
+  }
+
+  // aurochs (wild bull) head, front view, symmetric (Pillar 31)
+  function aurochsPath(g) {
+    g.beginPath();
+    g.moveTo(50, 52);                        // left horn base outer
+    g.quadraticCurveTo(30, 42, 14, 12);      // left horn outer edge to tip
+    g.quadraticCurveTo(32, 36, 54, 38);      // left horn inner edge back
+    g.quadraticCurveTo(68, 28, 85, 28);      // skull top left
+    g.quadraticCurveTo(102, 28, 116, 38);    // skull top right
+    g.quadraticCurveTo(138, 36, 156, 12);    // right horn inner edge to tip
+    g.quadraticCurveTo(140, 42, 120, 52);    // right horn outer edge back
+    g.quadraticCurveTo(116, 82, 108, 98);    // right cheek to muzzle
+    g.quadraticCurveTo(100, 114, 85, 114);   // muzzle right
+    g.quadraticCurveTo(70, 114, 62, 98);     // muzzle left
+    g.quadraticCurveTo(54, 82, 50, 52);      // left cheek up
+    g.closePath();
+  }
+  function aurochsDetails(g, x, y, s) {
+    incise(g, function (q) {
+      q.beginPath(); q.arc(66, 68, 4, 0, TAU); q.moveTo(108, 68); q.arc(104, 68, 4, 0, TAU);
+    }, x, y, s, false, 2.2);
+    incise(g, function (q) {                 // nostrils + muzzle line
+      q.beginPath(); q.arc(74, 100, 2.6, 0, TAU); q.moveTo(99, 100); q.arc(96, 100, 2.6, 0, TAU);
+      q.moveTo(62, 90); q.quadraticCurveTo(85, 96, 108, 90);
+    }, x, y, s, false, 2.0);
+    incise(g, function (q) {                 // ears
+      q.beginPath(); q.moveTo(48, 56); q.lineTo(32, 52); q.lineTo(44, 66); q.closePath();
+      q.moveTo(122, 56); q.lineTo(138, 52); q.lineTo(126, 66); q.closePath();
+    }, x, y, s, false, 1.8);
+  }
+
+  // perched vulture with disc (Pillar 43, the Vulture Stone)
+  function vulturePath(g) {
+    g.beginPath();
+    g.moveTo(96, 16);                        // head top
+    g.quadraticCurveTo(108, 16, 112, 26);    // crown
+    g.lineTo(126, 32);                       // beak to hooked tip
+    g.lineTo(112, 40);                       // beak hook back
+    g.quadraticCurveTo(110, 48, 104, 52);    // throat
+    g.quadraticCurveTo(118, 70, 122, 96);    // neck to breast
+    g.quadraticCurveTo(126, 130, 116, 156);  // belly
+    g.lineTo(98, 172);                       // tail front edge
+    g.lineTo(78, 170);                       // tail tip
+    g.quadraticCurveTo(60, 142, 56, 110);    // back
+    g.quadraticCurveTo(52, 84, 64, 66);      // shoulders
+    g.quadraticCurveTo(70, 48, 80, 38);      // nape
+    g.quadraticCurveTo(84, 24, 96, 16);
+    g.closePath();
+  }
+  function vultureDetails(g, x, y, s) {
+    incise(g, function (q) {                 // neck ruff
+      q.beginPath(); q.moveTo(64, 66); q.lineTo(72, 74); q.lineTo(64, 80); q.lineTo(74, 88); q.lineTo(66, 94);
+    }, x, y, s, false, 1.8);
+    incise(g, function (q) {                 // folded wing feathers
+      q.beginPath();
+      q.moveTo(70, 100); q.quadraticCurveTo(90, 110, 104, 130);
+      q.moveTo(68, 114); q.quadraticCurveTo(88, 124, 100, 144);
+      q.moveTo(68, 128); q.quadraticCurveTo(86, 138, 96, 156);
+    }, x, y, s, false, 1.8);
+    incise(g, function (q) { q.beginPath(); q.arc(100, 30, 2.4, 0, TAU); }, x, y, s, false, 2.0);
+    carveShape(g, function (q) { q.beginPath(); q.arc(0, 0, 20, 0, TAU); }, x + 148 * s, y + 22 * s, s, false);
+    incise(g, function (q) { q.beginPath(); q.arc(0, 0, 6, 0, TAU); }, x + 148 * s, y + 22 * s, s, false, 2.0);
+  }
+
+  // scorpion (Pillar 43, below the vulture)
+  function scorpionPath(g) {
+    g.beginPath();
+    g.moveTo(18, 54);                        // rear of body
+    g.quadraticCurveTo(24, 28, 50, 18);      // tail outer edge arcing up
+    g.quadraticCurveTo(64, 12, 78, 16);      // to stinger
+    g.lineTo(70, 24);                        // stinger inner
+    g.quadraticCurveTo(56, 22, 44, 32);      // tail inner edge
+    g.quadraticCurveTo(36, 40, 34, 50);      // tail base inner
+    g.quadraticCurveTo(58, 46, 92, 48);      // body top
+    g.quadraticCurveTo(120, 50, 132, 58);    // head front
+    g.quadraticCurveTo(120, 64, 96, 64);     // head underside
+    g.quadraticCurveTo(60, 64, 36, 60);      // body underside
+    g.quadraticCurveTo(24, 58, 18, 54);
+    g.closePath();
+    for (let l = 0; l < 4; l++) {            // four leg pairs
+      const bx = 52 + l * 18;
+      g.moveTo(bx, 46); g.lineTo(bx - 10, 78); g.lineTo(bx - 4, 78); g.lineTo(bx + 4, 50); g.closePath();
+      g.moveTo(bx + 8, 60); g.lineTo(bx + 18, 78); g.lineTo(bx + 24, 78); g.lineTo(bx + 14, 58); g.closePath();
+    }
+    g.moveTo(132, 52); g.lineTo(152, 44); g.lineTo(150, 52); g.lineTo(134, 60); g.closePath(); // claws
+    g.moveTo(132, 60); g.lineTo(150, 66); g.lineTo(146, 72); g.lineTo(130, 66); g.closePath();
+  }
+
+  // coiled snake, for ring pillars
+  function drawSnake(g, x, y, s, flip) {
+    incise(g, function (q) {
+      q.beginPath();
+      q.moveTo(10, 90);
+      q.bezierCurveTo(40, 90, 40, 50, 70, 50);
+      q.bezierCurveTo(100, 50, 100, 90, 130, 90);
+      q.bezierCurveTo(150, 90, 150, 60, 170, 55);
+    }, x, y, s, flip, 9);
+    carveShape(g, function (q) {              // head
+      q.beginPath(); q.moveTo(162, 46); q.lineTo(184, 52); q.lineTo(164, 62); q.lineTo(156, 54); q.closePath();
+    }, x, y, s, flip);
+  }
+
+  // small perched bird, for the pedestal façade
+  function birdPath(g) {
+    g.beginPath();
+    g.moveTo(24, 66);                        // tail tip
+    g.lineTo(40, 58);                        // tail to back
+    g.quadraticCurveTo(38, 40, 48, 30);      // back to nape
+    g.quadraticCurveTo(56, 18, 66, 20);      // head
+    g.lineTo(76, 26);                        // beak
+    g.lineTo(64, 32);                        // beak underside
+    g.quadraticCurveTo(62, 44, 56, 54);      // breast
+    g.quadraticCurveTo(48, 64, 36, 66);      // belly to tail
+    g.closePath();
+  }
+
+  // abstract signs: H-symbol, crescent, ringed disc — CUT into the stone:
+  // a pale worn lip offset to one side, then the dark cut itself. Never a flat decal.
+  function signCut(g, cx, cy, drawFn) {
+    g.save(); g.translate(cx + 2.2, cy + 2.8); g.fillStyle = 'rgba(242,230,200,0.55)'; drawFn(g); g.restore();
+    g.save(); g.translate(cx, cy); g.fillStyle = 'rgba(43,33,19,0.92)'; drawFn(g); g.restore();
+  }
+  function hSign(g, cx, cy, s) {
+    signCut(g, cx, cy, function (q) {
+      q.fillRect(-s * 0.30, -s * 0.5, s * 0.20, s);
+      q.fillRect(s * 0.10, -s * 0.5, s * 0.20, s);
+      q.fillRect(-s * 0.30, -s * 0.10, s * 0.60, s * 0.20);
+    });
+  }
+  function crescentSign(g, cx, cy, r) {
+    signCut(g, cx, cy, function (q) {
+      q.beginPath(); q.arc(0, 0, r, Math.PI * 0.25, Math.PI * 1.75); q.arc(r * 0.45, 0, r * 0.8, Math.PI * 1.7, Math.PI * 0.3, true); q.closePath(); q.fill();
+    });
+  }
+  function discSign(g, cx, cy, r) {
+    signCut(g, cx, cy, function (q) { q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill(); });
+    g.fillStyle = '#b3a075';   // the worn stone boss inside the ring
+    g.beginPath(); g.arc(cx, cy, r * 0.45, 0, TAU); g.fill();
+    signCut(g, cx, cy, function (q) { q.beginPath(); q.arc(0, 0, r * 0.16, 0, TAU); q.fill(); });
+  }
+
+  // ============================================================
+  // Pillar face textures (canvas y=0 is the TOP of the shaft)
+  // ============================================================
+  function shaftCY(yMeters, H) { return (4.4 - yMeters) / 3.9 * H; }
+
+  function p18Front() {
+    const W = 384, H = 1536, c = stoneCanvas(W, H, 1818), g = c.getContext('2d');
+    // abstract signs near the top front
+    hSign(g, 108, shaftCY(4.12, H), 46);
+    crescentSign(g, 192, shaftCY(4.12, H), 30);
+    discSign(g, 278, shaftCY(4.12, H), 26);
+    // the leaping fox, high relief across the torso
+    carveShape(g, foxPath, 48, shaftCY(3.62, H), 1.32, false);
+    foxDetails(g, 48, shaftCY(3.62, H), 1.32, false);
+    // carved belt with H-symbols
+    (function () {
+      const y = shaftCY(1.95, H);
+      g.fillStyle = 'rgba(56,44,28,0.55)'; g.fillRect(8, y - 14, W - 16, 52);
+      g.fillStyle = stoneGrad(g, 0, y - 24, 0, y + 24); g.fillRect(8, y - 24, W - 16, 44);
+      g.strokeStyle = 'rgba(56,42,26,0.8)'; g.lineWidth = 2.5; g.strokeRect(8, y - 24, W - 16, 44);
+      for (let i = 0; i < 5; i++) hSign(g, 52 + i * 70, y - 2, 26);
+      // buckle
+      g.fillStyle = stoneGrad(g, 0, y - 34, 0, y + 34);
+      g.fillRect(W / 2 - 30, y - 34, 60, 68);
+      g.strokeStyle = 'rgba(56,42,26,0.85)'; g.lineWidth = 3; g.strokeRect(W / 2 - 30, y - 34, 60, 68);
+      g.fillStyle = 'rgba(56,42,26,0.75)'; g.fillRect(W / 2 - 16, y - 20, 32, 40);
+    })();
+    // fox-pelt loincloth hanging from the buckle
+    carveShape(g, function (q) {
+      q.beginPath();
+      q.moveTo(W / 2 - 44, 0); q.lineTo(W / 2 + 44, 0);
+      q.quadraticCurveTo(W / 2 + 30, 190, W / 2 + 12, 330);
+      q.lineTo(W / 2, 372);
+      q.lineTo(W / 2 - 12, 330);
+      q.quadraticCurveTo(W / 2 - 30, 190, W / 2 - 44, 0);
+      q.closePath();
+    }, 0, shaftCY(1.72, H), 1, false);
+    incise(g, function (q) {
+      q.beginPath();
+      q.moveTo(W / 2 - 22, 60); q.quadraticCurveTo(W / 2 - 14, 200, W / 2 - 4, 300);
+      q.moveTo(W / 2 + 22, 60); q.quadraticCurveTo(W / 2 + 14, 200, W / 2 + 4, 300);
+      q.moveTo(W / 2, 80); q.quadraticCurveTo(W / 2, 200, W / 2, 320);
+    }, 0, shaftCY(1.72, H), 1, false, 1.8);
+    return toTex(c);
+  }
+
+  function p18Side(sign) {
+    const W = 224, H = 1536, c = stoneCanvas(W, H, 1819 + sign), g = c.getContext('2d');
+    hSign(g, W * 0.5, shaftCY(3.9, H), 40);
+    drawSnake(g, 30, shaftCY(3.05, H), 0.85, sign < 0);
+    discSign(g, W * 0.5, shaftCY(1.5, H), 24);
+    // belt wraps the side
+    const y = shaftCY(1.95, H);
+    g.fillStyle = 'rgba(56,44,28,0.55)'; g.fillRect(4, y - 14, W - 8, 52);
+    g.fillStyle = stoneGrad(g, 0, y - 24, 0, y + 24); g.fillRect(4, y - 24, W - 8, 44);
+    g.strokeStyle = 'rgba(56,42,26,0.8)'; g.lineWidth = 2.5; g.strokeRect(4, y - 24, W - 8, 44);
+    hSign(g, W * 0.32, y - 2, 26); hSign(g, W * 0.68, y - 2, 26);
+    return toTex(c);
+  }
+
+  function p18Back() {
+    const W = 384, H = 1536, c = stoneCanvas(W, H, 1821), g = c.getContext('2d');
+    carveShape(g, birdPath, 60, shaftCY(3.4, H), 1.3, false);
+    carveShape(g, birdPath, 230, shaftCY(3.15, H), 1.1, true);
+    hSign(g, 130, shaftCY(2.2, H), 42);
+    crescentSign(g, 250, shaftCY(2.2, H), 30);
+    drawSnake(g, 90, shaftCY(1.4, H), 1.0, false);
+    return toTex(c);
+  }
+
+  function p31Front() {
+    const W = 384, H = 1536, c = stoneCanvas(W, H, 1831), g = c.getContext('2d');
+    hSign(g, 108, shaftCY(4.12, H), 46);
+    discSign(g, 192, shaftCY(4.12, H), 28);
+    crescentSign(g, 278, shaftCY(4.12, H), 30);
+    // wild boar, high relief across the upper torso
+    carveShape(g, boarPath, 92, shaftCY(3.72, H), 1.15, false);
+    boarDetails(g, 92, shaftCY(3.72, H), 1.15, false);
+    // long-horned bull (aurochs) head below the boar
+    carveShape(g, aurochsPath, 107, shaftCY(3.18, H), 1.0, false);
+    aurochsDetails(g, 107, shaftCY(3.18, H), 1.0);
+    // belt, twin of Pillar 18's
+    (function () {
+      const y = shaftCY(1.95, H);
+      g.fillStyle = 'rgba(56,44,28,0.55)'; g.fillRect(8, y - 14, W - 16, 52);
+      g.fillStyle = stoneGrad(g, 0, y - 24, 0, y + 24); g.fillRect(8, y - 24, W - 16, 44);
+      g.strokeStyle = 'rgba(56,42,26,0.8)'; g.lineWidth = 2.5; g.strokeRect(8, y - 24, W - 16, 44);
+      for (let i = 0; i < 5; i++) hSign(g, 52 + i * 70, y - 2, 26);
+      g.fillStyle = stoneGrad(g, 0, y - 34, 0, y + 34);
+      g.fillRect(W / 2 - 30, y - 34, 60, 68);
+      g.strokeStyle = 'rgba(56,42,26,0.85)'; g.lineWidth = 3; g.strokeRect(W / 2 - 30, y - 34, 60, 68);
+      g.fillStyle = 'rgba(56,42,26,0.75)'; g.fillRect(W / 2 - 16, y - 20, 32, 40);
+    })();
+    return toTex(c);
+  }
+
+  function p31Side(sign) {
+    const W = 224, H = 1536, c = stoneCanvas(W, H, 1832 + sign), g = c.getContext('2d');
+    crescentSign(g, W * 0.5, shaftCY(3.9, H), 28);
+    carveShape(g, birdPath, 60, shaftCY(3.0, H), 1.1, sign < 0);
+    hSign(g, W * 0.5, shaftCY(2.4, H), 40);
+    const y = shaftCY(1.95, H);
+    g.fillStyle = 'rgba(56,44,28,0.55)'; g.fillRect(4, y - 14, W - 8, 52);
+    g.fillStyle = stoneGrad(g, 0, y - 24, 0, y + 24); g.fillRect(4, y - 24, W - 8, 44);
+    g.strokeStyle = 'rgba(56,42,26,0.8)'; g.lineWidth = 2.5; g.strokeRect(4, y - 24, W - 8, 44);
+    hSign(g, W * 0.32, y - 2, 26); hSign(g, W * 0.68, y - 2, 26);
+    return toTex(c);
+  }
+
+  function p31Back() {
+    const W = 384, H = 1536, c = stoneCanvas(W, H, 1834), g = c.getContext('2d');
+    drawSnake(g, 70, shaftCY(3.3, H), 1.0, false);
+    carveShape(g, birdPath, 220, shaftCY(2.9, H), 1.2, true);
+    discSign(g, 130, shaftCY(2.1, H), 26);
+    hSign(g, 250, shaftCY(2.1, H), 40);
+    return toTex(c);
+  }
+
+  function headTexture(seed) {
+    const W = 512, H = 300, c = stoneCanvas(W, H, seed), g = c.getContext('2d');
+    const rng = makeRng(seed + 5);   // faint dressing marks on the head
+    for (let i = 0; i < 40; i++) {
+      g.strokeStyle = 'rgba(90,76,54,' + (0.15 + rng() * 0.2).toFixed(2) + ')';
+      g.lineWidth = 1 + rng() * 2;
+      const x = rng() * W, y = rng() * H;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 60, y + (rng() - 0.5) * 20); g.stroke();
+    }
+    return toTex(c);
+  }
+
+  function pedestalFront(birds, seed) {
+    const W = 512, H = 176, c = stoneCanvas(W, H, seed), g = c.getContext('2d');
+    if (birds) {
+      carveShape(g, birdPath, 70, 34, 1.25, false);
+      carveShape(g, birdPath, 220, 30, 1.35, true);
+      carveShape(g, birdPath, 370, 34, 1.25, false);
+    } else {
+      carveShape(g, birdPath, 200, 32, 1.3, false);
+      hSign(g, 330, 88, 40);
+    }
+    return toTex(c);
+  }
+
+  // ---- ring pillars: plain limestone with one small carving ----
+  function ringShaftCY(yMeters, H) { return (2.9 - yMeters) / 2.4 * H; }
+  function ringFront(kind, seed) {
+    const W = 256, H = 1024, c = stoneCanvas(W, H, seed), g = c.getContext('2d');
+    if (kind === 'vulture') {
+      carveShape(g, vulturePath, 48, ringShaftCY(2.55, H), 0.95, false);
+      vultureDetails(g, 48, ringShaftCY(2.55, H), 0.95);
+      carveShape(g, scorpionPath, 52, ringShaftCY(1.75, H), 0.95, false);
+      carveShape(g, birdPath, 150, ringShaftCY(1.1, H), 0.9, true);
+      hSign(g, 60, ringShaftCY(1.05, H), 34);
+    } else if (kind === 'snake') {
+      drawSnake(g, 40, ringShaftCY(2.2, H), 0.9, false);
+      hSign(g, 128, ringShaftCY(1.4, H), 38);
+    } else if (kind === 'bird') {
+      carveShape(g, birdPath, 80, ringShaftCY(2.3, H), 1.2, false);
+      carveShape(g, birdPath, 60, ringShaftCY(1.7, H), 1.0, true);
+      crescentSign(g, 128, ringShaftCY(1.0, H), 26);
+    } else {
+      hSign(g, 128, ringShaftCY(2.2, H), 42);
+      discSign(g, 128, ringShaftCY(1.5, H), 26);
+    }
+    return toTex(c);
+  }
+  function ringPlain(seed) {
+    const W = 160, H = 1024, c = stoneCanvas(W, H, seed);
+    return toTex(c);
+  }
+
+  // ---- floor: fitted stone slabs ----
+  function floorTexture() {
+    const W = 1024, H = 1024, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d'), rng = makeRng(6044);
+    g.fillStyle = '#6b5c42'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 46; i++) {
+      const cx = rng() * W, cy = rng() * H, r = 90 + rng() * 130, n = 5 + Math.floor(rng() * 3);
+      g.beginPath();
+      for (let k = 0; k < n; k++) {
+        const a = k / n * TAU + rng() * 0.4, rr = r * (0.75 + rng() * 0.4);
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+        if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath();
+      const tone = 150 + Math.floor(rng() * 40);
+      g.fillStyle = 'rgb(' + tone + ',' + (tone - 22) + ',' + (tone - 58) + ')';
+      g.fill();
+      g.strokeStyle = 'rgba(60,48,32,0.9)'; g.lineWidth = 5; g.stroke();
+      g.strokeStyle = 'rgba(230,216,184,0.35)'; g.lineWidth = 2;
+      g.beginPath();
+      for (let k = 0; k < n; k++) {
+        const a = k / n * TAU + 0.2, rr = r * 0.68;
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+        if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.stroke();
+    }
+    for (let i = 0; i < 1800; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(90,76,56,0.25)' : 'rgba(226,212,180,0.22)';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 1 + rng() * 3, 0, TAU); g.fill();
+    }
+    return toTex(c);
+  }
+
+  // ---- dry-stone wall: rough, irregular courses ----
+  function wallTexture() {
+    const W = 512, H = 256, c = stoneCanvas(W, H, 6077), g = c.getContext('2d');
+    const rng = makeRng(6078);
+    g.fillStyle = 'rgba(48,38,24,1)'; g.fillRect(0, 0, W, H);   // deep joints
+    let y = 4, row = 0;
+    while (y < H - 18) {
+      const rh = 46 + rng() * 30;
+      let x = -20 + (row % 2) * 40 + rng() * 20;
+      while (x < W + 20) {
+        const w = 66 + rng() * 84;
+        const jw = w - 5 - rng() * 7, jh = rh - 5 - rng() * 8;
+        const jx = x + 3 + rng() * 3, jy = y + 3 + rng() * 4;
+        const tone = 140 + Math.floor(rng() * 58);
+        const gr = g.createLinearGradient(0, jy, 0, jy + jh);
+        gr.addColorStop(0, 'rgb(' + (tone + 14) + ',' + (tone - 8) + ',' + (tone - 42) + ')');
+        gr.addColorStop(0.7, 'rgb(' + (tone - 8) + ',' + (tone - 26) + ',' + (tone - 56) + ')');
+        gr.addColorStop(1, 'rgb(' + (tone - 30) + ',' + (tone - 46) + ',' + (tone - 72) + ')');
+        g.fillStyle = gr;
+        g.beginPath();                                   // wobbly, hand-set stone
+        g.moveTo(jx, jy + 3); g.lineTo(jx + jw, jy);
+        g.lineTo(jx + jw - 2, jy + jh); g.lineTo(jx + 2, jy + jh + 2);
+        g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(232,220,190,0.28)'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(jx + 3, jy + 3); g.lineTo(jx + jw - 3, jy + 2); g.stroke();
+        x += w;
+      }
+      y += rh - 6; row++;
+    }
+    return toTex(c);
+  }
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 16, 36);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+  const site = new THREE.Group(); tilt.add(site);   // the whole reconstruction turns
+
+  function stdMat(tex, rough, bump) {
+    return new THREE.MeshStandardMaterial({
+      map: tex, bumpMap: tex, bumpScale: bump == null ? 0.65 : bump,
+      roughness: rough == null ? 0.93 : rough, metalness: 0.0
+    });
+  }
+  const plainTex = toTex(stoneCanvas(256, 256, 42));
+  const stonePlain = stdMat(plainTex, 0.94, 0.25);
+
+  function box(w, h, d, mats) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
+    m.castShadow = m.receiveShadow = true;
+    return m;
+  }
+
+  // carved arm: tube running down the broad side, bending at the elbow to the front
+  function addArm(group, sign, mat) {
+    const pts = [
+      new THREE.Vector3(sign * 0.47, 4.04, 0.02),
+      new THREE.Vector3(sign * 0.505, 3.60, 0.05),
+      new THREE.Vector3(sign * 0.50, 3.12, 0.10),
+      new THREE.Vector3(sign * 0.43, 2.72, 0.20),
+      new THREE.Vector3(sign * 0.30, 2.48, 0.29),
+      new THREE.Vector3(sign * 0.17, 2.36, 0.325)
+    ];
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const arm = new THREE.Mesh(new THREE.TubeGeometry(curve, 26, 0.058, 10, false), mat);
+    arm.castShadow = arm.receiveShadow = true;
+    group.add(arm);
+    const hand = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.24, 0.10), mat);
+    hand.position.set(sign * 0.095, 2.27, 0.335);
+    hand.rotation.z = sign * -0.5;
+    hand.rotation.x = -0.12;
+    hand.castShadow = hand.receiveShadow = true;
+    group.add(hand);
+    return hand;
+  }
+
+  // a great T-pillar: pedestal + shaft + head, ~5.5 m
+  function makeCentralPillar(front, sideL, sideR, back, pedFront, headT) {
+    const g = new THREE.Group();
+    const mFront = stdMat(front), mSideL = stdMat(sideL), mSideR = stdMat(sideR), mBack = stdMat(back);
+    const mHead = stdMat(headT, 0.94, 0.3);
+    const mPedF = stdMat(pedFront), mPedS = stonePlain;
+    const ped = box(1.5, 0.5, 1.1, [mPedS, mPedS, mPedS, mPedS, mPedF, mPedS]);
+    ped.position.y = 0.25; g.add(ped);
+    const shaft = box(1.0, 3.9, 0.58, [mSideR, mSideL, stonePlain, stonePlain, mFront, mBack]);
+    shaft.position.y = 2.45; g.add(shaft);
+    const head = box(1.9, 1.1, 0.7, [mHead, mHead, mHead, mHead, mHead, mHead]);
+    head.position.y = 4.95; g.add(head);
+    addArm(g, 1, stonePlain);
+    addArm(g, -1, stonePlain);
+    return g;
+  }
+
+  const headT = headTexture(9001);
+  const p18 = makeCentralPillar(p18Front(), p18Side(-1), p18Side(1), p18Back(), pedestalFront(true, 9101), headT);
+  p18.position.set(-1.05, 0, 0);
+  site.add(p18);
+  const p31 = makeCentralPillar(p31Front(), p31Side(-1), p31Side(1), p31Back(), pedestalFront(false, 9102), headT);
+  p31.position.set(1.05, 0, 0);
+  site.add(p31);
+
+  // ---- ring of smaller T-pillars + low wall stubs ----
+  const RING_R = 4.8;
+  const ringAngles = [30, 70, 110, 150, 190, 230, 270, 310, 350]; // degrees; gap at 90 = entrance
+  const ringKinds = ['snake', 'plain', 'bird', 'plain', 'vulture', 'snake', 'plain', 'bird', 'plain'];
+  function makeRingPillar(kind, seed) {
+    const g = new THREE.Group();
+    const f = stdMat(ringFront(kind, seed)), p = stdMat(ringPlain(seed + 1), 0.94, 0.25);
+    const ped = box(1.05, 0.25, 0.75, p); ped.position.y = 0.125; g.add(ped);
+    const shaft = box(0.8, 2.4, 0.45, [p, p, p, p, f, p]); shaft.position.y = 1.45; g.add(shaft);
+    const head = box(1.4, 0.55, 0.55, p); head.position.y = 2.925; g.add(head);
+    return g;
+  }
+  const wallT = wallTexture();
+  const mWall = stdMat(wallT, 0.96, 0.5);
+  const ringPos = [];
+  ringAngles.forEach(function (deg, i) {
+    const a = deg * Math.PI / 180;
+    const px = RING_R * Math.cos(a), pz = RING_R * Math.sin(a);
+    const pil = makeRingPillar(ringKinds[i], 9200 + i * 7);
+    pil.position.set(px, 0, pz);
+    pil.rotation.y = Math.atan2(-Math.cos(a), -Math.sin(a)); // face the centre
+    site.add(pil);
+    ringPos.push({ a: a, x: px, z: pz });
+  });
+  for (let i = 0; i < ringPos.length; i++) {   // dry-stone wall stubs between pillars
+    const A = ringPos[i], B = ringPos[(i + 1) % ringPos.length];
+    let d = Math.abs(B.a - A.a); if (d > Math.PI) d = TAU - d;
+    if (d > 1.0) continue;                    // skip the entrance gap
+    const am = (A.a + B.a) / 2;
+    const rr = RING_R * 0.94;
+    const wall = box(2 * RING_R * Math.sin(d / 2) * 0.96, 0.75, 0.35, mWall);
+    wall.position.set(rr * Math.cos(am), 0.375, rr * Math.sin(am));
+    wall.rotation.y = -(am + Math.PI / 2);
+    site.add(wall);
+  }
+
+  // ---- fitted slab floor ----
+  const floorTex = floorTexture();
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(7.4, 56),
+    new THREE.MeshStandardMaterial({ map: floorTex, bumpMap: floorTex, bumpScale: 0.5, roughness: 0.96, metalness: 0 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = 0.001;
+  floor.receiveShadow = true;
+  site.add(floor);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa8a08c, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffeec9, 3.4, 30, 0.62, 0.6, 1.1);
+  key.position.set(-4.6, 7.2, 6.2);   // raking light across the carved faces
+  key.target.position.set(0, 2.2, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 30;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(0xd8c9a8, 0.7);
+  rim.position.set(3.4, 3.2, -4.2); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xf2e8d5, 0.36);
+  fill.position.set(2.2, 1.6, 5.2); scene.add(fill);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.5, 12, 2.0); galleryL.position.set(-4.2, 2.0, 2.6); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 12, 2.0); galleryR.position.set(4.0, 1.6, -1.6); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.16)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 8), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 80);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 9; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.6 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.45 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE ARAMAIC INCANTATION BOWLS — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE ARAMAIC INCANTATION BOWLS</h1>
+  <p>Sasanian Mesopotamia &middot; 5th&ndash;7th century CE &middot; inscribed earthenware</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A protective charm, not a curse vessel &middot; buried face-down under thresholds &middot; the surviving corpus is heavily looted</span>
+  <div class="rule"></div>
+  <p>A demon-trap bowl from Sasanian Mesopotamia, c. 5th&ndash;7th century CE &mdash; plain wheel-thrown earthenware, deliberately ordinary: bowls like this were bought from ordinary pottery workshops and put to extraordinary use. Inside, a hand-lettered inscription of black ink runs in a <strong>spiral from the centre to the rim</strong>, framed by an inner circle and an outer circle &mdash; the two rings Yale&rsquo;s Peabody notes may abstract the ouroboros &mdash; and at the heart of the spiral crouches a <strong>demon drawn in chains</strong>. The text is in Jewish Babylonian Aramaic (the most common hand), Syriac, or Mandaic, and it was commissioned for a named person or household: binding formulas against demons, liliths, illness and human curses, angel names, and quotations from scripture &mdash; Isaiah&rsquo;s sevenfold &ldquo;Holy, holy, holy&rdquo; among them. The bowl was buried <strong>face-down under a threshold or floor</strong>: a trap, so that whatever crossed the doorway uninvited would be lured in and disabled. This was not elite ritual &mdash; nearly every excavated Jewish home in Nippur had one. Jewish, Christian, Mandaean, Iranian and old Mesopotamian traditions mingle in the texts, and why the practice suddenly appears in the 5th&ndash;6th century, in a limited region, is still unexplained. These are working religious objects of traditions people still take seriously &mdash; they are shown with respect, not as curiosities, and plainly: most surviving bowls reached the market through looting, not excavation. 17.3 cm across the rim, the true measure of the kind.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.08, fitW: 0.22, fitH: 0.20, fitFloor: 0.42, theta: 0.42, phi: 0.98, minD: 0.18, maxD: 4, exposure: 1.18 };
+
+  // ============================================================
+  // V67 — ARAMAIC INCANTATION BOWLS
+  // Wheel-thrown earthenware bowl on a ring mount, shown with
+  // its interior turned toward the light: black-ink inscription
+  // spiralling from the centre to the rim, inner and outer ink
+  // circles, a bound demon at the heart. Respectful framing.
+  // ============================================================
+
+  const rng = makeRng(670067);
+
+  // ---------- interior texture: polar layout, spiral text ----------
+  const IC = 1024, CX = IC / 2, CY = IC / 2;
+  const intC = document.createElement('canvas'); intC.width = IC; intC.height = IC;
+  (function () {
+    const g = intC.getContext('2d');
+    // terracotta clay
+    g.fillStyle = '#a8815a'; g.fillRect(0, 0, IC, IC);
+    for (let i = 0; i < 1400; i++) {
+      g.fillStyle = 'rgba(' + (120 + rng() * 60 | 0) + ',' + (85 + rng() * 45 | 0) + ',' + (55 + rng() * 30 | 0) + ',' + (0.04 + rng() * 0.06).toFixed(3) + ')';
+      const s = 2 + rng() * 16;
+      g.beginPath(); g.arc(rng() * IC, rng() * IC, s, 0, TAU); g.fill();
+    }
+    // mineral encrustation patches
+    for (let i = 0; i < 26; i++) {
+      g.fillStyle = 'rgba(' + (200 + rng() * 30 | 0) + ',' + (190 + rng() * 25 | 0) + ',' + (165 + rng() * 25 | 0) + ',' + (0.10 + rng() * 0.14).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * IC, rng() * IC, 4 + rng() * 22, 0, TAU); g.fill();
+    }
+    const ink = 'rgba(30,24,20,0.92)';
+    // outer ink circles at the rim
+    g.strokeStyle = ink; g.lineWidth = 7;
+    g.beginPath(); g.arc(CX, CY, 472, 0, TAU); g.stroke();
+    g.lineWidth = 3;
+    g.beginPath(); g.arc(CX, CY, 448, 0, TAU); g.stroke();
+    // inner circle
+    g.lineWidth = 6;
+    g.beginPath(); g.arc(CX, CY, 74, 0, TAU); g.stroke();
+    g.lineWidth = 2.5;
+    g.beginPath(); g.arc(CX, CY, 58, 0, TAU); g.stroke();
+
+    // bound demon at the heart of the spiral
+    g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = 4; g.lineCap = 'round';
+    (function demon() {
+      g.save(); g.translate(CX, CY + 6);
+      g.beginPath(); g.ellipse(0, 2, 17, 24, 0, 0, TAU); g.stroke();      // body
+      g.beginPath(); g.arc(0, -32, 11, 0, TAU); g.stroke();                 // head
+      g.beginPath(); g.moveTo(-9, -40); g.lineTo(-16, -52); g.moveTo(9, -40); g.lineTo(16, -52); g.stroke(); // horns
+      g.beginPath(); g.arc(-4, -34, 1.8, 0, TAU); g.arc(4, -34, 1.8, 0, TAU); g.fill(); // eyes
+      g.beginPath(); g.moveTo(-22, -6); g.lineTo(-38, 12); g.moveTo(22, -6); g.lineTo(38, 12); g.stroke(); // arms
+      g.beginPath(); g.moveTo(-8, 26); g.lineTo(-14, 46); g.moveTo(8, 26); g.lineTo(14, 46); g.stroke();   // legs
+      // shackles + chains to the ring
+      g.lineWidth = 2.5;
+      for (const sx of [-1, 1]) {
+        g.beginPath(); g.arc(sx * 40, 13, 6, 0, TAU); g.stroke();
+        g.beginPath();
+        g.moveTo(sx * 40, 13);
+        for (let i = 1; i <= 5; i++) g.lineTo(sx * (40 + i * 4), 13 + (i % 2 ? -4 : 4));
+        g.stroke();
+      }
+      g.restore();
+    })();
+
+    // spiral inscription: centre -> rim, ~14 lines, hand-lettered
+    function glyph(gx, gy, ang, s) {
+      g.save(); g.translate(gx, gy); g.rotate(ang + (rng() - 0.5) * 0.3);
+      g.strokeStyle = ink; g.fillStyle = ink; g.lineWidth = Math.max(2, s * 0.16); g.lineCap = 'round';
+      g.beginPath();
+      const r = rng();
+      if (r < 0.3) {            // downstroke with foot
+        g.moveTo(0, -s / 2); g.lineTo(0, s / 2); g.lineTo(s * 0.3, s / 2);
+      } else if (r < 0.55) {    // hooked corner
+        g.moveTo(-s * 0.35, -s * 0.4); g.lineTo(s * 0.35, -s * 0.4); g.lineTo(s * 0.35, s * 0.45);
+        g.moveTo(s * 0.35, 0); g.quadraticCurveTo(-s * 0.1, s * 0.1, -s * 0.3, s * 0.45);
+      } else if (r < 0.75) {    // double tick
+        g.moveTo(-s * 0.3, -s * 0.4); g.lineTo(-s * 0.3, s * 0.4);
+        g.moveTo(s * 0.25, -s * 0.4); g.lineTo(s * 0.25, s * 0.4);
+        g.moveTo(-s * 0.45, s * 0.45); g.lineTo(s * 0.45, s * 0.45);
+      } else {                  // dot pair / word tick
+        g.arc(-s * 0.15, 0, s * 0.07, 0, TAU); g.moveTo(s * 0.2, 0); g.arc(s * 0.2, 0, s * 0.07, 0, TAU);
+      }
+      g.stroke(); g.fill();
+      g.restore();
+    }
+    const turns = 14, r0 = 92, r1 = 428, total = turns * TAU;
+    let a = 0.35;
+    while (a < total) {
+      const rr = r0 + (r1 - r0) * (a / total);
+      const x = CX + Math.cos(a) * rr, y = CY + Math.sin(a) * rr;
+      const tang = a + Math.PI / 2;
+      const n = 2 + (rng() * 2 | 0);
+      for (let k = 0; k < n; k++) {
+        const ox = Math.cos(tang) * (k - n / 2) * 13, oy = Math.sin(tang) * (k - n / 2) * 13;
+        if (rng() < 0.06) continue; // weathered gaps
+        glyph(x + ox, y + oy, tang, 13 + rng() * 4);
+      }
+      a += 34 / rr; // arc-length step
+    }
+  })();
+  const intTex = toTex(intC);
+
+  // ---------- exterior texture ----------
+  const extC = document.createElement('canvas'); extC.width = 512; extC.height = 256;
+  (function () {
+    const g = extC.getContext('2d');
+    g.fillStyle = '#9c7852'; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 700; i++) {
+      g.fillStyle = 'rgba(' + (110 + rng() * 55 | 0) + ',' + (78 + rng() * 40 | 0) + ',' + (50 + rng() * 28 | 0) + ',' + (0.05 + rng() * 0.07).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * 512, rng() * 256, 1 + rng() * 9, 0, TAU); g.fill();
+    }
+    // kiln-firing bubbles
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = 'rgba(60,42,26,0.5)';
+      g.beginPath(); g.arc(rng() * 512, rng() * 256, 0.8 + rng() * 2.2, 0, TAU); g.fill();
+    }
+    // earthen deposits
+    for (let i = 0; i < 22; i++) {
+      g.fillStyle = 'rgba(190,175,150,' + (0.10 + rng() * 0.16).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * 512, rng() * 256, 3 + rng() * 14, 0, TAU); g.fill();
+    }
+  })();
+  const extTex = toTex(extC);
+
+  // ---------------- geometry: lathe bowl with a real wall ----------------
+  // ~4 mm wall at true scale: one profile up the OUTSIDE (unchanged outer
+  // curve), across the rim, and back down the INSIDE offset by the wall.
+  const R = 0.0865, Hh = 0.048, W = 0.004; // 17.3 cm diameter, true measure
+  const N = 24;
+  const outerPts = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    outerPts.push(new THREE.Vector2(Math.max(0.0008, R * Math.pow(t, 0.85)), Hh * Math.pow(t, 1.7) + 0.004));
+  }
+  outerPts.push(new THREE.Vector2(R - W, Hh + 0.004)); // rim cap
+  const outerGeo = new THREE.LatheGeometry(outerPts, 72);
+  outerGeo.computeVertexNormals();
+  // inner profile runs rim -> floor centre (reversed), so front faces point INTO the bowl
+  const innerPts = [];
+  for (let i = N; i >= 0; i--) {
+    const t = i / N;
+    innerPts.push(new THREE.Vector2(Math.max(0.0008, (R - W) * Math.pow(t, 0.85)), (Hh - W) * Math.pow(t, 1.7) + 0.004 + W));
+  }
+  const innerGeo = new THREE.LatheGeometry(innerPts, 72);
+  (function polarUV() {
+    const p = innerGeo.attributes.position, uv = innerGeo.attributes.uv;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i);
+      const rr = Math.sqrt(x * x + z * z);
+      uv.setXY(i, Math.atan2(z, x) / TAU + 0.5, Math.min(1, rr / (R - W)));
+    }
+  })();
+  innerGeo.computeVertexNormals();
+
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  const bowlGroup = new THREE.Group();
+  const intMat = new THREE.MeshStandardMaterial({ map: intTex, roughness: 0.95, side: THREE.FrontSide });
+  const extMat = new THREE.MeshStandardMaterial({ map: extTex, roughness: 0.95, side: THREE.FrontSide });
+  const bowlIn = new THREE.Mesh(innerGeo, intMat);
+  const bowlOut = new THREE.Mesh(outerGeo, extMat);
+  bowlIn.castShadow = true; bowlOut.castShadow = true; bowlOut.receiveShadow = true;
+  bowlGroup.add(bowlIn, bowlOut);
+
+  // rim lip
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(R, 0.005, 10, 72),
+    new THREE.MeshStandardMaterial({ color: 0xa8815a, roughness: 0.95 }));
+  lip.rotation.x = Math.PI / 2; lip.position.y = Hh + 0.004;
+  lip.castShadow = true;
+  bowlGroup.add(lip);
+
+  bowlGroup.position.y = 0.014; // seated IN the ring mount — exterior rests on the ring, no floating
+  bowlGroup.rotation.x = 0; // upright: the default camera already looks down into the inscription
+  tilt.add(bowlGroup);
+
+  // museum ring mount + plinth — small ring low under the base, gripping the
+  // OUTER wall well below the inscription; never crosses the writing
+  const mountMat = new THREE.MeshStandardMaterial({ color: 0x2b2b28, roughness: 0.8, metalness: 0.25 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.007, 10, 48), mountMat);
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.0155; ring.castShadow = true;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.010, 0.014, 0.042, 16), mountMat);
+  post.position.y = -0.0115; post.castShadow = true;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.09, 0.03, 40),
+    new THREE.MeshStandardMaterial({ color: 0x1e1a15, roughness: 0.95 }));
+  plinth.position.y = -0.047; plinth.castShadow = true; plinth.receiveShadow = true;
+  tilt.add(ring, post, plinth);
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 6, 14);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.5));
+  const key = new THREE.SpotLight(0xffe2b0, 3.2, 8, 0.75, 0.7, 1.15);
+  key.position.set(0.5, 1.4, 1.4);
+  key.target.position.set(0, 0.1, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.2; key.shadow.camera.far = 8;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // frontal wash so the inscription stays readable — candlelight, not floodlight
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 1.0);
+  faceLight.position.set(0.2, 0.9, 2.0); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.8);
+  rim.position.set(-1.4, 1.2, -1.4); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.5, 5, 2.0); galleryL.position.set(-1.1, 0.7, 0.8); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 5, 2.0); galleryR.position.set(1.1, 0.6, -0.5); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.062; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.8), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.060; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.01, 30);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 1.15; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.6 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

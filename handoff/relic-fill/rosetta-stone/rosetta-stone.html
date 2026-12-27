@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Rosetta Stone — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE ROSETTA STONE</h1>
+  <p>Granodiorite stele &middot; Ptolemaic Egypt, 196 BC</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Granodiorite stele, 196 BC, Ptolemaic Egypt. Decree of Ptolemy V in three scripts &mdash; hieroglyphic, Demotic, Greek. Found 1799 at Fort Julien near Rosetta; in the British Museum since 1802. The parallel texts unlocked the decipherment of Egyptian hieroglyphs. The writing on this stone is rendered here in the manner of the three original scripts &mdash; not a transcription of the decree.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 7, 14);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.78, 0);
+  var camDist = 2.7, camDistMin = 1.3, camDistMax = 5.5;
+  // near three-quarter view so the three text bands read on arrival
+  var camDir = new THREE.Vector3(0.85, 1.25, 2.6).sub(camTarget).normalize();
+  function placeCamera() {
+    camera.position.copy(camTarget).addScaledVector(camDir, camDist);
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var glint = new THREE.SpotLight(0xffe6c0, 55, 12, 0.5, 0.6, 1.6);
+  glint.position.set(0.9, 2.6, 1.4);
+  glint.target.position.set(0.0, 1.1, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // ============================================================
+  // THE STELE — granodiorite, 112.3 x 75.7 x 28.4 cm, irregular
+  // broken silhouette: deep diagonal loss across the upper right,
+  // rough uneven crown, sides tapering slightly inward toward top
+  // ============================================================
+  var ST_H = 1.123, ST_W = 0.757, ST_D = 0.284;
+
+  function steleShape() {
+    var s = new THREE.Shape();
+    s.moveTo(-0.3785, 0);                 // bottom-left
+    s.lineTo(0.3785, 0);                  // bottom edge
+    s.lineTo(0.3680, 0.30);               // right side, tapering in
+    s.lineTo(0.3480, 0.52);
+    s.lineTo(0.3050, 0.66);
+    // ---- the great break: upper-right corner gone ----
+    s.lineTo(0.2350, 0.735);
+    s.lineTo(0.1750, 0.795);
+    s.lineTo(0.1050, 0.865);
+    s.lineTo(0.0400, 0.925);
+    s.lineTo(-0.0250, 0.985);
+    s.lineTo(-0.0850, 1.045);
+    s.lineTo(-0.1500, 1.095);
+    s.lineTo(-0.2050, 1.118);             // highest surviving point (crown)
+    // ---- rough uneven crown ----
+    s.lineTo(-0.2550, 1.085);
+    s.lineTo(-0.3000, 1.100);
+    s.lineTo(-0.3300, 1.045);
+    s.lineTo(-0.3520, 0.985);
+    s.lineTo(-0.3660, 0.880);
+    s.lineTo(-0.3720, 0.700);             // left side
+    s.lineTo(-0.3760, 0.420);
+    s.lineTo(-0.3785, 0.180);
+    s.closePath();
+    return s;
+  }
+  var shape = steleShape();
+
+  // box-mapped UVs so the inscribed face reads 0..1 across the stone
+  function boxUV(x, y) {
+    return new THREE.Vector2((x + ST_W / 2) / ST_W, y / ST_H);
+  }
+  var uvGen = {
+    generateTopUV: function (geometry, vertices, indexA, indexB, indexC) {
+      return [
+        boxUV(vertices[indexA * 3], vertices[indexA * 3 + 1]),
+        boxUV(vertices[indexB * 3], vertices[indexB * 3 + 1]),
+        boxUV(vertices[indexC * 3], vertices[indexC * 3 + 1])
+      ];
+    },
+    generateSideWallUV: function (geometry, vertices, indexA, indexB, indexC, indexD) {
+      return [
+        boxUV(vertices[indexA * 3], vertices[indexA * 3 + 1]),
+        boxUV(vertices[indexB * 3], vertices[indexB * 3 + 1]),
+        boxUV(vertices[indexC * 3], vertices[indexC * 3 + 1]),
+        boxUV(vertices[indexD * 3], vertices[indexD * 3 + 1])
+      ];
+    }
+  };
+
+  // ============================================================
+  // GRANODIORITE — dark grey with pink/white speckle (not black basalt)
+  // ============================================================
+  function speckleCanvas(w, h, seed) {
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var g = c.getContext('2d');
+    var rnd = (function (s) {             // deterministic so front/back match in tone
+      return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    })(seed);
+    // base dark grey
+    g.fillStyle = '#2c2729'; g.fillRect(0, 0, w, h);
+    var i, x, y, r;
+    // broad tonal drift
+    for (i = 0; i < 46; i++) {
+      x = rnd() * w; y = rnd() * h; r = 40 + rnd() * 150;
+      var gr = g.createRadialGradient(x, y, 0, x, y, r);
+      var tone = rnd() < 0.5 ? '58,50,48' : '46,43,44';
+      gr.addColorStop(0, 'rgba(' + tone + ',0.35)');
+      gr.addColorStop(1, 'rgba(' + tone + ',0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // mineral speckle: pink feldspar, white quartz, dark hornblende
+    var tones = ['#7d5f58', '#8a6c63', '#9b938a', '#6b5a53', '#2a2423', '#4a423f'];
+    for (i = 0; i < 15000; i++) {
+      x = rnd() * w; y = rnd() * h; r = 0.5 + rnd() * 1.6;
+      g.globalAlpha = 0.35 + rnd() * 0.55;
+      g.fillStyle = tones[(rnd() * tones.length) | 0];
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    // faint veining — short mineral streaks, never long cracks
+    g.strokeStyle = 'rgba(20,16,15,0.28)';
+    for (i = 0; i < 14; i++) {
+      g.lineWidth = 0.8 + rnd() * 1.2;
+      g.beginPath();
+      x = rnd() * w; y = rnd() * h; g.moveTo(x, y);
+      var ang = rnd() * Math.PI * 2;
+      for (var k = 0; k < 3; k++) {
+        ang += (rnd() - 0.5) * 0.9;
+        x += Math.cos(ang) * (50 + rnd() * 70); y += Math.sin(ang) * (50 + rnd() * 70);
+        g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    return c;
+  }
+
+  // ---------- hieroglyph mark-making (pictograph-ish cells) ----------
+  function glyphBird(g, cx, cy, s, dark, lite) {
+    g.fillStyle = lite; g.beginPath(); g.ellipse(cx + 1, cy + 2, s * 0.32, s * 0.2, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx + s * 0.28, cy - s * 0.18, s * 0.12, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dark; g.beginPath(); g.ellipse(cx, cy, s * 0.32, s * 0.2, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(cx + s * 0.28, cy - s * 0.18, s * 0.12, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.moveTo(cx + s * 0.38, cy - s * 0.2); g.lineTo(cx + s * 0.52, cy - s * 0.12); g.lineTo(cx + s * 0.38, cy - s * 0.06); g.closePath(); g.fill();
+  }
+  function glyphEye(g, cx, cy, s, dark, lite) {
+    g.strokeStyle = dark; g.lineWidth = Math.max(1, s * 0.08);
+    g.beginPath(); g.moveTo(cx - s * 0.4, cy); g.quadraticCurveTo(cx, cy - s * 0.32, cx + s * 0.4, cy);
+    g.quadraticCurveTo(cx, cy + s * 0.32, cx - s * 0.4, cy); g.stroke();
+    g.fillStyle = dark; g.beginPath(); g.arc(cx, cy, s * 0.14, 0, Math.PI * 2); g.fill();
+    g.fillStyle = lite; g.beginPath(); g.arc(cx + 1, cy + 1, s * 0.14, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dark; g.beginPath(); g.arc(cx, cy, s * 0.14, 0, Math.PI * 2); g.fill();
+  }
+  function glyphSnake(g, cx, cy, s, dark) {
+    g.strokeStyle = dark; g.lineWidth = Math.max(1, s * 0.1); g.lineCap = 'round';
+    g.beginPath();
+    for (var i = 0; i <= 20; i++) {
+      var x = cx - s * 0.38 + (i / 20) * s * 0.76;
+      var y = cy + Math.sin((i / 20) * Math.PI * 2.2) * s * 0.16;
+      if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+  }
+  function glyphCartouche(g, cx, cy, s, dark, lite) {
+    g.fillStyle = lite; g.fillRect(cx - s * 0.3 + 1, cy - s * 0.28 + 1, s * 0.6, s * 0.56);
+    g.fillStyle = dark; g.fillRect(cx - s * 0.3, cy - s * 0.28, s * 0.6, s * 0.56);
+    g.fillStyle = lite; g.fillRect(cx - s * 0.38, cy + s * 0.28, s * 0.76, s * 0.07);
+  }
+  function glyphSun(g, cx, cy, s, dark, lite) {
+    g.fillStyle = lite; g.beginPath(); g.arc(cx + 1, cy + 1, s * 0.26, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dark; g.beginPath(); g.arc(cx, cy, s * 0.26, 0, Math.PI * 2); g.fill();
+    g.fillStyle = lite; g.beginPath(); g.arc(cx, cy, s * 0.07, 0, Math.PI * 2); g.fill();
+  }
+  function glyphWater(g, cx, cy, s, dark) {
+    g.strokeStyle = dark; g.lineWidth = Math.max(1, s * 0.07);
+    for (var r = 0; r < 2; r++) {
+      var yy = cy - s * 0.1 + r * s * 0.2;
+      g.beginPath();
+      for (var i = 0; i <= 8; i++) {
+        var x = cx - s * 0.38 + (i / 8) * s * 0.76;
+        var y = yy + (i % 2 ? -s * 0.07 : s * 0.07);
+        if (i === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+  }
+  function glyphReed(g, cx, cy, s, dark, lite) {
+    g.fillStyle = lite; g.fillRect(cx + 1, cy - s * 0.4 + 1, s * 0.06, s * 0.8);
+    g.beginPath(); g.ellipse(cx + 1, cy - s * 0.3 + 1, s * 0.14, s * 0.24, 0.2, 0, Math.PI * 2); g.fill();
+    g.fillStyle = dark; g.fillRect(cx, cy - s * 0.4, s * 0.06, s * 0.8);
+    g.beginPath(); g.ellipse(cx, cy - s * 0.3, s * 0.14, s * 0.24, 0.2, 0, Math.PI * 2); g.fill();
+  }
+  function glyphStar(g, cx, cy, s, dark, lite) {
+    g.fillStyle = lite;
+    g.save(); g.translate(cx + 1, cy + 1); g.rotate(0.3); starPath(g, s * 0.3); g.fill(); g.restore();
+    g.fillStyle = dark;
+    g.save(); g.translate(cx, cy); g.rotate(0.3); starPath(g, s * 0.3); g.fill(); g.restore();
+  }
+  function starPath(g, r) {
+    g.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var rr = i % 2 ? r * 0.45 : r;
+      var a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+      if (i === 0) g.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      else g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    g.closePath();
+  }
+  function glyphAnkh(g, cx, cy, s, dark, lite) {
+    g.strokeStyle = dark; g.lineWidth = Math.max(1, s * 0.09);
+    g.beginPath(); g.arc(cx, cy - s * 0.2, s * 0.15, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.moveTo(cx, cy - s * 0.05); g.lineTo(cx, cy + s * 0.4);
+    g.moveTo(cx - s * 0.2, cy + s * 0.12); g.lineTo(cx + s * 0.2, cy + s * 0.12); g.stroke();
+    g.strokeStyle = lite; g.lineWidth = Math.max(1, s * 0.05);
+    g.beginPath(); g.moveTo(cx + 1.5, cy - s * 0.05); g.lineTo(cx + 1.5, cy + s * 0.4); g.stroke();
+  }
+  function glyphSeated(g, cx, cy, s, dark, lite) {
+    g.fillStyle = lite; g.beginPath(); g.arc(cx - s * 0.05 + 1, cy - s * 0.28 + 1, s * 0.11, 0, Math.PI * 2); g.fill();
+    g.fillRect(cx - s * 0.16 + 1, cy - s * 0.16 + 1, s * 0.2, s * 0.32);
+    g.fillRect(cx - s * 0.16 + 1, cy + s * 0.14 + 1, s * 0.38, s * 0.1);
+    g.fillStyle = dark; g.beginPath(); g.arc(cx - s * 0.05, cy - s * 0.28, s * 0.11, 0, Math.PI * 2); g.fill();
+    g.fillRect(cx - s * 0.16, cy - s * 0.16, s * 0.2, s * 0.32);
+    g.fillRect(cx - s * 0.16, cy + s * 0.14, s * 0.38, s * 0.1);
+  }
+
+  var GLYPHS = [glyphBird, glyphEye, glyphSnake, glyphCartouche, glyphSun,
+                glyphWater, glyphReed, glyphStar, glyphAnkh, glyphSeated];
+
+  // ---------- the inscribed face ----------
+  function inscribedCanvas() {
+    var W = 1024, H = 1520;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var PXPM = H / ST_H;                    // pixels per metre
+    var seedRnd = (function (s) {
+      return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+    })(1961799);
+    function rnd() { return seedRnd(); }
+
+    g.drawImage(speckleCanvas(W, H, 777), 0, 0);
+
+    var INK = 'rgba(10,7,6,0.97)';          // incised dark
+    var LITE = 'rgba(160,142,126,0.62)';    // bevel highlight
+    function yTop(mFromTop) { return mFromTop * PXPM; }
+
+    // ---- TOP BAND: hieroglyphs, 14 lines, only partially surviving ----
+    var hieroTop = yTop(0.035), hieroLH = 0.0190 * PXPM, hieroRows = 14;
+    for (var r = 0; r < hieroRows; r++) {
+      var yy = hieroTop + r * hieroLH;
+      g.save();
+      if (r < 2) g.globalAlpha = 0.45;      // the lost crown lines, worn nearly flat
+      var x = 44 + rnd() * 30;
+      var guard = 0;
+      while (x < W - 60 && guard++ < 60) {
+        var s = 16 + rnd() * 9;
+        var fn = GLYPHS[(rnd() * GLYPHS.length) | 0];
+        fn(g, x, yy + hieroLH / 2, s, INK, LITE);
+        x += s * (0.9 + rnd() * 0.5);
+        if (rnd() < 0.16) x += 14 + rnd() * 20;   // word gaps
+      }
+      g.restore();
+    }
+
+    // ---- MIDDLE BAND: Demotic, 32 lines of flowing cursive ----
+    var demTop = yTop(0.305), demLH = 0.0128 * PXPM, demRows = 32;
+    g.lineCap = 'round';
+    for (r = 0; r < demRows; r++) {
+      yy = demTop + r * demLH;
+      var xx = 40 + rnd() * 24;
+      g.save();
+      g.globalAlpha = 0.88;
+      while (xx < W - 48) {
+        var len = 26 + rnd() * 70;
+        var x2 = Math.min(xx + len, W - 40);
+        var wob = (rnd() - 0.5) * demLH * 1.6;
+        g.strokeStyle = LITE; g.lineWidth = 2.6 + rnd() * 1.6;
+        g.beginPath(); g.moveTo(xx + 1, yy + demLH * 0.45 + 1);
+        g.bezierCurveTo(xx + len * 0.3, yy + wob, xx + len * 0.6, yy - wob, x2 + 1, yy + demLH * 0.45 + 1);
+        g.stroke();
+        g.strokeStyle = INK; g.lineWidth = 2.2 + rnd() * 1.4;
+        g.beginPath(); g.moveTo(xx, yy + demLH * 0.45);
+        g.bezierCurveTo(xx + len * 0.3, yy + wob - 1, xx + len * 0.6, yy - wob - 1, x2, yy + demLH * 0.45);
+        g.stroke();
+        // ligature ticks and dots
+        if (rnd() < 0.6) {
+          g.fillStyle = INK;
+          g.beginPath(); g.arc(xx + rnd() * len, yy + (rnd() - 0.5) * demLH, 1.4, 0, Math.PI * 2); g.fill();
+        }
+        if (rnd() < 0.5) {
+          g.strokeStyle = INK; g.lineWidth = 1.6;
+          g.beginPath();
+          g.moveTo(xx + rnd() * len, yy + demLH * 0.1);
+          g.lineTo(xx + 4 + rnd() * 8, yy + demLH * 0.9);
+          g.stroke();
+        }
+        xx = x2 + 5 + rnd() * 9;
+      }
+      g.restore();
+    }
+
+    // ---- BOTTOM BAND: Ancient Greek, 54 lines of carved capitals ----
+    var greTop = yTop(0.730), greLH = 0.00662 * PXPM, greRows = 54;
+    var words = [
+      'ΒΑΣΙΛΕΥΟΝΤΟΣ', 'ΤΟΥΝΕΟΥ', 'ΚΑΙΠΑΡΑΛΑΒΟΝΤΟΣ', 'ΤΗΝΒΑΣΙΛΕΙΑΝ', 'ΠΑΡΑΤΟΥΠΑΤΡΟΣ',
+      'ΠΤΟΛΕΜΑΙΟΥ', 'ΤΟΥΑΙΩΝΟΒΙΟΥ', 'ΗΓΑΠΗΜΕΝΟΥ', 'ΥΠΟΤΟΥΦΘΑ', 'ΘΕΟΥΕΠΙΦΑΝΟΥΣ',
+      'ΕΥΧΑΡΙΣΤΟΥ', 'ΤΟΥΣΤΕΙΕΡΕΙΣ', 'ΚΑΙΤΑΙΕΡΑ', 'ΤΩΝΘΕΩΝ', 'ΤΩΝΤΕΑΡΡΕΝΩΝ',
+      'ΚΑΙΤΩΝΘΗΛΕΙΩΝ', 'ΚΑΤΑΧΩΡΑΝ', 'ΕΤΙΜΗΣΑΝ', 'ΜΕΓΑΛΩΣ', 'ΤΑΙΣΤΕΤΙΜΑΙΣ',
+      'ΤΑΙΣΘΥΣΙΑΙΣ', 'ΚΑΙΤΑΙΣΑΛΛΑΙΣ', 'ΦΙΛΑΝΘΡΩΠΙΑΙΣ', 'ΒΑΣΙΛΕΥΣΠΤΟΛΕΜΑΙΟΣ',
+      'ΟΑΙΩΝΟΒΙΟΣ', 'ΗΓΑΠΗΜΕΝΟΣΥΠΟΤΟΥΦΘΑ', 'ΘΕΟΣΕΠΙΦΑΝΗΣ', 'ΕΥΧΑΡΙΣΤΟΣ',
+      'ΕΓΕΝΝΗΘΗ', 'ΤΩΙΔΕΤΩΙΕΤΕΙ', 'ΕΝΤΩΙΕΡΩΙ', 'ΤΗΣΜΕΜΦΕΩΣ', 'ΟΙΙΕΡΕΙΣ',
+      'ΣΥΝΗΧΘΗΣΑΝ', 'ΕΙΣΤΟΙΕΡΟΝ', 'ΤΟΥΑΠΙΕΩΣ', 'ΑΝΕΘΗΚΑΝ', 'ΣΤΗΛΗΝΛΙΘΙΝΗΝ',
+      'ΓΡΑΜΜΑΣΙΝ', 'ΙΕΡΟΙΣΤΕ', 'ΚΑΙΕΓΧΩΡΙΟΙΣ', 'ΚΑΙΕΛΛΗΝΙΚΟΙΣ', 'ΤΟΨΗΦΙΣΜΑ',
+      'ΤΩΝΙΕΡΕΩΝ', 'ΑΙΩΝΙΟΝΜΝΗΜΗΝ', 'ΤΩΝΕΥΕΡΓΕΣΙΩΝ', 'ΑΙΣΕΠΟΙΗΣΕΝ',
+      'ΟΒΑΣΙΛΕΥΣ', 'ΠΤΟΛΕΜΑΙΟΣΘΕΟΣ', 'ΕΠΙΦΑΝΗΣΕΥΧΑΡΙΣΤΟΣ'
+    ];
+    g.textBaseline = 'middle';
+    var fs = Math.max(7, greLH * 0.72);
+    g.font = '600 ' + fs + 'px Georgia, "Times New Roman", serif';
+    try { g.letterSpacing = '0.5px'; } catch (e) { /* older canvas */ }
+    for (r = 0; r < greRows; r++) {
+      yy = greTop + r * greLH;
+      var line = '', wi = (r * 7) % words.length, k = 0;
+      while (g.measureText(line).width < W - 120 && k < 12) {   // fill the line, as on the stone
+        line += words[(wi + k * 5) % words.length] + ' '; k++;
+      }
+      var gx = 42 + rnd() * 26;
+      g.save();
+      g.globalAlpha = 0.94;
+      g.fillStyle = LITE; g.fillText(line, gx + 1, yy + greLH / 2 + 1);
+      g.fillStyle = INK; g.fillText(line, gx, yy + greLH / 2);
+      g.restore();
+    }
+
+    // ---- weathering: chips and spalls over the carving ----
+    function chip(x, y, rad, n) {
+      g.save();
+      g.fillStyle = 'rgba(57,51,54,0.95)';
+      g.beginPath();
+      for (var i = 0; i <= n; i++) {
+        var a = (i / n) * Math.PI * 2;
+        var rr = rad * (0.6 + rnd() * 0.5);
+        var px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(20,16,15,0.6)'; g.lineWidth = 2; g.stroke();
+      g.restore();
+    }
+    chip(W * 0.86, yTop(0.42), 34, 9);      // spall biting the Demotic band
+    chip(W * 0.12, yTop(0.66), 22, 8);      // chip in lower Demotic
+    chip(W * 0.70, yTop(0.98), 26, 8);      // chip in the Greek
+    chip(W * 0.30, yTop(1.06), 18, 7);
+
+    // edge darkening so the carving sits in the stone
+    var eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(10,7,6,0.35)'); eg.addColorStop(0.08, 'rgba(10,7,6,0)');
+    eg.addColorStop(0.92, 'rgba(10,7,6,0)'); eg.addColorStop(1, 'rgba(10,7,6,0.35)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    var eg2 = g.createLinearGradient(0, 0, 0, H);
+    eg2.addColorStop(0, 'rgba(10,7,6,0.3)'); eg2.addColorStop(0.1, 'rgba(10,7,6,0)');
+    eg2.addColorStop(0.94, 'rgba(10,7,6,0)'); eg2.addColorStop(1, 'rgba(10,7,6,0.4)');
+    g.fillStyle = eg2; g.fillRect(0, 0, W, H);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function plainCanvas() {
+    var c = speckleCanvas(1024, 1520, 4242);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ============================================================
+  // ASSEMBLY
+  // ============================================================
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  var frontMat = new THREE.MeshStandardMaterial({
+    map: inscribedCanvas(), color: 0x9fa6b2, metalness: 0.04, roughness: 0.85, envMapIntensity: 0.3
+  });
+  var sideMat = new THREE.MeshStandardMaterial({
+    map: plainCanvas(), color: 0x969ba6, metalness: 0.04, roughness: 0.9, envMapIntensity: 0.25
+  });
+
+  var steleGroup = new THREE.Group();
+  turntable.add(steleGroup);
+
+  // body: extruded broken stele; caps get the inscribed face, walls plain stone
+  var bodyGeo = new THREE.ExtrudeGeometry(shape, {
+    depth: ST_D, bevelEnabled: true, bevelThickness: 0.005,
+    bevelSize: 0.005, bevelSegments: 2, curveSegments: 4, UVGenerator: uvGen
+  });
+  bodyGeo.translate(0, 0, -ST_D / 2);
+  var body = new THREE.Mesh(bodyGeo, [frontMat, sideMat]);
+  body.castShadow = true; body.receiveShadow = true;
+  steleGroup.add(body);
+
+  // back cover: same silhouette in plain granodiorite (no mirrored text)
+  var backGeo = new THREE.ShapeGeometry(shape, 4);
+  (function remapUV(geo) {
+    var uv = geo.attributes.uv, pos = geo.attributes.position;
+    for (var i = 0; i < uv.count; i++) {
+      uv.setXY(i, (pos.getX(i) + ST_W / 2) / ST_W, pos.getY(i) / ST_H);
+    }
+    uv.needsUpdate = true;
+  })(backGeo);
+  var backMat = new THREE.MeshStandardMaterial({
+    map: plainCanvas(), color: 0x9fa6b2, metalness: 0.04, roughness: 0.88, envMapIntensity: 0.25
+  });
+  var back = new THREE.Mesh(backGeo, backMat);
+  back.rotation.y = Math.PI;
+  back.position.z = -ST_D / 2 - 0.009;
+  back.castShadow = true; back.receiveShadow = true;
+  steleGroup.add(back);
+
+  // ============================================================
+  // MUSEUM MOUNT — dark stone plinth
+  // ============================================================
+  var PLINTH_H = 0.14;
+  var mount = new THREE.Group();
+  turntable.add(mount);
+
+  var plinthMat = new THREE.MeshStandardMaterial({ color: 0x2b2721, metalness: 0.05, roughness: 0.85 });
+  var plinth = new THREE.Mesh(new THREE.BoxGeometry(1.05, PLINTH_H, 0.55), plinthMat);
+  plinth.position.set(0, PLINTH_H / 2, 0);
+  plinth.castShadow = plinth.receiveShadow = true;
+  mount.add(plinth);
+  var lipMat = new THREE.MeshStandardMaterial({ color: 0x1d1913, metalness: 0.1, roughness: 0.7 });
+  var lip = new THREE.Mesh(new THREE.BoxGeometry(1.13, 0.028, 0.63), lipMat);
+  lip.position.set(0, 0.014, 0);
+  lip.receiveShadow = true;
+  mount.add(lip);
+  // brass name bar on the plinth face
+  var barMat = new THREE.MeshStandardMaterial({ color: 0x9a742e, metalness: 1.0, roughness: 0.45, envMapIntensity: 0.9 });
+  var bar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.045, 0.006), barMat);
+  bar.position.set(0, 0.075, 0.279);
+  mount.add(bar);
+
+  // the stele stands on the plinth with the museum's slight backward lean
+  steleGroup.position.set(0, PLINTH_H, 0);
+  steleGroup.rotation.x = -0.028;
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    turntable.rotation.y += dx * 0.0055;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // detail framing for close inspection (? #detail in the URL)
+  if (window.location.hash === '#detail') {
+    camTarget.set(0, 0.85, 0);
+    camDist = 1.25;
+    autoRotate = false;
+    placeCamera();
+  }
+  // still framing for capture/verification (? #still in the URL)
+  if (window.location.hash === '#still') {
+    autoRotate = false;
+  }
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate) turntable.rotation.y += dt * 0.25;
+    var t = clock.elapsedTime;
+    glint.position.x = 0.9 + Math.sin(clock.elapsedTime * 0.35) * 0.7;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

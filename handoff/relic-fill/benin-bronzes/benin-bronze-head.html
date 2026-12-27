@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Benin Bronze Head of an Oba — Kingdom of Benin — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>BENIN BRONZE HEAD</h1>
+  <p>Kingdom of Benin &middot; Edo People, Nigeria</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Cast in bronze by the royal brasscasters&rsquo; guild of Igun Street for the ancestral altar of a departed Oba, this head wears the coral-bead cap and high collar &mdash; <em>ivie</em> &mdash; that were the regalia of divine kingship, coral being precious, imported, and reserved for royalty alone. Set on the altar, it held a carved ivory tusk and received prayers for the kingdom. Most Benin bronzes abroad were taken in the British punitive expedition of 1897; many are now being returned to Nigeria.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.20;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 3.5, 9);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 0.85 : 1.02, 0);
+  var DEF_YAW = 0.28, DEF_PITCH = 0.16, DEF_DIST = portrait ? 4.35 : 3.30;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.4, camDistMax = 7.5;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights — chiaroscuro: warm key lifts raised bronze, recesses stay dark ----------
+  scene.add(new THREE.HemisphereLight(0x6a4f30, 0x0a0503, 0.66));
+  var key = new THREE.DirectionalLight(0xffe2b0, 2.9);
+  key.position.set(2.4, 4.4, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.4; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.00035;
+  key.shadow.radius = 4;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xcdd8f5, 1.9);
+  rim.position.set(-3.4, 2.4, -3.2);
+  scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffd9a0, 0.85);
+  fill.position.set(-0.6, 1.1, 3.2);
+  scene.add(fill);
+  // low warm bounce to kiss the collar beads and chin without washing the patina
+  var bounce = new THREE.PointLight(0xff9a3c, 0.55, 6);
+  bounce.position.set(0.6, 0.35, 1.6);
+  scene.add(bounce);
+  // tight top spot — catches bead crowns and forehead in turn
+  var spot = new THREE.SpotLight(0xffe8c0, 0.9, 10, 0.55, 0.6, 1.2);
+  spot.position.set(-0.8, 4.8, 1.2);
+  spot.target.position.set(0, 1.3, 0);
+  scene.add(spot); scene.add(spot.target);
+
+  // ============================================================
+  // TEXTURES — aged bronze patina + coral-bead lattice
+  // ============================================================
+  function makeBronzeTexture() {
+    var S = 1024;
+    var c = document.createElement('canvas'); c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    // base — warm mid-bronze, not flat: large tonal drift as on hand-cast metal
+    g.fillStyle = '#8f6132'; g.fillRect(0, 0, S, S);
+    var i, x, y, r, gr;
+    // broad patina clouds — dark in recesses, warm on high points (faked via value variation)
+    for (i = 0; i < 520; i++) {
+      x = Math.random() * S; y = Math.random() * S; r = 22 + Math.random() * 150;
+      var dark = Math.random() < 0.58;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, dark ? 'rgba(52,30,12,0.38)' : 'rgba(226,164,96,0.32)');
+      gr.addColorStop(0.6, dark ? 'rgba(52,30,12,0.14)' : 'rgba(226,164,96,0.12)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // faint vertical casting / polishing striations from workshop finishing
+    g.globalAlpha = 0.06;
+    for (i = 0; i < 180; i++) {
+      x = Math.random() * S;
+      g.strokeStyle = Math.random() < 0.5 ? '#3a2210' : '#d99a58';
+      g.lineWidth = 0.6 + Math.random() * 1.4;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (Math.random() - 0.5) * 18, S); g.stroke();
+    }
+    g.globalAlpha = 1;
+    // fine sand-cast grain — the lost-wax surface is never mirror-smooth
+    for (i = 0; i < 26000; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      var t = Math.random();
+      g.fillStyle = t < 0.42 ? 'rgba(18,9,3,0.9)' : (t < 0.78 ? 'rgba(206,144,78,0.85)' : 'rgba(112,84,44,0.8)');
+      g.globalAlpha = 0.10 + Math.random() * 0.38;
+      var s = 0.7 + Math.random() * 2.1;
+      g.fillRect(x, y, s, s);
+    }
+    g.globalAlpha = 1;
+    // micro-pitting — clustered, irregular, darker core with a faint rim
+    for (i = 0; i < 900; i++) {
+      var cx0 = Math.random() * S, cy0 = Math.random() * S;
+      var cluster = 1 + Math.floor(Math.random() * 5);
+      for (var k = 0; k < cluster; k++) {
+        x = cx0 + (Math.random() - 0.5) * 18; y = cy0 + (Math.random() - 0.5) * 18;
+        r = 0.8 + Math.random() * 3.8;
+        g.fillStyle = 'rgba(12,7,3,0.55)';
+        g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,205,140,0.18)';
+        g.beginPath(); g.arc(x - r * 0.4, y - r * 0.4, r * 0.45, 0, Math.PI * 2); g.fill();
+      }
+    }
+    // deeper corrosion pits + near-black recess specks
+    for (i = 0; i < 320; i++) {
+      x = Math.random() * S; y = Math.random() * S; r = 1.5 + Math.random() * 6.5;
+      g.fillStyle = 'rgba(16,10,4,0.42)';
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = 'rgba(38,24,10,0.30)'; g.lineWidth = 0.8;
+      g.beginPath(); g.arc(x, y, r + 0.7, 0, Math.PI * 2); g.stroke();
+    }
+    // whisper of dark brown-black patina pooling — irregular blots, stronger in one direction
+    for (i = 0; i < 90; i++) {
+      x = Math.random() * S; y = Math.random() * S; r = 8 + Math.random() * 38;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(28,16,6,0.28)');
+      gr.addColorStop(1, 'rgba(28,16,6,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // sparse verdigris-brown oxidation flecks (Benin heads stay brown, never green — keep it brown-dark)
+    for (i = 0; i < 140; i++) {
+      x = Math.random() * S; y = Math.random() * S; r = 1 + Math.random() * 3.5;
+      g.fillStyle = 'rgba(64,48,28,0.35)';
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+  function makeBronzeRoughness() {
+    var S = 512;
+    var c = document.createElement('canvas'); c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    g.fillStyle = '#6e6e6e'; g.fillRect(0, 0, S, S);
+    var i, x, y, r, gr;
+    for (i = 0; i < 600; i++) {
+      x = Math.random() * S; y = Math.random() * S; r = 10 + Math.random() * 70;
+      var rough = Math.random() < 0.55;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, rough ? 'rgba(190,190,190,0.45)' : 'rgba(52,52,52,0.42)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 9000; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(210,210,210,0.5)' : 'rgba(40,40,40,0.5)';
+      g.globalAlpha = 0.12 + Math.random() * 0.3;
+      g.fillRect(x, y, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+    g.globalAlpha = 1;
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    return tex;
+  }
+
+  function makeCoralTexture(repX, repY) {
+    var S = 1024;
+    var c = document.createElement('canvas'); c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    // deep cord / backing visible between beads — very dark red-brown
+    g.fillStyle = '#240503'; g.fillRect(0, 0, S, S);
+    // bead-by-bead lattice: staggered rows as on the real ivie regalia.
+    // Each bead is an individual coral cylinder segment — varied hue, own highlight, own shadow.
+    var cell = 86, beadR = 36;
+    var row, col, cx, cy;
+    // pre-draw soft contact shadows in the gaps so beads read as separate objects
+    for (row = -1; row < 14; row++) {
+      for (col = -1; col < 14; col++) {
+        cx = col * cell + (row % 2 ? cell / 2 : 0) + cell / 2;
+        cy = row * cell * 0.82 + cell / 2;
+        var sh = g.createRadialGradient(cx, cy + 5, 2, cx, cy + 5, beadR + 9);
+        sh.addColorStop(0, 'rgba(0,0,0,0.72)');
+        sh.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = sh; g.beginPath(); g.arc(cx, cy + 5, beadR + 9, 0, Math.PI * 2); g.fill();
+      }
+    }
+    for (row = -1; row < 14; row++) {
+      for (col = -1; col < 14; col++) {
+        cx = col * cell + (row % 2 ? cell / 2 : 0) + cell / 2;
+        cy = row * cell * 0.82 + cell / 2;
+        // per-bead variation — real coral is never uniform
+        var hueShift = (Math.sin(cx * 0.7 + cy * 1.3) * 0.5 + (Math.random() - 0.5) * 0.6);
+        var warm = hueShift > 0;
+        var bg = g.createRadialGradient(cx - 11, cy - 13, 2, cx, cy, beadR + 3);
+        bg.addColorStop(0, warm ? '#ff9a6e' : '#f07a52');
+        bg.addColorStop(0.32, warm ? '#d94f2a' : '#c84224');
+        bg.addColorStop(0.68, '#9e2f16');
+        bg.addColorStop(0.92, '#6b1c0c');
+        bg.addColorStop(1, '#3d0e05');
+        g.fillStyle = bg;
+        g.beginPath(); g.arc(cx, cy, beadR, 0, Math.PI * 2); g.fill();
+        // cylindrical shading — darker lower crescent where the bead curves away
+        var cres = g.createRadialGradient(cx, cy + 10, beadR * 0.35, cx, cy + 6, beadR + 2);
+        cres.addColorStop(0, 'rgba(0,0,0,0)');
+        cres.addColorStop(0.75, 'rgba(0,0,0,0)');
+        cres.addColorStop(1, 'rgba(30,4,1,0.55)');
+        g.fillStyle = cres; g.beginPath(); g.arc(cx, cy, beadR, 0, Math.PI * 2); g.fill();
+        // crisp specular bead highlight
+        g.fillStyle = 'rgba(255,205,170,0.78)';
+        g.beginPath(); g.ellipse(cx - 11, cy - 13, 8.5, 5.5, -0.5, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,235,215,0.5)';
+        g.beginPath(); g.arc(cx - 12, cy - 14, 3.2, 0, Math.PI * 2); g.fill();
+        // drilled centre / string hole with inner shadow
+        g.fillStyle = 'rgba(28,4,1,0.82)';
+        g.beginPath(); g.ellipse(cx, cy, 4.6, 3.4, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,170,130,0.28)';
+        g.beginPath(); g.ellipse(cx - 1, cy - 2.2, 3.4, 1.4, 0, 0, Math.PI * 2); g.fill();
+        // faint natural coral pitting / growth lines on some beads
+        if ((cx + cy) % 3 === 0) {
+          g.strokeStyle = 'rgba(90,20,8,0.30)'; g.lineWidth = 0.9;
+          g.beginPath(); g.arc(cx, cy, beadR * 0.55, 0.4, 1.9); g.stroke();
+          g.beginPath(); g.arc(cx, cy, beadR * 0.72, 2.4, 3.8); g.stroke();
+        }
+      }
+    }
+    // diagonal lattice cord shadows — the stringing that binds rows into the net cap
+    g.strokeStyle = 'rgba(18,2,0,0.36)'; g.lineWidth = 6;
+    for (var d = -S; d < S * 2; d += cell) {
+      g.beginPath(); g.moveTo(d, 0); g.lineTo(d + S, S); g.stroke();
+      g.beginPath(); g.moveTo(d + S, 0); g.lineTo(d, S); g.stroke();
+    }
+    // cord highlights catching between beads
+    g.strokeStyle = 'rgba(190,70,40,0.18)'; g.lineWidth = 1.6;
+    for (var d2 = -S + 3; d2 < S * 2; d2 += cell) {
+      g.beginPath(); g.moveTo(d2, 0); g.lineTo(d2 + S, S); g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repX, repY);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  var bronzeTex = makeBronzeTexture();
+  var bronzeRough = makeBronzeRoughness();
+  var coralCapTex = makeCoralTexture(6, 3.2);
+  var coralCollarTex = makeCoralTexture(9, 1.1);
+  var coralWingTex = makeCoralTexture(3.2, 4.2);
+
+  // ---------- materials ----------
+  var bronzeMat = new THREE.MeshStandardMaterial({
+    color: 0xffe9c9, map: bronzeTex, bumpMap: bronzeTex, bumpScale: 0.22,
+    roughnessMap: bronzeRough, metalness: 0.76, roughness: 0.5, envMapIntensity: 1.35
+  });
+  var bronzeDarkMat = new THREE.MeshStandardMaterial({
+    color: 0xdcc39e, map: bronzeTex, bumpMap: bronzeTex, bumpScale: 0.18,
+    roughnessMap: bronzeRough, metalness: 0.88, roughness: 0.58, envMapIntensity: 1.05
+  });
+  var bronzePolishedMat = new THREE.MeshStandardMaterial({
+    color: 0xfff2dc, map: bronzeTex, bumpMap: bronzeTex, bumpScale: 0.08,
+    metalness: 0.92, roughness: 0.32, envMapIntensity: 1.5
+  });
+  var coralCapMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: coralCapTex, bumpMap: coralCapTex, bumpScale: 2.2,
+    metalness: 0.04, roughness: 0.48, envMapIntensity: 0.85
+  });
+  var coralCollarMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: coralCollarTex, bumpMap: coralCollarTex, bumpScale: 2.0,
+    metalness: 0.04, roughness: 0.48, envMapIntensity: 0.85
+  });
+  var coralWingMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff, map: coralWingTex, bumpMap: coralWingTex, bumpScale: 2.0,
+    metalness: 0.04, roughness: 0.48, envMapIntensity: 0.85
+  });
+  var coralPlainMat = new THREE.MeshStandardMaterial({
+    color: 0xc1442a, metalness: 0.05, roughness: 0.34, envMapIntensity: 1.0
+  });
+  var coralBeadMat = new THREE.MeshStandardMaterial({
+    color: 0xc94a2c, metalness: 0.06, roughness: 0.36, envMapIntensity: 1.0
+  });
+  var coralBeadDarkMat = new THREE.MeshStandardMaterial({
+    color: 0xa83a20, metalness: 0.06, roughness: 0.42, envMapIntensity: 0.9
+  });
+  var ironMat = new THREE.MeshStandardMaterial({
+    color: 0x14100b, metalness: 0.78, roughness: 0.38, envMapIntensity: 0.95
+  });
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ============================================================
+  // FLANGED CIRCULAR BASE
+  // ============================================================
+  (function buildBase() {
+    var b1 = mesh(new THREE.CylinderGeometry(0.56, 0.60, 0.09, 56), bronzeDarkMat, 0, 0.045, 0, turntable);
+    var b2 = mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.09, 56), bronzeMat, 0, 0.13, 0, turntable);
+    var lip = mesh(new THREE.TorusGeometry(0.47, 0.022, 12, 56), bronzePolishedMat, 0, 0.175, 0, turntable);
+    lip.rotation.x = Math.PI / 2;
+    // incised ring grooves on the flange — casting detail seen on altar heads
+    var groove1 = mesh(new THREE.TorusGeometry(0.565, 0.006, 6, 56), bronzeDarkMat, 0, 0.072, 0, turntable);
+    groove1.rotation.x = Math.PI / 2; groove1.castShadow = false;
+    var groove2 = mesh(new THREE.TorusGeometry(0.485, 0.005, 6, 56), bronzeDarkMat, 0, 0.148, 0, turntable);
+    groove2.rotation.x = Math.PI / 2; groove2.castShadow = false;
+    // bust / shoulder truncation the collar rises from — slightly polished at the front edge from handling
+    var bust = mesh(new THREE.CylinderGeometry(0.29, 0.40, 0.16, 44), bronzeMat, 0, 0.24, 0, turntable);
+    bust.scale.z = 0.88;
+    return b1 && b2;
+  })();
+
+  // ============================================================
+  // HIGH RINGED COLLAR — stacked coral ivie rings to the chin
+  // ============================================================
+  (function buildCollar() {
+    // dark neck core beneath the rings — shadow gap so each bead row separates
+    var neck = mesh(new THREE.CylinderGeometry(0.265, 0.325, 0.64, 36), bronzeDarkMat, 0, 0.58, 0, turntable);
+    neck.scale.z = 0.9;
+    // underlying torus rows give the continuous lattice shadow and fill gaps
+    var rings = 16, i;
+    for (i = 0; i < rings; i++) {
+      var y = 0.315 + i * 0.0425;
+      var rad = 0.348 - i * 0.0030;
+      var ring = mesh(new THREE.TorusGeometry(rad, 0.021, 12, 48), coralCollarMat, 0, y, 0, turntable);
+      ring.rotation.x = Math.PI / 2;
+      ring.scale.set(1, 0.92, 1);
+    }
+    // bead-by-bead overlay — individual coral beads as low spheres riding each row.
+    // Real ivie is strung beads, not a smooth tube: staggering + slight size jitter sells it.
+    var beadGeo = new THREE.SphereGeometry(0.0235, 10, 8);
+    var dummy = new THREE.Object3D();
+    var perRing = 30;
+    var total = rings * perRing;
+    var inst = new THREE.InstancedMesh(beadGeo, coralBeadMat, total);
+    inst.castShadow = true; inst.receiveShadow = true;
+    var idx = 0;
+    for (i = 0; i < rings; i++) {
+      var by = 0.315 + i * 0.0425;
+      var brad = 0.348 - i * 0.0030;
+      var offset = (i % 2) * (Math.PI / perRing);
+      for (var b = 0; b < perRing; b++) {
+        var a = (b / perRing) * Math.PI * 2 + offset;
+        var bx = Math.cos(a) * brad, bz = Math.sin(a) * brad * 0.92;
+        dummy.position.set(bx, by, bz);
+        var jitter = 0.92 + ((b * 7 + i * 13) % 10) * 0.016;
+        dummy.scale.set(jitter, jitter * 0.92, jitter);
+        dummy.rotation.set(0, -a, 0);
+        dummy.updateMatrix();
+        inst.setMatrixAt(idx++, dummy.matrix);
+      }
+    }
+    inst.instanceMatrix.needsUpdate = true;
+    turntable.add(inst);
+    // thin bronze separator wires between every fourth row — as on court regalia where strands are bound
+    for (i = 3; i < rings; i += 4) {
+      var wy = 0.315 + i * 0.0425 + 0.021;
+      var wrad = 0.348 - i * 0.0030;
+      var wire = mesh(new THREE.TorusGeometry(wrad + 0.004, 0.0045, 6, 48), bronzeDarkMat, 0, wy, 0, turntable);
+      wire.rotation.x = Math.PI / 2; wire.scale.set(1, 0.92, 1);
+      wire.castShadow = false;
+    }
+  })();
+
+  // ============================================================
+  // THE HEAD — idealized, youthful, naturalistic
+  // Centre y = 1.38 ; radii x .38, y .48, z .42
+  // ============================================================
+  var HEAD_Y = 1.38;
+  (function buildHead() {
+    var head = new THREE.Group();
+    head.position.y = 0;
+    turntable.add(head);
+
+    // main skull / face volume
+    var skull = mesh(new THREE.SphereGeometry(0.5, 48, 36), bronzeMat, 0, HEAD_Y, 0, head);
+    skull.scale.set(0.76, 0.96, 0.84);
+    // gentle jaw / chin volume, kept subtle
+    var chin = mesh(new THREE.SphereGeometry(0.15, 28, 20), bronzeMat, 0, HEAD_Y - 0.40, 0.08, head);
+    chin.scale.set(1.1, 0.7, 0.75);
+    var jawL = mesh(new THREE.SphereGeometry(0.14, 24, 18), bronzeMat, -0.12, HEAD_Y - 0.31, 0.06, head);
+    jawL.scale.set(0.9, 0.9, 1.0);
+    var jawR = mesh(new THREE.SphereGeometry(0.14, 24, 18), bronzeMat, 0.12, HEAD_Y - 0.31, 0.06, head);
+    jawR.scale.set(0.9, 0.9, 1.0);
+
+    // nose — straight bridge and defined base, polished where hands and offerings have touched it
+    var bridge = mesh(new THREE.SphereGeometry(0.07, 24, 18), bronzePolishedMat, 0, HEAD_Y + 0.0, 0.405, head);
+    bridge.scale.set(0.62, 1.45, 0.65);
+    var noseBase = mesh(new THREE.SphereGeometry(0.08, 24, 18), bronzeMat, 0, HEAD_Y - 0.15, 0.415, head);
+    noseBase.scale.set(1.05, 0.58, 0.72);
+    // alar wings — the slight flare at the nostril base on the naturalistic heads
+    var alaL = mesh(new THREE.SphereGeometry(0.028, 14, 10), bronzeMat, -0.052, HEAD_Y - 0.155, 0.42, head);
+    alaL.scale.set(1, 0.7, 0.8);
+    var alaR = mesh(new THREE.SphereGeometry(0.028, 14, 10), bronzeMat, 0.052, HEAD_Y - 0.155, 0.42, head);
+    alaR.scale.set(1, 0.7, 0.8);
+    // nostrils (dark insets tucked under the nose base)
+    mesh(new THREE.SphereGeometry(0.014, 10, 8), ironMat, -0.033, HEAD_Y - 0.19, 0.455, head);
+    mesh(new THREE.SphereGeometry(0.014, 10, 8), ironMat, 0.033, HEAD_Y - 0.19, 0.455, head);
+    // philtrum groove — two fine lines from nose to upper lip
+    var philGeo = new THREE.BoxGeometry(0.006, 0.045, 0.006);
+    var philL = mesh(philGeo, bronzeDarkMat, -0.014, HEAD_Y - 0.235, 0.385, head); philL.rotation.x = -0.18; philL.castShadow = false;
+    var philR = mesh(philGeo, bronzeDarkMat, 0.014, HEAD_Y - 0.235, 0.385, head); philR.rotation.x = -0.18; philR.castShadow = false;
+
+    // lips — full, closed, calm; centre line shadowed, lower lip catches the key light
+    var upper = mesh(new THREE.SphereGeometry(0.075, 24, 16), bronzeMat, 0, HEAD_Y - 0.285, 0.33, head);
+    upper.scale.set(1.55, 0.42, 0.58);
+    var lower = mesh(new THREE.SphereGeometry(0.07, 24, 16), bronzePolishedMat, 0, HEAD_Y - 0.335, 0.30, head);
+    lower.scale.set(1.35, 0.48, 0.55);
+    var mouthLine = mesh(new THREE.BoxGeometry(0.138, 0.010, 0.014), ironMat, 0, HEAD_Y - 0.31, 0.368, head);
+    mouthLine.rotation.x = -0.1;
+    // subtle chin crease below the lower lip
+    var chinCrease = mesh(new THREE.BoxGeometry(0.07, 0.006, 0.008), bronzeDarkMat, 0, HEAD_Y - 0.375, 0.315, head);
+    chinCrease.rotation.x = -0.22; chinCrease.castShadow = false;
+
+    // almond eyes — dark iron inlay set into bronze lids, as on the originals.
+    // The iron sits slightly proud with a polished bronze lid rim above it.
+    var lidGeo = new THREE.SphereGeometry(0.062, 24, 16);
+    var lidL = mesh(lidGeo, bronzeMat, -0.145, HEAD_Y + 0.088, 0.358, head);
+    lidL.scale.set(1.62, 0.68, 0.38); lidL.rotation.z = 0.08;
+    var lidR = mesh(lidGeo, bronzeMat, 0.145, HEAD_Y + 0.088, 0.358, head);
+    lidR.scale.set(1.62, 0.68, 0.38); lidR.rotation.z = -0.08;
+    var eyeGeo = new THREE.SphereGeometry(0.056, 24, 16);
+    var eyeL = mesh(eyeGeo, ironMat, -0.145, HEAD_Y + 0.078, 0.368, head);
+    eyeL.scale.set(1.55, 0.58, 0.34); eyeL.rotation.z = 0.08;
+    var eyeR = mesh(eyeGeo, ironMat, 0.145, HEAD_Y + 0.078, 0.368, head);
+    eyeR.scale.set(1.55, 0.58, 0.34); eyeR.rotation.z = -0.08;
+    // brow ridges — low, serene arcs above the inlay
+    var browGeo = new THREE.TorusGeometry(0.085, 0.011, 8, 20, Math.PI * 0.9);
+    var browL = mesh(browGeo, bronzeMat, -0.145, HEAD_Y + 0.115, 0.368, head);
+    browL.rotation.set(0.15, -0.12, 2.85); browL.scale.set(1.15, 0.7, 0.7);
+    var browR = mesh(browGeo, bronzeMat, 0.145, HEAD_Y + 0.115, 0.368, head);
+    browR.rotation.set(0.15, 0.12, 2.55); browR.scale.set(1.15, 0.7, 0.7);
+    // ears — with inner helix hint
+    var earGeo = new THREE.SphereGeometry(0.09, 20, 14);
+    var earL = mesh(earGeo, bronzeMat, -0.375, HEAD_Y - 0.03, 0.01, head);
+    earL.scale.set(0.34, 1.0, 0.62);
+    var earR = mesh(earGeo, bronzeMat, 0.375, HEAD_Y - 0.03, 0.01, head);
+    earR.scale.set(0.34, 1.0, 0.62);
+    var helixGeo = new THREE.TorusGeometry(0.042, 0.008, 6, 14, Math.PI * 1.3);
+    var hxL = mesh(helixGeo, bronzeDarkMat, -0.393, HEAD_Y - 0.02, 0.015, head);
+    hxL.rotation.set(0, -Math.PI / 2, 0.6); hxL.castShadow = false;
+    var hxR = mesh(helixGeo, bronzeDarkMat, 0.393, HEAD_Y - 0.02, 0.015, head);
+    hxR.rotation.set(0, Math.PI / 2, -0.6); hxR.castShadow = false;
+
+    // scarification — ikat marks: four short vertical raised marks above each eyebrow,
+    // plus the documented central forehead cluster on later heads. Raised bronze with dark
+    // shadow groove beside each so they read in raking light, not as flat paint.
+    var scarGeo = new THREE.BoxGeometry(0.014, 0.058, 0.016);
+    var scarShadowGeo = new THREE.BoxGeometry(0.016, 0.06, 0.008);
+    var side, k;
+    for (side = -1; side <= 1; side += 2) {
+      for (k = 0; k < 4; k++) {
+        var sx = side * 0.145 + (k - 1.5) * 0.033;
+        var sh = mesh(scarShadowGeo, bronzeDarkMat, sx + 0.004, HEAD_Y + 0.223, 0.342, head);
+        sh.rotation.x = -0.28; sh.rotation.z = side * -0.05; sh.castShadow = false;
+        var scar = mesh(scarGeo, bronzePolishedMat, sx, HEAD_Y + 0.226, 0.348, head);
+        scar.rotation.x = -0.28;
+        scar.rotation.z = side * -0.05;
+      }
+    }
+
+    // ---- coral bead cap: lattice dome over the skull ----
+    // Under-dome in dark bronze shows through the lattice gaps as shadow
+    var capCore = mesh(new THREE.SphereGeometry(0.505, 40, 24, 0, Math.PI * 2, 0, 1.10),
+      bronzeDarkMat, 0, HEAD_Y + 0.012, 0, head);
+    capCore.scale.set(0.775, 0.985, 0.855);
+    var cap = mesh(new THREE.SphereGeometry(0.52, 56, 32, 0, Math.PI * 2, 0, 1.08),
+      coralCapMat, 0, HEAD_Y + 0.015, 0, head);
+    cap.scale.set(0.775, 0.985, 0.855);
+    // beaded brim — two staggered torus rows + individual bead spheres on the front arc where the eye lands
+    var brim = mesh(new THREE.TorusGeometry(0.345, 0.027, 12, 52), coralCapMat, 0, HEAD_Y + 0.255, 0, head);
+    brim.rotation.x = Math.PI / 2;
+    brim.scale.set(1, 1.11, 1);
+    var brim2 = mesh(new THREE.TorusGeometry(0.338, 0.02, 10, 52), coralCollarMat, 0, HEAD_Y + 0.285, 0, head);
+    brim2.rotation.x = Math.PI / 2; brim2.scale.set(1, 1.10, 1);
+    // front brim beads — geometry on top of texture so the edge reads bead-by-bead
+    var brimBeadGeo = new THREE.SphereGeometry(0.021, 10, 8);
+    for (var bb = 0; bb < 18; bb++) {
+      var ba = -1.05 + (bb / 17) * 2.1; // front arc only
+      var bx2 = Math.sin(ba) * 0.345, bz2 = Math.cos(ba) * 0.345 * 1.11;
+      var bbMesh = mesh(brimBeadGeo, bb % 2 ? coralBeadMat : coralBeadDarkMat, bx2, HEAD_Y + 0.252, bz2, head);
+      bbMesh.scale.set(1, 0.92, 1);
+    }
+
+    // forehead pendant — a single elongated coral bead at the centre, hanging from the cap on a short link
+    var link = mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.055, 8), coralPlainMat, 0, HEAD_Y + 0.215, 0.385, head);
+    link.rotation.x = 0.18;
+    var pendant = mesh(new THREE.SphereGeometry(0.037, 18, 14), coralPlainMat, 0, HEAD_Y + 0.172, 0.398, head);
+    pendant.scale.set(0.88, 1.22, 0.88);
+    // pendant highlight bead-cap
+    var pCap = mesh(new THREE.SphereGeometry(0.018, 10, 8), coralBeadMat, 0, HEAD_Y + 0.192, 0.405, head);
+    pCap.scale.set(0.9, 0.6, 0.6); pCap.castShadow = false;
+
+    // ---- wing-like flanged headdresses at the sides of the cap (later heads) ----
+    // Each flange is a flat lattice panel — add a dark backing + beaded edge so thickness reads.
+    var wingGeo = new THREE.SphereGeometry(0.26, 36, 26);
+    var wingBackGeo = new THREE.SphereGeometry(0.255, 28, 20);
+    var wingBackL = mesh(wingBackGeo, bronzeDarkMat, -0.408, HEAD_Y + 0.20, -0.02, head);
+    wingBackL.scale.set(0.22, 0.82, 1.05); wingBackL.rotation.z = 0.13; wingBackL.rotation.y = 0.10;
+    var wingBackR = mesh(wingBackGeo, bronzeDarkMat, 0.408, HEAD_Y + 0.20, -0.02, head);
+    wingBackR.scale.set(0.22, 0.82, 1.05); wingBackR.rotation.z = -0.13; wingBackR.rotation.y = -0.10;
+    var wingL = mesh(wingGeo, coralWingMat, -0.40, HEAD_Y + 0.20, -0.02, head);
+    wingL.scale.set(0.24, 0.82, 1.05); wingL.rotation.z = 0.13; wingL.rotation.y = 0.10;
+    var wingR = mesh(wingGeo, coralWingMat, 0.40, HEAD_Y + 0.20, -0.02, head);
+    wingR.scale.set(0.24, 0.82, 1.05); wingR.rotation.z = -0.13; wingR.rotation.y = -0.10;
+    // beaded rim around each wing edge — small spheres tracing the flange outline (front face)
+    var wingBeadGeo = new THREE.SphereGeometry(0.016, 8, 6);
+    var wingSigns = [-1, 1];
+    for (var ws = 0; ws < 2; ws++) {
+      var sgn = wingSigns[ws];
+      for (var wb = 0; wb < 11; wb++) {
+        var wt = wb / 10;
+        var wy2 = HEAD_Y + 0.02 + wt * 0.36;
+        var wz2 = -0.02 + Math.sin(wt * Math.PI) * 0.06 - 0.18 + wt * 0.36;
+        // trace an approximate oval edge — front lower quadrant most visible
+        var wx2 = sgn * (0.40 + 0.055 * Math.sin(wt * Math.PI));
+        var wm = mesh(wingBeadGeo, wb % 2 ? coralBeadMat : coralPlainMat, wx2 + sgn * 0.012, wy2, wz2 * 0.55 + 0.10, head);
+        wm.castShadow = false;
+      }
+    }
+    // small bronze stems joining wings to the cap
+    var stemGeo = new THREE.CylinderGeometry(0.022, 0.028, 0.14, 10);
+    var stemL = mesh(stemGeo, bronzeMat, -0.36, HEAD_Y + 0.18, 0, head);
+    stemL.rotation.z = 0.5;
+    var stemR = mesh(stemGeo, bronzeMat, 0.36, HEAD_Y + 0.18, 0, head);
+    stemR.rotation.z = -0.5;
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

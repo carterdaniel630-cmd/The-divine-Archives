@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Scroll Jar of Qumran — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE SCROLL JAR</h1>
+  <p>Qumran Cave 1 &middot; c. 2nd century BCE</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Earthenware scroll jar with bowl lid, Qumran Cave 1, c. 2nd century BCE. Jars like this held parchment scrolls &mdash; among the earliest known Hebrew Bible manuscripts. Found 1947; the jar&rsquo;s form inspired the Shrine of the Book in Jerusalem.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 7, 14);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.30, 0);
+  var camDist = 1.85, camDistMin = 0.9, camDistMax = 4.2;
+  var camDir = new THREE.Vector3(0.75, 0.55, 1.65).sub(camTarget).normalize();
+  function placeCamera() {
+    camera.position.copy(camTarget).addScaledVector(camDir, camDist);
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for soft earthenware sheen ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights (warm candlelit cave) ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.6; key.shadow.camera.right = 1.6;
+  key.shadow.camera.top = 2.0; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.1);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var glow = new THREE.PointLight(0xffb46a, 12, 8, 1.8);   // candle-glow near the jar
+  glow.position.set(1.4, 0.5, 1.2);
+  scene.add(glow);
+
+  // ---------- materials ----------
+  function terracottaTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#a9703f'; g.fillRect(0, 0, 512, 512);
+    var i, y, h;
+    // broad hand-thrown tonal variation
+    for (i = 0; i < 46; i++) {
+      y = Math.random() * 512; h = 24 + Math.random() * 90;
+      var tones = ['rgba(140,88,48,0.28)', 'rgba(198,142,90,0.24)', 'rgba(120,72,38,0.30)', 'rgba(210,155,100,0.18)'];
+      g.fillStyle = tones[(Math.random() * tones.length) | 0];
+      g.fillRect(0, y, 512, h);
+    }
+    // faint horizontal throwing rings
+    for (i = 0; i < 120; i++) {
+      y = (i / 120) * 512 + Math.random() * 3;
+      g.strokeStyle = Math.random() < 0.5 ? 'rgba(70,42,22,0.16)' : 'rgba(230,180,125,0.14)';
+      g.lineWidth = 0.8 + Math.random() * 1.4;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(512, y); g.stroke();
+    }
+    // sparse dark speckles and pale lime spots
+    var j;
+    for (j = 0; j < 420; j++) {
+      var x = Math.random() * 512, yy = Math.random() * 512, r = 0.5 + Math.random() * 2.2;
+      g.fillStyle = Math.random() < 0.6 ? 'rgba(64,38,20,' + (0.10 + Math.random() * 0.18) + ')'
+                                        : 'rgba(232,200,150,' + (0.08 + Math.random() * 0.14) + ')';
+      g.beginPath(); g.arc(x, yy, r, 0, Math.PI * 2); g.fill();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+  var terracotta = new THREE.MeshStandardMaterial({
+    map: terracottaTexture(), color: 0xffffff,
+    metalness: 0.0, roughness: 0.78, envMapIntensity: 0.35,
+    side: THREE.DoubleSide
+  });
+
+  function parchmentTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#c8a468'; g.fillRect(0, 0, 256, 512);
+    var i;
+    for (i = 0; i < 130; i++) {                        // long skin fibers
+      var x = Math.random() * 256;
+      g.strokeStyle = 'rgba(120,84,44,' + (0.10 + Math.random() * 0.16) + ')';
+      g.lineWidth = 0.7 + Math.random() * 1.6;
+      g.beginPath();
+      g.moveTo(x, 0);
+      g.bezierCurveTo(x + 14, 170, x - 14, 340, x + 6, 512);
+      g.stroke();
+    }
+    for (i = 0; i < 26; i++) {                         // age blotches
+      var bx = Math.random() * 256, by = Math.random() * 512, br = 6 + Math.random() * 26;
+      var rg = g.createRadialGradient(bx, by, 1, bx, by, br);
+      rg.addColorStop(0, 'rgba(110,70,32,' + (0.12 + Math.random() * 0.20) + ')');
+      rg.addColorStop(1, 'rgba(110,70,32,0)');
+      g.fillStyle = rg;
+      g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+    }
+    // darkened edges (rolled tight at the rims)
+    var eg = g.createLinearGradient(0, 0, 0, 512);
+    eg.addColorStop(0, 'rgba(70,44,20,0.55)');
+    eg.addColorStop(0.10, 'rgba(70,44,20,0)');
+    eg.addColorStop(0.90, 'rgba(70,44,20,0)');
+    eg.addColorStop(1, 'rgba(70,44,20,0.55)');
+    g.fillStyle = eg; g.fillRect(0, 0, 256, 512);
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+  var parchment = new THREE.MeshStandardMaterial({
+    map: parchmentTexture(), color: 0xffffff,
+    metalness: 0.0, roughness: 0.86, envMapIntensity: 0.25
+  });
+
+  function spiralEndTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#8a6234'; g.fillRect(0, 0, 256, 256);
+    var cx = 128, cy = 128;
+    // layered rolled-parchment spiral
+    var t, a, r;
+    for (t = 0; t < 118; t++) {                        // fill background with base skin tone
+      a = t * 0.35; r = 6 + t * 0.95;
+      g.fillStyle = 'rgba(' + (150 + ((t * 7) % 40)) + ',' + (105 + ((t * 5) % 30)) + ',58,0.9)';
+      g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, 3.4, 0, Math.PI * 2); g.fill();
+    }
+    g.strokeStyle = 'rgba(52,32,14,0.85)'; g.lineWidth = 2.4;
+    g.beginPath();
+    for (t = 0; t < 46; t++) {                         // the dark spiral seam
+      a = t * 0.42; r = 5 + t * 2.55;
+      var x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (t === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    g.strokeStyle = 'rgba(230,190,130,0.5)'; g.lineWidth = 1.2;
+    g.beginPath();                                     // highlight ridge along the seam
+    for (t = 0; t < 46; t++) {
+      a = t * 0.42; r = 7.4 + t * 2.55;
+      var xx = cx + Math.cos(a) * r, yy = cy + Math.sin(a) * r;
+      if (t === 0) g.moveTo(xx, yy); else g.lineTo(xx, yy);
+    }
+    g.stroke();
+    // dark outer edge (the scroll's tight outer wrap)
+    g.strokeStyle = 'rgba(40,24,10,0.9)'; g.lineWidth = 10;
+    g.beginPath(); g.arc(cx, cy, 122, 0, Math.PI * 2); g.stroke();
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  // ---------- turntable ----------
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || turntable).add(m);
+    return m;
+  }
+
+  // ============================================================
+  // THE JAR — ~62 cm tall, ~28 cm diameter. Ring base, gently
+  // bulging cylindrical body, carinated (angled) shoulder, short
+  // neck, wide everted mouth. Single lathe profile run outside,
+  // over the lip, and down the inside so the mouth reads hollow.
+  // ============================================================
+  function jarProfile() {
+    // [radius, y] — outside foot, up the body, over the lip, down the throat
+    var raw = [
+      [0.088, 0.000],   // ring base: outer bottom edge
+      [0.096, 0.006],
+      [0.098, 0.020],   // ring base top
+      [0.104, 0.030],   // foot flare
+      [0.124, 0.050],
+      [0.138, 0.090],
+      [0.144, 0.150],
+      [0.145, 0.220],
+      [0.144, 0.290],
+      [0.141, 0.360],
+      [0.134, 0.405],   // approach the carination
+      [0.118, 0.438],   // carinated shoulder: crisp angle
+      [0.098, 0.466],
+      [0.087, 0.486],   // shoulder into neck
+      [0.084, 0.510],   // short neck
+      [0.086, 0.528],
+      [0.094, 0.548],   // mouth begins to flare
+      [0.102, 0.570],
+      [0.106, 0.590],   // wide mouth outer
+      [0.104, 0.604],   // lip crown (top)
+      [0.096, 0.606],
+      [0.090, 0.598],   // over the lip...
+      [0.084, 0.582],   // ...and down the inside
+      [0.080, 0.555],
+      [0.078, 0.520],
+      [0.080, 0.490],
+      [0.086, 0.460],
+      [0.100, 0.430],
+      [0.120, 0.390],   // inner shoulder
+      [0.132, 0.320],
+      [0.134, 0.240],
+      [0.130, 0.160],
+      [0.120, 0.100],
+      [0.100, 0.075],   // inner floor
+      [0.050, 0.066],
+      [0.000, 0.064]
+    ];
+    var pts = [], i, p;
+    for (i = 0; i < raw.length; i++) {
+      p = raw[i];
+      // hand-made wobble: tiny radial noise, more of it at the mouth
+      var wob = 1 + (Math.sin(i * 12.9898) * 43758.5453 % 1) * 0.008 * (p[1] > 0.5 ? 1.6 : 1);
+      pts.push(new THREE.Vector2(p[0] * wob, p[1]));
+    }
+    return pts;
+  }
+
+  var jarGeo = new THREE.LatheGeometry(jarProfile(), 56);
+  var jar = mesh(jarGeo, terracotta, 0, 0, 0);
+
+  // dark hollow inside the mouth so the interior reads deep
+  var throatShadow = mesh(new THREE.CircleGeometry(0.072, 24),
+    new THREE.MeshBasicMaterial({ color: 0x090402 }), 0, 0.40, 0);
+  throatShadow.rotation.x = -Math.PI / 2;
+  throatShadow.castShadow = false;
+
+  // ============================================================
+  // THE LID — separate shallow bowl, ~18 cm across, small knob on
+  // top. Rests over the mouth, slightly ajar.
+  // ============================================================
+  function lidProfile() {
+    var raw = [
+      [0.000, 0.089],   // knob crown
+      [0.012, 0.087],
+      [0.016, 0.080],
+      [0.013, 0.073],   // knob stem
+      [0.022, 0.070],
+      [0.045, 0.062],   // dome
+      [0.068, 0.048],
+      [0.084, 0.032],
+      [0.090, 0.022],   // bowl rim
+      [0.088, 0.016],
+      [0.080, 0.018],   // rim turned under
+      [0.064, 0.026],
+      [0.042, 0.040],   // underside of the dome
+      [0.018, 0.056],
+      [0.000, 0.060]
+    ];
+    var pts = [], i;
+    for (i = 0; i < raw.length; i++) pts.push(new THREE.Vector2(raw[i][0], raw[i][1]));
+    return pts;
+  }
+  var lid = new THREE.Group();
+  var lidMesh = mesh(new THREE.LatheGeometry(lidProfile(), 48), terracotta, 0, 0, 0, lid);
+  lid.position.set(0.028, 0.596, 0.018);
+  lid.rotation.z = -0.10;      // slightly ajar: one edge lifted off the mouth
+  lid.rotation.x = 0.07;
+  turntable.add(lid);
+
+  // ============================================================
+  // THE SCROLL — rolled parchment leaning against the jar.
+  // Irregular body + dark spiral end showing the rolled layers.
+  // ============================================================
+  var SCROLL_LEN = 0.36, SCROLL_R = 0.033;
+  function scrollGeometry() {
+    var g = new THREE.CylinderGeometry(SCROLL_R, SCROLL_R * 1.06, SCROLL_LEN, 26, 40, true);
+    var p = g.attributes.position, i, y, n = p.count;
+    for (i = 0; i < n; i++) {
+      y = p.getY(i);
+      var t = (y + SCROLL_LEN / 2) / SCROLL_LEN;      // 0 bottom -> 1 top
+      var lumps = Math.sin(t * 21.0) * 0.9 + Math.sin(t * 47.0 + 1.3) * 0.5;
+      var s = 1 + lumps * 0.035;                        // hand-rolled irregularity
+      p.setX(i, p.getX(i) * s);
+      p.setZ(i, p.getZ(i) * s);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+  var scroll = new THREE.Group();
+  var scrollBody = mesh(scrollGeometry(), parchment, 0, 0, 0, scroll);
+  // dark spiral end cap (top) and a closed bottom
+  var endCap = new THREE.Mesh(new THREE.CircleGeometry(SCROLL_R * 1.04, 26),
+    new THREE.MeshStandardMaterial({ map: spiralEndTexture(), roughness: 0.9, metalness: 0.0 }));
+  endCap.rotation.x = -Math.PI / 2;
+  endCap.position.y = SCROLL_LEN / 2 + 0.001;
+  endCap.castShadow = true;
+  scroll.add(endCap);
+  var bottomCap = new THREE.Mesh(new THREE.CircleGeometry(SCROLL_R * 1.06, 26), parchment);
+  bottomCap.rotation.x = Math.PI / 2;
+  bottomCap.position.y = -SCROLL_LEN / 2;
+  scroll.add(bottomCap);
+
+  // lean: foot on the ground, head resting against the jar's belly
+  scroll.position.set(0.220, SCROLL_LEN / 2 * 0.966, 0.06);
+  scroll.rotation.z = -0.26;        // tilt toward the jar
+  scroll.rotation.y = 0.25;
+  turntable.add(scroll);
+
+  // ============================================================
+  // CAVE FLOOR — simple dark ground, shadow catcher
+  // ============================================================
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // a faint pool of warm light on the floor, like lamp light
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,170,90,0.20)');
+    rg.addColorStop(0.6, 'rgba(255,150,70,0.07)');
+    rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6),
+    new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2;
+  pool.position.y = 0.002;
+  scene.add(pool);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    turntable.rotation.y += dx * 0.0055;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate) turntable.rotation.y += dt * 0.25;
+    // candlelight flicker, barely there
+    var t = clock.elapsedTime;
+    glow.intensity = 12 + Math.sin(t * 7.3) * 1.1 + Math.sin(t * 17.7) * 0.7;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

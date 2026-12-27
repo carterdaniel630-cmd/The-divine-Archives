@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Diamond Sutra of Dunhuang — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE DIAMOND SUTRA</h1>
+  <p>Dunhuang &middot; Printed 11 May 868 CE &middot; The Oldest Dated Printed Book</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag sideways to travel the scroll<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">British Library Or.8210/P.2 &middot; Cave 17, Dunhuang</span>
+  <div class="rule"></div>
+  <p>Seven sheets of hemp-and-mulberry paper, each printed from a carved wooden block and pasted into a scroll just over five metres long &mdash; by its colophon printed on 11 May 868, the earliest surviving dated printed book in the world. Wang Jie had it made for universal free distribution, for the merit of his two parents. The opening shown here follows its famous woodblock frontispiece: the Buddha enthroned in a garden, teaching, while the elderly Subhuti kneels before him with hands joined, attendants and celestial figures around them, a low table of scrolls and vessels before the throne and two guardian lions at its foot; the writing that follows evokes its printed columns of Chinese characters rather than transcribing them. The scroll was sealed in Cave 17, the Library Cave, at Mogao near Dunhuang for roughly nine centuries, found there by the monk Wang Yuanlu about 1900, and acquired by Aurel Stein in 1907. It is now in the British Library.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  const INK = 'rgba(38,28,18,0.94)';
+  const INK2 = 'rgba(38,28,18,0.72)';
+  const INK3 = 'rgba(38,28,18,0.42)';
+
+  // ============================================================
+  // PRINTED PAPER — hemp & mulberry sheet, yellowed with age,
+  // long fibres, sheet joins where the seven sheets were pasted.
+  // ============================================================
+  function paperBase(g, W, H, rng, tone) {
+    const base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, tone[0]); base.addColorStop(0.5, tone[1]); base.addColorStop(1, tone[2]);
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1700; i++) {
+      const y = rng() * H, len = 30 + rng() * 220, x = rng() * W - 30;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(246,230,180,' + (0.05 + rng() * 0.07).toFixed(3) + ')' : 'rgba(128,94,44,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 0.6 + rng() * 1.1;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (rng() - 0.5) * 3); g.stroke();
+    }
+    for (let i = 0; i < 600; i++) {
+      const x = rng() * W, len = 20 + rng() * 120, y = rng() * H - 20;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(242,222,164,' + (0.04 + rng() * 0.05).toFixed(3) + ')' : 'rgba(118,86,40,' + (0.04 + rng() * 0.06).toFixed(3) + ')';
+      g.lineWidth = 0.6 + rng();
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 3, y + len); g.stroke();
+    }
+    for (let i = 0; i < 30; i++) {
+      const x = rng() * W, y = rng() * H, r = 18 + rng() * 84;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, rng() < 0.7 ? 'rgba(150,106,48,' + (0.05 + rng() * 0.09).toFixed(3) + ')' : 'rgba(248,228,168,' + (0.05 + rng() * 0.07).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+  }
+  function sheetJoin(g, x, H, rng) {
+    g.strokeStyle = 'rgba(110,78,34,0.30)'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rng() - 0.5) * 8, H); g.stroke();
+    g.strokeStyle = 'rgba(255,240,198,0.22)'; g.lineWidth = 1.1;
+    g.beginPath(); g.moveTo(x + 3, 0); g.lineTo(x + 3 + (rng() - 0.5) * 8, H); g.stroke();
+  }
+  // uneven printed ink: tiny voids and dark grain inside the print
+  function printGrain(g, W, H, rng) {
+    for (let i = 0; i < 2600; i++) {
+      const x = rng() * W, y = rng() * H;
+      g.fillStyle = rng() < 0.55 ? 'rgba(40,30,18,' + (0.03 + rng() * 0.06).toFixed(3) + ')' : 'rgba(250,238,200,' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.2, 1 + rng() * 1.4);
+    }
+  }
+
+  // ============================================================
+  // PRINTED CHARACTER — bold woodblock strokes built inside a
+  // square: horizontals, verticals, falling strokes, dots.
+  // Evokes a carved Tang character; it transcribes nothing.
+  // ============================================================
+  function printedChar(g, cx, cy, s, rng) {
+    const x = cx - s / 2, y = cy - s / 2;
+    const X = function (u) { return x + u * s; }, Y = function (v) { return y + v * s; };
+    g.strokeStyle = 'rgba(34,25,16,0.92)'; g.lineCap = 'round'; g.lineJoin = 'round';
+    const lw = Math.max(2.2, s * 0.13);
+    function hline(u0, u1, v, w) { g.lineWidth = w || lw; g.beginPath(); g.moveTo(X(u0), Y(v)); g.lineTo(X(u1), Y(v)); g.stroke(); }
+    function vline(u, v0, v1, w) { g.lineWidth = w || lw; g.beginPath(); g.moveTo(X(u), Y(v0)); g.lineTo(X(u), Y(v1)); g.stroke(); }
+    function diag(u0, v0, u1, v1, w) { g.lineWidth = w || lw; g.beginPath(); g.moveTo(X(u0), Y(v0)); g.lineTo(X(u1), Y(v1)); g.stroke(); }
+    function dot(u, v) { g.fillStyle = 'rgba(34,25,16,0.92)'; g.beginPath(); g.ellipse(X(u), Y(v), s * 0.07, s * 0.045, -0.5, 0, TAU); g.fill(); }
+    function box(u0, v0, u1, v1) { hline(u0, u1, v0); hline(u0, u1, v1); vline(u0, v0, v1); vline(u1, v0, v1); }
+    const kind = (rng() * 10) | 0;
+    if (kind === 0) { hline(0.14, 0.86, 0.2); vline(0.5, 0.08, 0.92); hline(0.2, 0.8, 0.52); box(0.24, 0.62, 0.76, 0.9); }
+    else if (kind === 1) { dot(0.5, 0.14); hline(0.12, 0.88, 0.34); diag(0.5, 0.34, 0.16, 0.9); diag(0.5, 0.34, 0.86, 0.9); hline(0.26, 0.74, 0.66); }
+    else if (kind === 2) { box(0.18, 0.14, 0.82, 0.5); vline(0.5, 0.14, 0.5, lw * 0.8); hline(0.1, 0.9, 0.72); vline(0.5, 0.55, 0.94); diag(0.5, 0.72, 0.2, 0.94, lw * 0.8); diag(0.5, 0.72, 0.8, 0.94, lw * 0.8); }
+    else if (kind === 3) { hline(0.16, 0.84, 0.16); vline(0.32, 0.16, 0.9); hline(0.32, 0.8, 0.5); vline(0.68, 0.3, 0.9); hline(0.2, 0.86, 0.9); dot(0.68, 0.2); }
+    else if (kind === 4) { diag(0.5, 0.1, 0.14, 0.42); diag(0.5, 0.1, 0.88, 0.42); vline(0.5, 0.1, 0.92); hline(0.18, 0.82, 0.58); box(0.3, 0.66, 0.7, 0.9); }
+    else if (kind === 5) { hline(0.12, 0.88, 0.22); hline(0.2, 0.8, 0.46); hline(0.12, 0.88, 0.7); vline(0.24, 0.1, 0.92); vline(0.76, 0.1, 0.92); hline(0.24, 0.76, 0.92); }
+    else if (kind === 6) { dot(0.3, 0.14); dot(0.68, 0.12); diag(0.48, 0.2, 0.14, 0.88); vline(0.62, 0.24, 0.9); hline(0.42, 0.88, 0.52); diag(0.62, 0.6, 0.9, 0.9, lw * 0.8); }
+    else if (kind === 7) { vline(0.5, 0.08, 0.94); hline(0.14, 0.86, 0.3); box(0.22, 0.44, 0.78, 0.78); diag(0.22, 0.44, 0.78, 0.78, lw * 0.7); }
+    else if (kind === 8) { hline(0.18, 0.82, 0.18); diag(0.2, 0.18, 0.12, 0.9); vline(0.56, 0.3, 0.92); hline(0.38, 0.88, 0.34); box(0.42, 0.52, 0.84, 0.82); dot(0.3, 0.62); }
+    else { diag(0.84, 0.12, 0.4, 0.5); diag(0.4, 0.5, 0.82, 0.9); diag(0.4, 0.5, 0.14, 0.34); hline(0.14, 0.6, 0.72); vline(0.24, 0.6, 0.92); hline(0.14, 0.86, 0.92); }
+    // woodblock edge roughness: one bitten notch
+    if (rng() < 0.4) {
+      g.fillStyle = 'rgba(222,196,138,0.55)';
+      g.fillRect(X(0.1 + rng() * 0.7), Y(0.1 + rng() * 0.7), s * 0.1, s * 0.05);
+    }
+  }
+  // vertical printed columns, read top to bottom
+  function textColumns(g, x0, x1, y0, y1, rng) {
+    const colW = 56, charS = 34, stepY = 46;
+    g.strokeStyle = 'rgba(90,64,30,0.20)'; g.lineWidth = 1;
+    for (let x = x0 + colW; x < x1; x += colW) { g.beginPath(); g.moveTo(x, y0 - 12); g.lineTo(x, y1 + 10); g.stroke(); }
+    for (let cx = x1 - colW / 2; cx > x0; cx -= colW) {
+      const crng = makeRng(((cx * 7) | 0) + 41);
+      for (let y = y0 + charS / 2; y < y1; y += stepY) {
+        if (crng() < 0.03) continue; // a worn, un-inked character
+        printedChar(g, cx + (crng() - 0.5) * 2, y, charS * (0.92 + crng() * 0.12), crng);
+      }
+    }
+  }
+
+  // ============================================================
+  // THE FRONTISPIECE — woodblock line work after the 868 print:
+  // the Buddha enthroned in a garden, teaching; the elderly
+  // Subhuti kneeling before him; bodhisattva attendants and
+  // celestial figures; a low table of scrolls and vessels; two
+  // guardian lions at the foot of the throne. Line, not paint:
+  // this is a printed image, and it is drawn as one.
+  // ============================================================
+  function line(g, w, col) { g.strokeStyle = col || INK; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; }
+  function path(g, pts) { g.beginPath(); g.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke(); }
+  function curve(g, x0, y0, cx, cy, x1, y1) { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke(); }
+  function circ(g, x, y, r, fill) { g.beginPath(); g.arc(x, y, r, 0, TAU); if (fill) g.fill(); else g.stroke(); }
+  function hatch(g, x0, y0, x1, y1, n, dx, dy) {
+    line(g, 1.1, INK3);
+    for (let i = 0; i < n; i++) { const t = i / Math.max(1, n - 1); g.beginPath(); g.moveTo(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t); g.lineTo(x0 + (x1 - x0) * t + dx, y0 + (y1 - y0) * t + dy); g.stroke(); }
+  }
+
+  function tree(g, tx, gy, s, flip, rng) {
+    line(g, 5);
+    g.beginPath(); g.moveTo(tx, gy);
+    g.bezierCurveTo(tx + flip * 8 * s, gy - 60 * s, tx - flip * 6 * s, gy - 110 * s, tx + flip * 14 * s, gy - 158 * s); g.stroke();
+    line(g, 3.2);
+    curve(g, tx + flip * 10 * s, gy - 130 * s, tx + flip * 44 * s, gy - 168 * s, tx + flip * 78 * s, gy - 176 * s);
+    curve(g, tx + flip * 6 * s, gy - 148 * s, tx - flip * 30 * s, gy - 178 * s, tx - flip * 62 * s, gy - 182 * s);
+    // foliage clouds: one scalloped crown outline per cluster,
+    // a few leaf strokes inside — a printed tree, not a diagram
+    line(g, 2.2);
+    function puff(cx, cy, r) {
+      g.beginPath();
+      const n = 16;
+      for (let k = 0; k <= n; k++) {
+        const a = (k / n) * TAU;
+        const rr = r * (1 + 0.15 * Math.sin(a * 3 + cx * 0.7) + 0.07 * Math.sin(a * 7 + cy));
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr * 0.74;
+        if (k === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.stroke();
+      line(g, 1.3, INK2);
+      for (let d = 0; d < 5; d++) {
+        const lx = cx + (rng() - 0.5) * r * 1.1, ly = cy + (rng() - 0.5) * r * 0.6;
+        g.beginPath(); g.arc(lx, ly, 4.5 + rng() * 3, Math.PI * 0.1, Math.PI * 0.9); g.stroke();
+      }
+      line(g, 2.2);
+    }
+    puff(tx + flip * 48 * s, gy - 192 * s, 36 * s); puff(tx - flip * 38 * s, gy - 198 * s, 31 * s); puff(tx + flip * 4 * s, gy - 218 * s, 39 * s);
+    // hanging pine-needle strokes under the clouds
+    line(g, 1.3, INK2);
+    for (let i = 0; i < 12; i++) { const hx = tx + (rng() - 0.5) * 130 * s, hy = gy - (176 + rng() * 30) * s; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + (rng() - 0.5) * 8, hy + 13 * s); g.stroke(); }
+  }
+
+  function lion(g, cx, gy, s, flip) {
+    // seated guardian lion in profile, facing outward, drawn with a
+    // light ink wash so the animal has solid mass: a great scalloped
+    // mane, a long muzzle, a high haunch and straight front legs
+    const hx = cx + flip * 26 * s, hy = gy - 60 * s; // head centre, low enough for the mane to sit ON the body
+    const WASH = 'rgba(38,28,18,0.20)';
+    const backX = cx - flip * 42 * s;
+    // body silhouette, washed: chest high under the mane, the back
+    // sloping down to a rounded haunch — one animal, head to tail
+    function bodyPath() {
+      g.beginPath();
+      g.moveTo(backX, gy);
+      g.lineTo(backX, gy - 34 * s); // up the back
+      g.quadraticCurveTo(backX + flip * 6 * s, gy - 50 * s, cx - flip * 8 * s, gy - 51 * s); // along the back
+      g.quadraticCurveTo(hx - flip * 6 * s, gy - 52 * s, hx + flip * 1 * s, gy - 46 * s); // rising into the chest under the mane
+      g.lineTo(hx + flip * 5 * s, gy); // chest front straight to the ground
+      g.lineTo(backX, gy);
+      g.closePath();
+    }
+    g.fillStyle = WASH; bodyPath(); g.fill();
+    line(g, 3.6); bodyPath(); g.stroke();
+    // haunch curve and a folded hind paw at the base
+    line(g, 2.6);
+    g.beginPath(); g.arc(cx - flip * 27 * s, gy - 15 * s, 12 * s, Math.PI * 0.35, Math.PI * 1.45); g.stroke();
+    g.beginPath(); g.moveTo(backX - flip * 2 * s, gy); g.lineTo(cx - flip * 16 * s, gy); g.stroke();
+    // the front leg told apart from the chest by one inner line, toes at the foot
+    line(g, 2.8);
+    g.beginPath(); g.moveTo(hx - flip * 5 * s, gy - 32 * s); g.lineTo(hx - flip * 5 * s, gy); g.stroke();
+    line(g, 2.2);
+    g.beginPath(); g.moveTo(hx - flip * 2 * s, gy); g.lineTo(hx - flip * 2 * s, gy - 5 * s); g.moveTo(hx + flip * 3 * s, gy); g.lineTo(hx + flip * 3 * s, gy - 5 * s); g.stroke();
+    // tail rising behind the haunch, ending in a tuft
+    line(g, 3); curve(g, backX, gy - 30 * s, backX - flip * 13 * s, gy - 52 * s, backX - flip * 1 * s, gy - 64 * s);
+    g.fillStyle = WASH; circ(g, backX - flip * 1 * s, gy - 68 * s, 7 * s, true);
+    line(g, 2.4); circ(g, backX - flip * 1 * s, gy - 68 * s, 7 * s); g.stroke();
+    // mane: a scalloped sun of arcs around the face, washed solid
+    g.fillStyle = 'rgba(38,28,18,0.20)';
+    g.beginPath();
+    for (let k = 0; k <= 28; k++) { const a = (k / 28) * TAU; const rr = 27 * s * (k % 2 === 0 ? 1.0 : 0.86); const px = hx + Math.cos(a) * rr, py = hy + Math.sin(a) * rr; if (k === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+    g.closePath(); g.fill();
+    line(g, 2.6);
+    g.beginPath();
+    for (let k = 0; k <= 28; k++) { const a = (k / 28) * TAU; const rr = 27 * s * (k % 2 === 0 ? 1.0 : 0.86); const px = hx + Math.cos(a) * rr, py = hy + Math.sin(a) * rr; if (k === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+    g.closePath(); g.stroke();
+    // face: a clear round face inside the mane
+    g.fillStyle = 'rgba(226,200,143,0.9)'; circ(g, hx, hy, 17 * s, true);
+    line(g, 2.8); circ(g, hx, hy, 17 * s); g.stroke();
+    // ears
+    line(g, 2.2);
+    g.beginPath(); g.arc(hx - flip * 10 * s, hy - 14 * s, 5 * s, Math.PI * 0.9, Math.PI * 1.9); g.stroke();
+    g.beginPath(); g.arc(hx + flip * 9 * s, hy - 14 * s, 5 * s, Math.PI * 1.1, Math.PI * 2.1); g.stroke();
+    // muzzle reaching forward from the face, nose, open jaw, tongue line
+    line(g, 2.8);
+    g.beginPath();
+    g.moveTo(hx + flip * 12 * s, hy - 6 * s);
+    g.lineTo(hx + flip * 30 * s, hy - 4 * s);
+    g.lineTo(hx + flip * 29 * s, hy + 3 * s);
+    g.lineTo(hx + flip * 14 * s, hy + 4 * s);
+    g.stroke();
+    g.fillStyle = INK; circ(g, hx + flip * 28 * s, hy - 5 * s, 2.6 * s, true); // nose
+    g.beginPath(); g.moveTo(hx + flip * 15 * s, hy + 9 * s); g.lineTo(hx + flip * 26 * s, hy + 11 * s); g.stroke(); // dropped lower jaw
+    line(g, 2); g.beginPath(); g.moveTo(hx + flip * 20 * s, hy + 4 * s); g.lineTo(hx + flip * 21 * s, hy + 9 * s); g.stroke(); // fang
+    g.fillStyle = INK; circ(g, hx + flip * 6 * s, hy - 5 * s, 2.6 * s, true); // eye
+    line(g, 2.2); g.beginPath(); g.moveTo(hx - flip * 2 * s, hy - 11 * s); g.lineTo(hx + flip * 12 * s, hy - 12 * s); g.stroke(); // brow
+  }
+
+  function standingAttendant(g, x, gy, h, crown, rng) {
+    const top = gy - h;
+    // halo
+    line(g, 2.4); circ(g, x, top + 26, 30); g.stroke();
+    line(g, 1.2, INK3); circ(g, x, top + 26, 25); g.stroke();
+    // robe: long flowing column with sash lines and flared hem
+    line(g, 3.2);
+    g.beginPath();
+    g.moveTo(x - 13, top + 52); g.quadraticCurveTo(x - 22, gy - 46, x - 27, gy);
+    g.lineTo(x + 27, gy); g.quadraticCurveTo(x + 22, gy - 46, x + 13, top + 52);
+    g.closePath(); g.stroke();
+    line(g, 1.7, INK2);
+    curve(g, x - 10, top + 66, x - 6, gy - 60, x - 12, gy - 4);
+    curve(g, x + 11, top + 66, x + 7, gy - 60, x + 13, gy - 4);
+    curve(g, x - 13, top + 84, x, top + 96, x + 13, top + 84); // sash
+    hatch(g, x - 18, gy - 30, x + 18, gy - 30, 5, 0, 10);
+    // head: serene downcast face, long ears
+    line(g, 2.8); circ(g, x, top + 26, 15); g.stroke();
+    line(g, 1.8); // downcast eyelids, as on the Buddha
+    g.beginPath(); g.arc(x - 5, top + 23, 3.6, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    g.beginPath(); g.arc(x + 5, top + 23, 3.6, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+    g.beginPath(); g.moveTo(x, top + 24); g.lineTo(x - 1, top + 29); g.stroke(); // nose
+    line(g, 1.5); g.beginPath(); g.moveTo(x - 3, top + 34); g.lineTo(x + 3, top + 34); g.stroke(); // mouth, a short calm line
+    g.beginPath(); g.moveTo(x - 15, top + 28); g.lineTo(x - 15, top + 40); g.moveTo(x + 15, top + 28); g.lineTo(x + 15, top + 40); g.stroke(); // earlobes
+    if (crown) { // high crown / topknot with side ribbons
+      line(g, 2.4);
+      g.beginPath(); g.moveTo(x - 9, top + 13); g.lineTo(x - 5, top - 4); g.lineTo(x, top + 6); g.lineTo(x + 5, top - 4); g.lineTo(x + 9, top + 13); g.stroke();
+      line(g, 1.6, INK2);
+      curve(g, x - 12, top + 16, x - 26, top + 30, x - 22, top + 54);
+      curve(g, x + 12, top + 16, x + 26, top + 30, x + 22, top + 54);
+    } else { // shaven monk head with a single topknot line
+      line(g, 2); g.beginPath(); g.arc(x, top + 14, 12, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+    }
+    // hands: one raised in teaching gesture, one holding a lotus stem
+    line(g, 2.6);
+    curve(g, x + 12, top + 64, x + 28, top + 76, x + 30, top + 58);
+    circ(g, x + 31, top + 53, 4); g.stroke();
+    curve(g, x - 12, top + 64, x - 27, top + 90, x - 25, top + 118);
+    line(g, 1.8); // lotus bud on its stem
+    g.beginPath(); g.moveTo(x - 25, top + 118); g.quadraticCurveTo(x - 33, top + 104, x - 25, top + 96); g.quadraticCurveTo(x - 17, top + 104, x - 25, top + 118); g.stroke();
+  }
+
+  function flyingCelestial(g, cx, cy, s, flip) {
+    // an apsara in flight, drawn as a small robed figure leaning
+    // forward: head and topknot, a torso, one arm reaching ahead,
+    // the robe and scarves streaming out behind her
+    line(g, 2.6);
+    circ(g, cx, cy, 9 * s); g.stroke(); // head
+    circ(g, cx - flip * 2 * s, cy - 10 * s, 4.2 * s); g.stroke(); // topknot
+    g.fillStyle = INK; circ(g, cx - flip * 3 * s, cy - 1 * s, 1.7 * s, true); // eye, on the leading side
+    // torso and robe: a body leaning into the flight direction (-flip)
+    line(g, 2.8);
+    g.beginPath();
+    g.moveTo(cx - flip * 2 * s, cy + 8 * s); // neck
+    g.quadraticCurveTo(cx - flip * 12 * s, cy + 14 * s, cx - flip * 10 * s, cy + 24 * s); // chest and belly, leading
+    g.quadraticCurveTo(cx + flip * 2 * s, cy + 28 * s, cx + flip * 14 * s, cy + 24 * s); // hem sweeping back
+    g.quadraticCurveTo(cx + flip * 10 * s, cy + 12 * s, cx + flip * 4 * s, cy + 8 * s); // the back
+    g.closePath(); g.stroke();
+    line(g, 1.7, INK2); curve(g, cx - flip * 6 * s, cy + 12 * s, cx + flip * 2 * s, cy + 18 * s, cx + flip * 12 * s, cy + 22 * s); // sash
+    // leading arm reaching forward and down, scattering flowers
+    line(g, 2.4);
+    curve(g, cx - flip * 8 * s, cy + 14 * s, cx - flip * 20 * s, cy + 18 * s, cx - flip * 27 * s, cy + 13 * s);
+    // trailing arm and the robe's flying tails
+    curve(g, cx + flip * 6 * s, cy + 12 * s, cx + flip * 18 * s, cy + 16 * s, cx + flip * 26 * s, cy + 12 * s);
+    line(g, 2, INK2);
+    curve(g, cx + flip * 12 * s, cy + 24 * s, cx + flip * 26 * s, cy + 32 * s, cx + flip * 40 * s, cy + 30 * s);
+    curve(g, cx + flip * 10 * s, cy + 20 * s, cx + flip * 24 * s, cy + 22 * s, cx + flip * 38 * s, cy + 18 * s);
+    // streaming scarves above and behind
+    curve(g, cx + flip * 2 * s, cy + 2 * s, cx + flip * 26 * s, cy - 8 * s, cx + flip * 46 * s, cy + 2 * s);
+    curve(g, cx + flip * 4 * s, cy + 8 * s, cx + flip * 28 * s, cy + 6 * s, cx + flip * 44 * s, cy + 14 * s);
+    // scattered flower petals below the leading hand
+    g.fillStyle = INK2;
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.ellipse(cx - flip * (20 + i * 6) * s, cy + (24 + (i % 3) * 7) * s, 2.8 * s, 1.5 * s, i, 0, TAU); g.fill(); }
+  }
+
+  function paintFrontispiece(g, rng) {
+    const X0 = 36, X1 = 1052, Y0 = 22, Y1 = 490, GY = 450;
+    // printed panel frame — double woodblock rule
+    g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(X0, Y0, X1 - X0, Y1 - Y0);
+    g.strokeStyle = INK2; g.lineWidth = 1.1; g.strokeRect(X0 + 7, Y0 + 7, X1 - X0 - 14, Y1 - Y0 - 14);
+
+    // garden balustrade along the foot of the scene
+    line(g, 2.2);
+    g.beginPath(); g.moveTo(X0 + 14, GY + 16); g.lineTo(X1 - 14, GY + 16); g.stroke();
+    g.beginPath(); g.moveTo(X0 + 14, GY + 30); g.lineTo(X1 - 14, GY + 30); g.stroke();
+    for (let bx = X0 + 30; bx < X1 - 30; bx += 46) {
+      g.beginPath(); g.moveTo(bx, GY + 16); g.lineTo(bx + 20, GY + 30); g.moveTo(bx + 20, GY + 16); g.lineTo(bx, GY + 30); g.stroke();
+    }
+    // ground line and garden tufts
+    line(g, 2.6); g.beginPath(); g.moveTo(X0 + 12, GY); g.lineTo(X1 - 12, GY); g.stroke();
+    line(g, 1.4, INK2);
+    for (let i = 0; i < 26; i++) { const tx = X0 + 24 + rng() * (X1 - X0 - 48); g.beginPath(); g.moveTo(tx, GY); g.lineTo(tx - 3, GY - 8 - rng() * 6); g.moveTo(tx, GY); g.lineTo(tx + 3, GY - 7 - rng() * 6); g.stroke(); }
+
+    tree(g, 96, GY, 1.0, 1, rng);
+    tree(g, 978, GY, 0.92, -1, rng);
+    flyingCelestial(g, 198, 62, 1.25, 1);
+    flyingCelestial(g, 884, 58, 1.18, -1);
+
+    // attendants flanking the throne
+    standingAttendant(g, 196, GY, 268, true, rng);
+    standingAttendant(g, 622, GY, 268, true, rng);
+    // ============ THE BUDDHA ENTHRONED (centre) ============
+    (function () {
+      const BX = 400;
+      // throne back: tall panel with lattice carving and a top rail
+      line(g, 3.6);
+      g.strokeRect(BX - 104, 104, 208, 252);
+      line(g, 1.3, INK3);
+      for (let lx = BX - 78; lx < BX + 90; lx += 30) { g.beginPath(); g.moveTo(lx, 112); g.lineTo(lx, 348); g.stroke(); }
+      for (let ly = 140; ly < 350; ly += 36) { g.beginPath(); g.moveTo(BX - 98, ly); g.lineTo(BX + 98, ly); g.stroke(); }
+      line(g, 3.6); g.beginPath(); g.moveTo(BX - 118, 96); g.lineTo(BX + 118, 96); g.stroke();
+      line(g, 2.2); // finials on short posts
+      g.beginPath(); g.moveTo(BX - 118, 96); g.lineTo(BX - 118, 94); g.moveTo(BX + 118, 96); g.lineTo(BX + 118, 94); g.moveTo(BX, 96); g.lineTo(BX, 90); g.stroke();
+      circ(g, BX - 118, 87, 7); g.stroke(); circ(g, BX + 118, 87, 7); g.stroke(); circ(g, BX, 82, 8); g.stroke();
+      // great body halo behind the figure
+      line(g, 2.8); g.beginPath(); g.ellipse(BX, 238, 94, 118, 0, 0, TAU); g.stroke();
+      line(g, 1.3, INK3); g.beginPath(); g.ellipse(BX, 238, 85, 108, 0, 0, TAU); g.stroke();
+      // flame / petal ticks around the halo rim (the printed aureole)
+      line(g, 1.6, INK2);
+      for (let k = 0; k < 28; k++) { const a = k * TAU / 28; const c = Math.cos(a), s2 = Math.sin(a); g.beginPath(); g.moveTo(BX + c * 94, 238 + s2 * 118); g.lineTo(BX + c * 103, 238 + s2 * 128); g.stroke(); }
+      // head halo
+      line(g, 2.6); circ(g, BX, 152, 50); g.stroke();
+      line(g, 1.2, INK3); circ(g, BX, 152, 43); g.stroke();
+      // head: ushnisha, snail curls, long ears, downcast eyes
+      line(g, 3.2); circ(g, BX, 154, 31); g.stroke();
+      line(g, 2.4); g.beginPath(); g.arc(BX, 128, 13, Math.PI, TAU); g.stroke(); // ushnisha
+      line(g, 1.3, INK2);
+      for (let rI = 0; rI < 3; rI++) for (let cI = 0; cI < 5; cI++) { g.beginPath(); g.arc(BX - 18 + cI * 9, 134 + rI * 8, 3.1, 0, TAU); g.stroke(); } // curls
+      g.fillStyle = INK; circ(g, BX, 148, 2.2, true); // forehead mark
+      line(g, 2); // downcast eyelids
+      g.beginPath(); g.arc(BX - 11, 156, 6, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      g.beginPath(); g.arc(BX + 11, 156, 6, Math.PI * 0.15, Math.PI * 0.85); g.stroke();
+      line(g, 1.8); g.beginPath(); g.moveTo(BX, 158); g.lineTo(BX - 2, 168); g.stroke(); // nose
+      g.beginPath(); g.moveTo(BX - 6, 175); g.quadraticCurveTo(BX, 178, BX + 6, 175); g.stroke(); // mouth
+      line(g, 2.4); // long earlobes to the shoulders
+      g.beginPath(); g.moveTo(BX - 30, 160); g.quadraticCurveTo(BX - 34, 178, BX - 29, 190); g.stroke();
+      g.beginPath(); g.moveTo(BX + 30, 160); g.quadraticCurveTo(BX + 34, 178, BX + 29, 190); g.stroke();
+      // torso and robe: U-shaped drapery folds, one shoulder covered
+      line(g, 3.4);
+      g.beginPath();
+      g.moveTo(BX - 46, 196); g.quadraticCurveTo(BX - 58, 260, BX - 66, 316);
+      g.lineTo(BX + 66, 316); g.quadraticCurveTo(BX + 58, 260, BX + 46, 196);
+      g.quadraticCurveTo(BX, 182, BX - 46, 196); g.closePath(); g.stroke();
+      line(g, 1.9, INK2);
+      for (let f = 0; f < 4; f++) { g.beginPath(); g.arc(BX, 208 + f * 4, 34 - f * 3, Math.PI * 0.2, Math.PI * 0.8); g.stroke(); } // chest folds
+      curve(g, BX - 44, 204, BX - 10, 250, BX + 34, 300); // diagonal sash edge
+      hatch(g, BX - 52, 230, BX - 40, 300, 6, 10, 2);
+      // hands resting in the lap in meditation, thumbs touching
+      line(g, 2.8);
+      g.beginPath(); g.ellipse(BX, 300, 24, 11, 0, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(BX - 10, 296); g.quadraticCurveTo(BX, 288, BX + 10, 296); g.stroke();
+      // lotus seat: crossed legs as a broad base of robe and petals
+      line(g, 3.4);
+      g.beginPath(); g.moveTo(BX - 84, 356); g.quadraticCurveTo(BX, 322, BX + 84, 356); g.lineTo(BX + 78, 372); g.lineTo(BX - 78, 372); g.closePath(); g.stroke();
+      line(g, 2, INK2);
+      for (let p = -3; p <= 3; p++) { g.beginPath(); g.arc(BX + p * 21, 372, 11, Math.PI, TAU); g.stroke(); } // lotus petals
+      // dais steps below the throne
+      line(g, 3);
+      g.strokeRect(BX - 92, 372, 184, 20);
+      g.strokeRect(BX - 104, 392, 208, 20);
+      line(g, 1.5, INK2); g.beginPath(); g.moveTo(BX - 100, 382); g.lineTo(BX + 100, 382); g.stroke();
+    })();
+
+    // guardian lions at the foot of the throne, sitting on the
+    // ground either side of the dais steps, clear of the attendants
+    lion(g, 262, GY - 2, 1.05, -1);
+    lion(g, 538, GY - 2, 1.05, 1);
+
+    // ============ LOW TABLE before the throne: scrolls & vessels ============
+    (function () {
+      const tx = 646, ty = 386, tw = 148, th = 14;
+      line(g, 3.2); g.strokeRect(tx, ty, tw, th); // top
+      line(g, 2.8);
+      g.beginPath(); g.moveTo(tx + 12, ty + th); g.lineTo(tx + 8, GY - 4); g.moveTo(tx + tw - 12, ty + th); g.lineTo(tx + tw + 4, GY - 4); g.stroke(); // splayed legs
+      g.beginPath(); g.moveTo(tx + 10, GY - 26); g.lineTo(tx + tw - 2, GY - 26); g.stroke(); // stretcher
+      // rolled scrolls lying on the table: two fat rolls, spiral ends, tie bands
+      line(g, 2.3);
+      for (let sI = 0; sI < 2; sI++) {
+        const sy = ty - 6 - sI * 11, sx0 = tx + 14 + sI * 5, sx1 = sx0 + 54;
+        g.beginPath(); g.moveTo(sx0, sy); g.lineTo(sx1, sy); g.moveTo(sx0, sy - 9); g.lineTo(sx1, sy - 9); g.stroke();
+        circ(g, sx0, sy - 4.5, 4.8); g.stroke(); circ(g, sx1, sy - 4.5, 4.8); g.stroke();
+        line(g, 1.5, INK2); circ(g, sx0, sy - 4.5, 2); g.stroke(); circ(g, sx1, sy - 4.5, 2); g.stroke();
+        line(g, 2.3); g.beginPath(); g.moveTo(sx0 + 26, sy - 10); g.lineTo(sx0 + 26, sy + 1); g.stroke(); // tie band
+      }
+      // a vase with lotus stems
+      line(g, 2.4);
+      g.beginPath(); g.moveTo(tx + 100, ty); g.quadraticCurveTo(tx + 92, ty - 18, tx + 100, ty - 26); g.lineTo(tx + 108, ty - 26); g.quadraticCurveTo(tx + 116, ty - 18, tx + 108, ty); g.closePath(); g.stroke();
+      curve(g, tx + 104, ty - 26, tx + 100, ty - 44, tx + 90, ty - 50);
+      curve(g, tx + 104, ty - 26, tx + 110, ty - 46, tx + 120, ty - 52);
+      g.beginPath(); g.ellipse(tx + 88, ty - 53, 7, 4.4, -0.5, 0, TAU); g.stroke();
+      g.beginPath(); g.ellipse(tx + 122, ty - 55, 7, 4.4, 0.5, 0, TAU); g.stroke();
+      // tripod incense burner with curling smoke
+      line(g, 2.4);
+      g.beginPath(); g.moveTo(tx + 128, ty - 2); g.lineTo(tx + 146, ty - 2); g.lineTo(tx + 143, ty - 14); g.lineTo(tx + 131, ty - 14); g.closePath(); g.stroke();
+      line(g, 1.7, INK2);
+      curve(g, tx + 137, ty - 16, tx + 130, ty - 30, tx + 138, ty - 40);
+      curve(g, tx + 141, ty - 16, tx + 148, ty - 28, tx + 142, ty - 38);
+    })();
+
+    // ============ SUBHUTI kneeling, hands joined, facing the Buddha ============
+    (function () {
+      const x = 872, gy = GY;
+      // kneeling mat with a bordered edge
+      line(g, 2.4); g.beginPath(); g.moveTo(x - 70, gy); g.lineTo(x + 66, gy); g.stroke();
+      line(g, 1.4, INK2); g.beginPath(); g.moveTo(x - 62, gy - 7); g.lineTo(x + 58, gy - 7); g.stroke();
+      // tucked feet behind the knees — the sign of a kneeling figure:
+      // two low sole-shapes lying flat at the back of the mat
+      line(g, 2.4);
+      g.beginPath(); g.ellipse(x + 52, gy - 8, 13, 5.5, -0.25, 0, TAU); g.stroke();
+      g.beginPath(); g.ellipse(x + 38, gy - 5, 11, 4.6, -0.15, 0, TAU); g.stroke();
+      // robe mass: folded legs flat along the ground in front, the body
+      // rising from them and bowing toward the Buddha (left)
+      line(g, 3.6);
+      g.beginPath();
+      g.moveTo(x + 44, gy); // back hem at the ground
+      g.quadraticCurveTo(x + 50, gy - 52, x + 34, gy - 92); // the back, rising
+      g.quadraticCurveTo(x + 22, gy - 118, x - 4, gy - 120); // rounded shoulders, bowed
+      g.quadraticCurveTo(x - 30, gy - 114, x - 36, gy - 84); // chest falling forward
+      g.quadraticCurveTo(x - 40, gy - 52, x - 34, gy - 30); // front of the robe
+      g.quadraticCurveTo(x - 52, gy - 12, x - 44, gy); // folded knees spreading at the front
+      g.closePath(); g.stroke();
+      // the horizontal fold where the legs fold under — kneeling, not standing
+      line(g, 2.4);
+      g.beginPath(); g.moveTo(x - 40, gy - 26); g.quadraticCurveTo(x, gy - 18, x + 42, gy - 26); g.stroke();
+      line(g, 1.6, INK2);
+      g.beginPath(); g.moveTo(x - 34, gy - 34); g.quadraticCurveTo(x, gy - 27, x + 36, gy - 34); g.stroke();
+      curve(g, x + 28, gy - 92, x + 16, gy - 58, x + 24, gy - 30); // back fold
+      curve(g, x - 2, gy - 108, x - 12, gy - 70, x - 6, gy - 32); // chest fold
+      hatch(g, x - 30, gy - 48, x + 26, gy - 48, 5, 0, 8);
+      // elderly head in profile facing left, held low: bald dome,
+      // jutting brow and nose, chin beard
+      line(g, 3.2);
+      g.beginPath();
+      g.moveTo(x - 6, gy - 112); // nape
+      g.quadraticCurveTo(x + 4, gy - 138, x - 8, gy - 156); // back of the dome
+      g.quadraticCurveTo(x - 20, gy - 170, x - 38, gy - 164); // bald crown
+      g.quadraticCurveTo(x - 52, gy - 158, x - 52, gy - 144); // forehead
+      g.lineTo(x - 62, gy - 134); // nose tip, well out in profile
+      g.lineTo(x - 52, gy - 128); // under the nose
+      g.lineTo(x - 56, gy - 122); // lips
+      g.quadraticCurveTo(x - 46, gy - 112, x - 34, gy - 108); // jaw
+      g.lineTo(x - 18, gy - 106); // throat into the robe
+      g.stroke();
+      g.fillStyle = INK; circ(g, x - 36, gy - 146, 2.5, true); // eye
+      line(g, 2); g.beginPath(); g.moveTo(x - 48, gy - 152); g.lineTo(x - 26, gy - 154); g.stroke(); // heavy brow ridge
+      line(g, 1.4, INK2); // wrinkles of age across the dome
+      g.beginPath(); g.moveTo(x - 46, gy - 160); g.quadraticCurveTo(x - 32, gy - 165, x - 18, gy - 162); g.stroke();
+      line(g, 1.8); g.beginPath(); g.arc(x - 16, gy - 136, 5.5, -0.6, 1.8); g.stroke(); // ear
+      line(g, 1.9, INK2); // thin beard falling from the chin
+      for (let b = 0; b < 4; b++) { g.beginPath(); g.moveTo(x - 44 + b * 3.4, gy - 108); g.quadraticCurveTo(x - 46 + b * 3.4, gy - 96, x - 42 + b * 3.4, gy - 88 - (b % 2) * 5); g.stroke(); }
+      // joined hands raised tall before the chest: two palms pressed
+      // together, fingers pointing up, wrists at the robe's edge
+      line(g, 3);
+      g.beginPath();
+      g.moveTo(x - 46, gy - 66); // wrist front
+      g.lineTo(x - 52, gy - 96); // front palm edge rising
+      g.quadraticCurveTo(x - 52, gy - 108, x - 44, gy - 108); // fingertips
+      g.lineTo(x - 34, gy - 106);
+      g.quadraticCurveTo(x - 28, gy - 100, x - 30, gy - 84); // back palm edge falling
+      g.lineTo(x - 28, gy - 68); // wrist back
+      g.closePath(); g.stroke();
+      line(g, 1.7); g.beginPath(); g.moveTo(x - 41, gy - 70); g.lineTo(x - 42, gy - 102); g.stroke(); // the seam of the palms
+      line(g, 1.3, INK2); // finger divisions
+      g.beginPath(); g.moveTo(x - 48, gy - 96); g.lineTo(x - 38, gy - 97); g.moveTo(x - 49, gy - 86); g.lineTo(x - 37, gy - 87); g.stroke();
+      // forearms angling up out of the robe to the wrists
+      line(g, 2.8);
+      g.beginPath(); g.moveTo(x - 22, gy - 52); g.lineTo(x - 40, gy - 66); g.stroke();
+      g.beginPath(); g.moveTo(x - 10, gy - 58); g.lineTo(x - 30, gy - 68); g.stroke();
+    })();
+
+    // drifting cloud bands across the top (printed garden air)
+    line(g, 1.6, INK3);
+    for (let i = 0; i < 3; i++) { const cy = 44 + i * 16; g.beginPath(); g.moveTo(330 + i * 40, cy); g.quadraticCurveTo(430 + i * 40, cy - 9, 540 + i * 36, cy); g.stroke(); }
+  }
+
+  function frontTexture() {
+    const W = 2048, H = 512, rng = makeRng(8210);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    paperBase(g, W, H, rng, ['#e2c88f', '#d9bd7f', '#cdb06e']);
+    paintFrontispiece(g, makeRng(868));
+    // the text begins: vertical printed columns
+    textColumns(g, 1096, 2006, 52, 452, makeRng(915));
+    sheetJoin(g, 1074, H, rng); sheetJoin(g, 1560, H, rng);
+    printGrain(g, W, H, makeRng(417));
+    const eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(96,62,24,0.30)'); eg.addColorStop(0.05, 'rgba(96,62,24,0)');
+    eg.addColorStop(0.95, 'rgba(96,62,24,0)'); eg.addColorStop(1, 'rgba(96,62,24,0.34)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    return c;
+  }
+  function backTexture() {
+    const W = 1024, H = 256, rng = makeRng(1907);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    paperBase(g, W, H, rng, ['#cdb077', '#c2a264', '#b29152']);
+    for (let i = 0; i < 8; i++) {
+      const x = 200 + rng() * 560, y = 50 + rng() * 150, r = 22 + rng() * 38;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, 'rgba(80,58,30,0.10)'); gr.addColorStop(1, 'rgba(80,58,30,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    return c;
+  }
+
+  // ============================================================
+  // THE SCROLL — the opening of the roll unrolled between its
+  // two rollers, sagging gently as paper does. Presentation as
+  // the Papyrus of Ani, but this is print, not paint.
+  // ============================================================
+  function toTex(cv) { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+  const SHEET_W = 3.7, SHEET_H = 0.925;
+  function sagZ(u, v) {
+    return -0.055 * Math.sin(Math.PI * u) * Math.sin(Math.PI * (0.15 + 0.7 * v)) + 0.028 * Math.pow(Math.abs(u - 0.5) * 2, 6);
+  }
+  function sheetGeo() {
+    const geo = new THREE.PlaneGeometry(SHEET_W, SHEET_H, 96, 24);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const u = (pos.getX(i) + SHEET_W / 2) / SHEET_W;
+      const v = (pos.getY(i) + SHEET_H / 2) / SHEET_H;
+      pos.setZ(i, sagZ(u, v));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const scroll = new THREE.Group();
+  const front = new THREE.Mesh(sheetGeo(), new THREE.MeshStandardMaterial({ map: toTex(frontTexture()), roughness: 0.9, metalness: 0.0, envMapIntensity: 0.22 }));
+  scroll.add(front);
+  const backGeo = sheetGeo();
+  (function () {
+    const pos = backGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) pos.setZ(i, pos.getZ(i) - 0.014);
+    const uv = backGeo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
+    const idx = backGeo.index;
+    for (let i = 0; i < idx.count; i += 3) { const t = idx.getX(i + 1); idx.setX(i + 1, idx.getX(i + 2)); idx.setX(i + 2, t); }
+    backGeo.computeVertexNormals();
+  })();
+  const back = new THREE.Mesh(backGeo, new THREE.MeshStandardMaterial({ map: toTex(backTexture()), roughness: 0.94, metalness: 0.0, envMapIntensity: 0.18 }));
+  scroll.add(back);
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x3d2412, roughness: 0.58, metalness: 0.05, envMapIntensity: 0.5 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xc9a24b, roughness: 0.3, metalness: 1.0, envMapIntensity: 1.1 });
+  [-1, 1].forEach(function (side) {
+    const roller = new THREE.Group();
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, SHEET_H + 0.24, 20), woodMat);
+    roller.add(rod);
+    [-(SHEET_H / 2 + 0.135), SHEET_H / 2 + 0.135].forEach(function (yy) {
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), goldMat);
+      cap.position.y = yy; cap.scale.y = 0.82; roller.add(cap);
+      const collarM = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.03, 20), goldMat);
+      collarM.position.y = yy * 0.92; roller.add(collarM);
+    });
+    roller.position.set(side * (SHEET_W / 2 + 0.045), 0, 0.01);
+    scroll.add(roller);
+  });
+  scroll.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  const scrollTilt = new THREE.Group();
+  scrollTilt.add(scroll);
+  scrollTilt.rotation.x = -0.34;
+  const pan = new THREE.Group();
+  pan.add(scrollTilt);
+  pan.position.set(0, 0.62, 0);
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe, pushed a little
+  // brighter so the print reads on a phone screen.
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.32;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, col.replace('A', a)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.55));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.9);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.0; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rimL = new THREE.DirectionalLight(0xbccdf5, 1.2); rimL.position.set(-3.4, 2.6, -3.4); scene.add(rimL);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.6); fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.75); frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const under = new THREE.DirectionalLight(0xffd9a8, 0.6); under.position.set(0.6, -2.5, 2.6); scene.add(under);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.1, 12, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 5.6, 0.8); topSpot.target.position.set(0, 0.5, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(pan);
+
+  const cardTex = (function () {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const rng = makeRng(818);
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, 512, 256);
+    for (let i = 0; i < 2200; i++) {
+      const x = rng() * 512, y = rng() * 256;
+      g.fillStyle = rng() < 0.5 ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2; g.strokeRect(16, 16, 512 - 32, 256 - 32);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const card = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.05, 2.1), new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 }));
+  card.position.set(0, 0.025, 0); card.castShadow = true; card.receiveShadow = true;
+  turntable.add(card);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, 0.55, 0);
+  const theta = 0.26, phi = 1.06;
+  let camDist = 4.2, camDistMin = 1.4, camDistMax = 10;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(3.4, 2.35 / tanH, 1.5 / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(camTarget.x + camDist * sp * Math.sin(theta), camTarget.y + camDist * y, camTarget.z + camDist * sp * Math.cos(theta));
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoDrift = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoDrift = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoDrift = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    pan.position.x = Math.min(0.95, Math.max(-0.95, pan.position.x - dx * 0.0042));
+    scrollTilt.rotation.x = Math.min(-0.08, Math.max(-0.72, scrollTilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoDrift = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.elapsedTime;
+    if (autoDrift && !reduceMotion) { pan.position.x = Math.sin(t * 0.11) * 0.34; }
+    candleL.intensity = 1.9 + Math.sin(t * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(t * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

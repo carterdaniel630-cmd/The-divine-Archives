@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>DIWAN ABATUR — SCROLL OF ABATUR — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0 0 12px 0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque p:last-child { margin-bottom:0; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>DIWAN ABATUR &middot; SCROLL OF ABATUR</h1>
+  <p>the soul&rsquo;s progress through the purgatories &middot; Mandaean illustrated scroll &middot; evoked after DC 8</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A living Mandaean scripture &middot; shown as witness, not spectacle &middot; script drawn as evoked letterforms, never a transcription</span>
+  <div class="rule"></div>
+  <p><strong>The <em>Diwan Abatur</em> &mdash; &ldquo;Progress through the Purgatories&rdquo;</strong> &mdash; is a Mandaean sacred scroll that maps the road a soul travels after death: through the <strong>ma&#7789;ar&#257;t&#257;</strong>, the watch-houses where guardian beings of the lower worlds detain and purify it; across the <strong>Hitpun</strong> river in the ship <strong>Shahrat</strong> (&ldquo;she kept watch&rdquo;), which carries the righteous while the unworthy must walk; and on to <strong>Abatur of the Scales</strong>, who weighs each soul &mdash; the soul that balances passes on into the World of Light. The scroll is itself a road: to unroll it is to follow the soul. Mandaeism is a <strong>living faith</strong>, carried on today by the Mandaean community of Iraq, Iran, and the diaspora; it is shown here in a spirit of witness, not spectacle.</p>
+  <p>The manuscript evoked here is <strong>DC 8</strong> of the Drower Collection at the Bodleian Library, Oxford &mdash; copied in the 18th century (the colophon names the scribe Ram Yuhana, active about 1743), a roll some <strong>14.6 metres long and 32 centimetres wide</strong>, wrapped in linen cloth, carrying about 800 lines and interspersed ink illustrations. It was published in full with English translation by <strong>E. S. Drower in 1950</strong> (<em>Studi e Testi</em> 151). A second copy, <strong>MS Borgiani Siriaci 175</strong>, is held at the Vatican Library; it was photographed for a facsimile by Julius Euting in 1904.</p>
+  <p>The scroll&rsquo;s own drawing style is unmistakable: <strong>bold black-ink figures</strong> &mdash; guardian beings with <strong>radiant sunburst heads</strong>, torsos filled solid black and hatched white, thin limbs, staffs in hand &mdash; standing between bands of <strong>Mandaic-script labels</strong>; watch-house <strong>towers with chained guardian beasts</strong> (<em>zanghaiia</em>: lions, wolves, dogs) at their doors; the ship on its river; and at the journey&rsquo;s end, <strong>Abatur enthroned beneath a canopy, holding his scales</strong>.</p>
+  <p>Said plainly: this is an <strong>evocation, not a facsimile</strong>. The figures are drawn in the scroll&rsquo;s own bold ink style, but the Mandaic lettering is suggested with Mandaic-ductus strokes for likeness only &mdash; it is not a transcription of the sacred text, and no real copy&rsquo;s words are reproduced here.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // V87 — DIWAN ABATUR ("Progress through the Purgatories"),
+  // Mandaean illustrated scroll, evoked after DC 8 (Drower
+  // Collection, Bodleian) — the copy published by E. S. Drower
+  // with English translation, Studi e Testi 151 (1950).
+  //
+  // Near-replica features (verified against the documented
+  // object and Drower's plates):
+  //  - a LONG horizontal strip: DC 8 is 14.63 m x 0.316 m; the
+  //    scene shows a representative unrolled section between
+  //    two turned wooden end-rollers, one end still rolled
+  //  - bold black-ink figure style: radiant sunburst heads with
+  //    faces, solid-black crosshatched torsos, thin limbs,
+  //    staffs — between bands of Mandaic-script labels
+  //  - gated purgatory sequence along the strip: guardian row,
+  //    watch-house towers with chained beasts (zanghaiia), the
+  //    ship Shahrat on the Hitpun river, Abatur enthroned under
+  //    a canopy holding his scales
+  //  - top border band of repeating loops; dark bottom band
+  //  - aged parchment, edge wear, stains, crease shading
+  //  - linen cloth beside the roll (DC 8 was wrapped in linen)
+  //  - ALL script is stroke-evoked Mandaic-ductus letterforms —
+  //    never a transcription of the sacred text.
+  // ============================================================
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const rng = makeRng(174308);
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.32, fitW: 3.4, fitH: 1.35, fitFloor: 3.6, theta: 0.80, phi: 1.03, minD: 0.9, maxD: 14, exposure: 1.42 };
+  const INK = 'rgba(24,18,12,0.94)';
+
+  // ---------- Mandaic-ductus evoked letterforms ----------
+  // Looping, hooked, cursive strokes in the manner of Mandaic
+  // writing. These are original strokes for visual likeness —
+  // NOT real letters, never a transcription.
+  function mGlyph(g, x, y, h) {
+    g.strokeStyle = INK; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.lineWidth = Math.max(2, h * 0.085);
+    g.globalAlpha = 0.82 + rng() * 0.16;
+    const w = h * (0.55 + rng() * 0.5);
+    const kind = (rng() * 5) | 0;
+    g.beginPath();
+    if (kind === 0) {          // open loop with tail
+      g.moveTo(x, y + h * 0.95);
+      g.bezierCurveTo(x + w * 0.10, y + h * 0.55, x + w * 0.78, y + h * 0.75, x + w * 0.55, y + h * 0.28);
+      g.bezierCurveTo(x + w * 0.42, y + h * 0.02, x + w * 0.95, y + h * 0.15, x + w, y + h * 0.55);
+    } else if (kind === 1) {   // double hump
+      g.moveTo(x, y + h * 0.9);
+      g.quadraticCurveTo(x + w * 0.25, y + h * 0.08, x + w * 0.5, y + h * 0.9);
+      g.quadraticCurveTo(x + w * 0.75, y + h * 0.08, x + w, y + h * 0.9);
+    } else if (kind === 2) {   // hook
+      g.moveTo(x, y + h * 0.18);
+      g.quadraticCurveTo(x + w * 0.60, y + h * 0.20, x + w * 0.70, y + h * 0.95);
+      g.quadraticCurveTo(x + w * 0.30, y + h * 1.04, x + w * 0.15, y + h * 0.70);
+    } else if (kind === 3) {   // closed loop + stem
+      g.moveTo(x + w * 0.5, y + h * 0.15);
+      g.bezierCurveTo(x + w * 1.05, y + h * 0.15, x + w * 1.00, y + h * 0.80, x + w * 0.50, y + h * 0.75);
+      g.bezierCurveTo(x, y + h * 0.70, x + w * 0.05, y + h * 0.15, x + w * 0.5, y + h * 0.15);
+      g.moveTo(x + w * 0.5, y + h * 0.75); g.lineTo(x + w * 0.5, y + h);
+    } else {                   // tall curl
+      g.moveTo(x + w * 0.2, y + h);
+      g.quadraticCurveTo(x + w * 0.10, y + h * 0.30, x + w * 0.70, y + h * 0.35);
+      g.quadraticCurveTo(x + w * 1.10, y + h * 0.40, x + w * 0.85, y + h * 0.02);
+    }
+    g.stroke();
+    if (rng() < 0.35) {
+      g.fillStyle = INK;
+      g.beginPath(); g.arc(x + w * (0.3 + rng() * 0.6), y - h * 0.05, Math.max(1.5, h * 0.06), 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    return w + h * (0.28 + rng() * 0.30);
+  }
+  function mLine(g, x, y, h, maxW) {
+    let cx = x;
+    const end = x + maxW;
+    while (cx < end - h * 0.4) {
+      cx += mGlyph(g, cx, y, h * (0.92 + rng() * 0.16));
+      if (rng() < 0.30) cx += h * (0.35 + rng() * 0.3);
+    }
+  }
+
+  // ---------- the scroll's bold black-ink guardian figure ----------
+  // Radiant sunburst head with face, solid-black crosshatched
+  // torso, thin limbs, optional staff. From Drower's plates.
+  function guardian(g, x, baseY, h, opt) {
+    opt = opt || {};
+    const lw = Math.max(2, h * 0.016);
+    // sunburst head
+    const hx = x, hy = baseY - h * 0.90, hr = h * 0.072;
+    const rays = opt.rays || 15;
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = lw;
+    g.beginPath();
+    for (let i = 0; i < rays; i++) {
+      const a0 = (i / rays) * TAU, a1 = ((i + 0.5) / rays) * TAU, a2 = ((i + 1) / rays) * TAU;
+      const r0 = hr * 1.95, r1 = hr * 1.02;
+      if (i === 0) g.moveTo(hx + Math.cos(a0) * r0, hy + Math.sin(a0) * r0);
+      else g.lineTo(hx + Math.cos(a0) * r0, hy + Math.sin(a0) * r0);
+      g.lineTo(hx + Math.cos(a1) * r1, hy + Math.sin(a1) * r1);
+      g.lineTo(hx + Math.cos(a2) * r0, hy + Math.sin(a2) * r0);
+    }
+    g.closePath(); g.stroke();
+    g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.lineWidth = lw * 1.5; g.stroke();
+    // face
+    g.lineWidth = lw * 0.9;
+    g.beginPath(); g.arc(hx - hr * 0.32, hy - hr * 0.10, hr * 0.10, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(hx + hr * 0.32, hy - hr * 0.10, hr * 0.10, 0, TAU); g.stroke();
+    g.beginPath(); g.moveTo(hx, hy - hr * 0.05); g.lineTo(hx, hy + hr * 0.34); g.stroke();
+    g.beginPath(); g.arc(hx, hy + hr * 0.52, hr * 0.28, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    // neck
+    const ny0 = hy + hr * 1.95, ny1 = baseY - h * 0.66;
+    g.lineWidth = lw;
+    g.beginPath(); g.moveTo(hx - lw, ny0); g.lineTo(hx - lw, ny1); g.stroke();
+    g.beginPath(); g.moveTo(hx + lw, ny0); g.lineTo(hx + lw, ny1); g.stroke();
+    // torso: bold black fill with pale crosshatch
+    const tw = h * (opt.wide ? 0.155 : 0.112), ty0 = baseY - h * 0.66, ty1 = baseY - h * 0.38;
+    g.fillStyle = 'rgba(17,13,9,0.96)';
+    g.fillRect(hx - tw / 2, ty0, tw, ty1 - ty0);
+    g.strokeStyle = 'rgba(216,192,142,0.52)'; g.lineWidth = Math.max(1, h * 0.006);
+    for (let i = 0; i < 7; i++) {
+      const fy = ty0 + (i + 0.5) * (ty1 - ty0) / 7;
+      g.beginPath(); g.moveTo(hx - tw / 2 + 2, fy); g.lineTo(hx + tw / 2 - 2, fy + (rng() - 0.5) * 6); g.stroke();
+      const fx = hx - tw / 2 + (i + 0.5) * tw / 7;
+      g.beginPath(); g.moveTo(fx, ty0 + 2); g.lineTo(fx + (rng() - 0.5) * 6, ty1 - 2); g.stroke();
+    }
+    // arms: thin lines to rounded hands
+    g.strokeStyle = INK; g.lineWidth = lw * 1.1;
+    const shY = ty0 + (ty1 - ty0) * 0.12;
+    const armOut = tw * 0.5 + h * 0.055;
+    const handY = ty1 - (ty1 - ty0) * 0.16;
+    g.beginPath(); g.moveTo(hx - tw / 2, shY); g.lineTo(hx - armOut, handY); g.stroke();
+    g.beginPath(); g.moveTo(hx + tw / 2, shY); g.lineTo(hx + armOut, handY); g.stroke();
+    g.fillStyle = INK;
+    g.beginPath(); g.ellipse(hx - armOut, handY, lw * 1.6, lw * 1.1, 0, 0, TAU); g.fill();
+    g.beginPath(); g.ellipse(hx + armOut, handY, lw * 1.6, lw * 1.1, 0, 0, TAU); g.fill();
+    // legs: thin, slightly apart, slipper feet
+    g.lineWidth = lw * 1.1;
+    const legSpread = h * 0.045;
+    g.beginPath(); g.moveTo(hx - legSpread * 0.4, ty1); g.lineTo(hx - legSpread, baseY); g.stroke();
+    g.beginPath(); g.moveTo(hx + legSpread * 0.4, ty1); g.lineTo(hx + legSpread, baseY); g.stroke();
+    g.beginPath(); g.moveTo(hx - legSpread, baseY); g.lineTo(hx - legSpread - h * 0.022, baseY); g.lineTo(hx - legSpread + h * 0.008, baseY - lw * 2.2); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(hx + legSpread, baseY); g.lineTo(hx + legSpread + h * 0.022, baseY); g.lineTo(hx + legSpread - h * 0.008, baseY - lw * 2.2); g.closePath(); g.fill();
+    // staff
+    if (opt.staff) {
+      const side = opt.staffSide || 1;
+      const sx0 = hx + armOut * side, sy0 = handY;
+      const sx1 = sx0 + h * 0.10 * side, sy1 = baseY;
+      g.strokeStyle = INK; g.lineWidth = lw * 1.2;
+      g.beginPath(); g.moveTo(sx0, sy0); g.lineTo(sx1, sy1); g.stroke();
+      const kx = sx1, ky = sy1 - h * 0.02;
+      g.fillStyle = INK;
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * TAU;
+        g.beginPath(); g.ellipse(kx + Math.cos(a) * lw * 2.2, ky + Math.sin(a) * lw * 2.2, lw * 1.1, lw * 0.8, a, 0, TAU); g.fill();
+      }
+      g.beginPath(); g.arc(kx, ky, lw * 1.6, 0, TAU); g.fill();
+    }
+  }
+
+  // ---------- watch-house tower (maṭartā) ----------
+  function tower(g, cx, baseY, w, h) {
+    const lw = 3;
+    g.strokeStyle = INK; g.lineWidth = lw;
+    const x0 = cx - w / 2, y0 = baseY - h;
+    g.strokeRect(x0, y0, w, h);
+    const cren = 5, cw = w / cren;
+    g.fillStyle = INK;
+    for (let i = 0; i < cren; i++) g.fillRect(x0 + i * cw, y0 - h * 0.075, cw * 0.55, h * 0.075);
+    const dw = w * 0.34, dx = cx - dw / 2;
+    g.fillStyle = 'rgba(17,13,9,0.92)';
+    g.beginPath();
+    g.moveTo(dx, baseY); g.lineTo(dx, y0 + h * 0.55);
+    g.quadraticCurveTo(cx, y0 + h * 0.30, dx + dw, y0 + h * 0.55);
+    g.lineTo(dx + dw, baseY); g.closePath(); g.fill();
+    g.strokeStyle = INK; g.lineWidth = lw * 0.9;
+    g.beginPath(); g.arc(cx, y0 + h * 0.26, w * 0.06, 0, TAU); g.stroke();
+  }
+
+  // ---------- chained guardian beast (zanghaiia) ----------
+  function beast(g, x, baseY, w, flip) {
+    const s = flip ? -1 : 1;
+    g.fillStyle = 'rgba(17,13,9,0.92)'; g.strokeStyle = INK; g.lineWidth = 2.5;
+    const bodyY = baseY - w * 0.40;
+    g.beginPath(); g.ellipse(x, bodyY, w * 0.32, w * 0.16, 0, 0, TAU); g.fill();
+    for (let i = 0; i < 4; i++) {
+      const lx = x - w * 0.22 + i * w * 0.15;
+      g.beginPath(); g.moveTo(lx, bodyY + w * 0.10); g.lineTo(lx + s * (i % 2 ? 2 : -2), baseY); g.stroke();
+    }
+    const hx = x + s * w * 0.38, hy = bodyY - w * 0.18;
+    g.beginPath();
+    g.moveTo(x + s * w * 0.25, bodyY - w * 0.05); g.lineTo(hx, hy);
+    g.lineTo(hx - s * w * 0.06, hy + w * 0.12); g.lineTo(x + s * w * 0.18, bodyY + w * 0.08);
+    g.closePath(); g.fill();
+    g.beginPath(); g.ellipse(hx, hy, w * 0.10, w * 0.085, 0, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(hx - s * w * 0.04, hy - w * 0.07); g.lineTo(hx - s * w * 0.02, hy - w * 0.16); g.lineTo(hx + s * w * 0.03, hy - w * 0.07); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(hx + s * w * 0.05, hy - w * 0.06); g.lineTo(hx + s * w * 0.09, hy - w * 0.15); g.lineTo(hx + s * w * 0.12, hy - w * 0.05); g.closePath(); g.fill();
+    g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(x - s * w * 0.30, bodyY - w * 0.05);
+    g.quadraticCurveTo(x - s * w * 0.48, bodyY - w * 0.20, x - s * w * 0.42, bodyY - w * 0.38); g.stroke();
+    return { x: hx, y: hy }; // neck, for the chain
+  }
+
+  // ---------- the ship Shahrat on the Hitpun river ----------
+  function shipPanel(g, cx, baseY, w) {
+    g.strokeStyle = INK; g.lineWidth = 2.5;
+    for (let r = 0; r < 2; r++) {
+      const ry = baseY + 12 + r * 16;
+      g.beginPath();
+      for (let x = cx - w / 2 - 60; x <= cx + w / 2 + 60; x += 8) {
+        const y = ry + Math.sin((x - cx) * 0.055 + r * 1.7) * 5;
+        if (x === cx - w / 2 - 60) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    // hull: crescent with curled prow and stern
+    const hw = w * 0.40, hh = w * 0.14;
+    g.fillStyle = 'rgba(17,13,9,0.94)';
+    g.beginPath();
+    g.moveTo(cx - hw, baseY - hh * 0.3);
+    g.quadraticCurveTo(cx, baseY + hh * 1.1, cx + hw, baseY - hh * 0.3);
+    g.quadraticCurveTo(cx + hw + w * 0.07, baseY - hh * 1.4, cx + hw + w * 0.02, baseY - hh * 2.1);
+    g.quadraticCurveTo(cx + hw + w * 0.09, baseY - hh * 1.5, cx + hw - w * 0.01, baseY - hh * 0.9);
+    g.quadraticCurveTo(cx, baseY - hh * 0.1, cx - hw, baseY - hh * 0.5);
+    g.quadraticCurveTo(cx - hw - w * 0.09, baseY - hh * 1.5, cx - hw - w * 0.02, baseY - hh * 2.1);
+    g.quadraticCurveTo(cx - hw - w * 0.07, baseY - hh * 1.4, cx - hw, baseY - hh * 0.3);
+    g.closePath(); g.fill();
+    // plank lines
+    g.strokeStyle = 'rgba(216,192,142,0.4)'; g.lineWidth = 1.5;
+    for (let i = 0; i < 3; i++) {
+      g.beginPath();
+      g.moveTo(cx - hw + 8, baseY - hh * 0.2 + i * 7);
+      g.quadraticCurveTo(cx, baseY + hh * 0.9 + i * 7, cx + hw - 8, baseY - hh * 0.2 + i * 7);
+      g.stroke();
+    }
+    // ferryman: standing figure with raised arms (no staff)
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = 3;
+    const fx = cx, fy = baseY - hh * 0.9;
+    g.beginPath(); g.arc(fx, fy - 46, 13, 0, TAU); g.lineWidth = 3.5; g.stroke(); // head
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(fx - 6, fy - 30); g.lineTo(fx - 6, fy - 2); g.stroke();
+    g.beginPath(); g.moveTo(fx + 6, fy - 30); g.lineTo(fx + 6, fy - 2); g.stroke();
+    g.fillRect(fx - 12, fy - 32, 24, 30);
+    g.beginPath(); g.moveTo(fx - 12, fy - 28); g.lineTo(fx - 30, fy - 52); g.stroke(); // raised arms
+    g.beginPath(); g.moveTo(fx + 12, fy - 28); g.lineTo(fx + 30, fy - 52); g.stroke();
+    g.beginPath(); g.moveTo(fx - 6, fy - 2); g.lineTo(fx - 8, fy + 16); g.stroke();
+    g.beginPath(); g.moveTo(fx + 6, fy - 2); g.lineTo(fx + 8, fy + 16); g.stroke();
+    // small sun above
+    g.lineWidth = 2.5;
+    g.beginPath(); g.arc(cx + hw + 40, baseY - 120, 16, 0, TAU); g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * TAU;
+      g.beginPath();
+      g.moveTo(cx + hw + 40 + Math.cos(a) * 20, baseY - 120 + Math.sin(a) * 20);
+      g.lineTo(cx + hw + 40 + Math.cos(a) * 30, baseY - 120 + Math.sin(a) * 30);
+      g.stroke();
+    }
+  }
+
+  // ---------- Abatur's scales ----------
+  function scales(g, cx, baseY, h) {
+    g.strokeStyle = INK;
+    const topY = baseY - h;
+    g.lineWidth = 3;
+    g.beginPath(); g.moveTo(cx, baseY); g.lineTo(cx, topY); g.stroke();
+    g.beginPath(); g.moveTo(cx - 24, baseY); g.lineTo(cx + 24, baseY); g.lineTo(cx, baseY - 28); g.closePath(); g.stroke();
+    const bw = h * 0.62;
+    g.lineWidth = 4.5;
+    g.beginPath(); g.moveTo(cx - bw / 2, topY); g.lineTo(cx + bw / 2, topY); g.stroke();
+    g.fillStyle = INK;
+    g.beginPath(); g.arc(cx, topY - 8, 6, 0, TAU); g.fill();
+    for (const s of [-1, 1]) {
+      const px = cx + s * bw / 2;
+      g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(px, topY); g.lineTo(px - 15, topY + 42); g.stroke();
+      g.beginPath(); g.moveTo(px, topY); g.lineTo(px + 15, topY + 42); g.stroke();
+      g.beginPath(); g.moveTo(px - 17, topY + 42); g.lineTo(px + 17, topY + 42); g.lineTo(px, topY + 60); g.closePath(); g.fill();
+    }
+  }
+
+  // ---------- canopy over Abatur ----------
+  function canopy(g, cx, y, w) {
+    const barY = y, poleB = y + 165;
+    g.strokeStyle = INK; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(cx - w / 2, barY); g.lineTo(cx - w / 2, poleB); g.stroke();
+    g.beginPath(); g.moveTo(cx + w / 2, barY); g.lineTo(cx + w / 2, poleB); g.stroke();
+    g.lineWidth = 5.5;
+    g.beginPath(); g.moveTo(cx - w / 2 - 12, barY); g.lineTo(cx + w / 2 + 12, barY); g.stroke();
+    // loop ornament along the bar
+    g.lineWidth = 2.2;
+    for (let x = cx - w / 2; x <= cx + w / 2; x += 22) {
+      g.beginPath(); g.arc(x, barY, 8, 0, TAU); g.stroke();
+    }
+    // hanging pendants
+    for (let i = 0; i < 7; i++) {
+      const px = cx - w / 2 + 16 + i * (w - 32) / 6;
+      g.lineWidth = 2;
+      g.beginPath(); g.moveTo(px, barY + 2); g.lineTo(px, barY + 28); g.stroke();
+      g.fillStyle = INK;
+      g.beginPath();
+      g.moveTo(px, barY + 28); g.lineTo(px + 8, barY + 38); g.lineTo(px, barY + 48); g.lineTo(px - 8, barY + 38);
+      g.closePath(); g.fill();
+    }
+  }
+
+  // ---------- Abatur enthroned, holding the scales ----------
+  function abaturFigure(g, cx, baseY, h) {
+    const lw = Math.max(2, h * 0.015);
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineWidth = lw;
+    // cross-legged lap: wide triangle base
+    const lapW = h * 0.42, lapH = h * 0.22;
+    g.fillStyle = 'rgba(17,13,9,0.96)';
+    g.beginPath();
+    g.moveTo(cx - lapW / 2, baseY); g.lineTo(cx + lapW / 2, baseY); g.lineTo(cx, baseY - lapH);
+    g.closePath(); g.fill();
+    // great torso, black-filled with hatch
+    const tw = h * 0.20, ty0 = baseY - lapH - h * 0.34, ty1 = baseY - lapH;
+    g.fillRect(cx - tw / 2, ty0, tw, ty1 - ty0);
+    g.strokeStyle = 'rgba(216,192,142,0.5)'; g.lineWidth = Math.max(1, h * 0.006);
+    for (let i = 0; i < 8; i++) {
+      const fy = ty0 + (i + 0.5) * (ty1 - ty0) / 8;
+      g.beginPath(); g.moveTo(cx - tw / 2 + 2, fy); g.lineTo(cx + tw / 2 - 2, fy + (rng() - 0.5) * 6); g.stroke();
+    }
+    // arms raised, holding the beam ends
+    g.strokeStyle = INK; g.lineWidth = lw * 1.3;
+    const beamY = ty0 - h * 0.02;
+    g.beginPath(); g.moveTo(cx - tw / 2, ty0 + 6); g.lineTo(cx - h * 0.22, beamY); g.stroke();
+    g.beginPath(); g.moveTo(cx + tw / 2, ty0 + 6); g.lineTo(cx + h * 0.22, beamY); g.stroke();
+    // sunburst head, larger
+    const hx = cx, hy = ty0 - h * 0.16, hr = h * 0.085;
+    const rays = 17;
+    g.lineWidth = lw;
+    g.beginPath();
+    for (let i = 0; i < rays; i++) {
+      const a0 = (i / rays) * TAU, a1 = ((i + 0.5) / rays) * TAU, a2 = ((i + 1) / rays) * TAU;
+      const r0 = hr * 1.9, r1 = hr * 1.0;
+      if (i === 0) g.moveTo(hx + Math.cos(a0) * r0, hy + Math.sin(a0) * r0);
+      else g.lineTo(hx + Math.cos(a0) * r0, hy + Math.sin(a0) * r0);
+      g.lineTo(hx + Math.cos(a1) * r1, hy + Math.sin(a1) * r1);
+      g.lineTo(hx + Math.cos(a2) * r0, hy + Math.sin(a2) * r0);
+    }
+    g.closePath(); g.stroke();
+    g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.lineWidth = lw * 1.5; g.stroke();
+    g.lineWidth = lw * 0.9;
+    g.beginPath(); g.arc(hx - hr * 0.32, hy - hr * 0.08, hr * 0.10, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(hx + hr * 0.32, hy - hr * 0.08, hr * 0.10, 0, TAU); g.stroke();
+    g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx, hy + hr * 0.34); g.stroke();
+    g.beginPath(); g.arc(hx, hy + hr * 0.5, hr * 0.28, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+    // neck
+    g.lineWidth = lw;
+    g.beginPath(); g.moveTo(hx - lw, hy + hr * 1.9); g.lineTo(hx - lw, ty0); g.stroke();
+    g.beginPath(); g.moveTo(hx + lw, hy + hr * 1.9); g.lineTo(hx + lw, ty0); g.stroke();
+  }
+
+  // ---------- panel divider ----------
+  function divider(g, x, y0, y1) {
+    g.strokeStyle = INK; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y1); g.stroke();
+    g.beginPath(); g.moveTo(x + 5, y0); g.lineTo(x + 5, y1); g.stroke();
+  }
+
+  // ---------- aged parchment base ----------
+  function parchmentBase(g, W, H, tone) {
+    g.fillStyle = tone; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 3200; i++) {
+      const v = 150 + (rng() * 90 | 0);
+      g.fillStyle = 'rgba(' + v + ',' + (v - 25 - (rng() * 25 | 0)) + ',' + (v - 72 - (rng() * 30 | 0)) + ',' + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 6, 1 + rng() * 3);
+    }
+    // faint laid lines
+    g.strokeStyle = 'rgba(120,95,60,0.10)'; g.lineWidth = 1;
+    for (let y = 0; y < H; y += 5) { g.beginPath(); g.moveTo(0, y + rng() * 2); g.lineTo(W, y + rng() * 2); g.stroke(); }
+    // stains
+    for (let i = 0; i < 7; i++) {
+      const sx = rng() * W, sy = rng() * H, sr = 20 + rng() * 60;
+      const rg = g.createRadialGradient(sx, sy, 2, sx, sy, sr);
+      rg.addColorStop(0, 'rgba(128,88,44,' + (0.05 + rng() * 0.07).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(128,88,44,0)');
+      g.fillStyle = rg; g.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+    }
+  }
+
+  // ---------- THE STRIP: one long illustrated section ----------
+  // 2048 x 256 px maps to a 5.0 x 0.62 unit plane.
+  // Left -> right: guardian watchmen | watch-houses with chained
+  // beasts | the ship Shahrat on the Hitpun | Abatur of the Scales.
+  function stripCanvas() {
+    const W = 2048, H = 256;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    parchmentBase(g, W, H, '#d9bd8b');
+
+    // crease shading where the roll bends
+    for (let i = 0; i < 5; i++) {
+      const fx = 120 + i * 430 + rng() * 60;
+      const fg = g.createLinearGradient(fx - 14, 0, fx + 14, 0);
+      fg.addColorStop(0, 'rgba(90,60,30,0)'); fg.addColorStop(0.5, 'rgba(90,60,30,0.14)'); fg.addColorStop(1, 'rgba(90,60,30,0)');
+      g.fillStyle = fg; g.fillRect(fx - 14, 0, 28, H);
+    }
+
+    const baseY = 208, figH = 150;
+    // script caption bands above and below the figure row
+    mLine(g, 70, 26, 20, 440);
+    mLine(g, 600, 26, 20, 380);
+    mLine(g, 1040, 26, 20, 340);
+    mLine(g, 1440, 26, 20, 520);
+    mLine(g, 70, 222, 16, 440);
+    mLine(g, 600, 222, 16, 380);
+    mLine(g, 1040, 222, 16, 340);
+    mLine(g, 1440, 222, 16, 520);
+
+    // ---- Panel 1: the guardian watchmen (sun-headed beings) ----
+    const px1 = [90, 195, 300, 405];
+    for (let i = 0; i < px1.length; i++) {
+      guardian(g, px1[i], baseY, figH, { staff: i % 2 === 0, staffSide: i % 2 === 0 ? 1 : -1, rays: 14 + (i % 3) });
+    }
+    // vertical label column between guardians
+    for (let i = 0; i < 5; i++) mGlyph(g, 478, 96 + i * 22, 18);
+
+    divider(g, 545, 20, 236);
+
+    // ---- Panel 2: watch-house towers with chained beasts ----
+    tower(g, 660, baseY, 92, 120);
+    const n1 = beast(g, 775, baseY, 62, false);
+    tower(g, 872, baseY, 92, 120);
+    const n2 = beast(g, 960, baseY, 58, true);
+    // chains from beast necks to the towers
+    g.strokeStyle = INK; g.lineWidth = 2.2; g.setLineDash([5, 4]);
+    g.beginPath(); g.moveTo(n1.x, n1.y); g.quadraticCurveTo(730, n1.y - 26, 706, baseY - 70); g.stroke();
+    g.beginPath(); g.moveTo(n2.x, n2.y); g.quadraticCurveTo(930, n2.y - 26, 918, baseY - 70); g.stroke();
+    g.setLineDash([]);
+
+    divider(g, 1030, 20, 236);
+
+    // ---- Panel 3: the ship Shahrat crossing the Hitpun ----
+    shipPanel(g, 1180, 168, 250);
+    mLine(g, 1050, 96, 18, 60);
+    mLine(g, 1310, 96, 18, 60);
+
+    divider(g, 1415, 20, 236);
+
+    // ---- Panel 4: Abatur enthroned under his canopy, holding the scales ----
+    canopy(g, 1690, 30, 400);
+    abaturFigure(g, 1620, baseY, 130);
+    scales(g, 1830, baseY, 150);
+    mLine(g, 1445, 96, 18, 90);
+    mLine(g, 1930, 96, 18, 60);
+
+    // top border band: repeating loops
+    g.strokeStyle = INK; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, 16); g.lineTo(W, 16); g.stroke();
+    for (let x = 8; x < W; x += 20) {
+      g.beginPath(); g.arc(x, 8, 6, 0, TAU); g.stroke();
+    }
+    // bottom dark band with evoked script
+    g.fillStyle = 'rgba(24,18,12,0.92)';
+    g.fillRect(0, 240, W, 16);
+    g.strokeStyle = 'rgba(216,192,142,0.75)'; g.lineWidth = 1.6;
+    g.lineCap = 'round';
+    let sx = 14;
+    while (sx < W - 10) {
+      const w2 = 8 + rng() * 10, h2 = 7 + rng() * 5;
+      g.beginPath();
+      g.moveTo(sx, 253);
+      g.bezierCurveTo(sx + w2 * 0.3, 253 - h2, sx + w2 * 0.7, 253 - h2, sx + w2, 252);
+      g.stroke();
+      sx += w2 + 4 + rng() * 5;
+    }
+    // edge wear: darkened, slightly ragged long edges
+    const eg = g.createLinearGradient(0, 16, 0, 44);
+    eg.addColorStop(0, 'rgba(80,55,28,0.28)'); eg.addColorStop(1, 'rgba(80,55,28,0)');
+    g.fillStyle = eg; g.fillRect(0, 16, W, 28);
+    const eg2 = g.createLinearGradient(0, 212, 0, 240);
+    eg2.addColorStop(0, 'rgba(80,55,28,0)'); eg2.addColorStop(1, 'rgba(80,55,28,0.30)');
+    g.fillStyle = eg2; g.fillRect(0, 212, W, 28);
+    for (let i = 0; i < 26; i++) {
+      const ex = rng() * W, ew = 4 + rng() * 22;
+      g.fillStyle = 'rgba(70,48,26,' + (0.10 + rng() * 0.20).toFixed(3) + ')';
+      if (rng() < 0.5) g.fillRect(ex, 17, ew, 2 + rng() * 5);
+      else g.fillRect(ex, 234 - rng() * 5, ew, 6);
+    }
+    return c;
+  }
+
+  // ---------- rolled end: parchment side + spiral end cap ----------
+  function rollSideCanvas() {
+    const W = 512, H = 256;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    parchmentBase(g, W, H, '#d2b183');
+    // the layer edge running around the roll
+    g.strokeStyle = 'rgba(90,62,32,0.45)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(0, H * 0.62); g.lineTo(W, H * 0.62); g.stroke();
+    g.strokeStyle = 'rgba(90,62,32,0.28)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, H * 0.70); g.lineTo(W, H * 0.70); g.stroke();
+    // faint script ghost showing through the outer layer
+    g.globalAlpha = 0.35;
+    mLine(g, 40, 60, 30, 420);
+    mLine(g, 60, 120, 30, 380);
+    g.globalAlpha = 1;
+    return c;
+  }
+  function rollEndCanvas() {
+    const S = 256;
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    parchmentBase(g, S, S, '#d8bc8a');
+    g.strokeStyle = 'rgba(70,48,26,0.55)';
+    for (let r = 118; r > 8; r -= 7 + rng() * 4) {
+      g.lineWidth = 1.5 + rng() * 1.5;
+      g.beginPath(); g.arc(S / 2 + (rng() - 0.5) * 6, S / 2 + (rng() - 0.5) * 6, r, rng() * TAU, rng() * TAU + TAU * (0.7 + rng() * 0.3)); g.stroke();
+    }
+    g.fillStyle = 'rgba(60,40,22,0.5)';
+    g.beginPath(); g.arc(S / 2, S / 2, 5, 0, TAU); g.fill();
+    return c;
+  }
+
+  // ---------- dark wood (tray + rollers) ----------
+  function woodCanvas() {
+    const W = 512, H = 512;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#33220f'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) {
+      const y = rng() * H;
+      g.strokeStyle = 'rgba(' + (rng() < 0.5 ? '18,10,4' : '80,54,30') + ',' + (0.10 + rng() * 0.22).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= W; x += 32) g.lineTo(x, y + Math.sin(x * 0.02 + i) * 6 * rng());
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const kx = rng() * W, ky = rng() * H;
+      g.strokeStyle = 'rgba(16,9,4,0.5)'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(kx, ky, 10 + rng() * 14, 5 + rng() * 7, 0, 0, TAU); g.stroke();
+    }
+    return c;
+  }
+
+  // ---------- linen cloth (DC 8 was wrapped in linen) ----------
+  function linenCanvas() {
+    const W = 512, H = 512;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c9b58e'; g.fillRect(0, 0, W, H);
+    // plain weave
+    for (let y = 0; y < H; y += 3) {
+      g.fillStyle = 'rgba(90,70,45,' + (0.06 + (y % 6 === 0 ? 0.08 : 0)).toFixed(3) + ')';
+      g.fillRect(0, y, W, 1);
+    }
+    for (let x = 0; x < W; x += 3) {
+      g.fillStyle = 'rgba(255,246,224,' + (0.05 + (x % 6 === 0 ? 0.06 : 0)).toFixed(3) + ')';
+      g.fillRect(x, 0, 1, H);
+    }
+    // slubs and wear
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = 'rgba(105,84,52,' + (0.08 + rng() * 0.14).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 2 + rng() * 9, 1 + rng() * 2);
+    }
+    // hemmed edges
+    g.strokeStyle = 'rgba(105,84,52,0.55)'; g.lineWidth = 5;
+    g.strokeRect(8, 8, W - 16, H - 16);
+    g.strokeStyle = 'rgba(105,84,52,0.35)'; g.lineWidth = 2;
+    g.strokeRect(20, 20, W - 40, H - 40);
+    return c;
+  }
+
+  // ================= scene =================
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(1); // 1.0 DPR cap
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 13, 32);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, col.replace('A', a)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0'); streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30'); streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // chiaroscuro: dark room, targeted spots on the scroll
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.62));
+  const key = new THREE.SpotLight(0xffe2b0, 6.0, 11, 0.62, 0.65, 1.1);
+  key.position.set(0.4, 2.4, 1.9);
+  key.target.position.set(-0.4, 0.25, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.2; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const key2 = new THREE.SpotLight(0xffd9a0, 3.2, 9, 0.7, 0.7, 1.2);
+  key2.position.set(2.2, 1.6, -0.8);
+  key2.target.position.set(1.6, 0.35, 0);
+  scene.add(key2); scene.add(key2.target);
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 1.35);
+  faceLight.position.set(0.2, 1.2, 2.6); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.7);
+  rim.position.set(-2.2, 1.4, -1.8); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 7, 2.0); galleryL.position.set(-2.4, 0.9, 1.2); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.45, 7, 2.0); galleryR.position.set(2.6, 0.8, -1.0); scene.add(galleryR);
+
+  // ---------- textures ----------
+  const stripTex = toTex(stripCanvas());
+  const rollSideTex = toTex(rollSideCanvas());
+  const rollEndTex = toTex(rollEndCanvas());
+  const woodTex = toTex(woodCanvas());
+  const linenTex = toTex(linenCanvas());
+
+  const stripMat = new THREE.MeshStandardMaterial({ map: stripTex, roughness: 0.92, side: THREE.DoubleSide });
+  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.5, metalness: 0.06 });
+  const darkWoodMat = new THREE.MeshStandardMaterial({ map: woodTex, color: 0x9a7a54, roughness: 0.55 });
+  const linenMat = new THREE.MeshStandardMaterial({ map: linenTex, roughness: 0.95, side: THREE.DoubleSide });
+  const rollSideMat = new THREE.MeshStandardMaterial({ map: rollSideTex, roughness: 0.9 });
+  const rollEndMat = new THREE.MeshStandardMaterial({ map: rollEndTex, roughness: 0.9 });
+
+  // ---------- the scroll ----------
+  const spin = new THREE.Group();   // rotated by user
+  const tilt = new THREE.Group();   // vertical drag tilt
+  spin.add(tilt);
+  const relic = new THREE.Group();
+  tilt.add(relic);
+
+  // long unrolled strip, gentle waves, rising into the roll at the right
+  function stripGeometry() {
+    const L = 5.0, W = 0.62;
+    const geo = new THREE.PlaneGeometry(L, W, 160, 8);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      let y = 0.012 * Math.sin(x * 2.4) + 0.008 * Math.sin(x * 5.1 + 1.3);
+      if (x > 1.85) { const t = x - 1.85; y += t * t * 0.34; }       // rise into the roll
+      if (x < -2.05) { const t = x + 2.05; y -= t * t * 0.50; }      // droop off the tray end
+      y += Math.pow(Math.abs(z) / (W / 2), 2) * 0.012;              // gentle edge lift
+      pos.setY(i, y);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const strip = new THREE.Mesh(stripGeometry(), stripMat);
+  strip.position.y = 0.135;
+  strip.castShadow = true; strip.receiveShadow = true;
+  relic.add(strip);
+
+  // rolled end of the scroll
+  const roll = new THREE.Group();
+  const rollBody = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.70, 48, 1), rollSideMat);
+  rollBody.rotation.x = Math.PI / 2; // axis along z
+  rollBody.castShadow = true; rollBody.receiveShadow = true;
+  roll.add(rollBody);
+  const capF = new THREE.Mesh(new THREE.CircleGeometry(0.155, 48), rollEndMat);
+  capF.position.z = 0.351; roll.add(capF);
+  const capB = new THREE.Mesh(new THREE.CircleGeometry(0.155, 48), rollEndMat);
+  capB.position.z = -0.351; capB.rotation.y = Math.PI; roll.add(capB);
+  roll.position.set(2.80, 0.52, 0);
+  roll.rotation.y = 0.04;
+  relic.add(roll);
+
+  // turned wooden end-rollers lying across the strip
+  function endRoller() {
+    const grp = new THREE.Group();
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.80, 24), darkWoodMat);
+    shaft.rotation.x = Math.PI / 2;
+    shaft.castShadow = true; shaft.receiveShadow = true;
+    grp.add(shaft);
+    for (const s of [-1, 1]) {
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 16), darkWoodMat);
+      knob.position.z = s * 0.42; knob.scale.y = 1.25;
+      knob.castShadow = true;
+      grp.add(knob);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.040, 0.012, 12, 24), darkWoodMat);
+      collar.position.z = s * 0.36;
+      grp.add(collar);
+    }
+    return grp;
+  }
+  const roller1 = endRoller(); roller1.position.set(-1.80, 0.185, 0); roller1.rotation.y = 0.015; relic.add(roller1);
+  const roller2 = endRoller(); roller2.position.set(0.92, 0.185, 0); roller2.rotation.y = -0.012; relic.add(roller2);
+
+  // ---------- low dark museum mount ----------
+  const mount = new THREE.Group();
+  function woodBox(w, h, d, x, y, z, mat) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || woodMat);
+    m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true;
+    mount.add(m); return m;
+  }
+  woodBox(5.9, 0.07, 1.15, 0, 0.065, 0);            // base plinth
+  woodBox(5.9, 0.11, 0.06, 0, 0.115, -0.545);       // back rail
+  woodBox(5.9, 0.11, 0.06, 0, 0.115, 0.545);        // front rail
+  woodBox(0.06, 0.11, 1.15, -2.92, 0.115, 0);       // left end rail
+  woodBox(0.06, 0.11, 1.15, 2.92, 0.115, 0);        // right end rail
+  woodBox(1.6, 0.06, 0.9, -1.6, 0.03, 0);           // feet
+  woodBox(1.6, 0.06, 0.9, 1.6, 0.03, 0);
+  relic.add(mount);
+
+  // ---------- linen wrap cloth beside the roll ----------
+  function linenCloth() {
+    const geo = new THREE.PlaneGeometry(1.15, 0.85, 30, 22);
+    geo.rotateX(-Math.PI / 2);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const wave = Math.sin(x * 4.2) * 0.020 + Math.cos(z * 5.6) * 0.018 + Math.sin((x + z) * 8.1) * 0.010;
+      const edge = Math.max(0, Math.abs(x) - 0.42) * 0.25 + Math.max(0, Math.abs(z) - 0.30) * 0.30;
+      pos.setY(i, 0.045 + wave - edge * 0.10);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+  const cloth = new THREE.Mesh(linenCloth(), linenMat);
+  cloth.position.set(3.55, 0.02, 0.28);
+  cloth.rotation.y = -0.25;
+  cloth.castShadow = true; cloth.receiveShadow = true;
+  relic.add(cloth);
+
+  // ---------- ground shadow + light pool ----------
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.16)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 3.4), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- camera + controls ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.01, 40);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  let theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.8; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  const qv = (function () { try { return new URLSearchParams(window.location.search).get('view'); } catch (e) { return null; } })();
+  if (!qv) { theta = 0.80; phi = 1.03; camDist = 5.6; } // default hero framing: close angled read of the strip
+  placeCamera();
+
+  // verification views via ?view=top|close|plaque
+  if (qv === 'top') { phi = 0.30; theta = 0.12; camDist = fitDistance() * 1.0; placeCamera(); }
+  else if (qv === 'close') {
+    // the Abatur/scales panel: strip x in [-2.5,2.5] maps px 0..2048; panel centre px ~1680 -> x ~1.39
+    camTarget.set(1.42, 0.30, 0); phi = 0.95; theta = 0.35; camDist = 1.7; placeCamera();
+  }
+  else if (qv === 'plaque') {
+    try { document.getElementById('plaque').scrollIntoView(); } catch (e) {}
+  }
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.14; }
+    galleryL.intensity = 0.55 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.06;
+    galleryR.intensity = 0.45 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE VIENNA DIOSCURIDES — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE VIENNA DIOSCURIDES</h1>
+  <p>Illuminated Herbal &middot; Constantinople &middot; c. 512</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Austrian National Library, Vienna &middot; Cod. med. gr. 1 &middot; UNESCO Memory of the World 1997</span>
+  <div class="rule"></div>
+  <p>Made around 512 in Constantinople for the princess Anicia Juliana &mdash; a luxury herbal of the Greek physician Dioscorides&rsquo; <i>De materia medica</i>, with poems and paraphrases added in. 491 parchment leaves; 383 of the original ~435 full-page plant paintings survive, painted with unusual naturalism from much older, lost herbals. Readers kept annotating it for a thousand years &mdash; in Greek, Arabic, Hebrew, Turkish, and Latin. Open here is the mandrake (fol. 89r): a green leaf rosette, small purple-blue bells, and the thick forked root shaped like a person. The legend said the root shrieked when pulled from the earth, so a dog had to draw it out. Its real powers are humbler: toxic, sleep-bringing alkaloids. In Vienna since 1569.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.75, fitW: 2.6, fitH: 1.8, fitFloor: 3.2, theta: 0.25, phi: 0.72, minD: 1.8, maxD: 9, tiltX: -0.24, exposure: 1.55 };
+
+  // ============================================================
+  // V50 — THE VIENNA DIOSCURIDES (Codex Vindobonensis med. gr. 1)
+  // Open on a dark lectern at fol. 89r: LEFT page — two columns of
+  // stroke-drawn Greek uncial text with red initial and marginal
+  // notes in three different hands; RIGHT page — the full-page
+  // naturalistic MANDRAKE: green leaf rosette, purple-blue bell
+  // flowers, thick forked human-shaped root; red-brown frame with
+  // a thin gold inner line (the Byzantine luxury touch).
+  // ============================================================
+
+  // ---------------- stroke-drawn Greek glyphs (no fonts) ----------------
+  const GLYPHS = {
+    'A': [[[0,1],[.5,0],[1,1]],[[.26,.62],[.74,.62]]],
+    'B': [[[0,0],[0,1]],[[0,0],[.5,0],[.66,.15],[.5,.32],[0,.32]],[[0,.32],[.52,.32],[.7,.52],[.56,.72],[.38,.8],[0,.8]]],
+    'G': [[[1,0],[0,0],[0,1]]],
+    'D': [[[.5,0],[1,1],[0,1],[.5,0]]],
+    'E': [[[1,0],[0,0],[0,1],[1,1]],[[0,.5],[.7,.5]]],
+    'Z': [[[0,0],[1,0],[0,1],[1,1]]],
+    'H': [[[0,0],[0,1]],[[1,0],[1,1]],[[0,.5],[1,.5]]],
+    'Q': [[[.5,.04],[.14,.3],[.14,.7],[.5,.96],[.86,.7],[.86,.3],[.5,.04]],[[.4,.42],[.6,.42],[.6,.58],[.4,.58],[.4,.42]]],
+    'I': [[[.5,0],[.5,1]],[[.24,0],[.76,0]],[[.24,1],[.76,1]]],
+    'K': [[[0,0],[0,1]],[[.92,0],[0,.5]],[[.28,.62],[.96,1]]],
+    'L': [[[0,1],[.5,0],[1,1]]],
+    'M': [[[0,1],[0,0],[.5,.55],[1,0],[1,1]]],
+    'N': [[[0,1],[0,0],[1,1],[1,0]]],
+    'X': [[[0,.25],[1,.25]],[[0,.5],[1,.5]],[[0,.75],[1,.75]]],
+    'O': [[[.5,.04],[.14,.3],[.14,.7],[.5,.96],[.86,.7],[.86,.3],[.5,.04]]],
+    'P': [[[0,1],[0,0],[1,0],[1,1]]],
+    'R': [[[0,0],[0,1]],[[0,0],[.55,0],[.7,.18],[.5,.36],[0,.36]]],
+    'S': [[[1,0],[0,0],[.55,.5],[0,1],[1,1]]],
+    'T': [[[0,0],[1,0]],[[.5,0],[.5,1]]],
+    'U': [[[0,0],[.5,.45],[1,0]],[[.5,.45],[.5,1]]],
+    'F': [[[.5,.04],[.14,.3],[.14,.7],[.5,.96],[.86,.7],[.86,.3],[.5,.04]],[[.5,-.18],[.5,1.18]]],
+    'V': [[[0,0],[1,1]],[[1,0],[0,1]]],
+    'Y': [[[.5,.12],[.5,1]],[[0,0],[0,.44],[.5,.56],[1,.44],[1,0]]],
+    'W': [[[.95,.88],[.95,.4],[.7,.06],[.3,.06],[.05,.4],[.05,.88]],[[.05,.88],[.22,.88]],[[.78,.88],[.95,.88]]]
+  };
+  // Latin keys map to Greek: A=Α B=Β G=Γ D=Δ E=Ε Z=Ζ H=Η Q=Θ I=Ι K=Κ L=Λ
+  // M=Μ N=Ν X=Ξ O=Ο P=Π R=Ρ S=Σ T=Τ U=Υ F=Φ V=Χ Y=Ψ W=Ω
+
+  function strokeGlyph(g, ch, x, y, w, h) {
+    const strokes = GLYPHS[ch];
+    if (!strokes) return;
+    for (let i = 0; i < strokes.length; i++) {
+      const s = strokes[i];
+      g.beginPath();
+      for (let j = 0; j < s.length; j++) {
+        const px = x + s[j][0] * w, py = y + s[j][1] * h;
+        if (j === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.stroke();
+    }
+  }
+  function drawWord(g, word, x, y, h) {
+    const w = h * 0.78, adv = w * 1.30;
+    let cx = x;
+    for (let i = 0; i < word.length; i++) { strokeGlyph(g, word[i], cx, y, w, h); cx += adv; }
+    return cx - x;
+  }
+  function wordWidth(word, h) { return word.length * h * 0.78 * 1.30; }
+
+  const WORDS = ('RIZA BOTANH FARMAKON OINOS UDWR FULLA ANQH SPERMA KARPOS QERAPEIA POIHSIS DUNAMIS ' +
+    'POTON VULOS EYHMA KATAPLASMA NARKWSIS UPNOS ODUNH PLHGH TRAUMA ELKOS PONOS AIMA SARX OSTEA ' +
+    'NEURA PNEUMA KARDIA HPAR GASTHR ENTERA NEFROS KUSTIS DERMA OFQALMOS OUS RIS STOMA GLWSSA ' +
+    'ODWN TRIVES ONUY DAKTULOS VEIR POUS GONU WMOS AGKWN PHVUS MHROS KNHMH SFURON PTERNA PODES ' +
+    'AKRA SWMA MELH VRWS MORFH EIDOS GENOS FUSIS TROPOS METRON STAQMH KAIROS TOPOS VWRA GH ' +
+    'QALASSA OURANOS HLIOS SELHNH ASTRA NEFELH UETOS VIWN PAGOS ANEMOS PUR KAPNOS TEFRA LIQOS ' +
+    'VALKOS SIDHROS ARGURSOS VRUSOS MOLUBDOS KASSITEROS YIMMUQION LIQARGUROS STUPTHRIA QEION ' +
+    'ASFALTOS NAFQA PISSA RHTINH KOMMI MASTIVH LIBANWTOS SMURNA KASSIA KINNAMWMON KROKOS NARDOS ' +
+    'KALAMOS VOINOS KUPEIROS IRIS AKOROS PANAY GLUKURRIZA ARISTOLOVIA KENTAURION AYINQION ' +
+    'ABROTONON ORIGANOS QUMOS QUMBRA SATURION DIKTAMNON MANDRAGORAS UOSKUAMOS STRUVNOS KWNEION ' +
+    'AKONITON ELLEBOROS KOLVIKON DRAKONTION ARON KUKLAMINOS PAIWNIA BRUWNIA ELATHRION ' +
+    'KOLOKUNQIS SIKUOS MHLOPEPON PEPWN KARUA AMUGDALH KASTANON BALANOS FHGOS DRUS PITUS KEDROS ' +
+    'KUPARISSOS PLATANOS LEUKH ITEA MURIKH DAFNH MURTOS RODON KRINON UAKINQOS NARKISSOS ION ' +
+    'ANEMWNH PAPAROUNA MHKWN KWDEIA OPION MHKWNEION').split(' ');
+
+  // ---------------- parchment ----------------
+  function parchment(g, W, H, seed, gutterSide) {
+    const rng = makeRng(seed);
+    const base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#dcc79c'); base.addColorStop(0.5, '#d3b786'); base.addColorStop(1, '#c9a878');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // warm central glow where the reading light falls
+    const glow = g.createRadialGradient(W / 2, H * 0.42, 60, W / 2, H * 0.42, W * 0.75);
+    glow.addColorStop(0, 'rgba(255,240,200,0.20)'); glow.addColorStop(1, 'rgba(255,240,200,0)');
+    g.fillStyle = glow; g.fillRect(0, 0, W, H);
+    // mottling
+    for (let i = 0; i < 420; i++) {
+      const x = rng() * W, y = rng() * H, r = 4 + rng() * 42;
+      g.fillStyle = rng() < 0.55
+        ? 'rgba(150,110,60,' + (0.03 + rng() * 0.07).toFixed(3) + ')'
+        : 'rgba(240,220,175,' + (0.04 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(x, y, r, r * (0.5 + rng() * 0.7), rng() * TAU, 0, TAU); g.fill();
+    }
+    // age spots
+    for (let i = 0; i < 14; i++) {
+      const x = rng() * W, y = rng() * H, r = 6 + rng() * 22;
+      g.fillStyle = 'rgba(120,84,44,' + (0.06 + rng() * 0.10).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(x, y, r, r * 0.7, rng() * TAU, 0, TAU); g.fill();
+    }
+    // darkened edges
+    const eg = 46;
+    const edge = g.createLinearGradient(0, 0, eg, 0);
+    edge.addColorStop(0, 'rgba(96,64,32,0.34)'); edge.addColorStop(1, 'rgba(96,64,32,0)');
+    g.fillStyle = edge; g.fillRect(0, 0, eg, H);
+    const edge2 = g.createLinearGradient(W, 0, W - eg, 0);
+    edge2.addColorStop(0, 'rgba(96,64,32,0.34)'); edge2.addColorStop(1, 'rgba(96,64,32,0)');
+    g.fillStyle = edge2; g.fillRect(W - eg, 0, eg, H);
+    const edge3 = g.createLinearGradient(0, 0, 0, eg);
+    edge3.addColorStop(0, 'rgba(96,64,32,0.30)'); edge3.addColorStop(1, 'rgba(96,64,32,0)');
+    g.fillStyle = edge3; g.fillRect(0, 0, W, eg);
+    const edge4 = g.createLinearGradient(0, H, 0, H - eg);
+    edge4.addColorStop(0, 'rgba(96,64,32,0.30)'); edge4.addColorStop(1, 'rgba(96,64,32,0)');
+    g.fillStyle = edge4; g.fillRect(0, H - eg, W, eg);
+    // gutter shadow on the binding side
+    const gx = gutterSide === 'left' ? 0 : W - 90;
+    const gs = g.createLinearGradient(gutterSide === 'left' ? 0 : W, 0, gutterSide === 'left' ? 90 : W - 90, 0);
+    gs.addColorStop(0, 'rgba(70,46,22,0.42)'); gs.addColorStop(1, 'rgba(70,46,22,0)');
+    g.fillStyle = gs; g.fillRect(gx, 0, 90, H);
+  }
+
+  // ---------------- LEFT page: Greek text block ----------------
+  function leftPageTexture() {
+    const W = 1024, H = 1220, rng = makeRng(512);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    parchment(g, W, H, 512, 'right');
+
+    const INK = 'rgba(58,38,20,', RED = 'rgba(154,42,28,';
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    // rubric: the plant name in red
+    g.strokeStyle = RED + '0.92)'; g.lineWidth = 3.2;
+    const rub = 'MANDRAGORAS';
+    const rubH = 34, rubW = wordWidth(rub, rubH);
+    drawWord(g, rub, (W - rubW) / 2, 66, rubH);
+    // decorative underline flourish
+    g.strokeStyle = RED + '0.6)'; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo((W - rubW) / 2 - 26, 116);
+    g.bezierCurveTo(W / 2 - 60, 126, W / 2 + 60, 108, (W + rubW) / 2 + 26, 118); g.stroke();
+    g.fillStyle = RED + '0.8)';
+    g.beginPath(); g.arc((W - rubW) / 2 - 30, 117, 4, 0, TAU); g.fill();
+    g.beginPath(); g.arc((W + rubW) / 2 + 30, 117, 4, 0, TAU); g.fill();
+
+    // faint ruling lines
+    g.strokeStyle = 'rgba(120,88,50,0.20)'; g.lineWidth = 1;
+    for (let y = 150; y < 1100; y += 30) { g.beginPath(); g.moveTo(96, y + 22); g.lineTo(916, y + 22); g.stroke(); }
+
+    // two text columns
+    const cols = [[104, 484], [528, 908]];
+    const lh = 30, gh = 18;
+    let firstWord = true;
+    cols.forEach(function (col) {
+      const cx0 = col[0], cx1 = col[1], colW = cx1 - cx0;
+      let y = 152;
+      while (y < 1080) {
+        // gather words for this line
+        const words = [];
+        let wacc = 0;
+        while (true) {
+          const wd = WORDS[(rng() * WORDS.length) | 0];
+          const ww = wordWidth(wd, gh) + gh * 0.9;
+          if (wacc + ww > colW || words.length > 9) break;
+          words.push(wd); wacc += ww;
+        }
+        if (!words.length) { y += lh; continue; }
+        // slight per-line ink variation
+        const alpha = 0.78 + rng() * 0.14;
+        g.strokeStyle = INK + alpha.toFixed(3) + ')'; g.lineWidth = 2.0;
+        let x = cx0;
+        if (firstWord) {
+          // large red initial
+          g.strokeStyle = RED + '0.95)'; g.lineWidth = 3.4;
+          drawWord(g, 'M', x, y - 6, 50);
+          g.strokeStyle = INK + alpha.toFixed(3) + ')'; g.lineWidth = 2.0;
+          x += wordWidth('M', 50) + 6;
+          const rest = 'ANDRAGORAS';
+          x += drawWord(g, rest, x, y + 2, gh) + gh * 0.9;
+          firstWord = false;
+        }
+        const startIdx = firstWord ? 0 : 0;
+        for (let wi = (x === cx0 ? 0 : words.indexOf('ANDRAGORAS') >= 0 ? 0 : 0); wi < words.length; wi++) {
+          if (x !== cx0 && wi === 0) continue; // rubric word already drawn
+          const jy = y + (rng() - 0.5) * 2.5;
+          x += drawWord(g, words[wi], x, jy, gh) + gh * (0.8 + rng() * 0.4);
+          if (x > cx1 - 30) break;
+        }
+        // occasional red paragraph mark
+        if (rng() < 0.16) {
+          g.strokeStyle = RED + '0.85)'; g.lineWidth = 2.4;
+          const px = cx0 - 22;
+          g.beginPath(); g.arc(px, y + gh / 2, 4.5, 0, TAU); g.stroke();
+          g.beginPath(); g.moveTo(px - 4.5, y + gh / 2); g.lineTo(px + 4.5, y + gh / 2); g.stroke();
+        }
+        y += lh;
+      }
+    });
+
+    // marginal notes in different hands
+    function marginNote(word, x, y, h, ink, lw) {
+      g.save();
+      g.strokeStyle = ink; g.lineWidth = lw;
+      g.translate(x, y); g.rotate(-0.04);
+      drawWord(g, word, 0, 0, h);
+      g.restore();
+    }
+    // left margin, dark red hand
+    marginNote('TO FUTON', 18, 320, 13, RED + '0.85)', 1.6);
+    marginNote('SHMEIWS', 18, 470, 13, RED + '0.8)', 1.6);
+    marginNote('WRAION', 18, 620, 13, RED + '0.85)', 1.6);
+    // right margin, blue-black hand
+    marginNote('RIZA', 924, 300, 12, 'rgba(38,50,84,0.85)', 1.5);
+    marginNote('FULLA', 924, 450, 12, 'rgba(38,50,84,0.8)', 1.5);
+    marginNote('ANQH', 924, 600, 12, 'rgba(38,50,84,0.85)', 1.5);
+    // bottom margin, grey-brown hand: "the dog draws the root"
+    g.save();
+    g.strokeStyle = 'rgba(102,88,58,0.9)'; g.lineWidth = 1.8;
+    drawWord(g, 'KUWN ANELKEI THN RIZAN', 300, 1128, 15);
+    g.restore();
+
+    return toTex(c);
+  }
+
+  // ---------------- RIGHT page: the mandrake painting ----------------
+  function leaf(g, cx, cy, angle, len, wid, tone, rng) {
+    const tx = cx + Math.cos(angle) * len, ty = cy + Math.sin(angle) * len;
+    const mx = cx + Math.cos(angle) * len * 0.55, my = cy + Math.sin(angle) * len * 0.55;
+    const px = -Math.sin(angle), py = Math.cos(angle);
+    const bend = (rng() - 0.5) * 60;
+    const grad = g.createLinearGradient(cx, cy, tx, ty);
+    grad.addColorStop(0, tone === 0 ? '#3c6b33' : '#4a7c3c');
+    grad.addColorStop(0.55, tone === 0 ? '#55823f' : '#63914b');
+    grad.addColorStop(1, tone === 0 ? '#6da055' : '#7db060');
+    g.fillStyle = grad;
+    g.beginPath();
+    g.moveTo(cx, cy);
+    g.quadraticCurveTo(mx + px * wid * 0.62 + bend * 0.4, my + py * wid * 0.62, tx, ty);
+    g.quadraticCurveTo(mx - px * wid * 0.62 + bend * 0.4, my - py * wid * 0.62, cx, cy);
+    g.closePath(); g.fill();
+    // edge shade
+    g.strokeStyle = 'rgba(40,70,32,0.65)'; g.lineWidth = 2.5; g.stroke();
+    // midrib
+    g.strokeStyle = 'rgba(38,66,30,0.85)'; g.lineWidth = 3.2;
+    g.beginPath(); g.moveTo(cx, cy);
+    g.quadraticCurveTo(mx + bend * 0.3, my, tx, ty); g.stroke();
+    // side veins
+    g.strokeStyle = 'rgba(52,88,40,0.5)'; g.lineWidth = 1.4;
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      const vx = cx + (tx - cx) * t, vy = cy + (ty - cy) * t;
+      const vl = wid * (1 - t * 0.7);
+      g.beginPath(); g.moveTo(vx, vy);
+      g.quadraticCurveTo(vx + px * vl * 0.5, vy + py * vl * 0.5 - 8, vx + px * vl * 0.72, vy + py * vl * 0.72 - 16); g.stroke();
+      g.beginPath(); g.moveTo(vx, vy);
+      g.quadraticCurveTo(vx - px * vl * 0.5, vy - py * vl * 0.5 - 8, vx - px * vl * 0.72, vy - py * vl * 0.72 - 16); g.stroke();
+    }
+  }
+
+  function flower(g, sx, sy, angle, len, rng) {
+    // stem
+    const bx = sx + Math.cos(angle) * len, by = sy + Math.sin(angle) * len;
+    const cxp = sx + Math.cos(angle) * len * 0.5 + (rng() - 0.5) * 40;
+    const cyp = sy + Math.sin(angle) * len * 0.5 - 24;
+    g.strokeStyle = '#4a7a3c'; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(cxp, cyp, bx, by); g.stroke();
+    // bell: 5 petals
+    const R = 20 + rng() * 7;
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU - Math.PI / 2 + (rng() - 0.5) * 0.2;
+      const px = bx + Math.cos(a) * R * 0.72, py = by + Math.sin(a) * R * 0.72;
+      const pg = g.createRadialGradient(px - 4, py - 4, 2, px, py, R * 0.62);
+      pg.addColorStop(0, '#8d7fd4'); pg.addColorStop(0.6, '#6a5bb0'); pg.addColorStop(1, '#463d88');
+      g.fillStyle = pg;
+      g.beginPath(); g.ellipse(px, py, R * 0.52, R * 0.62, a, 0, TAU); g.fill();
+    }
+    // throat + stamens
+    g.fillStyle = '#3c3270';
+    g.beginPath(); g.arc(bx, by, R * 0.34, 0, TAU); g.fill();
+    g.fillStyle = '#e8c86a';
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU + 0.4;
+      g.beginPath(); g.arc(bx + Math.cos(a) * R * 0.3, by + Math.sin(a) * R * 0.3, 3.4, 0, TAU); g.fill();
+    }
+    return [bx, by];
+  }
+
+  function rightPageTexture() {
+    const W = 1024, H = 1220, rng = makeRng(89);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    parchment(g, W, H, 89, 'left');
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    // frames: red-brown outer, thin gold inner (the Byzantine luxury touch)
+    g.strokeStyle = '#7a3b26'; g.lineWidth = 7;
+    g.strokeRect(30, 30, W - 60, H - 60);
+    g.strokeStyle = '#d9a950'; g.lineWidth = 2.6;
+    g.strokeRect(52, 52, W - 104, H - 104);
+
+    // plant name caption in red above the painting
+    g.strokeStyle = 'rgba(154,42,28,0.92)'; g.lineWidth = 3;
+    const cap = 'MANDRAGORAS';
+    const capH = 30, capW = wordWidth(cap, capH);
+    drawWord(g, cap, (W - capW) / 2, 78, capH);
+
+    const cx = W / 2, crownY = 640;
+
+    // ---- the human-shaped forked root ----
+    (function root() {
+      const grad = g.createLinearGradient(430, 0, 600, 0);
+      grad.addColorStop(0, '#a87c48'); grad.addColorStop(0.5, '#e2c088'); grad.addColorStop(1, '#a87c48');
+      g.fillStyle = grad;
+      g.beginPath();
+      // trunk from crown down to the fork
+      g.moveTo(486, crownY - 10);
+      g.bezierCurveTo(478, 740, 476, 800, 484, 872);      // left side of trunk
+      // left leg down to foot
+      g.bezierCurveTo(472, 930, 452, 990, 438, 1052);
+      g.quadraticCurveTo(434, 1068, 452, 1070);           // foot flare
+      g.lineTo(486, 1066);
+      g.quadraticCurveTo(494, 1000, 500, 940);            // inner left leg up to fork
+      g.quadraticCurveTo(506, 900, 512, 892);            // fork crotch
+      // right leg down
+      g.quadraticCurveTo(522, 950, 540, 1010);
+      g.lineTo(556, 1068);
+      g.quadraticCurveTo(578, 1072, 574, 1054);
+      g.bezierCurveTo(562, 990, 548, 930, 540, 872);      // right side of trunk
+      g.bezierCurveTo(548, 790, 540, 720, 536, crownY - 10);
+      g.quadraticCurveTo(511, crownY - 34, 486, crownY - 10);
+      g.closePath(); g.fill();
+      // arm stubs
+      function arm(sx, sy, ex, ey, w0) {
+        g.beginPath();
+        g.moveTo(sx, sy - w0 / 2);
+        g.quadraticCurveTo((sx + ex) / 2, (sy + ey) / 2 - 14, ex, ey - 8);
+        g.lineTo(ex, ey + 8);
+        g.quadraticCurveTo((sx + ex) / 2, (sy + ey) / 2 + 14, sx, sy + w0 / 2);
+        g.closePath(); g.fill();
+      }
+      arm(482, 762, 414, 726, 34);
+      arm(540, 748, 606, 716, 32);
+      // shading + outline
+      g.strokeStyle = 'rgba(110,74,36,0.9)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(486, crownY - 10);
+      g.bezierCurveTo(478, 740, 476, 800, 484, 872);
+      g.bezierCurveTo(472, 930, 452, 990, 438, 1052); g.stroke();
+      g.beginPath(); g.moveTo(536, crownY - 10);
+      g.bezierCurveTo(548, 790, 540, 720, 540, 872);
+      g.bezierCurveTo(548, 930, 562, 990, 574, 1054); g.stroke();
+      // central highlight
+      g.strokeStyle = 'rgba(244,222,170,0.75)'; g.lineWidth = 10;
+      g.beginPath(); g.moveTo(511, crownY + 20);
+      g.bezierCurveTo(509, 760, 508, 820, 511, 880); g.stroke();
+      // bark creases
+      g.strokeStyle = 'rgba(110,74,36,0.55)'; g.lineWidth = 2.2;
+      for (let i = 0; i < 9; i++) {
+        const yy = 700 + i * 34 + rng() * 12;
+        g.beginPath(); g.moveTo(492, yy);
+        g.quadraticCurveTo(510, yy + 8, 530, yy - 4); g.stroke();
+      }
+      // root hairs
+      g.strokeStyle = 'rgba(130,92,50,0.7)'; g.lineWidth = 1.6;
+      for (let i = 0; i < 26; i++) {
+        const side = rng() < 0.5 ? -1 : 1;
+        const yy = 760 + rng() * 290;
+        const xx = 512 + side * (28 + rng() * 26);
+        g.beginPath(); g.moveTo(xx, yy);
+        g.quadraticCurveTo(xx + side * (14 + rng() * 18), yy + 10, xx + side * (26 + rng() * 26), yy + 26 + rng() * 18);
+        g.stroke();
+      }
+      // crown knob where leaves meet the root
+      const kg = g.createRadialGradient(cx - 8, crownY - 8, 4, cx, crownY, 46);
+      kg.addColorStop(0, '#caa066'); kg.addColorStop(1, '#8a6238');
+      g.fillStyle = kg;
+      g.beginPath(); g.ellipse(cx, crownY - 4, 44, 30, 0, 0, TAU); g.fill();
+    })();
+
+    // ---- leaf rosette (back layer, darker) ----
+    const backAngles = [];
+    for (let i = 0; i < 7; i++) backAngles.push(-Math.PI * 0.92 + i * (Math.PI * 0.84 / 6) + (rng() - 0.5) * 0.1);
+    backAngles.forEach(function (a) {
+      leaf(g, cx, crownY - 6, a, 300 + rng() * 120, 62 + rng() * 22, 0, rng);
+    });
+    // ---- flower stems rise between the leaves ----
+    const flAngles = [-1.95, -1.55, -1.2, -0.85, -0.55, -2.3];
+    flAngles.forEach(function (a) {
+      flower(g, cx, crownY - 10, a, 210 + rng() * 130, rng);
+    });
+    // ---- front leaves, overlapping ----
+    const frontAngles = [];
+    for (let i = 0; i < 8; i++) frontAngles.push(-Math.PI * 0.88 + i * (Math.PI * 0.76 / 7) + (rng() - 0.5) * 0.12);
+    frontAngles.forEach(function (a) {
+      leaf(g, cx, crownY - 6, a, 260 + rng() * 130, 58 + rng() * 24, 1, rng);
+    });
+    // two low drooping leaves framing the root's shoulders
+    leaf(g, cx, crownY, -Math.PI * 0.62, 250 + rng() * 60, 56, 0, rng);
+    leaf(g, cx, crownY, -Math.PI * 0.38, 250 + rng() * 60, 56, 1, rng);
+
+    return toTex(c);
+  }
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  // ---------------- the open codex ----------------
+  const PAGE_W = 1.048, PAGE_H = 1.252;   // 26.2 x 31.3 cm, true folio ratio
+  const book = new THREE.Group();
+  book.position.y = 0.70;
+  tilt.add(book);
+
+  function pageGeometry(mirror) {
+    const geo = new THREE.PlaneGeometry(PAGE_W, PAGE_H, 24, 28);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      let u = (x + PAGE_W / 2) / PAGE_W;   // 0 at spine for right page
+      if (mirror) u = 1 - u;
+      const v = (y + PAGE_H / 2) / PAGE_H;
+      const z = -0.040 * Math.pow(1 - u, 3)        // gutter dip, tight to the spine
+        + 0.085 * u * u * u                     // fore-edge lift
+        + 0.018 * Math.sin(Math.PI * u) * Math.sin(Math.PI * v)
+        + 0.006 * Math.sin(v * 9 + 1) * u;
+      pos.setZ(i, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const leftTex = leftPageTexture(), rightTex = rightPageTexture();
+  const pageMat = function (tex) {
+    return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0.0 });
+  };
+  const rightPage = new THREE.Mesh(pageGeometry(false), pageMat(rightTex));
+  rightPage.rotation.x = -Math.PI / 2;
+  rightPage.position.set(PAGE_W / 2 + 0.004, 0, 0);
+  const leftPage = new THREE.Mesh(pageGeometry(true), pageMat(leftTex));
+  leftPage.rotation.x = -Math.PI / 2;
+  leftPage.position.set(-(PAGE_W / 2 + 0.004), 0, 0);
+  rightPage.castShadow = rightPage.receiveShadow = true;
+  leftPage.castShadow = leftPage.receiveShadow = true;
+  book.add(rightPage); book.add(leftPage);
+
+  // leather covers + page block + spine
+  const leather = new THREE.MeshStandardMaterial({ color: 0x2a1a0e, roughness: 0.62, metalness: 0.08 });
+  const blockMat = new THREE.MeshStandardMaterial({ color: 0xc2a06c, roughness: 0.9, metalness: 0.0 });
+  [-1, 1].forEach(function (s) {
+    const cov = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W + 0.05, 0.028, PAGE_H + 0.05), leather);
+    cov.position.set(s * (PAGE_W / 2 + 0.008), -0.028, 0);
+    cov.castShadow = cov.receiveShadow = true;
+    book.add(cov);
+  });
+  const block = new THREE.Mesh(new THREE.BoxGeometry(2 * PAGE_W - 0.02, 0.07, PAGE_H - 0.02), blockMat);
+  block.position.set(0, -0.075, 0);
+  block.castShadow = block.receiveShadow = true;
+  book.add(block);
+  const spineBar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, PAGE_H, 20), leather);
+  spineBar.rotation.x = Math.PI / 2;
+  spineBar.position.set(0, -0.034, 0);
+  spineBar.castShadow = true;
+  book.add(spineBar);
+
+  // ---------------- dark lectern ----------------
+  const wood = new THREE.MeshStandardMaterial({ color: 0x20140a, roughness: 0.55, metalness: 0.15 });
+  const woodEdge = new THREE.MeshStandardMaterial({ color: 0x3a2712, roughness: 0.5, metalness: 0.1 });
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.09, 1.80), wood);
+  slab.position.set(0, 0.52, 0);
+  slab.castShadow = slab.receiveShadow = true;
+  tilt.add(slab);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(2.62, 0.11, 0.08), woodEdge);
+  lip.position.set(0, 0.585, 0.86);
+  lip.castShadow = lip.receiveShadow = true;
+  tilt.add(lip);
+
+  // pedestal stays upright while the top tilts
+  const bronze = new THREE.MeshStandardMaterial({ color: 0x2b2119, roughness: 0.45, metalness: 0.65 });
+  const column = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.13, 0.50, 20), bronze);
+  column.position.set(0, 0.27, 0);
+  column.castShadow = column.receiveShadow = true;
+  spin.add(column);
+  const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.11, 0.07, 20), bronze);
+  collar.position.set(0, 0.50, 0);
+  collar.castShadow = true;
+  spin.add(collar);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.52, 0.09, 28), bronze);
+  base.position.set(0, 0.045, 0);
+  base.castShadow = base.receiveShadow = true;
+  spin.add(base);
+
+  // initial lectern slope (book leans back like a reading stand)
+  tilt.rotation.x = CFG.tiltX;
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  // warm reading-light spot aimed at the open pages
+  const topSpot = new THREE.SpotLight(0xffdf9e, 2.2, 14, 0.62, 0.7, 1.2);
+  topSpot.position.set(0.4, 4.4, 1.6);
+  topSpot.target.position.set(0, 0.72, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 5.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(CFG.tiltX + 0.30, Math.max(CFG.tiltX - 0.18, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE GOLDEN PLATES — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE GOLDEN PLATES</h1>
+  <p>Leaves of gold-appearing metal &middot; the Latter-day Saint account &middot; 1823&ndash;1827</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A rendition of a sacred account &middot; as described &middot; no institution holds the plates for study</span>
+  <div class="rule"></div>
+  <p>THE GOLDEN PLATES, as described in the Latter-day Saint account. Joseph Smith (1805&ndash;1844) said an angel named Moroni showed him a stone box in the Hill Cumorah near Palmyra, New York, on September 21, 1823; after four years of annual visits he said he received the plates on September 22, 1827, and translated the unsealed portion. Those who said they handled or saw them &mdash; Martin Harris, Emma Smith, David Whitmer, William Smith &mdash; described thin leaves with &ldquo;the appearance of gold,&rdquo; about six inches wide by eight long, &ldquo;not quite so thick as common tin,&rdquo; bound &ldquo;as the leaves of a book&rdquo; by three rings &mdash; Whitmer sketched them D-shaped, &ldquo;which facilitated the opening and shutting of the book&rdquo; &mdash; the whole stack near six inches thick and forty to sixty pounds. Emma said the leaves felt &ldquo;pliable like thick paper&rdquo; and rustled &ldquo;with a metallic sound&rdquo; when thumbed. About two-thirds was sealed: Whitmer said the sealed leaves were bound &ldquo;so securely together that it was impossible to separate them,&rdquo; &ldquo;as solid to my view as wood,&rdquo; with &ldquo;perceptible marks where the plates appeared to be sealed.&rdquo; The accounts say the plates were returned to the angel&rsquo;s keeping once the translation was done &mdash; <strong>no museum, church, or archive holds them for scholarly examination</strong>. This build is a rendition drawn entirely from those written descriptions; the banded characters on the upper leaves are invented patterning, not the &ldquo;small, and beautifully engraved&rdquo; characters any witness described. Offered with respect for the living faith that holds the account sacred; no person and no angel is depicted.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 4.3, fitW: 9, fitH: 8.5, fitFloor: 20, theta: 2.7, phi: 1.06, minD: 4, maxD: 60, exposure: 1.35 };
+
+  // ============================================================
+  // V75 — THE GOLDEN PLATES (as described)
+  // Stack of thin gold-appearing leaves, 6 x 8 in, ~6 in thick:
+  // lower two-thirds sealed solid (bound immovable, "as solid
+  // as wood"), upper third loose leaves with visible seams and
+  // engraved-style banding on the top leaf, three D-shaped rings
+  // through holes along the back edge, on a plain cloth over a
+  // museum mount. No person, no angel — the object alone.
+  // ============================================================
+
+  const rng = makeRng(750075);
+
+  // ---------- textures ----------
+
+  // brushed gold for leaf edges
+  function goldEdgeTexture() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+    const g = c.getContext('2d');
+    g.fillStyle = '#caa02a'; g.fillRect(0, 0, 512, 64);
+    for (let i = 0; i < 380; i++) {
+      const y = rng() * 64;
+      g.strokeStyle = 'rgba(' + (120 + rng() * 90 | 0) + ',' + (80 + rng() * 60 | 0) + ',' + (20 + rng() * 30 | 0) + ',' + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.lineWidth = 0.6 + rng() * 1.4;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(512, y + (rng() - 0.5) * 4); g.stroke();
+    }
+    for (let i = 0; i < 90; i++) {
+      const y = rng() * 64, x = rng() * 512, len = 20 + rng() * 80;
+      g.strokeStyle = 'rgba(255,232,160,' + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y); g.stroke();
+    }
+    return toTex(c);
+  }
+
+  // top leaf: gold with engraved-style character banding (invented patterning, not a real script)
+  function topGlyphTexture() {
+    const W = 1024, H = 768;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#dcb033'); base.addColorStop(0.5, '#cda12c'); base.addColorStop(1, '#d4a52e');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) {
+      g.fillStyle = 'rgba(' + (150 + rng() * 90 | 0) + ',' + (105 + rng() * 60 | 0) + ',' + (30 + rng() * 35 | 0) + ',' + (0.04 + rng() * 0.06).toFixed(3) + ')';
+      const s = 1 + rng() * 3;
+      g.fillRect(rng() * W, rng() * H, s, s);
+    }
+    const dark = 'rgba(80,50,16,0.92)', lite = 'rgba(255,235,175,0.5)';
+    function stroke(x0, y0, x1, y1) {
+      g.strokeStyle = lite; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0 + 1.6, y0 + 2); g.lineTo(x1 + 1.6, y1 + 2); g.stroke();
+      g.strokeStyle = dark; g.lineWidth = 2.6;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    function dot(x, y, r) {
+      g.fillStyle = lite; g.beginPath(); g.arc(x + 1.4, y + 1.8, r + 0.8, 0, TAU); g.fill();
+      g.fillStyle = dark; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    function etchLine(x0, y0, x1, y1) {
+      g.strokeStyle = lite; g.lineWidth = 5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x0 + 2, y0 + 2.5); g.lineTo(x1 + 2, y1 + 2.5); g.stroke();
+      g.strokeStyle = dark; g.lineWidth = 3.4;
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    // engraved border band
+    etchLine(70, 60, W - 70, 60); etchLine(70, H - 60, W - 70, H - 60);
+    etchLine(70, 60, 70, H - 60); etchLine(W - 70, 60, W - 70, H - 60);
+    // stroke-drawn character rows — invented patterning
+    function glyph(cx, cy, s) {
+      const n = 3 + (rng() * 3 | 0);
+      for (let i = 0; i < n; i++) {
+        const k = rng();
+        const px = cx + (rng() - 0.5) * s, py = cy + (rng() - 0.5) * s;
+        const l = s * (0.3 + rng() * 0.5), a = rng() * TAU;
+        if (k < 0.45) {
+          stroke(px, py, px + Math.cos(a) * l, py + Math.sin(a) * l);
+        } else if (k < 0.60) {
+          dot(px, py, s * 0.07 + rng() * s * 0.05);
+        } else if (k < 0.75) {
+          const x1 = px - l / 2, x2 = px, x3 = px + l / 2, yy = py + (rng() - 0.5) * s * 0.4;
+          g.strokeStyle = lite; g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+          g.beginPath(); g.moveTo(x1 + 1.6, yy + 2); g.lineTo(x2 + 1.6, yy - s * 0.25 + 2); g.lineTo(x3 + 1.6, yy + 2); g.stroke();
+          g.strokeStyle = dark; g.lineWidth = 2.6;
+          g.beginPath(); g.moveTo(x1, yy); g.lineTo(x2, yy - s * 0.25); g.lineTo(x3, yy); g.stroke();
+        } else if (k < 0.88) {
+          const a0 = rng() * TAU;
+          g.strokeStyle = lite; g.lineWidth = 4; g.lineCap = 'round';
+          g.beginPath(); g.arc(px + 1.6, py + 2, l * 0.4, a0, a0 + 2.2); g.stroke();
+          g.strokeStyle = dark; g.lineWidth = 2.6;
+          g.beginPath(); g.arc(px, py, l * 0.4, a0, a0 + 2.2); g.stroke();
+        } else {
+          stroke(px - l * 0.3, py, px + l * 0.3, py);
+          stroke(px, py - l * 0.3, px, py + l * 0.3);
+        }
+      }
+    }
+    const rows = 11, cols = 15;
+    for (let r = 0; r < rows; r++) {
+      const cy = 120 + r * ((H - 240) / (rows - 1));
+      for (let q = 0; q < cols; q++) {
+        const cx = 110 + q * ((W - 220) / (cols - 1)) + (rng() - 0.5) * 8;
+        glyph(cx, cy, 26 + rng() * 8);
+      }
+    }
+    // age speckle
+    for (let i = 0; i < 240; i++) {
+      g.fillStyle = 'rgba(90,58,20,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 1 + rng() * 4, 0, TAU); g.fill();
+    }
+    return toTex(c);
+  }
+
+  // sealed block sides: smooth gold, faint ghost seams, darker toward the seal line
+  function sealedSideTexture() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0, '#d8ab2e'); grad.addColorStop(0.85, '#cfa92e'); grad.addColorStop(1, '#bb932a');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 500; i++) {
+      const x = rng() * 512;
+      g.strokeStyle = 'rgba(' + (130 + rng() * 80 | 0) + ',' + (90 + rng() * 55 | 0) + ',' + (25 + rng() * 30 | 0) + ',' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 0.7 + rng() * 1.6;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x + (rng() - 0.5) * 10, 512); g.stroke();
+    }
+    // ghost seams — faint, almost swallowed
+    for (let y = 40; y < 512; y += 34 + rng() * 26) {
+      g.strokeStyle = 'rgba(70,46,14,' + (0.05 + rng() * 0.06).toFixed(3) + ')';
+      g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(512, y + (rng() - 0.5) * 6); g.stroke();
+    }
+    for (let i = 0; i < 160; i++) {
+      g.fillStyle = 'rgba(85,55,18,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * 512, rng() * 512, 1 + rng() * 4, 0, TAU); g.fill();
+    }
+    return toTex(c);
+  }
+
+  // plain linen cloth weave
+  function clothTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d8cdb2'; g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 3) {
+      g.strokeStyle = 'rgba(115,100,74,' + (0.10 + rng() * 0.10).toFixed(3) + ')';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke();
+    }
+    for (let x = 0; x < 256; x += 3) {
+      g.strokeStyle = 'rgba(140,125,95,' + (0.08 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 1;
+      g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 256); g.stroke();
+    }
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = 'rgba(105,90,64,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(rng() * 256, rng() * 256, 1.5, 1.5);
+    }
+    return toTex(c);
+  }
+
+  // ---------- assembly ----------
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  const edgeTex = goldEdgeTexture();
+  const sealedTex = sealedSideTexture();
+
+  const goldTopPlain = new THREE.MeshStandardMaterial({ color: 0xd6a72c, metalness: 1.0, roughness: 0.30, envMapIntensity: 1.25 });
+  const goldTopGlyph = new THREE.MeshStandardMaterial({ map: topGlyphTexture(), metalness: 1.0, roughness: 0.30, envMapIntensity: 1.3 });
+  const sealedSide = new THREE.MeshStandardMaterial({ map: sealedTex, metalness: 1.0, roughness: 0.34, envMapIntensity: 1.25 });
+  const sealedTop = new THREE.MeshStandardMaterial({ color: 0xc79c28, metalness: 1.0, roughness: 0.40, envMapIntensity: 1.1 });
+  const sealBandMat = new THREE.MeshStandardMaterial({ color: 0xa8811f, metalness: 1.0, roughness: 0.45, envMapIntensity: 1.0 });
+  const silverMat = new THREE.MeshStandardMaterial({ color: 0xc2c6cc, metalness: 1.0, roughness: 0.32, envMapIntensity: 1.1 });
+  const holeMat = new THREE.MeshStandardMaterial({ color: 0x241708, metalness: 0.2, roughness: 0.9 });
+
+  const CLOTH_TOP = 1.24;
+
+  // sealed portion: lower two-thirds, solid
+  const sealed = new THREE.Mesh(new THREE.BoxGeometry(6, 4.0, 8), [sealedSide, sealedSide, sealedTop, sealedTop, sealedSide, sealedSide]);
+  sealed.position.y = CLOTH_TOP + 2.0;
+  sealed.castShadow = true; sealed.receiveShadow = true;
+  tilt.add(sealed);
+
+  // the seal line — "perceptible marks where the plates appeared to be sealed"
+  const sealBand = new THREE.Mesh(new THREE.BoxGeometry(6.03, 0.10, 8.03), sealBandMat);
+  sealBand.position.y = CLOTH_TOP + 4.0 + 0.05;
+  sealBand.castShadow = true; sealBand.receiveShadow = true;
+  tilt.add(sealBand);
+
+  // loose leaves: upper third, individual seams
+  const LEAF_T = 0.036;
+  const nLeaves = 56;
+  let leafY = CLOTH_TOP + 4.10;
+  for (let i = 0; i < nLeaves; i++) {
+    const isTop = (i === nLeaves - 1);
+    const em = new THREE.MeshStandardMaterial({ map: edgeTex, metalness: 1.0, roughness: 0.30 + rng() * 0.10, envMapIntensity: 1.25 });
+    em.color.setHSL(0.115 + (rng() - 0.5) * 0.012, 0.60 + rng() * 0.10, 0.50 + rng() * 0.07);
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(6, LEAF_T, 8), [em, em, isTop ? goldTopGlyph : goldTopPlain, goldTopPlain, em, em]);
+    leaf.position.set((rng() - 0.5) * 0.03, leafY + LEAF_T / 2, (rng() - 0.5) * 0.03);
+    leaf.rotation.y = (rng() - 0.5) * 0.010;
+    leaf.castShadow = true; leaf.receiveShadow = true;
+    tilt.add(leaf);
+    leafY += LEAF_T;
+  }
+  const stackTop = leafY;
+
+  // hole rims where the rings pass through
+  const holeGeo = new THREE.CylinderGeometry(0.10, 0.10, 0.05, 20);
+  [-2, 0, 2].forEach(function (hx) {
+    const hole = new THREE.Mesh(holeGeo, holeMat);
+    hole.position.set(hx, stackTop + 0.008, -3.5);
+    tilt.add(hole);
+  });
+
+  // three D-shaped rings through the back-edge holes
+  [-2, 0, 2].forEach(function (hx) {
+    const pts = [];
+    pts.push(new THREE.Vector3(hx, 1.0, -3.5));
+    pts.push(new THREE.Vector3(hx, stackTop + 0.30, -3.5));
+    const cy = (1.0 + stackTop + 0.30) / 2, ry = (stackTop + 0.30 - 1.0) / 2;
+    for (let a = 90; a >= -90; a -= 7.5) {
+      const t = a * Math.PI / 180;
+      pts.push(new THREE.Vector3(hx, cy + ry * Math.sin(t), -3.5 - 1.5 * Math.cos(t)));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts, true);
+    const ring = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.062, 12, true), silverMat);
+    ring.castShadow = true;
+    tilt.add(ring);
+  });
+
+  // plain cloth on a museum mount
+  const cloth = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.14, 10.2),
+    new THREE.MeshStandardMaterial({ map: clothTexture(), roughness: 0.95, metalness: 0 }));
+  cloth.position.y = CLOTH_TOP - 0.07;
+  cloth.castShadow = true; cloth.receiveShadow = true;
+  tilt.add(cloth);
+
+  const mount = new THREE.Mesh(new THREE.BoxGeometry(9.6, 1.1, 11.6),
+    new THREE.MeshStandardMaterial({ color: 0x16110b, roughness: 0.55, metalness: 0.15 }));
+  mount.position.y = 0.55;
+  mount.castShadow = true; mount.receiveShadow = true;
+  tilt.add(mount);
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 40, 95);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#6b4f24'); grad.addColorStop(0.35, '#1a120a');
+    grad.addColorStop(0.55, '#4a3418'); grad.addColorStop(0.75, '#1a120a'); grad.addColorStop(1.0, '#0a0703');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(150, 70, 'rgba(255,214,140,A)', '1.0');
+    streak(360, 60, 'rgba(255,190,110,A)', '0.8');
+    streak(255, 150, 'rgba(255,180,100,A)', '0.35');
+    streak(40, 45, 'rgba(255,220,150,A)', '0.7');
+    streak(475, 45, 'rgba(210,215,245,A)', '0.4');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // warm museum spots on gold — pushed bright: Carter's phone reads dark
+  scene.add(new THREE.HemisphereLight(0xbfae8e, 0x0d0a06, 0.85));
+  const key = new THREE.SpotLight(0xffdca8, 30, 70, 0.55, 0.55, 1.1);
+  key.position.set(3.2, 11, 6.0);
+  key.target.position.set(0, 4.0, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.near = 2; key.shadow.camera.far = 40;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // raking light so the leaf seams read
+  const rake = new THREE.DirectionalLight(0xffe2b8, 1.35);
+  rake.position.set(3.0, 5.5, 4.5); scene.add(rake);
+  const rim = new THREE.DirectionalLight(0xd8deef, 0.95);
+  rim.position.set(-5, 7, -6); scene.add(rim);
+  // soft warm fill so the shadow-side gold keeps reading as gold
+  const fill = new THREE.DirectionalLight(0xffd9a8, 0.55);
+  fill.position.set(-4, 3.5, 5); scene.add(fill);
+  const galleryL = new THREE.PointLight(0xffd9a0, 8, 22, 2.0); galleryL.position.set(-3.4, 4.4, 2.4); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 6, 22, 2.0); galleryR.position.set(3.4, 3.6, -1.6); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(9, 7.5), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 140);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 14; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 13, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 8 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.7;
+    galleryR.intensity = 6 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.5;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

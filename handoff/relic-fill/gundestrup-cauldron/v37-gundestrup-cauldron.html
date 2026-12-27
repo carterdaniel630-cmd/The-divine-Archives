@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE GUNDESTRUP CAULDRON — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE GUNDESTRUP CAULDRON</h1>
+  <p>Gilded Silver &middot; Thirteen Plates &middot; c. 150 BCE &ndash; 1st Century CE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">National Museum of Denmark, Copenhagen</span>
+  <div class="rule"></div>
+  <p>A great bowl of silver, 69 centimetres across and almost nine kilograms in weight, gilded in places and built of thirteen plates fitted to a plain curved bowl. Inside are the famous scenes: an antlered figure sits cross-legged holding a torc and a ram-horned serpent; a giant lowers a man head-down toward a vat while soldiers and horsemen pass; three bulls face men with swords; a bearded god holds a wheel; a goddess sits between elephants and griffins. Outside, seven great busts of gods and goddesses grasp smaller figures &mdash; their eyes once held inlaid glass. A round medallion in the bottom shows a bull collapsing under a swordsman. Peat-cutters found it in 1891 in the R&aelig;vemose bog in Jutland, taken apart and laid in the bog as an offering, its plates stacked inside the bowl. The relief here is drawn in the plates' own repouss&eacute; manner. The cauldron carries no inscription and names no one: the names given to its gods &mdash; Cernunnos for the antlered figure, Taranis for the wheel-bearer &mdash; are modern identifications, and whether Celtic patrons or Thracian smiths of the lower Danube made it is still argued.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  // per-piece camera/framing config — the object code may override
+  const CFG = { camY: 0.72, fitW: 1.16, fitH: 1.0, theta: 0.15, phi: 0.88, minD: 1.4, maxD: 10, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V37 — THE GUNDESTRUP CAULDRON (Rævemose bog, found 1891)
+  // A great bowl of gilded silver, 69 cm across and 42 cm high,
+  // built of thirteen plates: five inner plates with the famous
+  // scenes, seven outer plates of great divine busts, and a
+  // round base medallion. The relief here is drawn in the
+  // plates' own repoussé manner — the antlered figure with his
+  // torc and serpent, the procession and the vat, the three
+  // bulls, the wheel, the goddess between elephants. The
+  // cauldron names no one; the names given its gods are modern
+  // proposals.
+  // ============================================================
+  CFG.camY = 0.66; CFG.fitW = 1.5; CFG.fitH = 1.22; CFG.theta = 0.4; CFG.phi = 1.0; CFG.exposure = 1.24;
+
+  let LW = 1.3;   // relief line-weight multiplier (raised for the medallion)
+
+  // ---------- repoussé helpers (drawn twice: colour + bump, same seed) ----------
+  function reliefPalette(mode) {
+    if (mode === 'bump') return {
+      bg0: '#7d7d7d', bg1: '#8a8a8a', fig: '#c9c9c9', fig2: '#b4b4b4',
+      line: 'rgba(18,18,18,0.9)', soft: 'rgba(30,30,30,0.55)', gold: '#a8a8a8', bead: '#d2d2d2'
+    };
+    return {
+      bg0: '#81878d', bg1: '#a2a9b0', fig: '#d3d8dd', fig2: '#bcc2c9',
+      line: 'rgba(24,24,26,0.9)', soft: 'rgba(33,33,35,0.55)', gold: '#c49a48', bead: '#e0e3e6'
+    };
+  }
+
+  function hammered(g, rng, W, H, mode) {
+    const P = reliefPalette(mode);
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    grad.addColorStop(0, P.bg1); grad.addColorStop(0.5, P.bg0); grad.addColorStop(1, P.bg1);
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * 2.2; i++) {
+      g.fillStyle = mode === 'bump'
+        ? 'rgba(' + (rng() < 0.5 ? '60,60,60' : '190,190,190') + ',' + (0.04 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(' + (rng() < 0.5 ? '53,52,51' : '198,202,208') + ',' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 1 + rng() * 3.2, 0, TAU); g.fill();
+    }
+    if (mode !== 'bump') { // tarnish: soft dark warmth pooled across the field
+      for (let i = 0; i < 30; i++) {
+        g.fillStyle = 'rgba(46,43,38,' + (0.025 + rng() * 0.04).toFixed(3) + ')';
+        g.beginPath(); g.ellipse(rng() * W, rng() * H, 24 + rng() * 110, 14 + rng() * 60, rng() * Math.PI, 0, TAU); g.fill();
+      }
+    }
+  }
+
+  // frame for one plate within the band zone (bandH tall, at canvas top)
+  function panelFrame(g, x0, w, bandH, P) {
+    g.strokeStyle = P.line; g.lineWidth = 3 * LW;
+    g.beginPath(); g.moveTo(x0 + 2, 6); g.lineTo(x0 + 2, bandH - 6); g.moveTo(x0 + w - 2, 6); g.lineTo(x0 + w - 2, bandH - 6); g.stroke();
+    g.fillStyle = P.bead;
+    for (let x = x0 + 12; x < x0 + w - 8; x += 13) {
+      g.beginPath(); g.arc(x, 15, 3.1, 0, TAU); g.fill();
+      g.beginPath(); g.arc(x, bandH - 15, 3.1, 0, TAU); g.fill();
+    }
+    g.strokeStyle = P.soft; g.lineWidth = 1.4 * LW;
+    g.beginPath(); g.moveTo(x0 + 6, 26); g.lineTo(x0 + w - 6, 26); g.moveTo(x0 + 6, bandH - 26); g.lineTo(x0 + w - 6, bandH - 26); g.stroke();
+  }
+
+  function figStyle(g, P, fill) { g.fillStyle = fill || P.fig; g.strokeStyle = P.line; g.lineWidth = 2.6 * LW; }
+
+  // seated cross-legged figure; opts: antlers, beard
+  function seatedFigure(g, P, cx, cy, s, opts) {
+    opts = opts || {};
+    figStyle(g, P);
+    g.beginPath(); g.arc(cx, cy - s * 0.95, s * 0.30, 0, TAU); g.fill(); g.stroke();
+    if (opts.antlers) {
+      g.lineWidth = 3 * LW;
+      for (const m of [-1, 1]) {
+        g.beginPath(); g.moveTo(cx + m * s * 0.14, cy - s * 1.16);
+        g.quadraticCurveTo(cx + m * s * 0.55, cy - s * 1.5, cx + m * s * 0.62, cy - s * 1.95); g.stroke();
+        for (let b = 0; b < 3; b++) {
+          const t = 0.35 + b * 0.22, bx = cx + m * s * (0.14 + 0.48 * t), by = cy - s * (1.16 + 0.79 * t);
+          g.beginPath(); g.moveTo(bx, by); g.lineTo(bx + m * s * 0.20, by - s * 0.20); g.stroke();
+        }
+      }
+    }
+    if (opts.beard) { g.beginPath(); g.moveTo(cx - s * 0.2, cy - s * 0.78); g.quadraticCurveTo(cx, cy - s * 0.42, cx + s * 0.2, cy - s * 0.78); g.closePath(); g.fill(); g.stroke(); }
+    figStyle(g, P, P.fig2);
+    g.beginPath(); g.moveTo(cx - s * 0.34, cy - s * 0.62); g.lineTo(cx + s * 0.34, cy - s * 0.62);
+    g.lineTo(cx + s * 0.44, cy + s * 0.28); g.lineTo(cx - s * 0.44, cy + s * 0.28); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(cx - s * 0.78, cy + s * 0.55); g.quadraticCurveTo(cx, cy + s * 0.18, cx + s * 0.78, cy + s * 0.55);
+    g.quadraticCurveTo(cx, cy + s * 0.78, cx - s * 0.78, cy + s * 0.55); g.fill(); g.stroke();
+    return { handL: [cx - s * 0.52, cy - s * 0.30], handR: [cx + s * 0.52, cy - s * 0.30] };
+  }
+
+  function torcDraw(g, P, x, y, r) {
+    g.strokeStyle = P.gold; g.lineWidth = 5 * LW;
+    g.beginPath(); g.arc(x, y, r, 0.5, TAU - 0.5); g.stroke();
+    g.fillStyle = P.gold;
+    g.beginPath(); g.arc(x + Math.cos(0.5) * r, y + Math.sin(0.5) * r, r * 0.22, 0, TAU); g.fill();
+    g.beginPath(); g.arc(x + Math.cos(-0.5) * r, y + Math.sin(-0.5) * r, r * 0.22, 0, TAU); g.fill();
+  }
+
+  function serpentDraw(g, rng, P, x, y, len, amp) {
+    g.strokeStyle = P.line; g.lineWidth = 7 * LW; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y);
+    for (let i = 1; i <= 4; i++) g.quadraticCurveTo(x + len * (i - 0.5) / 4, y + (i % 2 ? -amp : amp), x + len * i / 4, y);
+    g.stroke();
+    g.strokeStyle = P.fig; g.lineWidth = 4.4 * LW;
+    g.beginPath(); g.moveTo(x, y);
+    for (let i = 1; i <= 4; i++) g.quadraticCurveTo(x + len * (i - 0.5) / 4, y + (i % 2 ? -amp : amp), x + len * i / 4, y);
+    g.stroke();
+    const hx = x + len, hy = y;
+    figStyle(g, P); g.beginPath(); g.arc(hx + 8, hy - 4, 9, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.arc(hx + 13, hy - 10, 5.5, Math.PI * 0.4, Math.PI * 1.7); g.stroke();
+  }
+
+  function beastProfile(g, P, x, y, s, kind) {
+    figStyle(g, P);
+    g.beginPath(); g.ellipse(x, y, s * 0.52, s * 0.30, 0, 0, TAU); g.fill(); g.stroke();
+    g.lineWidth = 4 * LW;
+    for (const lx of [-0.34, 0.34]) { g.beginPath(); g.moveTo(x + lx * s, y + s * 0.2); g.lineTo(x + lx * s, y + s * 0.62); g.stroke(); }
+    figStyle(g, P);
+    g.beginPath(); g.arc(x + s * 0.58, y - s * 0.22, s * 0.17, 0, TAU); g.fill(); g.stroke();
+    g.lineWidth = 2.6 * LW;
+    if (kind === 'stag' || kind === 'bull') {
+      for (const m of [-1, 1]) { g.beginPath(); g.moveTo(x + s * 0.58 + m * s * 0.05, y - s * 0.34); g.quadraticCurveTo(x + s * (0.58 + m * 0.3), y - s * 0.62, x + s * (0.58 + m * 0.42), y - s * 0.5); g.stroke(); }
+    }
+    if (kind === 'stag') { g.beginPath(); g.moveTo(x + s * 0.62, y - s * 0.36); g.lineTo(x + s * 0.8, y - s * 0.78); g.moveTo(x + s * 0.7, y - s * 0.55); g.lineTo(x + s * 0.9, y - s * 0.62); g.stroke(); }
+    if (kind === 'elephant') {
+      figStyle(g, P, P.fig2); g.beginPath(); g.arc(x + s * 0.3, y - s * 0.05, s * 0.26, 0, TAU); g.fill(); g.stroke();
+      g.lineWidth = 5 * LW; g.beginPath(); g.moveTo(x + s * 0.72, y - s * 0.1); g.quadraticCurveTo(x + s * 0.86, y + s * 0.3, x + s * 0.7, y + s * 0.55); g.stroke();
+    }
+    g.lineWidth = 3 * LW; g.beginPath(); g.moveTo(x - s * 0.5, y - s * 0.18); g.quadraticCurveTo(x - s * 0.66, y + s * 0.1, x - s * 0.56, y + s * 0.3); g.stroke();
+  }
+
+  function bustDraw(g, P, cx, cy, s, female, rng) {
+    figStyle(g, P, P.fig2);
+    g.beginPath(); g.moveTo(cx - s * 0.62, cy + s * 0.95); g.quadraticCurveTo(cx - s * 0.55, cy + s * 0.1, cx - s * 0.3, cy - s * 0.05);
+    g.lineTo(cx + s * 0.3, cy - s * 0.05); g.quadraticCurveTo(cx + s * 0.55, cy + s * 0.1, cx + s * 0.62, cy + s * 0.95); g.closePath(); g.fill(); g.stroke();
+    figStyle(g, P);
+    g.beginPath(); g.ellipse(cx, cy - s * 0.42, s * 0.30, s * 0.40, 0, 0, TAU); g.fill(); g.stroke();
+    g.strokeStyle = P.soft; g.lineWidth = 2.2 * LW;
+    for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(cx, cy - s * 0.52 - i * 2, s * (0.33 + i * 0.015), Math.PI * 1.12, Math.PI * 1.88); g.stroke(); }
+    if (!female) { figStyle(g, P, P.fig2); g.beginPath(); g.moveTo(cx - s * 0.17, cy - s * 0.14); g.quadraticCurveTo(cx, cy + s * 0.24, cx + s * 0.17, cy - s * 0.14); g.closePath(); g.fill(); g.stroke(); }
+    torcDraw(g, P, cx, cy + s * 0.14, s * 0.30);
+    g.fillStyle = P.line;
+    g.beginPath(); g.arc(cx - s * 0.11, cy - s * 0.45, 2.6 * LW, 0, TAU); g.fill();
+    g.beginPath(); g.arc(cx + s * 0.11, cy - s * 0.45, 2.6 * LW, 0, TAU); g.fill();
+  }
+
+  function wheelDraw(g, P, cx, cy, r) {
+    g.strokeStyle = P.gold; g.lineWidth = 5 * LW;
+    g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+    g.lineWidth = 3.4 * LW;
+    for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.stroke(); }
+    figStyle(g, P); g.beginPath(); g.arc(cx, cy, r * 0.16, 0, TAU); g.fill(); g.stroke();
+  }
+
+  // bands: scenes are designed in a 512-tall space, then compressed
+  // into the plate zone at the top of the lathe wrap (the rest of
+  // the wrap is the plain curved underside of the bowl)
+  const BAND_H = 282;
+
+  function innerBand(seed, mode) {
+    const W = 2048, H = 512, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); const P = reliefPalette(mode);
+    hammered(g, rng, W, H, mode);
+    const pw = W / 5;
+    for (let p = 0; p < 5; p++) panelFrame(g, p * pw, pw, BAND_H, P);
+    g.save(); g.translate(0, 4); g.scale(1, (BAND_H - 8) / 512); g.translate(0, -4);
+    const midY = 512 * 0.52;
+    for (let p = 0; p < 5; p++) {
+      const x0 = p * pw, prng = makeRng(seed + p * 77);
+      const ix = x0 + 26, H = 512;
+      if (p === 0) {
+        const f = seatedFigure(g, P, x0 + pw / 2, midY - 6, 118, { antlers: true });
+        g.lineWidth = 5 * LW; g.strokeStyle = P.line;
+        g.beginPath(); g.moveTo(x0 + pw / 2 - 30, midY - 42); g.lineTo(f.handL[0], f.handL[1]); g.stroke();
+        g.beginPath(); g.moveTo(x0 + pw / 2 + 30, midY - 42); g.lineTo(f.handR[0], f.handR[1]); g.stroke();
+        torcDraw(g, P, f.handL[0] - 16, f.handL[1] - 8, 17);
+        serpentDraw(g, prng, P, f.handR[0] + 2, f.handR[1] - 4, 74, 13);
+        beastProfile(g, P, ix + 42, H - 102, 52, 'stag');
+        beastProfile(g, P, x0 + pw - 66, H - 96, 44, 'dog');
+      } else if (p === 1) {
+        for (let i = 0; i < 3; i++) {
+          const hx = ix + 34 + i * 66, hy = 108;
+          beastProfile(g, P, hx, hy, 40, 'horse');
+          figStyle(g, P); g.beginPath(); g.arc(hx - 2, hy - 34, 8, 0, TAU); g.fill(); g.stroke();
+          g.lineWidth = 2.4 * LW; g.beginPath(); g.moveTo(hx + 4, hy - 28); g.lineTo(hx + 16, hy - 48); g.stroke();
+        }
+        for (let i = 0; i < 4; i++) {
+          const sx = ix + 30 + i * 52, sy = H - 118;
+          figStyle(g, P); g.beginPath(); g.arc(sx, sy - 40, 9, 0, TAU); g.fill(); g.stroke();
+          g.beginPath(); g.moveTo(sx - 7, sy - 30); g.lineTo(sx + 7, sy - 30); g.lineTo(sx + 5, sy + 12); g.lineTo(sx - 5, sy + 12); g.closePath(); g.fill(); g.stroke();
+          g.lineWidth = 3 * LW; g.beginPath(); g.moveTo(sx - 10, sy - 26); g.lineTo(sx - 16, sy - 66); g.stroke();
+          g.beginPath(); g.arc(sx - 17, sy - 70, 5, 0, TAU); g.stroke();
+        }
+        const gx = x0 + pw - 74;
+        figStyle(g, P); g.beginPath(); g.arc(gx, 96, 15, 0, TAU); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(gx - 13, 112); g.lineTo(gx + 13, 112); g.lineTo(gx + 9, 208); g.lineTo(gx - 9, 208); g.closePath(); g.fill(); g.stroke();
+        g.lineWidth = 5 * LW; g.beginPath(); g.moveTo(gx - 10, 150); g.lineTo(gx - 38, 238); g.stroke();
+        figStyle(g, P, P.fig2); g.beginPath(); g.arc(gx - 42, 268, 8, 0, TAU); g.fill(); g.stroke();
+        g.beginPath(); g.moveTo(gx - 47, 260); g.lineTo(gx - 37, 260); g.lineTo(gx - 39, 236); g.lineTo(gx - 45, 236); g.closePath(); g.fill(); g.stroke();
+        figStyle(g, P); g.beginPath(); g.moveTo(gx - 58, H - 170); g.lineTo(gx + 26, H - 170); g.lineTo(gx + 16, H - 122); g.lineTo(gx - 48, H - 122); g.closePath(); g.fill(); g.stroke();
+        g.strokeStyle = P.gold; g.lineWidth = 3 * LW; g.beginPath(); g.moveTo(gx - 58, H - 170); g.lineTo(gx + 26, H - 170); g.stroke();
+      } else if (p === 2) {
+        for (let i = 0; i < 3; i++) {
+          const bx = ix + 62 + i * 118, by = midY + 44;
+          beastProfile(g, P, bx, by, 66, 'bull');
+          figStyle(g, P, P.fig2); g.beginPath(); g.arc(bx - 6, by - 66, 10, 0, TAU); g.fill(); g.stroke();
+          g.lineWidth = 3.4 * LW; g.beginPath(); g.moveTo(bx + 2, by - 58); g.lineTo(bx + 26, by - 34); g.stroke();
+        }
+      } else if (p === 3) {
+        const f = seatedFigure(g, P, ix + 96, midY + 6, 104, { beard: true });
+        wheelDraw(g, P, ix + 262, midY - 6, 62);
+        g.lineWidth = 5 * LW; g.strokeStyle = P.line; g.beginPath(); g.moveTo(f.handR[0], f.handR[1]); g.lineTo(ix + 214, midY - 20); g.stroke();
+        figStyle(g, P, P.fig2); g.beginPath(); g.arc(ix + 40, H - 128, 11, 0, TAU); g.fill(); g.stroke();
+        g.lineWidth = 3 * LW; g.beginPath(); g.moveTo(ix + 33, H - 134); g.quadraticCurveTo(ix + 26, H - 152, ix + 34, H - 162); g.moveTo(ix + 47, H - 134); g.quadraticCurveTo(ix + 54, H - 152, ix + 46, H - 162); g.stroke();
+      } else {
+        bustDraw(g, P, x0 + pw / 2, midY - 66, 96, true, prng);
+        wheelDraw(g, P, ix + 42, midY - 30, 30);
+        wheelDraw(g, P, x0 + pw - 42, midY - 30, 30);
+        beastProfile(g, P, ix + 58, H - 100, 56, 'elephant');
+        beastProfile(g, P, x0 + pw - 58, H - 100, 50, 'bird');
+      }
+    }
+    g.restore();
+    return c;
+  }
+
+  function outerBand(seed, mode) {
+    const W = 2048, H = 512, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d'); const P = reliefPalette(mode);
+    hammered(g, rng, W, H, mode);
+    const pw = W / 7;
+    for (let p = 0; p < 7; p++) panelFrame(g, p * pw, pw, BAND_H, P);
+    g.save(); g.translate(0, 4); g.scale(1, (BAND_H - 8) / 512); g.translate(0, -4);
+    for (let p = 0; p < 7; p++) {
+      const x0 = p * pw, prng = makeRng(seed + p * 131), H = 512;
+      bustDraw(g, P, x0 + pw / 2, 128, 108, p % 3 === 1, prng);
+      const kinds = ['stag', 'bird', 'boar', 'dog', 'boar', 'stag', 'bird'];
+      beastProfile(g, P, x0 + 56, H - 108, 40, kinds[p]);
+      beastProfile(g, P, x0 + pw - 56, H - 108, 40, kinds[(p + 3) % 7]);
+      figStyle(g, P, P.fig2);
+      g.beginPath(); g.arc(x0 + pw - 30, 210, 8, 0, TAU); g.fill(); g.stroke();
+      g.lineWidth = 3 * LW; g.beginPath(); g.moveTo(x0 + pw - 30, 218); g.lineTo(x0 + pw - 30, 248); g.stroke();
+    }
+    g.restore();
+    return c;
+  }
+
+  // ---------- the base medallion: the collapsed bull ----------
+  function medallion(seed, mode) {
+    LW = 2.1;
+    const W = 1024, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = W;
+    const g = c.getContext('2d'); const P = reliefPalette(mode);
+    hammered(g, rng, W, W, mode);
+    g.fillStyle = mode === 'bump' ? 'rgba(70,70,70,0.35)' : 'rgba(64,59,50,0.34)';
+    g.fillRect(0, 0, W, W);
+    g.strokeStyle = P.gold; g.lineWidth = 7 * LW; g.beginPath(); g.arc(512, 512, 452, 0, TAU); g.stroke();
+    g.strokeStyle = P.line; g.lineWidth = 3 * LW; g.beginPath(); g.arc(512, 512, 428, 0, TAU); g.stroke();
+    g.fillStyle = P.bead;
+    for (let i = 0; i < 56; i++) { const a = i * TAU / 56; g.beginPath(); g.arc(512 + Math.cos(a) * 440, 512 + Math.sin(a) * 440, 6 * LW, 0, TAU); g.fill(); }
+    figStyle(g, P);
+    g.beginPath(); g.ellipse(500, 585, 235, 105, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.arc(726, 640, 52, 0, TAU); g.fill(); g.stroke();
+    g.lineWidth = 5 * LW;
+    for (const m of [-1, 1]) { g.beginPath(); g.moveTo(726 + m * 12, 606); g.quadraticCurveTo(726 + m * 52, 566, 726 + m * 66, 592); g.stroke(); }
+    g.lineWidth = 6 * LW;
+    for (const lx of [360, 470, 590]) { g.beginPath(); g.moveTo(lx, 668); g.lineTo(lx - 22, 726); g.stroke(); }
+    figStyle(g, P, P.fig2);
+    g.beginPath(); g.arc(452, 330, 30, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(428, 362); g.lineTo(476, 362); g.lineTo(468, 452); g.lineTo(436, 452); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 7 * LW; g.beginPath(); g.moveTo(472, 380); g.lineTo(548, 452); g.stroke();
+    beastProfile(g, P, 268, 452, 62, 'dog');
+    LW = 1.3;
+    return c;
+  }
+
+  // ---------- materials & bowl (deeper: the real vessel is 42 cm in 69) ----------
+  const inCol = toTex(innerBand(3711, 'color')), inBmp = new THREE.CanvasTexture(innerBand(3711, 'bump'));
+  const outCol = toTex(outerBand(7317, 'color')), outBmp = new THREE.CanvasTexture(outerBand(7317, 'bump'));
+  const medCol = toTex(medallion(913, 'color')), medBmp = new THREE.CanvasTexture(medallion(913, 'bump'));
+  const silverIn = new THREE.MeshStandardMaterial({ map: inCol, bumpMap: inBmp, bumpScale: 1.7, metalness: 0.9, roughness: 0.45, envMapIntensity: 1.18, side: THREE.DoubleSide });
+  const silverOut = new THREE.MeshStandardMaterial({ map: outCol, bumpMap: outBmp, bumpScale: 1.7, metalness: 0.9, roughness: 0.47, envMapIntensity: 1.05, side: THREE.DoubleSide });
+  const silverPlain = new THREE.MeshStandardMaterial({ color: 0xaab0b6, metalness: 0.88, roughness: 0.44, envMapIntensity: 1.05 });
+  const goldTrim = new THREE.MeshStandardMaterial({ color: 0xc9a24b, metalness: 0.9, roughness: 0.38, envMapIntensity: 1.08 });
+
+  function bowlProfile(scaleR) {
+    const pts = [
+      new THREE.Vector2(0.03, 0.00), new THREE.Vector2(0.48 * scaleR, 0.00),
+      new THREE.Vector2(0.72 * scaleR, 0.07), new THREE.Vector2(0.92 * scaleR, 0.28),
+      new THREE.Vector2(1.00 * scaleR, 0.58), new THREE.Vector2(0.99 * scaleR, 0.82),
+      new THREE.Vector2(1.03 * scaleR, 0.90), new THREE.Vector2(1.05 * scaleR, 0.93)
+    ];
+    return new THREE.LatheGeometry(pts, 96);
+  }
+
+  const piece = new THREE.Group();
+  const bowl = new THREE.Group();
+
+  const outer = new THREE.Mesh(bowlProfile(1.0), silverOut);
+  outer.castShadow = true; outer.receiveShadow = true;
+  bowl.add(outer);
+  const inner = new THREE.Mesh(bowlProfile(0.962), silverIn);
+  inner.position.y = 0.016;
+  inner.castShadow = true; inner.receiveShadow = true;
+  bowl.add(inner);
+
+  const rimRing = new THREE.Mesh(new THREE.TorusGeometry(1.045, 0.036, 14, 96), goldTrim);
+  rimRing.rotation.x = Math.PI / 2; rimRing.position.y = 0.928;
+  rimRing.castShadow = true;
+  bowl.add(rimRing);
+
+  const med = new THREE.Mesh(new THREE.CircleGeometry(0.74, 64),
+    new THREE.MeshStandardMaterial({ map: medCol, bumpMap: medBmp, bumpScale: 1.3, metalness: 0.86, roughness: 0.48, envMapIntensity: 1.0 }));
+  med.rotation.x = -Math.PI / 2; med.position.y = 0.05;
+  med.receiveShadow = true;
+  bowl.add(med);
+
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.58, 0.055, 64), silverPlain);
+  foot.position.y = -0.026; foot.castShadow = true;
+  bowl.add(foot);
+  bowl.position.y = 0.135;
+  piece.add(bowl);
+
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.38, 1.46, 0.11, 72),
+    new THREE.MeshStandardMaterial({ color: 0x241708, roughness: 0.62, metalness: 0.35, envMapIntensity: 0.4 }));
+  plinth.position.y = 0.055;
+  plinth.castShadow = true; plinth.receiveShadow = true;
+  piece.add(plinth);
+
+  const tilt = new THREE.Group(); tilt.add(piece);
+  const spin = new THREE.Group(); spin.add(tilt);
+
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#4b4b4f'); grad.addColorStop(0.35, '#131315');
+    grad.addColorStop(0.55, '#343437'); grad.addColorStop(0.75, '#131315'); grad.addColorStop(1.0, '#060607');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '0.65');
+    streak(395, 45, 'rgba(200,212,245,A)', '0.85');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.14');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.32');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.32');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x565250, 0x0a0908, 0.58));
+  const key = new THREE.DirectionalLight(0xf2ecdf, 3.3);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xccd6e4, 0.95);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffd9a6, 0.42);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xf4efe3, 0.68);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.3, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 0.95, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xf6efdd, 1.45, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: drag to turn, pinch/scroll to zoom ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE B&Aacute;B'S STAR TABLET — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0 0 12px 0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque p:last-child { margin-bottom:0; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE B&Aacute;B'S STAR TABLET</h1>
+  <p>The haykal &mdash; a temple of words &middot; in the B&aacute;b&rsquo;s own hand &middot; British Library Or. 6887</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A living faith&rsquo;s sacred writing &middot; shown with respect &middot; lettering evoked, not transcribed</span>
+  <div class="rule"></div>
+  <p>This is a <strong>haykal</strong> &mdash; a &ldquo;temple&rdquo; &mdash; a tablet in the hand of the B&aacute;b, <strong>Siyyid &lsquo;Al&iacute;-Mu&#7717;ammad Sh&iacute;r&aacute;z&iacute;</strong> (1819&ndash;1850). In 1844 this merchant of Shiraz declared himself the B&aacute;b, the &ldquo;Gate&rdquo; of a new revelation; imprisoned in the mountain fortresses of M&aacute;k&#363; and Chihr&iacute;q, he was executed by firing squad in Tabriz in 1850. Between those years he wrote tablets in the shape of a five-pointed star, including this one, held by the <strong>British Library</strong> (Or. 6887) and displayed in 2019 for the two-hundredth anniversary of his birth. The star&rsquo;s five strokes are made of <strong>writing, not ruled lines</strong> &mdash; fine Arabic script in the B&aacute;b&rsquo;s own hand.</p>
+  <p>The figure is a temple of the human form: its points are the <strong>head, the two hands, and the two feet</strong>. In the <strong>abjad</strong> letter-number system the B&aacute;b used throughout his writings, the star&rsquo;s <strong>five</strong> lines give the letter <strong>h&#257;&rsquo;</strong> (&#1607; = 5) and its <strong>six</strong> chambers the letter <strong>w&#257;w</strong> (&#1608; = 6) &mdash; together spelling <strong>huwa</strong> (&#1607;&#1608;), &ldquo;He,&rdquo; a name of God. One famous star tablet celebrates the Station of the Greatest Name and is said to hold <strong>365 derivatives</strong> of the Name; a tablet addressed to Bah&aacute;&rsquo;u&rsquo;ll&aacute;h holds <strong>360 derivatives of Bah&aacute;</strong>, &ldquo;glory&rdquo; or &ldquo;splendour.&rdquo; In the Persian Bay&aacute;n the B&aacute;b prescribed such a star as a <strong>talisman</strong> to be carried; for women he prescribed concentric circles.</p>
+  <p>The B&aacute;b is revered by Bah&aacute;&rsquo;&iacute;s as a <strong>Manifestation of God</strong> and the forerunner of Bah&aacute;&rsquo;u&rsquo;ll&aacute;h; the Bah&aacute;&rsquo;&iacute; Faith is a <strong>living religion</strong>, and this tablet is shown as a <strong>witness, not a spectacle</strong>. What is well supported: the haykal&rsquo;s form, its abjad design, and its talismanic use are described in the B&aacute;b&rsquo;s own writings. What is still open: the dating and full translation of many individual tablets. The lettering here is stylized calligraphy drawn in the tablet&rsquo;s manner &mdash; <strong>not a transcription</strong> of its words.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // V76 — THE BAB'S STAR TABLET (the haykal), in the Bab's own hand
+  // Near-replica features (British Library Or. 6887, displayed 2019):
+  // a folio paper sheet whose fine script forms a five-pointed star;
+  // the star's five strokes are bands of writing, not ruled lines;
+  // points = head, two hands, two feet (the body as temple);
+  // five lines -> ha' (5), six chambers -> waw (6) -> huwa, "He".
+  // The lettering is stylized calligraphic ductus drawn in the
+  // tablet's manner — never a transcription of sacred text.
+  // ============================================================
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const rng = makeRng(761988);
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.50, fitW: 0.30, fitH: 0.34, fitFloor: 0.85, theta: 0.0, phi: 1.02, minD: 0.35, maxD: 5, exposure: 1.25 };
+
+  // ---------- aged paper base ----------
+  function paintPaper(g, W, H, tone) {
+    g.fillStyle = tone; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 260; i++) {
+      const a = 0.02 + rng() * 0.05;
+      g.fillStyle = 'rgba(' + (150 + rng() * 60 | 0) + ',' + (110 + rng() * 45 | 0) + ',' + (60 + rng() * 35 | 0) + ',' + a.toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 8 + rng() * 60, 6 + rng() * 40, rng() * TAU, 0, TAU); g.fill();
+    }
+    const eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(120,80,40,0.28)'); eg.addColorStop(0.06, 'rgba(120,80,40,0)');
+    eg.addColorStop(0.94, 'rgba(120,80,40,0)'); eg.addColorStop(1, 'rgba(120,80,40,0.28)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    const eg2 = g.createLinearGradient(0, 0, 0, H);
+    eg2.addColorStop(0, 'rgba(120,80,40,0.25)'); eg2.addColorStop(0.06, 'rgba(120,80,40,0)');
+    eg2.addColorStop(0.94, 'rgba(120,80,40,0)'); eg2.addColorStop(1, 'rgba(120,80,40,0.30)');
+    g.fillStyle = eg2; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(120,95,60,0.05)'; g.lineWidth = 1;
+    for (let i = 0; i < 220; i++) {
+      const y = rng() * H; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rng() - 0.5) * 6); g.stroke();
+    }
+  }
+
+  // one connected calligraphic word along the axis (x0,y0)->(x1,y1):
+  // wavy teeth, tall verticals, small loops, descender bowls, letter dots —
+  // Arabic/Persian ductus suggested, deliberately illegible, never real text.
+  function arabicWord(g, x0, y0, x1, y1, lw, alpha) {
+    const ang = Math.atan2(y1 - y0, x1 - x0);
+    const nx = -Math.sin(ang), ny = Math.cos(ang);
+    const ink = 'rgba(40,31,20,' + alpha.toFixed(3) + ')';
+    g.strokeStyle = ink; g.lineCap = 'round'; g.lineWidth = lw;
+    const len = Math.hypot(x1 - x0, y1 - y0);
+    const n = Math.max(4, Math.round(len / 20));
+    g.beginPath();
+    g.moveTo(x0, y0);
+    for (let i = 1; i <= n; i++) {
+      const t = i / n;
+      const bx = x0 + (x1 - x0) * t, by = y0 + (y1 - y0) * t;
+      const r = rng();
+      if (r < 0.34) {
+        // letter teeth
+        const h = (2.2 + rng() * 3.6) * lw * 0.5;
+        g.lineTo(bx + nx * h * 0.45, by + ny * h * 0.45);
+        g.lineTo(bx, by);
+      } else if (r < 0.48) {
+        // tall vertical (alif/lam)
+        const h = (8 + rng() * 7) * lw * 0.5;
+        g.lineTo(bx + nx * h, by + ny * h);
+        g.lineTo(bx, by);
+      } else if (r < 0.58) {
+        // small loop
+        const rr = (1.8 + rng() * 2.0) * lw * 0.55;
+        const lx = bx - (x1 - x0) * 0.012, ly = by - (y1 - y0) * 0.012;
+        g.moveTo(lx + rr, ly);
+        g.arc(lx, ly, rr, 0, TAU);
+        g.moveTo(bx, by);
+      } else if (r < 0.68) {
+        // descender bowl
+        const h = (6 + rng() * 6) * lw * 0.5;
+        g.quadraticCurveTo(bx + nx * h * 0.7 + (x1 - x0) * 0.012, by + ny * h * 0.7 + (y1 - y0) * 0.012, bx, by);
+      } else {
+        g.lineTo(bx + (rng() - 0.5) * 1.6, by + (rng() - 0.5) * 1.6);
+      }
+    }
+    g.stroke();
+    // scattered letter dots
+    g.fillStyle = ink;
+    for (let d = 0; d < 2; d++) {
+      if (rng() < 0.6) {
+        const t = rng();
+        const dx = x0 + (x1 - x0) * t + nx * (6 + rng() * 7);
+        const dy = y0 + (y1 - y0) * t + ny * (6 + rng() * 7);
+        g.beginPath(); g.arc(dx, dy, lw * 0.55, 0, TAU); g.fill();
+        if (rng() < 0.4) { g.beginPath(); g.arc(dx + lw * 1.1, dy + 1, lw * 0.45, 0, TAU); g.fill(); }
+      }
+    }
+  }
+
+  // fill a straight band (ax0,ay0)->(ax1,ay1) with words; returns nothing
+  function scriptRun(g, ax0, ay0, ax1, ay1, lw, density) {
+    const len = Math.hypot(ax1 - ax0, ay1 - ay0);
+    if (len < 26) return;
+    let t = 0;
+    while (t < 0.98) {
+      const wlen = 30 + rng() * 26;
+      const t1 = t, t2 = Math.min(t + wlen / len, 1);
+      if (t2 - t1 > 0.03) {
+        arabicWord(g, ax0 + (ax1 - ax0) * t1, ay0 + (ay1 - ay0) * t1,
+                      ax0 + (ax1 - ax0) * t2, ay0 + (ay1 - ay0) * t2,
+                      lw * (0.85 + rng() * 0.35), density * (0.72 + rng() * 0.26));
+      }
+      t = t2 + (8 + rng() * 9) / len; // word gap
+    }
+  }
+
+  // ================= the star tablet, drawn =================
+  function starTabletCanvas() {
+    const W = 1024, H = 1280;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    paintPaper(g, W, H, '#e7d9ba');
+
+    const cx = W / 2, cy = 610, R = 445;
+    const Ri = R * 0.382;                 // inner vertex radius of the star
+    const tan18 = Math.tan(Math.PI / 10); // arm taper
+
+    // faint double star outline (the true 10-vertex figure)
+    function starOutline(rTip, rIn, style, lw) {
+      g.strokeStyle = style; g.lineWidth = lw;
+      g.beginPath();
+      for (let k = 0; k < 10; k++) {
+        const r = (k % 2 === 0) ? rTip : rIn;
+        const a = -Math.PI / 2 + k * Math.PI / 5;
+        const x = cx + r * Math.cos(a), y = cy + r * Math.sin(a);
+        if (k === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.closePath(); g.stroke();
+    }
+    starOutline(R, Ri, 'rgba(70,52,32,0.55)', 2.4);
+    starOutline(R + 14, Ri + 14, 'rgba(70,52,32,0.28)', 1.1);
+
+    // five arms: bands of writing along each stroke, tapering to the tip
+    const r0 = R * 0.15;            // where the bands leave the centre
+    const bandHalf = R * 0.115;     // band half-width
+    const lineStep = 9;
+    for (let k = 0; k < 5; k++) {
+      const a = -Math.PI / 2 + k * TAU / 5;
+      const dx = Math.cos(a), dy = Math.sin(a);
+      const nx = -dy, ny = dx;      // band normal
+      for (let o = -bandHalf; o <= bandHalf; o += lineStep) {
+        // the arm narrows toward the tip: stop the line where it would spill
+        const rEnd = Math.min(R * 0.94, R - Math.abs(o) / tan18);
+        if (rEnd < r0 + 26) continue;
+        const sx = cx + dx * r0 + nx * o, sy = cy + dy * r0 + ny * o;
+        const ex = cx + dx * rEnd + nx * o, ey = cy + dy * rEnd + ny * o;
+        scriptRun(g, sx, sy, ex, ey, 3.1, 0.95);
+      }
+      // thin panel rules across each arm (the compartments of the real tablets)
+      g.strokeStyle = 'rgba(70,52,32,0.5)'; g.lineWidth = 1.6;
+      for (let f = 0.34; f < 0.85; f += 0.17) {
+        const rr = R * f;
+        const hw = (R - rr) * tan18 * 0.92;
+        const mx = cx + dx * rr, my = cy + dy * rr;
+        g.beginPath();
+        g.moveTo(mx + nx * hw, my + ny * hw);
+        g.lineTo(mx - nx * hw, my - ny * hw);
+        g.stroke();
+      }
+    }
+
+    // the central chamber: a dense field of fine script
+    const cr = R * 0.15;
+    for (let yy = cy - cr; yy <= cy + cr; yy += 13) {
+      const half = Math.sqrt(Math.max(0, cr * cr - (yy - cy) * (yy - cy)));
+      if (half < 22) continue;
+      scriptRun(g, cx - half, yy, cx + half, yy, 2.5, 0.9);
+    }
+
+    return c;
+  }
+
+  function backPaperCanvas() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 640;
+    paintPaper(c.getContext('2d'), 512, 640, '#ded0ac');
+    return c;
+  }
+
+  // ================= scene =================
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 7, 15);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)'); sg.addColorStop(0.5, col.replace('A', a)); sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0'); streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30'); streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // warm archival-museum lighting
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffe2b0, 3.4, 9, 0.75, 0.7, 1.15);
+  key.position.set(0.6, 1.7, 1.6);
+  key.target.position.set(0, 0.35, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.2; key.shadow.camera.far = 9;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 1.05);
+  faceLight.position.set(0.2, 1.0, 2.2); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.8);
+  rim.position.set(-1.6, 1.3, -1.6); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.5, 6, 2.0); galleryL.position.set(-1.3, 0.8, 0.9); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 6, 2.0); galleryR.position.set(1.3, 0.7, -0.6); scene.add(galleryR);
+
+  // ---------- the tablet ----------
+  // 1 unit = 1 m. Sheet: 0.24 x 0.30 (folio proportions).
+  const SW = 0.24, SH = 0.30;
+  const spin = new THREE.Group();   // rotated by user
+  const tilt = new THREE.Group();   // vertical drag tilt
+  spin.add(tilt);
+  const exhibit = new THREE.Group();
+  tilt.add(exhibit);
+
+  function curledSheet() {
+    const geo = new THREE.PlaneGeometry(SW, SH, 28, 34);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const z = 0.0022 * Math.sin(x * 38 + 1.2) * Math.sin(y * 30 + 0.6)
+              + 0.0018 * (Math.pow(Math.abs(x) / (SW / 2), 3) + Math.pow(Math.abs(y) / (SH / 2), 3));
+      pos.setZ(i, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const frontTex = toTex(starTabletCanvas());
+  const backTex = toTex(backPaperCanvas());
+  const sheetGeo = curledSheet();
+  const frontMat = new THREE.MeshStandardMaterial({ map: frontTex, roughness: 0.94, metalness: 0.0 });
+  const backMat = new THREE.MeshStandardMaterial({ map: backTex, roughness: 0.94, metalness: 0.0 });
+
+  const sheetFront = new THREE.Mesh(sheetGeo, frontMat);
+  sheetFront.position.z = 0.0012;
+  sheetFront.castShadow = true; sheetFront.receiveShadow = true;
+  const sheetBack = new THREE.Mesh(sheetGeo, backMat);
+  sheetBack.rotation.y = Math.PI;
+  sheetBack.position.z = 0.0002;
+  sheetBack.castShadow = true;
+  exhibit.add(sheetFront, sheetBack);
+
+  // ---------- museum mount: dark conservation board + lip ----------
+  const boardMat = new THREE.MeshStandardMaterial({ color: 0x241a10, roughness: 0.8, metalness: 0.0 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(0.27, 0.34, 0.014), boardMat);
+  board.position.z = -0.008;
+  board.castShadow = true; board.receiveShadow = true;
+  exhibit.add(board);
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x2b241c, roughness: 0.45, metalness: 0.85 });
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.022, 0.03), standMat);
+  lip.position.set(0, -0.172, 0.012);
+  lip.castShadow = true;
+  exhibit.add(lip);
+
+  exhibit.rotation.x = -0.34;  // easel lean: top tips away from the viewer
+  exhibit.position.y = 0.52;
+
+  // pedestal column + plinth (static, does not turn); column sits behind
+  // the board's lower edge and meets it with a short support arm
+  const stand = new THREE.Group();
+  const column = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, 0.36, 20), standMat);
+  column.position.set(0, 0.18, -0.03); column.castShadow = true;
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.04, 0.12), standMat);
+  arm.position.set(0, 0.35, 0.01); arm.castShadow = true;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.40, 0.07, 28),
+    new THREE.MeshStandardMaterial({ color: 0x14110d, roughness: 0.9 }));
+  plinth.position.y = 0.035; plinth.castShadow = true; plinth.receiveShadow = true;
+  stand.add(column, arm, plinth);
+  scene.add(stand);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.16)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.0), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- camera + controls ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.01, 30);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 1.9; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.6 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

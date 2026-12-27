@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Shroud of Turin — The Divine Archives</title>
+<style>
+  html, body {
+    height: 100%; margin: 0; padding: 0;
+    background: #0a0603; color: #e8d9b0;
+    font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', 'Times New Roman', serif;
+    overflow: hidden;
+    -webkit-user-select: none; user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stage { position: fixed; inset: 0; }
+  #stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  #stage canvas.grabbing { cursor: grabbing; }
+  .serif-label { font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif; }
+
+  #title {
+    position: fixed; top: 18px; left: 22px; z-index: 5; pointer-events: none;
+  }
+  #title h1 {
+    margin: 0; font-size: 17px; font-weight: normal; letter-spacing: 0.32em;
+    color: #d9b36a; text-transform: uppercase;
+  }
+  #title p {
+    margin: 6px 0 0 1px; font-size: 12px; font-style: italic; letter-spacing: 0.06em;
+    color: rgba(232, 217, 176, 0.55);
+  }
+  #hint {
+    position: fixed; right: 18px; bottom: 86px; z-index: 5; pointer-events: none;
+    font-size: 11px; font-style: italic; letter-spacing: 0.05em;
+    color: rgba(232, 217, 176, 0.42); text-align: right; line-height: 1.7;
+  }
+  #plaque {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; pointer-events: none;
+    padding: 14px 20px 16px;
+    background: linear-gradient(to top, rgba(6,3,1,0.92) 55%, rgba(6,3,1,0));
+    text-align: center;
+  }
+  #plaque .line1 {
+    font-size: 13.5px; letter-spacing: 0.04em; color: #e6d3a3; line-height: 1.5;
+  }
+  #plaque .line2 {
+    margin-top: 5px; font-size: 12px; font-style: italic; letter-spacing: 0.03em;
+    color: rgba(230, 211, 163, 0.62); line-height: 1.55; max-width: 640px; margin-left: auto; margin-right: auto;
+  }
+  #plaque .rule {
+    width: 54px; height: 1px; margin: 0 auto 10px;
+    background: linear-gradient(to right, transparent, #a67c3a, transparent);
+  }
+  #veil {
+    position: fixed; inset: 0; z-index: 20; background: #0a0603;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity 0.9s ease; opacity: 1;
+  }
+  #veil.hidden { opacity: 0; pointer-events: none; }
+  #veil span { font-style: italic; letter-spacing: 0.18em; color: rgba(217,179,106,0.6); font-size: 13px; }
+  @media (max-width: 480px) {
+    #title h1 { font-size: 14px; letter-spacing: 0.24em; }
+    #hint { display: none; }
+    #plaque .line1 { font-size: 12.5px; }
+    #plaque .line2 { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="title">
+  <h1 class="serif-label">Shroud of Turin</h1>
+  <p>Linen burial cloth &middot; venerated relic</p>
+</div>
+
+<div id="hint">Drag to look around<br>Scroll or pinch to draw closer</div>
+
+<div id="plaque">
+  <div class="rule"></div>
+  <div class="line1 serif-label">Linen burial cloth, 4.4 &times; 1.1 m, kept in Turin Cathedral &mdash; bearing the front and back image of a man.</div>
+  <div class="line2 serif-label">How the image formed is unexplained. Radiocarbon tests in 1988 dated the linen to 1260&ndash;1390; that dating remains contested.</div>
+</div>
+
+<div id="veil"><span>unveiling &hellip;</span></div>
+
+<script>
+  // Silence the three.min.js deprecation banner so the console stays clean.
+  window.__shroudWarn = console.warn;
+  console.warn = function () {};
+</script>
+<script src="three.min.js"></script>
+<script>
+  console.warn = window.__shroudWarn || console.warn;
+</script>
+<script>
+(function () {
+'use strict';
+
+/* ============================================================
+   SHROUD OF TURIN — a quiet vitrine study of the linen cloth.
+   True 4.4 x 1.1 m proportions, 3/1 herringbone twill weave,
+   faint head-to-head body image, blood marks, 1532 fire damage,
+   water stains and the Poor Clare patches. Rendered faintly and
+   honestly, as the real cloth appears in ordinary light.
+   v4: the cloth is presented nearly FACE-ON — its length runs
+   vertically on screen and the default camera looks almost
+   straight down, so the full head-to-head figure reads at once
+   as a human body. The figure is the point; it lands first.
+   v6: PHOTOGRAPHIC rebuild of the texture — the figure is no longer
+   drawn as clean geometry but as a ghostly imprint: heavy softening,
+   double-exposure echo, noise erosion, and a final film-grain pass
+   over the whole cloth, so it reads as an ancient photograph of the
+   real linen instead of a 3D render.
+   ============================================================ */
+
+var CLOTH_L = 4.4, CLOTH_W = 1.1;      // metres, true proportions
+var PX = 2048, PY = 512;               // texture resolution (4:1)
+
+function mx(x) { return (x / CLOTH_L + 0.5) * PX; }  // metres (length) -> px
+function mz(z) { return (z / CLOTH_W + 0.5) * PY; }  // metres (width)  -> px
+
+var SEPIA = '238,216,172';      // faint body-image tone — pale ghost in the dark cloth
+var BLOOD = '122,45,24';       // blood tone: dark red-brown, muted as in the negative photographs
+
+/* deterministic PRNG so the cloth is identical on every load */
+var _s = 20261019;
+function rnd() {
+  _s = (_s * 1664525 + 1013904223) >>> 0;
+  return _s / 4294967296;
+}
+
+/* ---- plain (unblurred) drawing helpers; softness comes from
+        a single blur pass per layer, which is far cheaper ---- */
+function dot(x, px, py, rx, ry, rgb, a) {
+  x.fillStyle = 'rgba(' + rgb + ',' + a + ')';
+  x.beginPath(); x.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2); x.fill();
+}
+function line(x, pts, w, rgb, a) {
+  x.strokeStyle = 'rgba(' + rgb + ',' + a + ')';
+  x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+  for (var i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
+  x.stroke();
+}
+function makeLayer() {
+  var c = document.createElement('canvas'); c.width = PX; c.height = PY;
+  return [c, c.getContext('2d')];
+}
+function blurLayer(L, radius) {
+  var c = L[0], x = L[1];
+  var tmp = document.createElement('canvas'); tmp.width = PX; tmp.height = PY;
+  tmp.getContext('2d').drawImage(c, 0, 0);
+  x.save();
+  x.clearRect(0, 0, PX, PY);
+  x.filter = 'blur(' + radius + 'px)';
+  x.drawImage(tmp, 0, 0);
+  x.restore();
+}
+function stamp(main, L, alpha) {
+  main.save(); main.globalAlpha = alpha; main.drawImage(L[0], 0, 0); main.restore();
+}
+/* Photographic breakup: punch soft noise holes through a layer so no
+   contour ever keeps a clean digital edge — the figure must emerge
+   from grain, not sit on top of it. */
+function erodeLayer(L, amount) {
+  var x = L[1], i, n = Math.floor(500 * amount);
+  x.save();
+  x.globalCompositeOperation = 'destination-out';
+  for (i = 0; i < n; i++) {
+    var r = 3 + rnd() * 15;
+    var px = rnd() * PX, py = rnd() * PY;
+    var g = x.createRadialGradient(px, py, 0, px, py, r);
+    g.addColorStop(0, 'rgba(0,0,0,' + (0.22 + rnd() * 0.45).toFixed(2) + ')');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = g;
+    x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+  }
+  x.restore();
+}
+
+/* ============================================================
+   TEXTURE — the cloth face, painted at 2048 x 512
+   ============================================================ */
+function makeClothTextures() {
+  var c = document.createElement('canvas'); c.width = PX; c.height = PY;
+  var ctx = c.getContext('2d');
+
+  /* ---- 1. DARK sepia-brown linen ground — deep amber darkness, per the reference ---- */
+  var g = ctx.createLinearGradient(0, 0, 0, PY);
+  g.addColorStop(0, '#38200f');
+  g.addColorStop(0.5, '#261406');
+  g.addColorStop(1, '#301b0c');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, PX, PY);
+
+  /* broad age-mottling on its own layer, one blur pass */
+  var ML = makeLayer(), mx2 = ML[1], mi;
+  for (mi = 0; mi < 60; mi++) {
+    dot(mx2, rnd() * PX, rnd() * PY,
+      90 + rnd() * 260, 40 + rnd() * 110,
+      rnd() > 0.5 ? '96,60,30' : '132,88,46',
+      0.14 + rnd() * 0.10);
+  }
+  blurLayer(ML, 26);
+  stamp(ctx, ML, 0.7);
+
+  /* ---- 2. 3/1 herringbone twill weave — STRONG, visible up close ----
+     One 128px tile (two chevron columns) painted once, then tiled
+     across the cloth with a pattern fill. */
+  var tile = document.createElement('canvas'); tile.width = 128; tile.height = PY;
+  var tx = tile.getContext('2d');
+  for (var b = 0; b < 2; b++) {
+    var dir = (b === 0) ? 1 : -1, bx = b * 64;
+    tx.save(); tx.beginPath(); tx.rect(bx, 0, 64, PY); tx.clip();
+    var li = 0, i;
+    for (i = -PY; i < 64 + PY; i += 4, li++) {
+      var strong = (li % 4 === 3); // 3-over-1 rhythm: every 4th rib lifted
+      tx.strokeStyle = strong ? 'rgba(18,10,5,0.34)' : 'rgba(28,17,8,0.22)';
+      tx.lineWidth = strong ? 1.8 : 1.2;
+      tx.beginPath(); tx.moveTo(bx + i, -4); tx.lineTo(bx + i - PY * dir, PY + 4); tx.stroke();
+      tx.strokeStyle = 'rgba(255,214,160,0.10)'; tx.lineWidth = 1;
+      tx.beginPath(); tx.moveTo(bx + i + 2, -4); tx.lineTo(bx + i + 2 - PY * dir, PY + 4); tx.stroke();
+    }
+    tx.restore();
+  }
+  ctx.fillStyle = ctx.createPattern(tile, 'repeat');
+  ctx.fillRect(0, 0, PX, PY);
+  ctx.fillStyle = 'rgba(24,14,7,0.18)'; // weft lines
+  for (var wy = 0; wy < PY; wy += 3) ctx.fillRect(0, wy, PX, 1);
+
+  /* ---- 3. fine fibre grain ---- */
+  var img = ctx.getImageData(0, 0, PX, PY), d = img.data, p;
+  for (p = 0; p < d.length; p += 4) {
+    var n = (rnd() - 0.5) * 11;
+    d[p] += n; d[p + 1] += n; d[p + 2] += n;
+  }
+  ctx.putImageData(img, 0, 0);
+
+  /* ---- 4. selvedge + the sewn side strip (one long edge) ---- */
+  ctx.fillStyle = 'rgba(20,12,6,0.30)';
+  ctx.fillRect(0, 0, PX, 7); ctx.fillRect(0, PY - 7, PX, 7);
+  var stripY = mz(-CLOTH_W / 2), seamY = mz(-0.475); // ~3-inch strip
+  ctx.fillStyle = 'rgba(150,104,58,0.35)';
+  ctx.fillRect(0, stripY, PX, seamY - stripY);
+  ctx.save();
+  ctx.strokeStyle = 'rgba(16,10,5,0.65)'; ctx.lineWidth = 1.6;
+  ctx.setLineDash([7, 5]);
+  ctx.beginPath(); ctx.moveTo(0, seamY); ctx.lineTo(PX, seamY); ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle = 'rgba(16,10,5,0.20)';
+  ctx.fillRect(0, seamY, PX, 2);
+
+  /* ---- 5. the body image — a NEGATIVE imprint, built as light ----
+     v7: rebuilt from the owner's reference photographs. In those
+     photographs (the famous negatives) the cloth is DEEP amber-brown,
+     near-black in its folds, and the body is PALE LIGHT: the parts of
+     the body nearest the cloth — face, brow, nose, chest, knees,
+     calves — burn brightest, while the hollows (eye sockets, neck,
+     between the legs) fall dark. So the figure is not drawn as flat
+     shapes: it is built as a field of light — a wide halo, a core of
+     overlapping soft glows weighted like a body's high points, then
+     the hollows carved back in dark — and finally eroded with grain
+     so no contour survives as a drawn line. Two figures, front and
+     back, heads nearly meeting at the middle, as on the real cloth. */
+  var FX = function (x) { return mx(x - 0.92); };  // frontal local -> cloth px
+  var DX = function (x) { return mx(x + 0.88); };  // dorsal local -> cloth px
+  var FXH = function (x) { return FX(x + 0.05); };  // frontal head, eased from centre
+  var DXH = function (x) { return DX(x - 0.05); };  // dorsal head, eased from centre
+  var FZ = function (z) { return mz(z); };
+
+  var GLOW = '255,242,214';   // the flash tone — pale light on dark cloth
+  var MIDT = '233,206,162';   // mid body tone
+  var HAIRT = '150,106,62';   // hair — darker than the face in the negative
+  var RECESS = '30,17,8';     // carved hollows
+
+  /* a soft ellipse of light that falls to nothing at its edge */
+  function gdot(x, cx, cy, rx, ry, rgb, peak) {
+    x.save();
+    x.translate(cx, cy);
+    x.scale(1, ry / rx);
+    var gr = x.createRadialGradient(0, 0, 0, 0, 0, rx);
+    gr.addColorStop(0, 'rgba(' + rgb + ',' + peak + ')');
+    gr.addColorStop(0.55, 'rgba(' + rgb + ',' + (peak * 0.52).toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+    x.fillStyle = gr;
+    x.beginPath(); x.arc(0, 0, rx, 0, Math.PI * 2); x.fill();
+    x.restore();
+  }
+
+  /* ---- 5a. scorch rails — the bright fold-scorch lines that run the
+     length of the cloth flanking the figures in the photographs ---- */
+  var RL = makeLayer(), rx2 = RL[1], rsi, rsk;
+  [-1, 1].forEach(function (s) {
+    var zc = mz(s * 0.315);
+    var bg = rx2.createLinearGradient(0, zc - 46, 0, zc + 46);
+    bg.addColorStop(0, 'rgba(216,164,96,0)');
+    bg.addColorStop(0.5, 'rgba(216,164,96,0.17)');
+    bg.addColorStop(1, 'rgba(216,164,96,0)');
+    rx2.fillStyle = bg;
+    rx2.fillRect(0, zc - 46, PX, 92);
+    rx2.strokeStyle = 'rgba(232,184,112,0.34)'; rx2.lineWidth = 5; rx2.lineCap = 'round';
+    rx2.beginPath();
+    for (rsk = 0; rsk <= 24; rsk++) {
+      var xx = (PX / 24) * rsk, yy = zc + Math.sin(rsk * 1.7 + s) * 4 + (rnd() - 0.5) * 3;
+      if (rsk === 0) rx2.moveTo(xx, yy); else rx2.lineTo(xx, yy);
+    }
+    rx2.stroke();
+    rx2.strokeStyle = 'rgba(240,205,150,0.30)'; rx2.lineWidth = 1.6;
+    rx2.beginPath();
+    for (rsk = 0; rsk <= 24; rsk++) {
+      var xx2 = (PX / 24) * rsk, yy2 = zc + 9 + Math.sin(rsk * 1.3 + s * 2.0) * 3;
+      if (rsk === 0) rx2.moveTo(xx2, yy2); else rx2.lineTo(xx2, yy2);
+    }
+    rx2.stroke();
+  });
+  blurLayer(RL, 5);
+  erodeLayer(RL, 0.5);
+  stamp(ctx, RL, 0.9);
+
+  /* ---- 5b. the figures — three layers: halo, core, carved detail ---- */
+  var HALO = makeLayer(), hx3 = HALO[1];
+  var CORE = makeLayer(), cx3 = CORE[1];
+  var DET = makeLayer(), dx3 = DET[1];
+
+  /* ===== HALO — the light the body sheds into the cloth around it ===== */
+  gdot(hx3, FX(0.50), mz(0), 370, 138, GLOW, 0.26);
+  gdot(hx3, FX(-0.20), mz(0), 340, 112, GLOW, 0.22);
+  gdot(hx3, FXH(0.96), mz(0), 100, 88, GLOW, 0.24);
+  gdot(hx3, DX(-0.10), mz(0), 390, 132, GLOW, 0.24);
+  gdot(hx3, DXH(-0.90), mz(0), 100, 84, GLOW, 0.22);
+
+  /* ================= FRONTAL FIGURE — the core ================= */
+  /* hair: shoulder-length masses framing the face, darker than skin */
+  gdot(cx3, FXH(0.975), FZ(-0.115), 56, 41, HAIRT, 0.55);
+  gdot(cx3, FXH(0.975), FZ(0.115), 56, 41, HAIRT, 0.55);
+  gdot(cx3, FXH(1.022), FZ(0), 50, 38, HAIRT, 0.45);
+  /* the face — the brightest thing on the cloth */
+  gdot(cx3, FXH(0.955), FZ(0), 66, 38, GLOW, 0.80);
+  gdot(cx3, FXH(0.995), FZ(0), 42, 31, GLOW, 0.50);   // forehead
+  gdot(cx3, FXH(0.918), FZ(0), 30, 24, GLOW, 0.45);   // chin taper
+  /* beard — darker than the face, as in the negative */
+  gdot(cx3, FXH(0.902), FZ(0), 34, 26, HAIRT, 0.48);
+  gdot(cx3, FXH(0.883), FZ(0), 20, 16, HAIRT, 0.32);
+  /* torso — one continuous mass, high points lit */
+  gdot(cx3, FX(0.80), FZ(0), 78, 108, MIDT, 0.68);    // shoulders
+  gdot(cx3, FX(0.65), FZ(0), 94, 101, GLOW, 0.70);    // chest
+  gdot(cx3, FX(0.685), FZ(-0.052), 34, 24, GLOW, 0.34); // pectorals
+  gdot(cx3, FX(0.685), FZ(0.052), 34, 24, GLOW, 0.34);
+  gdot(cx3, FX(0.48), FZ(0), 90, 87, MIDT, 0.64);     // abdomen
+  gdot(cx3, FX(0.34), FZ(0), 80, 97, MIDT, 0.62);     // hips
+  /* arms — upper arms along the sides, forearms crossed to the groin */
+  line(cx3, [[FX(0.80), FZ(-0.212)], [FX(0.66), FZ(-0.208)], [FX(0.52), FZ(-0.198)]], 45, MIDT, 0.50);
+  line(cx3, [[FX(0.80), FZ(0.212)], [FX(0.66), FZ(0.208)], [FX(0.52), FZ(0.198)]], 45, MIDT, 0.50);
+  gdot(cx3, FX(0.505), FZ(-0.20), 27, 21, MIDT, 0.42);  // elbows
+  gdot(cx3, FX(0.505), FZ(0.20), 27, 21, MIDT, 0.42);
+  line(cx3, [[FX(0.52), FZ(-0.195)], [FX(0.42), FZ(-0.10)], [FX(0.335), FZ(-0.018)]], 39, MIDT, 0.58);
+  line(cx3, [[FX(0.52), FZ(0.195)], [FX(0.42), FZ(0.10)], [FX(0.335), FZ(0.018)]], 39, MIDT, 0.58);
+  gdot(cx3, FX(0.315), FZ(-0.010), 34, 24, GLOW, 0.58);  // overlapping hands
+  gdot(cx3, FX(0.295), FZ(0.022), 30, 20, GLOW, 0.52);
+  /* legs — thighs, lit knees, calves, ankles, feet */
+  line(cx3, [[FX(0.28), FZ(-0.082)], [FX(0.02), FZ(-0.074)], [FX(-0.28), FZ(-0.068)]], 67, MIDT, 0.60);
+  line(cx3, [[FX(0.28), FZ(0.082)], [FX(0.02), FZ(0.074)], [FX(-0.28), FZ(0.068)]], 67, MIDT, 0.60);
+  gdot(cx3, FX(-0.03), FZ(-0.071), 40, 42, GLOW, 0.64);   // kneecaps
+  gdot(cx3, FX(-0.03), FZ(0.071), 40, 42, GLOW, 0.64);
+  line(cx3, [[FX(-0.10), FZ(-0.067)], [FX(-0.38), FZ(-0.061)]], 51, MIDT, 0.58);
+  line(cx3, [[FX(-0.10), FZ(0.067)], [FX(-0.38), FZ(0.061)]], 51, MIDT, 0.58);
+  line(cx3, [[FX(-0.13), FZ(-0.066)], [FX(-0.36), FZ(-0.060)]], 9, GLOW, 0.30);  // shin ridge
+  line(cx3, [[FX(-0.13), FZ(0.066)], [FX(-0.36), FZ(0.060)]], 9, GLOW, 0.30);
+  line(cx3, [[FX(-0.42), FZ(-0.059)], [FX(-0.60), FZ(-0.055)]], 43, MIDT, 0.52);  // ankles
+  line(cx3, [[FX(-0.42), FZ(0.059)], [FX(-0.60), FZ(0.055)]], 43, MIDT, 0.52);
+  gdot(cx3, FX(-0.665), FZ(-0.053), 36, 26, GLOW, 0.58);  // feet
+  gdot(cx3, FX(-0.665), FZ(0.053), 36, 26, GLOW, 0.58);
+
+  /* ================= DORSAL FIGURE — the core ================= */
+  gdot(cx3, DXH(-0.905), mz(0), 68, 52, HAIRT, 0.58);       // back of the head, hair
+  gdot(cx3, DXH(-0.885), mz(-0.115), 50, 42, HAIRT, 0.48);
+  gdot(cx3, DXH(-0.885), mz(0.115), 50, 42, HAIRT, 0.48);
+  line(cx3, [[DX(-0.855), mz(0)], [DX(-0.795), mz(0)]], 56, MIDT, 0.50);  // neck
+  gdot(cx3, DX(-0.735), mz(0), 76, 104, MIDT, 0.64);        // shoulders / upper back
+  gdot(cx3, DX(-0.70), mz(-0.052), 32, 22, GLOW, 0.28);     // shoulder blades
+  gdot(cx3, DX(-0.70), mz(0.052), 32, 22, GLOW, 0.28);
+  gdot(cx3, DX(-0.55), mz(0), 88, 99, MIDT, 0.62);          // mid back
+  gdot(cx3, DX(-0.37), mz(0), 84, 95, MIDT, 0.60);          // lower back
+  gdot(cx3, DX(-0.27), mz(-0.072), 68, 58, GLOW, 0.46);     // buttocks — high points
+  gdot(cx3, DX(-0.27), mz(0.072), 68, 58, GLOW, 0.46);
+  line(cx3, [[DX(-0.745), mz(-0.212)], [DX(-0.50), mz(-0.203)]], 43, MIDT, 0.46);  // arms at sides
+  line(cx3, [[DX(-0.745), mz(0.212)], [DX(-0.50), mz(0.203)]], 43, MIDT, 0.46);
+  gdot(cx3, DX(-0.44), mz(-0.19), 20, 14, MIDT, 0.28);      // hands at the thighs
+  gdot(cx3, DX(-0.44), mz(0.19), 20, 14, MIDT, 0.28);
+  line(cx3, [[DX(-0.15), mz(-0.068)], [DX(0.13), mz(-0.063)]], 61, MIDT, 0.56);   // thighs
+  line(cx3, [[DX(-0.15), mz(0.068)], [DX(0.13), mz(0.063)]], 61, MIDT, 0.56);
+  gdot(cx3, DX(0.29), mz(-0.061), 66, 46, GLOW, 0.66);      // calves — clear on the real cloth
+  gdot(cx3, DX(0.29), mz(0.061), 66, 46, GLOW, 0.66);
+  line(cx3, [[DX(0.41), mz(-0.057)], [DX(0.59), mz(-0.053)]], 41, MIDT, 0.50);    // ankles
+  line(cx3, [[DX(0.41), mz(0.057)], [DX(0.59), mz(0.053)]], 41, MIDT, 0.50);
+  gdot(cx3, DX(0.65), mz(-0.051), 32, 24, GLOW, 0.56);      // heels / soles
+  gdot(cx3, DX(0.65), mz(0.051), 32, 24, GLOW, 0.56);
+
+  /* ================= DETAIL — light accents, hollows carved dark ============ */
+  /* the face: brow lit, eye sockets hollow, nose a bright ridge */
+  line(dx3, [[FXH(0.988), FZ(-0.050)], [FXH(0.988), FZ(0.050)]], 7, GLOW, 0.42);   // brow ridge
+  gdot(dx3, FXH(0.970), FZ(-0.033), 9, 14, RECESS, 0.52);                          // eye sockets
+  gdot(dx3, FXH(0.970), FZ(0.033), 9, 14, RECESS, 0.52);
+  line(dx3, [[FXH(0.984), FZ(0)], [FXH(0.950), FZ(0)]], 8, GLOW, 0.58);            // nose bridge
+  gdot(dx3, FXH(0.946), FZ(0), 11, 12, GLOW, 0.52);                               // nose tip
+  gdot(dx3, FXH(0.939), FZ(0), 9, 10, RECESS, 0.30);                              // under-nose shadow
+  gdot(dx3, FXH(0.962), FZ(-0.046), 16, 12, GLOW, 0.30);                          // cheeks
+  gdot(dx3, FXH(0.962), FZ(0.046), 16, 12, GLOW, 0.30);
+  line(dx3, [[FXH(0.972), FZ(-0.048)], [FXH(0.940), FZ(-0.036)]], 4, RECESS, 0.26); // cheek folds
+  line(dx3, [[FXH(0.972), FZ(0.048)], [FXH(0.940), FZ(0.036)]], 4, RECESS, 0.26);
+  line(dx3, [[FXH(0.932), FZ(-0.023)], [FXH(0.932), FZ(0.023)]], 5, RECESS, 0.52);  // mouth
+  gdot(dx3, FXH(0.922), FZ(0), 15, 20, HAIRT, 0.36);                              // moustache
+  /* neck shadow under the chin */
+  gdot(dx3, FX(0.862), FZ(0), 28, 42, RECESS, 0.28);
+  /* torso hollows: sternum, navel, the shadowed flanks */
+  line(dx3, [[FX(0.72), FZ(0)], [FX(0.58), FZ(0)]], 4, RECESS, 0.24);
+  gdot(dx3, FX(0.47), FZ(0), 7, 6, RECESS, 0.28);
+  line(dx3, [[FX(0.82), FZ(-0.208)], [FX(0.60), FZ(-0.214)], [FX(0.38), FZ(-0.202)]], 15, RECESS, 0.20);
+  line(dx3, [[FX(0.82), FZ(0.208)], [FX(0.60), FZ(0.214)], [FX(0.38), FZ(0.202)]], 15, RECESS, 0.20);
+  /* fingers — dark separations across the bright hands */
+  line(dx3, [[FX(0.322), FZ(-0.026)], [FX(0.288), FZ(-0.024)]], 2.5, RECESS, 0.40);
+  line(dx3, [[FX(0.320), FZ(-0.004)], [FX(0.286), FZ(-0.002)]], 2.5, RECESS, 0.40);
+  line(dx3, [[FX(0.314), FZ(0.018)], [FX(0.282), FZ(0.020)]], 2.5, RECESS, 0.38);
+  line(dx3, [[FX(0.306), FZ(0.038)], [FX(0.276), FZ(0.040)]], 2.5, RECESS, 0.36);
+  /* the seam between the legs, and the shadow beneath each kneecap */
+  line(dx3, [[FX(0.22), FZ(0)], [FX(-0.05), FZ(0)], [FX(-0.40), FZ(0)]], 8, RECESS, 0.30);
+  gdot(dx3, FX(-0.078), FZ(-0.071), 20, 15, RECESS, 0.22);
+  gdot(dx3, FX(-0.078), FZ(0.071), 20, 15, RECESS, 0.22);
+  /* toes — small bright bumps at the feet */
+  gdot(dx3, FX(-0.712), FZ(-0.064), 6, 6, GLOW, 0.38);
+  gdot(dx3, FX(-0.714), FZ(-0.053), 6, 6, GLOW, 0.38);
+  gdot(dx3, FX(-0.712), FZ(-0.042), 6, 6, GLOW, 0.36);
+  gdot(dx3, FX(-0.712), FZ(0.064), 6, 6, GLOW, 0.38);
+  gdot(dx3, FX(-0.714), FZ(0.053), 6, 6, GLOW, 0.38);
+  gdot(dx3, FX(-0.712), FZ(0.042), 6, 6, GLOW, 0.36);
+  /* dorsal hollows: the spine, the seam of the buttocks, hair strokes */
+  line(dx3, [[DX(-0.79), mz(0)], [DX(-0.44), mz(0)]], 5, RECESS, 0.28);
+  line(dx3, [[DX(-0.315), mz(0)], [DX(-0.20), mz(0)]], 5, RECESS, 0.26);
+  line(dx3, [[DXH(-0.935), mz(-0.03)], [DXH(-0.885), mz(-0.045)]], 4, RECESS, 0.20);
+  line(dx3, [[DXH(-0.935), mz(0.03)], [DXH(-0.885), mz(0.045)]], 4, RECESS, 0.20);
+  line(dx3, [[DXH(-0.94), mz(0)], [DXH(-0.885), mz(0.005)]], 4, RECESS, 0.18);
+
+  /* tonal mottling over the bodies — the image is never one flat
+     brightness; age and uneven contact break it into weather */
+  var mi2;
+  for (mi2 = 0; mi2 < 9; mi2++) {
+    gdot(dx3, FX(0.75 - mi2 * 0.19), FZ((rnd() - 0.5) * 0.22),
+      42 + rnd() * 66, 30 + rnd() * 44, RECESS, 0.08 + rnd() * 0.07);
+  }
+  for (mi2 = 0; mi2 < 9; mi2++) {
+    gdot(dx3, DX(-0.72 + mi2 * 0.19), mz((rnd() - 0.5) * 0.22),
+      42 + rnd() * 66, 30 + rnd() * 44, RECESS, 0.08 + rnd() * 0.07);
+  }
+
+  /* ---- 5c. photographic breakup — soften, erode, smear ----
+     Banding gaps across the image (as on the real cloth), then the
+     blur + noise erosion that dissolves every drawn edge into grain. */
+  (function bandGaps(L) {
+    var x = L[1], i;
+    x.save(); x.globalCompositeOperation = 'destination-out';
+    for (i = 0; i < 22; i++) {
+      x.fillStyle = 'rgba(0,0,0,' + (0.05 + rnd() * 0.08).toFixed(2) + ')';
+      x.fillRect(rnd() * PX, 0, 2 + rnd() * 6, PY);
+    }
+    x.restore();
+  })(CORE);
+  blurLayer(HALO, 30);
+  blurLayer(CORE, 6);
+  blurLayer(DET, 2.5);
+  erodeLayer(HALO, 0.55);
+  erodeLayer(CORE, 0.5);
+  erodeLayer(DET, 0.22);
+  stamp(ctx, HALO, 0.55);
+  stamp(ctx, CORE, 0.96);
+  stamp(ctx, DET, 0.92);
+  /* long-exposure smear — a breath of the figure dragged along the body */
+  var VL = makeLayer(), vx = VL[1];
+  vx.save();
+  vx.translate(0, -PY * 0.012);
+  vx.scale(1, 1.024);
+  vx.globalAlpha = 0.30;
+  vx.drawImage(CORE[0], 0, 0);
+  vx.restore();
+  blurLayer(VL, 9);
+  erodeLayer(VL, 0.5);
+  stamp(ctx, VL, 0.45);
+
+  /* ---- 6. scourge marks + blood — muted, never gory ---- */
+  var DL = makeLayer(), dx2 = DL[1];
+  function scourge(mapX, x, z, a) {
+    var px = mapX(x), py = mz(z);
+    line(dx2, [[px - 7, py - 4], [px + 7, py + 4]], 5, BLOOD, a);
+    dot(dx2, px - 8, py - 5, 4, 4, BLOOD, a + 0.04);
+    dot(dx2, px + 8, py + 5, 4, 4, BLOOD, a + 0.04);
+  }
+  var sm = [
+    [-0.70,-0.10],[-0.68,0.06],[-0.64,-0.02],[-0.62,0.11],[-0.60,-0.12],[-0.58,0.03],
+    [-0.56,-0.06],[-0.54,0.10],[-0.52,-0.11],[-0.50,0.02],[-0.48,-0.05],[-0.46,0.09],
+    [-0.44,-0.10],[-0.42,0.05],[-0.40,-0.03],[-0.38,0.11],[-0.36,-0.08],[-0.34,0.04],
+    [-0.32,-0.12],[-0.30,0.08],[-0.28,-0.04],[-0.26,0.11],[-0.24,-0.09],[-0.22,0.03],
+    [-0.20,-0.06],[-0.18,0.09],[-0.14,-0.10],[-0.10,0.05],[-0.06,-0.04],[-0.02,0.08],
+    [0.02,-0.09],[0.06,0.04],[0.10,-0.05],[0.16,0.07],[0.22,-0.08],[0.28,0.05],
+    [0.34,-0.06],[0.40,0.06],[-0.66,-0.16],[-0.58,0.15],[-0.44,0.14],[-0.36,-0.14],
+    [-0.28,0.13],[-0.16,-0.13],[-0.08,0.12],[0.04,-0.12],[0.18,0.11],[0.32,-0.11]
+  ];
+  var si;
+  for (si = 0; si < sm.length; si++) scourge(DX, sm[si][0], sm[si][1], 0.10 + rnd() * 0.08);
+  var smf = [[0.62,-0.08],[0.58,0.09],[0.52,-0.05],[0.46,0.07],[0.10,-0.09],[0.02,0.08],
+             [-0.12,-0.08],[-0.24,0.07],[-0.36,-0.07],[0.66,0.04],[0.44,-0.09]];
+  var sf;
+  for (sf = 0; sf < smf.length; sf++) scourge(FX, smf[sf][0], smf[sf][1], 0.08 + rnd() * 0.06);
+
+  function bloodBlotch(mapX, x, z, rx, ry, a) {
+    dot(dx2, mapX(x), mz(z), rx, ry, BLOOD, a);
+    dot(dx2, mapX(x) + rx * 0.4, mz(z) + ry * 0.3, rx * 0.55, ry * 0.55, BLOOD, a * 0.8);
+  }
+  /* crown-of-thorns rivulets on the forehead */
+  line(dx2, [[FXH(1.005), FZ(-0.020)], [FXH(0.985), FZ(-0.028)]], 3, BLOOD, 0.42);
+  line(dx2, [[FXH(1.008), FZ(0.005)], [FXH(0.986), FZ(0.002)]], 3, BLOOD, 0.42);
+  line(dx2, [[FXH(1.005), FZ(0.028)], [FXH(0.984), FZ(0.034)]], 3, BLOOD, 0.39);
+  dot(dx2, FXH(0.992), FZ(-0.026), 4, 4, BLOOD, 0.39);
+  dot(dx2, FXH(0.990), FZ(0.004), 4, 4, BLOOD, 0.39);
+  /* side wound — body's right side of the chest, with downward flows */
+  bloodBlotch(FX, 0.635, -0.145, 30, 13, 0.45);
+  line(dx2, [[FX(0.635), mz(-0.150)], [FX(0.615), mz(-0.205)]], 5, BLOOD, 0.42);
+  line(dx2, [[FX(0.650), mz(-0.150)], [FX(0.640), mz(-0.200)]], 4, BLOOD, 0.39);
+  line(dx2, [[FX(0.620), mz(-0.140)], [FX(0.600), mz(-0.190)]], 3, BLOOD, 0.36);
+  /* wrist wound at the crossed hands + rivulets up the forearms */
+  bloodBlotch(FX, 0.315, -0.008, 16, 12, 0.48);
+  line(dx2, [[FX(0.33), mz(-0.03)], [FX(0.46), mz(-0.085)], [FX(0.58), mz(-0.125)]], 4, BLOOD, 0.36);
+  line(dx2, [[FX(0.33), mz(0.03)], [FX(0.46), mz(0.085)]], 3, BLOOD, 0.33);
+  /* feet — nail blood */
+  bloodBlotch(FX, -0.70, -0.055, 14, 10, 0.45);
+  bloodBlotch(FX, -0.70, 0.055, 12, 9, 0.42);
+  /* dorsal: wrist stains, bloodied soles */
+  bloodBlotch(DX, -0.44, -0.185, 12, 9, 0.42);
+  bloodBlotch(DX, -0.44, 0.185, 12, 9, 0.42);
+  bloodBlotch(DX, 0.64, -0.052, 13, 9, 0.42);
+  bloodBlotch(DX, 0.64, 0.052, 13, 9, 0.42);
+  /* scalp blood within the dorsal hair */
+  dot(dx2, DXH(-0.90), mz(-0.03), 10, 8, BLOOD, 0.33);
+  dot(dx2, DXH(-0.88), mz(0.04), 8, 7, BLOOD, 0.30);
+
+  blurLayer(DL, 2.5);
+  stamp(ctx, DL, 0.72);
+
+
+  /* ---- 7. 1532 fire damage — triangular burn holes in two lines ----
+     The cloth was folded when molten silver struck it, so the burns repeat
+     in two roughly parallel lines flanking the body image. */
+  var HL = makeLayer(), hx = HL[1];
+  function burnHole(x, z, s) {
+    var px = mx(x), py = mz(z), k;
+    s = s * 1.35; // larger, unmissable
+    var hg = hx.createRadialGradient(px, py, s * 0.3, px, py, s * 2.6);
+    hg.addColorStop(0, 'rgba(24,12,5,0.72)');
+    hg.addColorStop(0.55, 'rgba(48,26,10,0.36)');
+    hg.addColorStop(1, 'rgba(48,26,10,0)');
+    hx.fillStyle = hg;
+    hx.beginPath(); hx.arc(px, py, s * 2.6, 0, Math.PI * 2); hx.fill();
+    hx.save();
+    hx.translate(px, py); hx.rotate((x * 7 + z * 13) % 1.2);
+    hx.fillStyle = 'rgba(18,9,4,0.94)';
+    hx.beginPath();
+    hx.moveTo(0, -s); hx.lineTo(s * 0.95, s * 0.7); hx.lineTo(-s * 0.95, s * 0.7);
+    hx.closePath(); hx.fill();
+    hx.strokeStyle = 'rgba(190,120,52,0.55)'; hx.lineWidth = 2.5; hx.stroke();
+    hx.restore();
+    for (k = 0; k < 9; k++) { // singe streaks
+      var a = rnd() * Math.PI * 2, r1 = s * 0.8, r2 = s * (1.6 + rnd() * 1.4);
+      line(hx, [[px + Math.cos(a) * r1, py + Math.sin(a) * r1],
+                [px + Math.cos(a) * r2, py + Math.sin(a) * r2]], 2.5, '26,14,7', 0.36);
+    }
+  }
+  var burnLineA = [
+    [-1.62, 0.36, 13], [-1.15, 0.34, 17], [-0.68, 0.37, 12], [-0.20, 0.35, 18],
+    [0.28, 0.36, 13], [0.76, 0.34, 16], [1.24, 0.37, 12], [1.70, 0.35, 14]
+  ];
+  var burnLineB = [
+    [-1.55, -0.35, 14], [-1.08, -0.37, 12], [-0.60, -0.34, 17], [-0.12, -0.36, 13],
+    [0.36, -0.35, 16], [0.84, -0.37, 12], [1.32, -0.34, 15], [1.78, -0.36, 11]
+  ];
+  var bi;
+  for (bi = 0; bi < burnLineA.length; bi++) burnHole(burnLineA[bi][0], burnLineA[bi][1], burnLineA[bi][2]);
+  for (bi = 0; bi < burnLineB.length; bi++) burnHole(burnLineB[bi][0], burnLineB[bi][1], burnLineB[bi][2]);
+  blurLayer(HL, 2);
+  stamp(ctx, HL, 1);
+
+  /* Poor Clare patches — newer linen triangles sewn over the worst holes */
+  function patch(x, z, s) {
+    var px = mx(x), py = mz(z);
+    ctx.save();
+    ctx.translate(px, py); ctx.rotate(0.35 + (x * 3) % 0.5);
+    ctx.fillStyle = '#2c1a0c';
+    ctx.strokeStyle = 'rgba(210,150,80,0.52)'; ctx.lineWidth = 2.2;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 1.7); ctx.lineTo(s * 1.6, s * 1.15); ctx.lineTo(-s * 1.6, s * 1.15);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(210,150,80,0.30)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, -s * 1.45); ctx.lineTo(s * 1.35, s * 1.0); ctx.lineTo(-s * 1.35, s * 1.0);
+    ctx.closePath(); ctx.stroke();
+    ctx.restore();
+  }
+  var patchAt = [
+    [-1.15, 0.34, 19], [-0.20, 0.35, 20], [0.76, 0.34, 19],
+    [-0.60, -0.34, 19], [0.36, -0.35, 19], [1.32, -0.34, 18]
+  ];
+  var pi;
+  for (pi = 0; pi < patchAt.length; pi++) patch(patchAt[pi][0], patchAt[pi][1], patchAt[pi][2]);
+
+  /* ---- 8. water stains — pale blotches with tide rims ---- */
+  var WL = makeLayer(), wx2 = WL[1];
+  function waterStain(x, z, rx, ry) {
+    var px = mx(x), py = mz(z), k;
+    for (k = 0; k < 8; k++) {
+      dot(wx2, px + (rnd() - 0.5) * rx, py + (rnd() - 0.5) * ry,
+        rx * (0.4 + rnd() * 0.5), ry * (0.4 + rnd() * 0.5), '162,120,72', 0.16);
+    }
+    wx2.strokeStyle = 'rgba(175,128,70,0.45)'; wx2.lineWidth = 3.5;
+    wx2.beginPath(); wx2.ellipse(px, py, rx, ry, 0.2, 0, Math.PI * 2); wx2.stroke();
+    wx2.strokeStyle = 'rgba(175,128,70,0.22)'; wx2.lineWidth = 6;
+    wx2.beginPath(); wx2.ellipse(px, py, rx * 1.04, ry * 1.06, 0.2, 0, Math.PI * 2); wx2.stroke();
+  }
+  waterStain(-1.30, 0.10, 150, 80);
+  waterStain(0.10, -0.12, 170, 90);
+  waterStain(1.05, 0.08, 130, 70);
+  waterStain(-0.35, 0.16, 110, 60);
+  waterStain(1.85, -0.10, 100, 62);
+  blurLayer(WL, 8);
+  stamp(ctx, WL, 0.8);
+
+  /* ---- 9. faint lengthwise fold creases ---- */
+  ctx.save();
+  ctx.strokeStyle = 'rgba(195,145,82,0.12)'; ctx.lineWidth = 3;
+  [0.205, -0.205, 0.02].forEach(function (zz) {
+    ctx.beginPath(); ctx.moveTo(mx(-2.05), mz(zz)); ctx.lineTo(mx(2.05), mz(zz)); ctx.stroke();
+  });
+  ctx.restore();
+
+  /* ---- 10. FINAL PHOTOGRAPHIC PASS — the ancient-photograph feel ----
+     Everything above was drawn too cleanly. This pass unifies it all:
+     heavy film grain over the WHOLE cloth (figure included, so the body
+     emerges FROM the grain), a whisper of overall softness, vignette,
+     dust and loose fibres. This is what makes it read as a photo of
+     the real cloth instead of a render. */
+  (function photographicPass() {
+    var gi, di;
+    /* (a) coarse blotch grain — large soft mottling */
+    var GL = makeLayer(), gx = GL[1];
+    for (gi = 0; gi < 260; gi++) {
+      dot(gx, rnd() * PX, rnd() * PY,
+        20 + rnd() * 90, 12 + rnd() * 50,
+        rnd() > 0.5 ? '12,7,3' : '210,160,100',
+        0.05 + rnd() * 0.06);
+    }
+    blurLayer(GL, 9);
+    stamp(ctx, GL, 0.55);
+    /* (b) fine + medium film grain, per-pixel, over EVERYTHING */
+    var img2 = ctx.getImageData(0, 0, PX, PY), dd = img2.data, pp;
+    for (pp = 0; pp < dd.length; pp += 4) {
+      var gtot = (rnd() - 0.5) * 44 + (rnd() - 0.5) * 18;
+      dd[pp] += gtot; dd[pp + 1] += gtot; dd[pp + 2] += gtot;
+    }
+    ctx.putImageData(img2, 0, 0);
+    /* (c) whisper of overall softness — kills the last digital edges */
+    var tmp = document.createElement('canvas'); tmp.width = PX; tmp.height = PY;
+    tmp.getContext('2d').drawImage(c, 0, 0);
+    ctx.save();
+    ctx.filter = 'blur(0.7px)';
+    ctx.globalAlpha = 0.55;
+    ctx.drawImage(tmp, 0, 0);
+    ctx.restore();
+    /* (d) vignette — photographic falloff toward the cloth edges */
+    var vg = ctx.createRadialGradient(PX / 2, PY / 2, PY * 0.35, PX / 2, PY / 2, PX * 0.52);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(8,4,2,0.42)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, PX, PY);
+    /* (e) dust specks + loose fibres caught in the photograph */
+    for (di = 0; di < 90; di++) {
+      ctx.fillStyle = rnd() > 0.4 ? 'rgba(225,190,140,0.20)' : 'rgba(10,6,3,0.28)';
+      ctx.beginPath(); ctx.arc(rnd() * PX, rnd() * PY, 0.8 + rnd() * 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.strokeStyle = 'rgba(215,180,130,0.13)'; ctx.lineWidth = 1;
+    for (di = 0; di < 26; di++) {
+      var fx0 = rnd() * PX, fy0 = rnd() * PY, fa = rnd() * Math.PI * 2, fl = 8 + rnd() * 26;
+      ctx.beginPath(); ctx.moveTo(fx0, fy0);
+      ctx.lineTo(fx0 + Math.cos(fa) * fl, fy0 + Math.sin(fa) * fl); ctx.stroke();
+    }
+  })();
+
+  /* ---- 10b. photographic scratches — hairline damage across the
+     whole negative, over figure and cloth alike ---- */
+  ctx.save();
+  ctx.lineCap = 'round';
+  var sci;
+  for (sci = 0; sci < 52; sci++) {
+    var sy = rnd() * PY, sx0 = rnd() * PX * 0.7, sl = 60 + rnd() * 640;
+    var sang = (rnd() - 0.5) * 0.02;
+    ctx.strokeStyle = 'rgba(238,214,168,' + (0.05 + rnd() * 0.11).toFixed(2) + ')';
+    ctx.lineWidth = rnd() > 0.85 ? 1.6 : 0.8;
+    ctx.beginPath(); ctx.moveTo(sx0, sy);
+    ctx.lineTo(sx0 + sl, sy + Math.tan(sang) * sl); ctx.stroke();
+  }
+  for (sci = 0; sci < 14; sci++) {
+    var sx1 = rnd() * PX, sy1 = rnd() * PY, sl1 = 30 + rnd() * 130;
+    ctx.strokeStyle = 'rgba(20,11,5,' + (0.08 + rnd() * 0.10).toFixed(2) + ')';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(sx1, sy1);
+    ctx.lineTo(sx1 + (rnd() - 0.5) * 18, sy1 + sl1); ctx.stroke();
+  }
+  ctx.restore();
+
+  /* ---- bump canvas: weave relief + recessed burns ---- */
+  var bc = document.createElement('canvas'); bc.width = PX; bc.height = PY;
+  var btx = bc.getContext('2d');
+  btx.fillStyle = '#808080'; btx.fillRect(0, 0, PX, PY);
+  var btile = document.createElement('canvas'); btile.width = 128; btile.height = PY;
+  var bttx = btile.getContext('2d');
+  for (var bb = 0; bb < 2; bb++) {
+    var bdir = (bb === 0) ? 1 : -1, bbx = bb * 64;
+    bttx.save(); bttx.beginPath(); bttx.rect(bbx, 0, 64, PY); bttx.clip();
+    for (var bii = -PY; bii < 64 + PY; bii += 4) {
+      bttx.strokeStyle = 'rgba(255,255,255,0.52)'; bttx.lineWidth = 1.6;
+      bttx.beginPath(); bttx.moveTo(bbx + bii, -4); bttx.lineTo(bbx + bii - PY * bdir, PY + 4); bttx.stroke();
+      bttx.strokeStyle = 'rgba(0,0,0,0.44)'; bttx.lineWidth = 1.1;
+      bttx.beginPath(); bttx.moveTo(bbx + bii + 2, -4); bttx.lineTo(bbx + bii + 2 - PY * bdir, PY + 4); bttx.stroke();
+    }
+    bttx.restore();
+  }
+  btx.fillStyle = btx.createPattern(btile, 'repeat');
+  btx.fillRect(0, 0, PX, PY);
+  var bhi;
+  function bumpHole(x, z, s) {
+    var hg = btx.createRadialGradient(mx(x), mz(z), 2, mx(x), mz(z), s * 2.4);
+    hg.addColorStop(0, 'rgba(0,0,0,0.75)');
+    hg.addColorStop(1, 'rgba(0,0,0,0)');
+    btx.fillStyle = hg;
+    btx.beginPath(); btx.arc(mx(x), mz(z), s * 2.4, 0, Math.PI * 2); btx.fill();
+  }
+  for (bhi = 0; bhi < burnLineA.length; bhi++) bumpHole(burnLineA[bhi][0], burnLineA[bhi][1], burnLineA[bhi][2]);
+  for (bhi = 0; bhi < burnLineB.length; bhi++) bumpHole(burnLineB[bhi][0], burnLineB[bhi][1], burnLineB[bhi][2]);
+  for (bhi = 0; bhi < patchAt.length; bhi++) {
+    dot(btx, mx(patchAt[bhi][0]), mz(patchAt[bhi][1]),
+      patchAt[bhi][2] * 1.6, patchAt[bhi][2] * 1.6, '255,255,255', 0.25);
+  }
+
+  var map = new THREE.CanvasTexture(c);
+  if (THREE.SRGBColorSpace && 'colorSpace' in map) map.colorSpace = THREE.SRGBColorSpace;
+  else if (THREE.sRGBEncoding !== undefined && 'encoding' in map) map.encoding = THREE.sRGBEncoding;
+  map.anisotropy = 8;
+  var bump = new THREE.CanvasTexture(bc);
+  bump.anisotropy = 8;
+  return { map: map, bump: bump };
+}
+
+/* ============================================================
+   SCENE
+   ============================================================ */
+var stage = document.getElementById('stage');
+var veil = document.getElementById('veil');
+var renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+} catch (e) {
+  veil.innerHTML = '<span>this relic needs WebGL &mdash; please try another browser</span>';
+  return;
+}
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0x0a0603, 1);
+if (THREE.SRGBColorSpace && 'outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+else if (THREE.sRGBEncoding !== undefined && 'outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+if (THREE.ACESFilmicToneMapping && 'toneMapping' in renderer) {
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.07;
+}
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.appendChild(renderer.domElement);
+var canvas = renderer.domElement;
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0a0603);
+scene.fog = new THREE.Fog(0x0a0603, 13, 30);
+
+var camera = new THREE.PerspectiveCamera(42, 1, 0.1, 60);
+
+/* ---- the display group: rotated so the cloth's 4.4 m length runs
+        vertically on a portrait phone screen. After this rotation,
+        world -Z (top of screen from the near-overhead camera) holds
+        the dorsal feet; the frontal figure lies head-up in the lower
+        half with its face right-side up — the instant human read. ---- */
+var display = new THREE.Group();
+display.rotation.y = Math.PI / 2;
+scene.add(display);
+
+/* ---- the cloth: a real draped linen sheet, never a ribbon ---- */
+var tex = makeClothTextures();
+var clothGeo = new THREE.PlaneGeometry(CLOTH_L, CLOTH_W, 170, 44);
+clothGeo.rotateX(-Math.PI / 2); // lie flat: x = length, z = width
+(function drape() {
+  var pos = clothGeo.attributes.position;
+  for (var i = 0; i < pos.count; i++) {
+    var x = pos.getX(i), z = pos.getZ(i);
+    var y = 0.115
+      + 0.030 * Math.sin(x * 1.6 + 0.6) * Math.sin(z * 2.4 + 0.4)   // broad undulation
+      + 0.014 * Math.sin(x * 4.3 + 1.2) * Math.sin(z * 5.1 + 2.1)   // finer ripple
+      + 0.010 * Math.sin(x * 9.0) * Math.sin(z * 11.0);             // fibre-scale breath
+    var ez = Math.abs(z) / (CLOTH_W / 2);                           // edge lift
+    if (ez > 0.72) y += 0.055 * Math.pow((ez - 0.72) / 0.28, 2);
+    var ex = Math.abs(x) / (CLOTH_L / 2);                           // end lift
+    if (ex > 0.86) y += 0.05 * Math.pow((ex - 0.86) / 0.14, 2);
+    pos.setY(i, y);
+  }
+  clothGeo.computeVertexNormals();
+})();
+var clothMat = new THREE.MeshStandardMaterial({
+  map: tex.map,
+  bumpMap: tex.bump,
+  bumpScale: 0.9,
+  roughness: 0.94,
+  metalness: 0.0,
+  side: THREE.DoubleSide
+});
+var cloth = new THREE.Mesh(clothGeo, clothMat);
+cloth.castShadow = true;
+cloth.receiveShadow = true;
+display.add(cloth);
+
+/* ---- the vitrine base: a dark display slab with a thin brass edge ---- */
+var slabMat = new THREE.MeshStandardMaterial({ color: 0x17100a, roughness: 0.55, metalness: 0.25 });
+var slab = new THREE.Mesh(new THREE.BoxGeometry(CLOTH_L + 0.55, 0.14, CLOTH_W + 0.55), slabMat);
+slab.position.y = -0.07;
+slab.receiveShadow = true;
+display.add(slab);
+var brassMat = new THREE.MeshStandardMaterial({ color: 0x8a6a30, roughness: 0.35, metalness: 0.9 });
+[[0, (CLOTH_W + 0.55) / 2], [0, -(CLOTH_W + 0.55) / 2]].forEach(function (p) {
+  var rail = new THREE.Mesh(new THREE.BoxGeometry(CLOTH_L + 0.55, 0.018, 0.018), brassMat);
+  rail.position.set(p[0], 0.004, p[1]);
+  display.add(rail);
+});
+[[(CLOTH_L + 0.55) / 2, 0], [-(CLOTH_L + 0.55) / 2, 0]].forEach(function (p) {
+  var rail = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.018, CLOTH_W + 0.55), brassMat);
+  rail.position.set(p[0], 0.004, p[1]);
+  display.add(rail);
+});
+
+/* ---- soft vitrine lighting: even, reverent, low-contrast ---- */
+scene.add(new THREE.HemisphereLight(0xf3e4c2, 0x140c05, 0.75));
+var key = new THREE.DirectionalLight(0xfff1da, 1.2);
+key.position.set(2.2, 4.2, 2.4);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.camera.left = -1.4; key.shadow.camera.right = 1.4;
+key.shadow.camera.top = 3.0; key.shadow.camera.bottom = -3.0;
+key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+key.shadow.bias = -0.0004;
+scene.add(key);
+var fill = new THREE.DirectionalLight(0xdfe6f5, 0.22);
+fill.position.set(-3.2, 2.0, -2.2);
+scene.add(fill);
+var glow = new THREE.PointLight(0xffd9a0, 0.35, 9, 1.6);
+glow.position.set(0, 2.4, 0);
+scene.add(glow);
+
+/* ============================================================
+   CONTROLS — drag to rotate, wheel / pinch to zoom.
+   Slow auto-drift until the first touch, then it rests.
+   ============================================================ */
+/* Face-on default: the camera looks almost straight down at the
+   cloth (phi ~0.16 rad off vertical), close enough that the full
+   4.4 m length fills the frame. The figure reads immediately. */
+var target = new THREE.Vector3(0, 0.12, 0);
+var sph = { r: 7.0, theta: 0, phi: 0.16 };
+function applyCam() {
+  var sp = Math.sin(sph.phi);
+  camera.position.set(
+    target.x + sph.r * sp * Math.sin(sph.theta),
+    target.y + sph.r * Math.cos(sph.phi),
+    target.z + sph.r * sp * Math.cos(sph.theta)
+  );
+  camera.lookAt(target);
+}
+var dragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+var autoSpin = true, idleTimer = null;
+function poke() {
+  autoSpin = false;
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(function () { autoSpin = true; }, 10000);
+}
+canvas.addEventListener('pointerdown', function (e) {
+  dragging = true; lastX = e.clientX; lastY = e.clientY;
+  canvas.classList.add('grabbing');
+  try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  poke();
+});
+canvas.addEventListener('pointermove', function (e) {
+  if (!dragging) return;
+  var dx = e.clientX - lastX, dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  sph.theta -= dx * 0.006;
+  sph.phi = Math.max(0.28, Math.min(1.44, sph.phi - dy * 0.005));
+  poke();
+});
+function endDrag(e) {
+  dragging = false;
+  canvas.classList.remove('grabbing');
+  try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('wheel', function (e) {
+  e.preventDefault();
+  sph.r = Math.max(2.0, Math.min(18, sph.r * (1 + e.deltaY * 0.001)));
+  poke();
+}, { passive: false });
+canvas.addEventListener('touchmove', function (e) {
+  if (e.touches.length === 2) {
+    e.preventDefault();
+    var dd = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                        e.touches[0].clientY - e.touches[1].clientY);
+    if (lastPinch > 0) sph.r = Math.max(2.0, Math.min(18, sph.r * (lastPinch / dd)));
+    lastPinch = dd; poke();
+  }
+}, { passive: false });
+canvas.addEventListener('touchend', function () { lastPinch = 0; });
+
+/* ---------------- resize / loop / dispose ---------------- */
+function resize() {
+  var w = canvas.clientWidth || stage.clientWidth;
+  var h = canvas.clientHeight || stage.clientHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+resize();
+applyCam();
+veil.classList.add('hidden');
+
+var running = true, lastT = performance.now();
+document.addEventListener('visibilitychange', function () {
+  running = !document.hidden;
+  if (running) lastT = performance.now();
+});
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (!running) return;
+  var dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+  if (autoSpin && !dragging) sph.theta += dt * 0.09;
+  applyCam();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+
+window.addEventListener('pagehide', function () {
+  running = false;
+  scene.traverse(function (o) {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) {
+        if (m.map) m.map.dispose();
+        if (m.bumpMap) m.bumpMap.dispose();
+        m.dispose();
+      });
+    }
+  });
+  renderer.dispose();
+});
+})();
+</script>
+</body>
+</html>

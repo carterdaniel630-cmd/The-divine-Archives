@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Tilma of Guadalupe — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE TILMA OF GUADALUPE</h1>
+  <p>Tepeyac &middot; December 1531</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Witness &middot; Not Spectacle</span>
+  <div class="rule"></div>
+  <p>The tilma of Juan Diego, as tradition tells it: a coarse cloak of agave fibre, about 1.7 metres tall, on which the image of a young woman appeared in December 1531 at Tepeyac, when roses tumbled from the folded cloth before the bishop. She stands with hands joined in prayer and eyes downcast, robed in a star-scattered blue-green mantle over a rose, flower-patterned tunic, on a crescent moon held by an angel, ringed by golden rays. The documented record is tangled: a shrine cult existed by 1556, when the archbishop promoted it and a Franciscan preacher insisted the image had been painted by an Indian named Marcos; a bomb in 1921 left the image undamaged; Juan Diego was canonised in 2002 while historians remain divided. Millions of pilgrims come each year. This is a reverent rendition of the image&rsquo;s composition &mdash; not the sacred object itself, which hangs above the altar of the Basilica of Our Lady of Guadalupe in Mexico City.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 16, 34);
+
+  var camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.92, 0);
+  var theta = 0.0, phi = 1.30;
+  var camDist = 8.0, camDistMin = 1.8, camDistMax = 14;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 1.05 / tanH;
+    var needH = 2.30 / tanV;
+    return Math.max(3.4, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.42));
+  var key = new THREE.DirectionalLight(0xffe2b0, 3.4);
+  key.position.set(3.0, 5.0, 3.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.2; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.6, 2.6, -3.4); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 0.52);
+  front.position.set(0.5, 1.6, 5.5); scene.add(front);
+  var seatGlow = new THREE.PointLight(0xffb45e, 1.4, 7, 1.8);
+  seatGlow.position.set(0, 1.6, 0.8); scene.add(seatGlow);
+  // chiaroscuro candle warmth — low warm points left/right, deep shadows elsewhere
+  var candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 0.85, 12, 0.55, 0.65, 1.2); topSpot.position.set(0.4, 5.8, 0.6); topSpot.target.position.set(0, 1.0, 0); scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var tilma = new THREE.Group();
+  turntable.add(tilma);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || tilma).add(m);
+    return m;
+  }
+
+  // ============================================================
+  // THE PAINTED IMAGE — procedural rendition of the traditional
+  // composition: coarse agave cloth, central seam, scalloped cloud
+  // bank, golden-ray mandorla, star-scattered blue-green mantle,
+  // rose flowered tunic, black sash, downcast face, joined hands,
+  // crescent moon, and the angel holding the mantle's hem.
+  // ============================================================
+  var TW = 1024, TH = 1660, CX = 512;
+
+  function weaveInto(g, W, H, seed, alpha) {
+    var rng = makeRng(seed), i, x, y;
+    for (y = 0; y < H; y += 3) {
+      g.fillStyle = 'rgba(70,52,28,' + (alpha * (0.35 + rng() * 0.65)).toFixed(3) + ')';
+      g.fillRect(0, y, W, 1);
+    }
+    for (x = 0; x < W; x += 3) {
+      g.fillStyle = 'rgba(255,242,208,' + (alpha * (0.30 + rng() * 0.55)).toFixed(3) + ')';
+      g.fillRect(x, 0, 1, H);
+    }
+    for (i = 0; i < 240; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(58,42,20,' + (alpha * (0.5 + rng() * 0.5)).toFixed(3) + ')';
+      g.fillRect(x, y, 8 + rng() * 30, 2);
+    }
+  }
+
+  function star8(g, x, y, r, col) {
+    g.save(); g.translate(x, y); g.fillStyle = col; g.beginPath();
+    for (var k = 0; k < 16; k++) {
+      var rr = (k % 2) ? r * 0.36 : r;
+      var a = k / 16 * Math.PI * 2 - Math.PI / 2;
+      g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    g.closePath(); g.fill(); g.restore();
+  }
+
+  function paintTilmaFront() {
+    var c = document.createElement('canvas'); c.width = TW; c.height = TH;
+    var g = c.getContext('2d');
+    var rng = makeRng(1531), i, x, y;
+
+    // ---------- 1. cloth base: unbleached agave fibre ----------
+    g.fillStyle = '#b39c6d'; g.fillRect(0, 0, TW, TH);
+    for (i = 0; i < 130; i++) {
+      x = rng() * TW; y = rng() * TH;
+      var mr = 40 + rng() * 150;
+      var mg2 = g.createRadialGradient(x, y, 2, x, y, mr);
+      var dark = rng() < 0.55;
+      mg2.addColorStop(0, dark ? 'rgba(120,92,52,' + (0.05 + rng() * 0.08).toFixed(3) + ')' : 'rgba(226,204,160,' + (0.05 + rng() * 0.08).toFixed(3) + ')');
+      mg2.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = mg2; g.beginPath(); g.arc(x, y, mr, 0, 6.2832); g.fill();
+    }
+    weaveInto(g, TW, TH, 15311, 0.55);
+
+    // ---------- 2. central seam: two woven strips, stitched; turns aside at the face ----------
+    g.strokeStyle = '#7d6540'; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(CX, TH - 8); g.lineTo(CX, 650);
+    g.bezierCurveTo(CX, 600, 560, 582, 576, 542);
+    g.bezierCurveTo(590, 502, 586, 462, 560, 432);
+    g.bezierCurveTo(544, 414, 528, 406, CX, 400);
+    g.lineTo(CX, 60);
+    g.stroke();
+    g.strokeStyle = 'rgba(66,50,28,0.85)'; g.lineWidth = 2;
+    for (y = 84; y < TH - 12; y += 17) {
+      if (y > 392 && y < 660) continue; // diverted zone hidden by the painting
+      g.beginPath(); g.moveTo(CX - 8, y); g.lineTo(CX + 8, y); g.stroke();
+    }
+
+    // ---------- 3. scalloped cloud bank at the outer margins ----------
+    function ellPt(t, rx, ry) { return [CX + rx * Math.cos(t), 830 + ry * Math.sin(t)]; }
+    var n = 46;
+    for (i = 0; i < n; i++) {
+      var p = ellPt(i / n * 6.2832, 448, 712);
+      var cg = g.createRadialGradient(p[0], p[1], 6, p[0], p[1], 62);
+      cg.addColorStop(0, '#ccdbe1'); cg.addColorStop(0.72, '#a9bdc7'); cg.addColorStop(1, 'rgba(140,160,170,0)');
+      g.fillStyle = cg; g.beginPath(); g.arc(p[0], p[1], 62, 0, 6.2832); g.fill();
+    }
+    g.strokeStyle = 'rgba(88,108,118,0.5)'; g.lineWidth = 3;
+    for (i = 0; i < n; i++) {
+      var p2 = ellPt(i / n * 6.2832, 448, 712);
+      g.beginPath(); g.arc(p2[0], p2[1], 50, 0, 6.2832); g.stroke();
+    }
+
+    // ---------- 4. mandorla: golden rays, alternating straight and wavy ----------
+    g.save();
+    g.beginPath(); g.ellipse(CX, 830, 402, 650, 0, 0, 6.2832); g.clip();
+    var R = 60;
+    for (i = 0; i < R; i++) {
+      var a = i / R * 6.2832;
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var ro = 1 / Math.sqrt(Math.pow(ca / 402, 2) + Math.pow(sa / 650, 2));
+      var r0 = 150 + rng() * 40, r1 = ro - 8;
+      var x0 = CX + ca * r0, y0 = 830 + sa * r0;
+      var x1 = CX + ca * r1, y1 = 830 + sa * r1;
+      var px = -sa, py = ca;
+      if (i % 2 === 0) {
+        var w0 = 13, w1 = 3.5;
+        var rg = g.createLinearGradient(x0, y0, x1, y1);
+        rg.addColorStop(0, '#9c6f26'); rg.addColorStop(0.55, '#dfa93e'); rg.addColorStop(1, '#f6d47c');
+        g.fillStyle = rg; g.beginPath();
+        g.moveTo(x0 + px * w0 / 2, y0 + py * w0 / 2);
+        g.lineTo(x1 + px * w1 / 2, y1 + py * w1 / 2);
+        g.lineTo(x1 - px * w1 / 2, y1 - py * w1 / 2);
+        g.lineTo(x0 - px * w0 / 2, y0 - py * w0 / 2);
+        g.closePath(); g.fill();
+      } else {
+        g.strokeStyle = '#dfa93e'; g.lineWidth = 11; g.lineCap = 'round';
+        g.beginPath();
+        for (var s = 0; s <= 12; s++) {
+          var t = s / 12;
+          var wx = x0 + (x1 - x0) * t + px * Math.sin(t * 9.4) * 11 * t;
+          var wy = y0 + (y1 - y0) * t + py * Math.sin(t * 9.4) * 11 * t;
+          if (s === 0) g.moveTo(wx, wy); else g.lineTo(wx, wy);
+        }
+        g.stroke();
+        g.strokeStyle = 'rgba(246,217,126,0.8)'; g.lineWidth = 4;
+        g.beginPath();
+        for (var s2 = 0; s2 <= 12; s2++) {
+          var t2 = s2 / 12;
+          var vx = x0 + (x1 - x0) * t2 + px * Math.sin(t2 * 9.4) * 11 * t2;
+          var vy = y0 + (y1 - y0) * t2 + py * Math.sin(t2 * 9.4) * 11 * t2;
+          if (s2 === 0) g.moveTo(vx, vy); else g.lineTo(vx, vy);
+        }
+        g.stroke();
+      }
+    }
+    g.restore();
+
+    // twelve golden rays framing the face and head (Revelation 12:1)
+    g.lineCap = 'round';
+    for (i = 0; i < 12; i++) {
+      var ha = -Math.PI * 0.89 + i * (Math.PI * 0.78 / 11);
+      var hx0 = CX + Math.cos(ha) * 100, hy0 = 505 + Math.sin(ha) * 100;
+      var hx1 = CX + Math.cos(ha) * 250, hy1 = 505 + Math.sin(ha) * 250;
+      var hg = g.createLinearGradient(hx0, hy0, hx1, hy1);
+      hg.addColorStop(0, '#c8922e'); hg.addColorStop(1, '#f6d47c');
+      g.strokeStyle = hg; g.lineWidth = 10;
+      g.beginPath(); g.moveTo(hx0, hy0); g.lineTo(hx1, hy1); g.stroke();
+    }
+
+    // ---------- 5. blue-green mantle: over her head, draping to the angel's hands ----------
+    function mantlePath() {
+      g.beginPath();
+      g.moveTo(CX, 382);
+      g.bezierCurveTo(388, 430, 300, 580, 272, 780);
+      g.bezierCurveTo(248, 1020, 242, 1260, 262, 1458);
+      g.lineTo(400, 1478);
+      g.bezierCurveTo(470, 1462, 554, 1462, 624, 1478);
+      g.lineTo(762, 1458);
+      g.bezierCurveTo(782, 1260, 776, 1020, 752, 780);
+      g.bezierCurveTo(724, 580, 636, 430, CX, 382);
+      g.closePath();
+    }
+    mantlePath();
+    var mgrad = g.createLinearGradient(0, 380, 0, 1480);
+    mgrad.addColorStop(0, '#3d93a8'); mgrad.addColorStop(0.5, '#2f7f93'); mgrad.addColorStop(1, '#256b7d');
+    g.fillStyle = mgrad; g.fill();
+    // drapery folds
+    g.lineCap = 'round';
+    for (i = -4; i <= 4; i++) {
+      var fx = CX + i * 70;
+      g.strokeStyle = 'rgba(18,58,70,0.55)'; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(fx, 560 + Math.abs(i) * 14);
+      g.quadraticCurveTo(fx + i * 6, 1000, fx * 1.05 + i * 4, 1430); g.stroke();
+      g.strokeStyle = 'rgba(140,200,212,0.28)'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(fx + 28, 600 + Math.abs(i) * 14);
+      g.quadraticCurveTo(fx + 28 + i * 6, 1020, fx * 1.05 + 28 + i * 4, 1420); g.stroke();
+    }
+    // gold edging along the mantle
+    mantlePath(); g.strokeStyle = '#d9a950'; g.lineWidth = 6; g.stroke();
+    // gold stars scattered on the mantle (46)
+    var placed = 0, guard = 0;
+    while (placed < 46 && guard++ < 800) {
+      var sx = 200 + rng() * 624, sy = 470 + rng() * 960;
+      if (Math.hypot(sx - CX, sy - 512) < 135) continue;                 // keep clear of the face
+      if (Math.abs(sx - CX) < 160 && sy > 620 && sy < 1400) continue;    // keep clear of the tunic
+      var ex = (sx - CX) / 285, ey = (sy - 990) / 520;
+      if (ex * ex + ey * ey > 1) continue;                               // stay on the mantle
+      var sr = 9 + rng() * 7;
+      star8(g, sx, sy, sr, '#e0a83c');
+      star8(g, sx, sy, sr * 0.45, '#f6d97e');
+      placed++;
+    }
+    // hood edge framing the face, with gold trim
+    g.strokeStyle = '#2b7488'; g.lineWidth = 30;
+    g.beginPath(); g.moveTo(432, 486);
+    g.bezierCurveTo(442, 412, 478, 388, CX, 386);
+    g.bezierCurveTo(546, 388, 582, 412, 592, 486); g.stroke();
+    g.strokeStyle = '#d9a950'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(432, 486);
+    g.bezierCurveTo(442, 412, 478, 388, CX, 386);
+    g.bezierCurveTo(546, 388, 582, 412, 592, 486); g.stroke();
+
+    // ---------- 6. rose tunic with floral pattern ----------
+    function tunicPath() {
+      g.beginPath();
+      g.moveTo(466, 642); g.lineTo(558, 642);
+      g.bezierCurveTo(572, 760, 586, 860, 596, 960);
+      g.lineTo(644, 1380); g.lineTo(380, 1380); g.lineTo(428, 960);
+      g.bezierCurveTo(438, 860, 452, 760, 466, 642);
+      g.closePath();
+    }
+    tunicPath();
+    var tgrad = g.createLinearGradient(0, 640, 0, 1380);
+    tgrad.addColorStop(0, '#cf7f88'); tgrad.addColorStop(0.55, '#c06a76'); tgrad.addColorStop(1, '#a85560');
+    g.fillStyle = tgrad; g.fill();
+    // tunic folds
+    for (i = -2; i <= 2; i++) {
+      var tx = CX + i * 44;
+      g.strokeStyle = 'rgba(120,52,60,0.5)'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(tx, 700); g.quadraticCurveTo(tx + i * 8, 1040, tx + i * 14, 1360); g.stroke();
+    }
+    // stylized embroidered flowers
+    function flower(fx2, fy2, fs) {
+      for (var k = 0; k < 5; k++) {
+        var fa = k / 5 * 6.2832 - 1.5708;
+        g.fillStyle = 'rgba(233,211,160,0.92)';
+        g.beginPath(); g.ellipse(fx2 + Math.cos(fa) * fs, fy2 + Math.sin(fa) * fs, fs * 0.62, fs * 0.42, fa, 0, 6.2832); g.fill();
+      }
+      g.fillStyle = '#8a3038'; g.beginPath(); g.arc(fx2, fy2, fs * 0.5, 0, 6.2832); g.fill();
+      g.fillStyle = '#d9a950'; g.beginPath(); g.arc(fx2, fy2, fs * 0.2, 0, 6.2832); g.fill();
+    }
+    var fplaced = 0, fguard = 0;
+    while (fplaced < 38 && fguard++ < 600) {
+      var fx3 = 420 + rng() * 184, fy3 = 690 + rng() * 640;
+      if (Math.abs(fx3 - CX) > 50 + (fy3 - 642) * 0.125) continue;
+      if (fy3 > 905 && fy3 < 1000) continue;   // under the sash
+      if (Math.hypot(fx3 - CX, fy3 - 1035) < 70) continue; // keep the nahui ollin clear
+      flower(fx3, fy3, 7 + rng() * 6);
+      fplaced++;
+    }
+
+    // ---------- 7. black sash, tied high (the sign she carries a child) ----------
+    g.fillStyle = '#241f1c';
+    g.beginPath();
+    g.moveTo(430, 928); g.quadraticCurveTo(CX, 944, 594, 928);
+    g.lineTo(594, 972); g.quadraticCurveTo(CX, 988, 430, 972);
+    g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(220,200,170,0.25)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(434, 934); g.quadraticCurveTo(CX, 950, 590, 934); g.stroke();
+    // knot and hanging ends
+    g.fillStyle = '#2b2521';
+    g.beginPath(); g.ellipse(468, 952, 17, 13, 0.3, 0, 6.2832); g.fill();
+    g.save(); g.translate(462, 978); g.rotate(0.08); g.fillRect(-9, 0, 18, 72); g.restore();
+    g.save(); g.translate(484, 976); g.rotate(-0.1); g.fillRect(-8, 0, 16, 56); g.restore();
+
+    // ---------- 8. nahui ollin — four-petaled flower over her womb ----------
+    g.strokeStyle = '#d9a950'; g.lineWidth = 5;
+    [[-24, 0], [24, 0], [0, -24], [0, 24]].forEach(function (o) {
+      g.beginPath(); g.arc(CX + o[0], 1035 + o[1], 24, 0, 6.2832); g.stroke();
+    });
+    g.fillStyle = '#7a2828';
+    g.save(); g.translate(CX, 1035); g.rotate(Math.PI / 4); g.fillRect(-11, -11, 22, 22); g.restore();
+    g.fillStyle = '#d9a950'; g.beginPath(); g.arc(CX, 1035, 6, 0, 6.2832); g.fill();
+
+    // ---------- 9. gold cross medallion at her neck ----------
+    g.fillStyle = '#d9a950';
+    g.beginPath(); g.ellipse(CX, 668, 13, 17, 0, 0, 6.2832); g.fill();
+    g.strokeStyle = '#8a6a20'; g.lineWidth = 2;
+    g.beginPath(); g.ellipse(CX, 668, 13, 17, 0, 0, 6.2832); g.stroke();
+    g.strokeStyle = '#5d3a1a'; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(CX, 659); g.lineTo(CX, 677); g.stroke();
+    g.beginPath(); g.moveTo(CX - 6, 665); g.lineTo(CX + 6, 665); g.stroke();
+
+    // ---------- 10. the face: dark, gentle, eyes downcast (icon-like, reverent) ----------
+    var fsh = g.createRadialGradient(CX, 515, 40, CX, 515, 112);
+    fsh.addColorStop(0, 'rgba(0,0,0,0)'); fsh.addColorStop(1, 'rgba(28,14,7,0.55)');
+    g.fillStyle = fsh; g.beginPath(); g.ellipse(CX, 515, 106, 122, 0, 0, 6.2832); g.fill();
+    var fgrad = g.createLinearGradient(448, 0, 576, 0);
+    fgrad.addColorStop(0, '#68422a'); fgrad.addColorStop(0.5, '#8a5f3a'); fgrad.addColorStop(1, '#68422a');
+    g.fillStyle = fgrad; g.beginPath(); g.ellipse(CX, 515, 52, 70, 0, 0, 6.2832); g.fill();
+    // black hair at the temples beneath the mantle
+    g.fillStyle = '#17100b';
+    g.beginPath(); g.ellipse(464, 508, 13, 40, 0.18, 0, 6.2832); g.fill();
+    g.beginPath(); g.ellipse(560, 508, 13, 40, -0.18, 0, 6.2832); g.fill();
+    g.beginPath(); g.ellipse(CX, 452, 46, 16, 0, Math.PI, 6.2832); g.fill();
+    // downcast eyes
+    g.lineCap = 'round';
+    [-25, 25].forEach(function (dx) {
+      var exx = CX + dx;
+      g.strokeStyle = 'rgba(46,28,16,0.5)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(exx - 13, 515); g.quadraticCurveTo(exx, 523, exx + 13, 515); g.stroke();
+      g.strokeStyle = '#2b1a0e'; g.lineWidth = 4;
+      g.beginPath(); g.moveTo(exx - 15, 522); g.quadraticCurveTo(exx, 532, exx + 15, 522); g.stroke();
+      // gentle brows
+      g.lineWidth = 3;
+      g.beginPath(); g.moveTo(exx - 16, 497); g.quadraticCurveTo(exx, 491, exx + 16, 497); g.stroke();
+    });
+    // nose — a breath of shadow
+    g.strokeStyle = 'rgba(46,28,16,0.6)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(CX, 528); g.quadraticCurveTo(CX - 3, 548, CX - 6, 556); g.stroke();
+    g.beginPath(); g.moveTo(CX - 12, 560); g.quadraticCurveTo(CX, 566, CX + 12, 560); g.stroke();
+    // slight smile
+    g.strokeStyle = '#3a2012'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(492, 582); g.quadraticCurveTo(CX, 590, 532, 582); g.stroke();
+    // warmth in the cheeks
+    [-32, 32].forEach(function (dx) {
+      var ch = g.createRadialGradient(CX + dx, 556, 2, CX + dx, 556, 20);
+      ch.addColorStop(0, 'rgba(150,92,60,0.20)'); ch.addColorStop(1, 'rgba(150,92,60,0)');
+      g.fillStyle = ch; g.beginPath(); g.arc(CX + dx, 556, 20, 0, 6.2832); g.fill();
+    });
+
+    // ---------- 11. hands joined in prayer at her breast ----------
+    function furCuff(fx4, fy4) {
+      for (var k = 0; k < 9; k++) {
+        var a = rng() * 6.2832, rr = 7 + rng() * 9;
+        g.fillStyle = 'rgba(229,214,184,' + (0.5 + rng() * 0.4).toFixed(2) + ')';
+        g.beginPath(); g.arc(fx4 + Math.cos(a) * rr, fy4 + Math.sin(a) * rr * 0.8, 4 + rng() * 4, 0, 6.2832); g.fill();
+      }
+    }
+    furCuff(450, 806); furCuff(574, 806);
+    g.fillStyle = '#7c5136';
+    g.beginPath(); g.ellipse(488, 748, 23, 62, -0.18, 0, 6.2832); g.fill();
+    g.beginPath(); g.ellipse(536, 748, 23, 62, 0.18, 0, 6.2832); g.fill();
+    g.strokeStyle = 'rgba(43,26,14,0.65)'; g.lineWidth = 2.5;
+    [[488, -0.18], [536, 0.18]].forEach(function (hd) {
+      var hx = hd[0];
+      for (var f = -1; f <= 1; f++) {
+        g.beginPath(); g.moveTo(hx + f * 9 - 4, 700); g.quadraticCurveTo(hx + f * 9, 744, hx + f * 7 - 2, 790); g.stroke();
+      }
+    });
+    g.strokeStyle = 'rgba(30,17,9,0.8)'; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(CX, 700); g.quadraticCurveTo(CX, 745, CX, 792); g.stroke();
+
+    // ---------- 12. crescent moon beneath her feet, one shoe upon it ----------
+    g.beginPath();
+    g.arc(CX, 1390, 105, 0, 6.2832);
+    g.arc(CX, 1328, 95, 0, 6.2832);
+    g.fillStyle = '#2b2724'; g.fill('evenodd');
+    g.strokeStyle = 'rgba(217,169,80,0.35)'; g.lineWidth = 3;
+    g.beginPath(); g.arc(CX, 1390, 105, 0.6, Math.PI - 0.6); g.stroke();
+    // her shoe resting on the moon
+    g.fillStyle = '#3a2a1e';
+    g.save(); g.translate(548, 1368); g.rotate(-0.12);
+    g.beginPath(); g.ellipse(0, 0, 22, 13, 0, 0, 6.2832); g.fill(); g.restore();
+
+    // ---------- 13. the angel below, holding the mantle's hem ----------
+    function angelWing(side) {
+      g.save(); g.translate(CX + side * 30, 1542); g.scale(side, 1);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(-62, -36, -136, -64, -200, -28);
+      g.bezierCurveTo(-160, -8, -96, 12, -20, 26);
+      g.closePath();
+      var wg = g.createLinearGradient(0, -60, -200, 20);
+      wg.addColorStop(0, '#e2d8bc'); wg.addColorStop(1, '#c3b28c');
+      g.fillStyle = wg; g.fill();
+      g.strokeStyle = 'rgba(120,105,75,0.65)'; g.lineWidth = 3;
+      for (var r = 0; r < 3; r++) {
+        g.beginPath();
+        g.moveTo(-14 - r * 8, -6 - r * 10);
+        g.quadraticCurveTo(-86 - r * 6, -36 - r * 8, -170 + r * 10, -22 - r * 4);
+        g.stroke();
+      }
+      g.restore();
+    }
+    angelWing(-1); angelWing(1);
+    // robe
+    g.beginPath();
+    g.moveTo(484, 1542); g.lineTo(540, 1542); g.lineTo(556, 1660); g.lineTo(468, 1660);
+    g.closePath();
+    var ag = g.createLinearGradient(480, 0, 544, 0);
+    ag.addColorStop(0, '#aeb8bc'); ag.addColorStop(0.5, '#cfd8dd'); ag.addColorStop(1, '#aeb8bc');
+    g.fillStyle = ag; g.fill();
+    g.strokeStyle = 'rgba(90,100,105,0.5)'; g.lineWidth = 3;
+    for (i = -1; i <= 1; i++) {
+      g.beginPath(); g.moveTo(CX + i * 18, 1562); g.quadraticCurveTo(CX + i * 22, 1600, CX + i * 20, 1640); g.stroke();
+    }
+    // arms raised to the mantle's hem, hands clenched on its corners
+    g.strokeStyle = '#8a6242'; g.lineWidth = 22;
+    g.beginPath(); g.moveTo(494, 1555); g.quadraticCurveTo(450, 1515, 402, 1480); g.stroke();
+    g.beginPath(); g.moveTo(530, 1555); g.quadraticCurveTo(574, 1515, 622, 1480); g.stroke();
+    g.fillStyle = '#8a6242';
+    g.beginPath(); g.arc(400, 1478, 14, 0, 6.2832); g.fill();
+    g.beginPath(); g.arc(624, 1478, 14, 0, 6.2832); g.fill();
+    // head, gazing up at her
+    g.fillStyle = '#8a6242'; g.beginPath(); g.arc(CX, 1515, 28, 0, 6.2832); g.fill();
+    g.fillStyle = '#2a1c10';
+    for (i = 0; i < 9; i++) {
+      var ha2 = Math.PI * (1.05 + i * 0.11);
+      g.beginPath(); g.arc(CX + Math.cos(ha2) * 26, 1510 + Math.sin(ha2) * 26, 8, 0, 6.2832); g.fill();
+    }
+    g.strokeStyle = '#2b1a0e'; g.lineWidth = 2.5; g.lineCap = 'round';
+    [-9, 9].forEach(function (dx) {
+      g.beginPath(); g.moveTo(CX + dx - 6, 1512); g.quadraticCurveTo(CX + dx, 1508, CX + dx + 6, 1512); g.stroke();
+    });
+    g.beginPath(); g.moveTo(CX - 7, 1528); g.quadraticCurveTo(CX, 1532, CX + 7, 1528); g.stroke();
+
+    // ---------- 14. age: craquelure, heavier along the seam ----------
+    g.strokeStyle = 'rgba(52,36,20,0.10)'; g.lineWidth = 1;
+    for (i = 0; i < 90; i++) {
+      x = 200 + rng() * 624; y = 200 + rng() * 1300;
+      var ca2 = rng() * 6.2832, cl = 6 + rng() * 16;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ca2) * cl, y + Math.sin(ca2) * cl); g.stroke();
+    }
+    g.strokeStyle = 'rgba(52,36,20,0.22)';
+    for (y = 700; y < 1400; y += 22) {
+      var cxo = (y > 392 && y < 660) ? 576 : CX;
+      g.beginPath(); g.moveTo(cxo - 16, y); g.lineTo(cxo + 16, y + 3); g.stroke();
+    }
+    // gentle darkening at the cloth's edges
+    var evg = g.createLinearGradient(0, 0, 0, TH);
+    evg.addColorStop(0, 'rgba(40,26,12,0.28)'); evg.addColorStop(0.08, 'rgba(40,26,12,0)');
+    evg.addColorStop(0.94, 'rgba(40,26,12,0)'); evg.addColorStop(1, 'rgba(40,26,12,0.30)');
+    g.fillStyle = evg; g.fillRect(0, 0, TW, TH);
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function paintClothBack() {
+    var c = document.createElement('canvas'); c.width = TW; c.height = TH;
+    var g = c.getContext('2d');
+    var rng = makeRng(2049), i, x, y;
+    g.fillStyle = '#a8915f'; g.fillRect(0, 0, TW, TH);
+    for (i = 0; i < 120; i++) {
+      x = rng() * TW; y = rng() * TH;
+      var mr = 40 + rng() * 150;
+      var mg = g.createRadialGradient(x, y, 2, x, y, mr);
+      mg.addColorStop(0, rng() < 0.55 ? 'rgba(110,84,46,' + (0.05 + rng() * 0.08).toFixed(3) + ')' : 'rgba(214,192,148,' + (0.05 + rng() * 0.08).toFixed(3) + ')');
+      mg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = mg; g.beginPath(); g.arc(x, y, mr, 0, 6.2832); g.fill();
+    }
+    weaveInto(g, TW, TH, 20491, 0.7);
+    g.strokeStyle = '#6f5a38'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(CX, TH - 8); g.lineTo(CX, 60); g.stroke();
+    g.strokeStyle = 'rgba(60,44,24,0.85)'; g.lineWidth = 2;
+    for (y = 84; y < TH - 12; y += 17) {
+      g.beginPath(); g.moveTo(CX - 8, y); g.lineTo(CX + 8, y); g.stroke();
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function weaveBump(seed) {
+    var W = 256, H = 416;
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var rng = makeRng(seed);
+    g.fillStyle = '#808080'; g.fillRect(0, 0, W, H);
+    var y;
+    for (y = 0; y < H; y += 2) {
+      g.fillStyle = (y / 2) % 2 ? 'rgba(150,150,150,0.55)' : 'rgba(106,106,106,0.55)';
+      g.fillRect(0, y, W, 1);
+    }
+    for (var x = 0; x < W; x += 2) {
+      g.fillStyle = 'rgba(128,128,128,0.28)';
+      g.fillRect(x, 0, 1, H);
+    }
+    for (var i = 0; i < 400; i++) {
+      var gv = 96 + ((rng() * 64) | 0);
+      g.fillStyle = 'rgba(' + gv + ',' + gv + ',' + gv + ',0.5)';
+      g.fillRect(rng() * W, rng() * H, 2, 1);
+    }
+    var t = new THREE.CanvasTexture(c);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    return t;
+  }
+
+  // ============================================================
+  // THE CLOTH — a thin slab (painted face, plain woven back, raw
+  // edges) with a slight natural drape, hung from a dark rod.
+  // Real measure: about 1.70 m tall, 1.05 m wide.
+  // ============================================================
+  var frontTex = paintTilmaFront();
+  var backTex = paintClothBack();
+  var frontBump = weaveBump(777);
+  var backBump = weaveBump(778);
+
+  var frontMat = new THREE.MeshStandardMaterial({
+    map: frontTex, bumpMap: frontBump, bumpScale: 0.35,
+    roughness: 0.92, metalness: 0.0, envMapIntensity: 0.28
+  });
+  var backMat = new THREE.MeshStandardMaterial({
+    map: backTex, bumpMap: backBump, bumpScale: 0.4,
+    roughness: 0.95, metalness: 0.0, envMapIntensity: 0.22
+  });
+  var edgeMat = new THREE.MeshStandardMaterial({ color: 0x8a6f45, roughness: 0.95, metalness: 0.0, envMapIntensity: 0.15 });
+  var woodMat = new THREE.MeshStandardMaterial({ color: 0x3a2412, roughness: 0.8, metalness: 0.0, envMapIntensity: 0.2 });
+
+  function drape(x, y) {
+    // y in [-0.85, 0.85]; t = 0 at the rod, 1 at the hem
+    // (clamped: float error at the top row can push t a hair below 0, and
+    // Math.pow of a negative base with a fractional exponent is NaN)
+    var t = Math.min(1, Math.max(0, (0.85 - y) / 1.7));
+    var z = 0.035 * Math.pow(t, 1.8);                       // gentle forward billow
+    z += 0.016 * Math.sin(x * 14.5 + 0.6) * (0.25 + 0.75 * t); // soft vertical folds
+    z += 0.008 * Math.sin(x * 29.0 + 2.1) * t;
+    z -= 0.020 * Math.pow(1 - t, 6);                        // settles back over the rod
+    z += 0.010 * Math.pow(Math.abs(x) / 0.525, 3);          // edges curl back a breath
+    return z;
+  }
+
+  var clothGeo = new THREE.BoxGeometry(1.05, 1.70, 0.016, 48, 80, 1);
+  var cpos = clothGeo.attributes.position;
+  for (var vi = 0; vi < cpos.count; vi++) {
+    var vx = cpos.getX(vi), vy = cpos.getY(vi);
+    cpos.setZ(vi, cpos.getZ(vi) + drape(vx, vy));
+  }
+  clothGeo.computeVertexNormals();
+  // BoxGeometry group order: +x, -x, +y, -y, +z, -z
+  var cloth = new THREE.Mesh(clothGeo, [edgeMat, edgeMat, edgeMat, edgeMat, frontMat, backMat]);
+  cloth.position.set(0, 0.92, 0);
+  cloth.castShadow = true; cloth.receiveShadow = true;
+  tilma.add(cloth);
+
+  // hanging rod — dark wood, the cloth looped over it
+  var rod = mesh(new THREE.CylinderGeometry(0.022, 0.022, 1.30, 20), woodMat, 0, 1.775, -0.006);
+  rod.rotation.z = Math.PI / 2;
+  [-0.65, 0.65].forEach(function (ex) {
+    var fin = mesh(new THREE.SphereGeometry(0.034, 16, 12), woodMat, ex, 1.775, -0.006);
+    fin.scale.x = 1.4;
+  });
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.16; placeCamera(); }
+    seatGlow.intensity = 1.4 + Math.sin(clock.elapsedTime * 1.4) * 0.18 + Math.sin(clock.elapsedTime * 3.7) * 0.08;
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('beforeunload', function () {
+    frontTex.dispose(); backTex.dispose(); frontBump.dispose(); backBump.dispose();
+    clothGeo.dispose();
+    [frontMat, backMat, edgeMat, woodMat].forEach(function (m) { m.dispose(); });
+    renderer.dispose();
+  });
+})();
+</script>
+</body>
+</html>

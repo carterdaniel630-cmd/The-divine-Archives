@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE PICTISH STONE — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE PICTISH STONE</h1>
+  <p>Class I symbol stone &middot; Old Red Sandstone &middot; Scotland, c. 500&ndash;800 CE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Incised, not carved in relief &middot; no Christian cross &middot; the symbols&rsquo; meaning is honestly unknown</span>
+  <div class="rule"></div>
+  <p>A Class I Pictish symbol stone from early medieval Scotland, c. 500&ndash;800 CE &mdash; a natural slab of Old Red Sandstone, unshaped, its face marked with <strong>shallow incised lines</strong>, not raised carving. High on the face: the <strong>crescent and V-rod</strong>, its curve holding dotted spirals, crossed by the forked rod. Below it the <strong>double disc and Z-rod</strong>, two conjoined circles joined by a bar, the zigzag rod laid across. Lower still, small and paired as they often are: the <strong>mirror and comb</strong>, everyday things drawn with the same care as the great symbols. Down the right edge runs a line of <strong>Ogham</strong> notches, the early-medieval alphabet of short strokes &mdash; readings of stones like this are partial at best; some letters are lost, some only guessed. Class I means symbols alone, with no Christian cross (the cross belongs to the later Class II stones), and the carving stays incised, never in relief. Say the famous thing plainly: <strong>nobody knows what the symbols mean</strong> &mdash; the heraldry of elite families, memorials, boundary markers, all argued, none proven. The stone stands as such things are found: set in the earth of the farmland where clearance or a plough&rsquo;s edge brought it back to light, from Fife to Orkney and out to the western isles. Presented for the mystery itself.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.68, fitW: 1.2, fitH: 1.7, fitFloor: 2.9, theta: 0.42, phi: 1.05, minD: 0.8, maxD: 8, exposure: 1.28 };
+
+  // ============================================================
+  // V70 — THE PICTISH STONE (Class I) — v2: realistic weathered stone, incisions as cuts
+  // Natural unshaped Old Red Sandstone slab standing in an
+  // earth mound: incised crescent & V-rod, double disc & Z-rod,
+  // mirror + comb, Ogham notches along the edge. Incision
+  // rendered as groove: dark line with chiselled highlight.
+  // Meaning honestly unknown.
+  // ============================================================
+
+  const rng = makeRng(700070);
+  const FW = 800, FH = 1300;
+
+  // incised-line renderer: highlight pass offset, dark groove, bump groove
+  function makeFace(withSymbols) {
+    const c = document.createElement('canvas'); c.width = FW; c.height = FH;
+    const g = c.getContext('2d');
+    const bc = document.createElement('canvas'); bc.width = FW; bc.height = FH;
+    const b = bc.getContext('2d');
+    // Old Red Sandstone — v2: mottled, pitted, weathered, NOT a flat panel
+    g.fillStyle = '#8f5236'; g.fillRect(0, 0, FW, FH);
+    b.fillStyle = '#808080'; b.fillRect(0, 0, FW, FH);
+    // large mottled patches of Old Red tones + grey weathering
+    const tones = ['#7a4530', '#a96a42', '#6b3a26', '#b57a52', '#8f5f46', '#7d6a5e', '#9c5a3a', '#5f3524'];
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = tones[(rng() * tones.length) | 0];
+      g.globalAlpha = 0.08 + rng() * 0.16;
+      const px = rng() * FW, py = rng() * FH, pr = 20 + rng() * 120;
+      g.beginPath(); g.ellipse(px, py, pr, pr * (0.4 + rng() * 0.6), rng() * Math.PI, 0, TAU); g.fill();
+    }
+    g.globalAlpha = 1;
+    for (let i = 0; i < 1600; i++) {
+      g.fillStyle = 'rgba(' + (120 + rng() * 60 | 0) + ',' + (60 + rng() * 35 | 0) + ',' + (35 + rng() * 25 | 0) + ',' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      const s = 2 + rng() * 20;
+      g.fillRect(rng() * FW, rng() * FH, s, s * (0.3 + rng()));
+    }
+    // sedimentary grain: faint horizontal streaks
+    for (let i = 0; i < 130; i++) {
+      const y = rng() * FH;
+      g.strokeStyle = 'rgba(' + (110 + rng() * 50 | 0) + ',' + (55 + rng() * 30 | 0) + ',35,' + (0.05 + rng() * 0.07).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath(); g.moveTo(0, y);
+      g.bezierCurveTo(FW * 0.3, y + (rng() - 0.5) * 24, FW * 0.7, y + (rng() - 0.5) * 24, FW, y + (rng() - 0.5) * 12);
+      g.stroke();
+    }
+    // pitting: many small dark pits + pale stone specks (this is what makes it stone, not paint)
+    for (let i = 0; i < 2600; i++) {
+      const dark = rng() > 0.4;
+      g.fillStyle = dark ? 'rgba(52,28,17,' + (0.15 + rng() * 0.3).toFixed(3) + ')' : 'rgba(216,164,120,' + (0.10 + rng() * 0.2).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * FW, rng() * FH, 0.6 + rng() * 3.2, 0, TAU); g.fill();
+    }
+    // vertical weather streaks
+    for (let i = 0; i < 90; i++) {
+      const x = rng() * FW, y0 = rng() * FH, len = 60 + rng() * 300;
+      g.strokeStyle = 'rgba(60,32,20,' + (0.04 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 2 + rng() * 8;
+      g.beginPath(); g.moveTo(x, y0); g.lineTo(x + (rng() - 0.5) * 18, y0 + len); g.stroke();
+    }
+    // cracks: thin dark irregular polylines
+    for (let i = 0; i < 14; i++) {
+      let cx = rng() * FW, cy = rng() * FH;
+      g.strokeStyle = 'rgba(48,26,15,' + (0.25 + rng() * 0.3).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 1.5;
+      g.beginPath(); g.moveTo(cx, cy);
+      for (let s = 0; s < 8; s++) { cx += (rng() - 0.5) * 46; cy += rng() * 42; g.lineTo(cx, cy); }
+      g.stroke();
+    }
+    // lichen: muted sage/grey patches with speckled edges (drawn BEFORE symbols, so symbols cut through them)
+    for (let i = 0; i < 34; i++) {
+      const lx = rng() * FW, ly = rng() * FH, lr = 8 + rng() * 34;
+      g.fillStyle = ['rgba(138,144,112,0.28)', 'rgba(111,122,94,0.26)', 'rgba(168,168,138,0.22)'][(rng() * 3) | 0];
+      g.beginPath(); g.ellipse(lx, ly, lr, lr * (0.5 + rng() * 0.5), rng() * Math.PI, 0, TAU); g.fill();
+      for (let d = 0; d < 12; d++) {
+        g.fillStyle = 'rgba(138,144,112,' + (0.15 + rng() * 0.2).toFixed(3) + ')';
+        g.beginPath(); g.arc(lx + (rng() - 0.5) * lr * 2, ly + (rng() - 0.5) * lr * 2, 1 + rng() * 3, 0, TAU); g.fill();
+      }
+    }
+    // soil staining + edge darkening (bottom and edges darker, as a found stone)
+    const edge = g.createLinearGradient(0, 0, 0, FH);
+    edge.addColorStop(0, 'rgba(40,22,12,0.28)'); edge.addColorStop(0.12, 'rgba(40,22,12,0)');
+    edge.addColorStop(0.85, 'rgba(40,22,12,0)'); edge.addColorStop(1, 'rgba(40,22,12,0.42)');
+    g.fillStyle = edge; g.fillRect(0, 0, FW, FH);
+
+    // v2 groove: a CUT in stone, never a black graphic line.
+    // Soft shadow halo + warm dark interior + lit rim on the light side
+    // (light rakes from upper-left, so the rim sits up-left of the cut).
+    function pass(drawFn, lw) {
+      // bump groove (recessed)
+      b.save(); b.strokeStyle = '#1e1e1e'; b.fillStyle = '#1e1e1e'; b.lineWidth = lw + 2; b.lineCap = 'round'; b.lineJoin = 'round';
+      drawFn(b); b.restore();
+      // soft shadow halo around the cut
+      g.save(); g.shadowColor = 'rgba(30,16,8,0.55)'; g.shadowBlur = 7;
+      g.strokeStyle = 'rgba(30,16,8,0.45)'; g.fillStyle = 'rgba(30,16,8,0.45)'; g.lineWidth = lw + 4; g.lineCap = 'round'; g.lineJoin = 'round';
+      drawFn(g); g.restore();
+      // lit rim, offset up-left toward the raking light
+      g.save(); g.translate(-2.4, -2.8); g.strokeStyle = 'rgba(224,180,138,0.85)'; g.fillStyle = 'rgba(224,180,138,0.85)'; g.lineWidth = Math.max(2, lw * 0.55); g.lineCap = 'round'; g.lineJoin = 'round';
+      drawFn(g); g.restore();
+      // groove interior: warm dark brown, NOT black
+      g.save(); g.strokeStyle = 'rgba(64,36,20,0.95)'; g.fillStyle = 'rgba(64,36,20,0.95)'; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+      drawFn(g); g.restore();
+      // deep inner shadow, offset down-right
+      g.save(); g.translate(1.4, 1.7); g.strokeStyle = 'rgba(42,22,12,0.6)'; g.fillStyle = 'rgba(42,22,12,0.6)'; g.lineWidth = Math.max(2, lw * 0.6); g.lineCap = 'round'; g.lineJoin = 'round';
+      drawFn(g); g.restore();
+    }
+
+    if (withSymbols) {
+      // ---- crescent & V-rod (upper) ----
+      const ccx = FW / 2, ccy = 300, cr = 190;
+      pass(function (x) {
+        x.beginPath();
+        x.arc(ccx, ccy, cr, Math.PI * 0.12, Math.PI * 1.88);
+        x.arc(ccx, ccy - cr * 0.30, cr * 0.76, Math.PI * 1.88, Math.PI * 0.12, true);
+        x.closePath(); x.fill();
+      }, 10);
+      pass(function (x) { // inner arc echo
+        x.beginPath();
+        x.arc(ccx, ccy - cr * 0.02, cr * 0.80, Math.PI * 0.22, Math.PI * 1.78);
+        x.stroke();
+      }, 8);
+      // internal dots + small spirals in the crescent band
+      for (let i = 0; i < 5; i++) {
+        const a = Math.PI * (0.35 + i * 0.28);
+        const dx = ccx + Math.cos(a) * cr * 0.88, dy = ccy + Math.sin(a) * cr * 0.88 - cr * 0.13;
+        pass(function (x) { x.beginPath(); x.arc(dx, dy, 11, 0, TAU); x.stroke(); }, 7);
+      }
+      // V-rod: diagonal band with forked ends crossing the crescent
+      pass(function (x) {
+        x.beginPath();
+        x.moveTo(ccx - cr * 1.25, ccy + cr * 0.95);
+        x.lineTo(ccx + cr * 1.25, ccy - cr * 0.95);
+        x.stroke();
+      }, 16);
+      pass(function (x) { // second parallel -> the rod's width, zigzag inner
+        x.beginPath();
+        x.moveTo(ccx - cr * 1.25, ccy + cr * 0.95 + 26);
+        x.lineTo(ccx + cr * 1.25, ccy - cr * 0.95 + 26);
+        x.stroke();
+      }, 8);
+      for (const sgn of [-1, 1]) { // forked terminals
+        const fx = ccx + sgn * cr * 1.25, fy = ccy - sgn * cr * 0.95;
+        pass(function (x) {
+          x.beginPath();
+          x.moveTo(fx, fy); x.lineTo(fx + sgn * 34, fy - 30);
+          x.moveTo(fx, fy); x.lineTo(fx + sgn * 38, fy + 12);
+          x.stroke();
+        }, 8);
+      }
+
+      // ---- double disc & Z-rod (middle) ----
+      const dcx = FW / 2, dcy = 700;
+      pass(function (x) {
+        x.beginPath(); x.arc(dcx - 105, dcy, 105, 0, TAU); x.stroke();
+        x.beginPath(); x.arc(dcx + 118, dcy, 68, 0, TAU); x.stroke();
+        x.beginPath();
+        x.moveTo(dcx - 105, dcy - 105); x.lineTo(dcx + 118, dcy - 68);
+        x.moveTo(dcx - 105, dcy + 105); x.lineTo(dcx + 118, dcy + 68);
+        x.stroke();
+      }, 10);
+      pass(function (x) { // inner rings
+        x.beginPath(); x.arc(dcx - 105, dcy, 72, 0, TAU); x.stroke();
+        x.beginPath(); x.arc(dcx + 118, dcy, 40, 0, TAU); x.stroke();
+      }, 6);
+      pass(function (x) { // centre dots
+        x.beginPath(); x.arc(dcx - 105, dcy, 9, 0, TAU); x.fill();
+        x.beginPath(); x.arc(dcx + 118, dcy, 7, 0, TAU); x.fill();
+      }, 6);
+      pass(function (x) { // Z-rod across
+        x.beginPath();
+        x.moveTo(dcx - 200, dcy - 130); x.lineTo(dcx - 60, dcy - 130);
+        x.lineTo(dcx + 60, dcy + 130); x.lineTo(dcx + 200, dcy + 130);
+        x.stroke();
+      }, 15);
+      pass(function (x) { // Z-rod lower edge
+        x.beginPath();
+        x.moveTo(dcx - 200, dcy - 104); x.lineTo(dcx - 60, dcy - 104);
+        x.lineTo(dcx + 60, dcy + 156); x.lineTo(dcx + 200, dcy + 156);
+        x.stroke();
+      }, 7);
+
+      // ---- mirror + comb (lower, small and paired) ----
+      const mcx = FW / 2 - 90, mcy = 1040;
+      pass(function (x) {
+        x.beginPath(); x.ellipse(mcx, mcy, 52, 66, 0, 0, TAU); x.stroke();
+        x.beginPath(); x.moveTo(mcx, mcy + 66); x.lineTo(mcx, mcy + 122); x.stroke();
+        x.beginPath(); x.arc(mcx, mcy + 132, 9, 0, TAU); x.stroke();
+      }, 8);
+      const ccxx = FW / 2 + 110, ccy2 = 1030;
+      pass(function (x) {
+        x.strokeRect(ccxx - 46, ccy2 - 40, 92, 66);
+        x.beginPath(); x.moveTo(ccxx - 46, ccy2 + 26); x.lineTo(ccxx + 46, ccy2 + 26); x.stroke();
+      }, 7);
+      pass(function (x) { // comb teeth
+        x.beginPath();
+        for (let tx = -40; tx <= 40; tx += 8) {
+          x.moveTo(ccxx + tx, ccy2 + 26); x.lineTo(ccxx + tx, ccy2 + 66);
+        }
+        x.stroke();
+      }, 4);
+
+      // ---- Ogham notches along the right edge ----
+      pass(function (x) {
+        x.beginPath(); x.moveTo(FW - 88, 180); x.lineTo(FW - 88, 1120); x.stroke();
+      }, 6);
+      const groups = [3, 1, 4, 2, 5, 2, 1, 3];
+      let oy = 230;
+      for (let gi = 0; gi < groups.length; gi++) {
+        for (let k = 0; k < groups[gi]; k++) {
+          pass(function (x) {
+            x.beginPath(); x.moveTo(FW - 116, oy); x.lineTo(FW - 60, oy); x.stroke();
+          }, 5);
+          oy += 26;
+        }
+        oy += 34;
+      }
+    }
+    // weather speckle over everything, symbols included: tiny stone flecks
+    // land inside the cuts and break up any printed-line look
+    for (let i = 0; i < 700; i++) {
+      g.fillStyle = 'rgba(' + (140 + rng() * 50 | 0) + ',' + (95 + rng() * 40 | 0) + ',' + (60 + rng() * 30 | 0) + ',' + (0.12 + rng() * 0.2).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * FW, rng() * FH, 0.7 + rng() * 2.4, 0, TAU); g.fill();
+    }
+    return { map: c, bump: bc };
+  }
+
+  const face = makeFace(true);
+  const back = makeFace(false);
+  const faceTex = toTex(face.map); faceTex.anisotropy = 8;
+  const faceBump = new THREE.CanvasTexture(face.bump);
+  const backTex = toTex(back.map);
+  const backBump = new THREE.CanvasTexture(back.bump);
+
+  // ---------------- geometry: natural unshaped slab ----------------
+  const slabGeo = new THREE.BoxGeometry(0.80, 1.30, 0.15, 6, 9, 2);
+  (function () {
+    const p = slabGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const edge = Math.abs(x) / 0.4 + Math.abs(y) / 0.65;
+      x += (rng() - 0.5) * 0.05 * edge;
+      y += (rng() - 0.5) * 0.04 * edge;
+      z += (rng() - 0.5) * 0.035;
+      // taper: slightly narrower toward the top
+      x *= 1 - (y / 0.65) * 0.06;
+      p.setXYZ(i, x, y, z);
+    }
+    slabGeo.computeVertexNormals();
+  })();
+
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  const plainMat = new THREE.MeshStandardMaterial({ map: backTex, bumpMap: backBump, bumpScale: 1.0, roughness: 1.0 });
+  const faceMat = new THREE.MeshStandardMaterial({ map: faceTex, bumpMap: faceBump, bumpScale: 1.7, roughness: 1.0 });
+  const slab = new THREE.Mesh(slabGeo, [plainMat, plainMat, plainMat, plainMat, faceMat, plainMat]);
+  slab.position.y = 0.62;
+  slab.castShadow = true; slab.receiveShadow = true;
+  tilt.add(slab);
+
+  // earth mound it stands in
+  const moundC = document.createElement('canvas'); moundC.width = 256; moundC.height = 256;
+  (function () {
+    const g = moundC.getContext('2d');
+    g.fillStyle = '#3d2c1c'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = 'rgba(' + (45 + rng() * 55 | 0) + ',' + (32 + rng() * 38 | 0) + ',' + (18 + rng() * 24 | 0) + ',' + (0.15 + rng() * 0.2).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * 256, rng() * 256, 1 + rng() * 6, 0, TAU); g.fill();
+    }
+    // grass tufts
+    for (let i = 0; i < 130; i++) {
+      g.strokeStyle = 'rgba(' + (70 + rng() * 50 | 0) + ',' + (95 + rng() * 45 | 0) + ',45,' + (0.4 + rng() * 0.4).toFixed(3) + ')';
+      g.lineWidth = 1.5;
+      const gx = rng() * 256, gy = rng() * 256;
+      g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + (rng() - 0.5) * 10, gy - 6 - rng() * 10); g.stroke();
+    }
+  })();
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 16, 0, TAU, 0, Math.PI / 2.6),
+    new THREE.MeshStandardMaterial({ map: toTex(moundC), roughness: 1 }));
+  mound.scale.y = 0.32; mound.position.y = -0.07;
+  mound.receiveShadow = true; mound.castShadow = true;
+  tilt.add(mound);
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.5));
+  const key = new THREE.SpotLight(0xffe2b0, 2.9, 16, 0.6, 0.7, 1.15);
+  key.position.set(1.6, 4.0, 3.6);
+  key.target.position.set(0, 0.6, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // raking light so the incisions read — candlelight, not floodlight
+  const faceLight = new THREE.DirectionalLight(0xffe8c8, 1.7);
+  faceLight.position.set(-2.6, 2.8, 1.2); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.8);
+  rim.position.set(-2.8, 2.2, -2.8); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 9, 2.0); galleryL.position.set(-2.6, 1.4, 1.6); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 8, 2.0); galleryR.position.set(2.6, 1.1, -1.0); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.8), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.02, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 3.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

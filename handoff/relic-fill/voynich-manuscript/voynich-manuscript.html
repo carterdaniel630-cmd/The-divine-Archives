@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Voynich Manuscript — Relic Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0d0906; color: #e8d9b0; font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif; }
+  #page { max-width: 900px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif; font-size: 27px; font-weight: normal; letter-spacing: .05em; color: #f3d58c; text-align: center; }
+  .sub { text-align: center; color: #b98f4e; font-style: italic; margin: 6px 0 14px; font-size: 16px; }
+  #stage-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #070503; border: 1px solid #3a2a12; border-radius: 8px; overflow: hidden; }
+  #stage { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage.grabbing { cursor: grabbing; }
+  #veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #070503; color: #c9a24b; font-style: italic; font-size: 17px; z-index: 2; }
+  #veil.hidden { display: none; }
+  #fail { display: none; margin-top: 10px; padding: 12px; border: 1px solid #7a2a2a; color: #e8c9c9; background: #1a0808; border-radius: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 6px; }
+  .bar button { background: #1a1008; color: #f3d58c; border: 1px solid #b98f4e; border-radius: 20px; padding: 10px 18px; font-family: inherit; font-size: 15px; cursor: pointer; }
+  .bar button.active { background: #b98f4e; color: #1a1008; font-weight: bold; }
+  .bar button:active { opacity: .8; }
+  .hint { text-align: center; color: #9a8a6a; font-size: 13px; font-style: italic; margin: 4px 0 14px; }
+  .card { background: #14100a; border: 1px solid #3a2a12; border-radius: 8px; padding: 16px 18px; line-height: 1.6; margin-bottom: 12px; }
+  .card h2 { font-family: 'Cinzel', Georgia, serif; font-size: 17px; font-weight: normal; color: #f3d58c; margin-bottom: 8px; letter-spacing: .03em; }
+  .card p { font-size: 16px; margin-bottom: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  .plaque { background: #100b05; border: 2px solid #8a6a34; border-radius: 8px; padding: 18px 20px; margin-bottom: 12px; text-align: center; }
+  .plaque .p-title { color: #b98f4e; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; margin-bottom: 10px; font-family: 'Cinzel', Georgia, serif; }
+  .plaque p { font-size: 17px; line-height: 1.7; color: #f0dfb2; }
+</style>
+</head>
+<body>
+<div id="page">
+  <h1>The Voynich Manuscript</h1>
+  <div class="sub">The book no one can read &mdash; open at a herbal page</div>
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="veil">Opening the manuscript&hellip;</div>
+  </div>
+  <div id="fail"></div>
+  <div class="bar">
+    <button id="btnSpread" class="active">Full spread</button>
+    <button id="btnHerbal">The herbal page</button>
+    <button id="btnScript">The script page</button>
+  </div>
+  <div class="hint">Drag to turn &middot; pinch or scroll to zoom &middot; the book turns slowly until you touch it</div>
+  <div class="plaque">
+    <div class="p-title">Museum plaque</div>
+    <p>The Voynich Manuscript. Its author is unknown. Its language is unknown. Its meaning is unknown &mdash; nobody has deciphered it. The calfskin vellum is carbon-dated to the early 1400s. The original is kept at Yale University&rsquo;s Beinecke Rare Book &amp; Manuscript Library. What the book says, and who made it, remain unexplained.</p>
+  </div>
+  <div class="bar">
+    <button id="btnAbout" class="active">About this book</button>
+    <button id="btnWriting">The writing</button>
+    <button id="btnHerbalInfo">The herbal page</button>
+  </div>
+  <div class="card" id="infoCard"></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var failBox = document.getElementById('fail');
+  function fail(msg) {
+    failBox.style.display = 'block';
+    failBox.textContent = 'This relic could not start: ' + msg;
+    var v = document.getElementById('veil');
+    if (v) v.classList.add('hidden');
+  }
+  try {
+    if (typeof THREE === 'undefined') throw new Error('3D library did not load.');
+    start();
+  } catch (e) {
+    fail(e && e.message ? e.message : String(e));
+  }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function start() {
+    var canvas = document.getElementById('stage');
+    var veil = document.getElementById('veil');
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    } catch (e) {
+      fail('WebGL is not available on this device.');
+      return;
+    }
+    var isPhone = Math.min(window.screen.width || 999, window.screen.height || 999) < 700;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isPhone ? 1.0 : 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.SRGBColorSpace !== undefined && renderer.outputColorSpace !== undefined) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    else if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0d0906);
+    scene.fog = new THREE.Fog(0x0d0906, 26, 60);
+    var camera = new THREE.PerspectiveCamera(40, 4 / 3, 0.1, 200);
+
+    var maxAniso = renderer.capabilities.getMaxAnisotropy();
+    function ctex(c) {
+      var t = new THREE.CanvasTexture(c);
+      if (THREE.SRGBColorSpace !== undefined && t.colorSpace !== undefined) t.colorSpace = THREE.SRGBColorSpace;
+      else if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
+      t.anisotropy = Math.min(8, maxAniso);
+      return t;
+    }
+    function mkCanvas(w, h) {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    }
+
+    // ================================================================
+    // VELLUM — pale calfskin, grain, foxing, stains, darkened edges
+    // ================================================================
+    function vellumBase(c, rnd, tone) {
+      var x = c.getContext('2d'), W = c.width, H = c.height, i;
+      x.fillStyle = tone || '#d8c8a2';
+      x.fillRect(0, 0, W, H);
+      // calfskin warmth — warm honey centre fading to cooler, darker margins
+      var warm = x.createRadialGradient(W * 0.46, H * 0.42, 80, W * 0.5, H * 0.5, W * 0.95);
+      warm.addColorStop(0, 'rgba(232,196,138,0.20)'); warm.addColorStop(0.55, 'rgba(196,158,102,0.06)');
+      warm.addColorStop(1, 'rgba(110,84,48,0.16)');
+      x.fillStyle = warm; x.fillRect(0, 0, W, H);
+      // broad tonal mottling — layered, irregular, never uniform
+      for (i = 0; i < 150; i++) {
+        var gx = rnd() * W, gy = rnd() * H, gr = 28 + rnd() * 190;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        var dark = rnd() < 0.52;
+        g.addColorStop(0, dark ? 'rgba(148,116,74,' + (0.08 + rnd() * 0.10).toFixed(2) + ')' : 'rgba(240,228,194,' + (0.08 + rnd() * 0.10).toFixed(2) + ')');
+        g.addColorStop(0.7, dark ? 'rgba(148,116,74,0.05)' : 'rgba(240,228,194,0.05)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g;
+        x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      // cloudy blotches — larger age discolouration patches with soft ragged edges
+      for (i = 0; i < 18; i++) {
+        var bx = rnd() * W, by = rnd() * H, br = 46 + rnd() * 120, k2;
+        for (k2 = 0; k2 < 5; k2++) {
+          x.beginPath(); x.ellipse(bx + (rnd() - 0.5) * br * 0.7, by + (rnd() - 0.5) * br * 0.5, br * (0.35 + rnd() * 0.4), br * (0.22 + rnd() * 0.3), rnd() * 3.14, 0, 7);
+          x.fillStyle = 'rgba(158,122,72,' + (0.04 + rnd() * 0.05).toFixed(2) + ')'; x.fill();
+        }
+      }
+      // faint cockle shading — wavy bands as if the skin never lies quite flat
+      x.save(); x.globalAlpha = 0.55;
+      for (i = 0; i < 9; i++) {
+        var cy2 = rnd() * H;
+        x.strokeStyle = rnd() < 0.5 ? 'rgba(120,92,56,0.07)' : 'rgba(246,236,204,0.08)';
+        x.lineWidth = 10 + rnd() * 26; x.beginPath();
+        var xx2; x.moveTo(0, cy2);
+        for (xx2 = 0; xx2 <= W; xx2 += 60) x.lineTo(xx2, cy2 + Math.sin(xx2 * 0.008 + i * 1.7) * 16 + (rnd() - 0.5) * 6);
+        x.stroke();
+      }
+      x.restore();
+      // follicle / pore field — tiny paired dots, denser in patches (real calfskin)
+      for (i = 0; i < 9000; i++) {
+        x.fillStyle = 'rgba(110,86,52,' + (0.03 + rnd() * 0.07).toFixed(3) + ')';
+        x.fillRect(rnd() * W, rnd() * H, 1.3, 1.3);
+      }
+      for (i = 0; i < 26; i++) {
+        var pcx = rnd() * W, pcy = rnd() * H, pn = 30 + Math.floor(rnd() * 60), pk;
+        for (pk = 0; pk < pn; pk++) {
+          x.fillStyle = 'rgba(96,72,42,' + (0.08 + rnd() * 0.10).toFixed(2) + ')';
+          x.beginPath(); x.arc(pcx + (rnd() - 0.5) * 90, pcy + (rnd() - 0.5) * 70, 0.7 + rnd() * 0.9, 0, 7); x.fill();
+        }
+      }
+      for (i = 0; i < 3200; i++) {
+        x.fillStyle = 'rgba(246,238,214,' + (0.04 + rnd() * 0.06).toFixed(3) + ')';
+        x.fillRect(rnd() * W, rnd() * H, 1.4, 1.1);
+      }
+      // short fibre strokes + a few faint vein / scar traces under the surface
+      x.lineWidth = 0.7;
+      for (i = 0; i < 420; i++) {
+        var fx = rnd() * W, fy = rnd() * H, fa = rnd() * 6.28, fl = 3 + rnd() * 8;
+        x.strokeStyle = 'rgba(120,95,58,' + (0.05 + rnd() * 0.07).toFixed(3) + ')';
+        x.beginPath(); x.moveTo(fx, fy);
+        x.lineTo(fx + Math.cos(fa) * fl, fy + Math.sin(fa) * fl); x.stroke();
+      }
+      for (i = 0; i < 7; i++) {
+        var vx0 = rnd() * W, vy0 = rnd() * H;
+        x.strokeStyle = 'rgba(138,108,70,0.10)'; x.lineWidth = 1 + rnd() * 1.4;
+        x.beginPath(); x.moveTo(vx0, vy0);
+        x.bezierCurveTo(vx0 + 40 - rnd() * 80, vy0 + 50, vx0 + 60 - rnd() * 120, vy0 + 110, vx0 + 30 - rnd() * 60, vy0 + 170 + rnd() * 60);
+        x.stroke();
+      }
+      // foxing — rust-brown age spots: pinheads to soft halos, clustered, some merged
+      for (i = 0; i < 78; i++) {
+        var cx0 = rnd() * W, cy0 = rnd() * H, n = 1 + Math.floor(rnd() * 5), k;
+        for (k = 0; k < n; k++) {
+          var px = cx0 + (rnd() - 0.5) * 34, py = cy0 + (rnd() - 0.5) * 34, pr = 0.7 + rnd() * 3.4;
+          var halo = x.createRadialGradient(px, py, 0, px, py, pr * 3.2);
+          halo.addColorStop(0, 'rgba(146,94,48,' + (0.28 + rnd() * 0.28).toFixed(2) + ')');
+          halo.addColorStop(0.45, 'rgba(150,100,54,0.14)'); halo.addColorStop(1, 'rgba(150,100,54,0)');
+          x.fillStyle = halo; x.beginPath(); x.arc(px, py, pr * 3.2, 0, 7); x.fill();
+          x.fillStyle = 'rgba(128,80,40,' + (0.35 + rnd() * 0.3).toFixed(2) + ')';
+          x.beginPath(); x.arc(px, py, pr * 0.55, 0, 7); x.fill();
+        }
+      }
+      // water stains — wobbly tide lines, double rings, pale washed interiors
+      for (i = 0; i < 5; i++) {
+        var sx = rnd() * W, sy = rnd() * H, sr = 46 + rnd() * 130, wob = 6 + rnd() * 10, ph0 = rnd() * 6.28, ring;
+        for (ring = 0; ring < 2; ring++) {
+          var rr = sr - ring * (5 + rnd() * 7);
+          x.strokeStyle = 'rgba(138,104,60,' + (ring ? 0.13 : 0.24).toFixed(2) + ')'; x.lineWidth = ring ? 1.2 : 2 + rnd() * 1.8;
+          x.beginPath();
+          var a2, first = true;
+          for (a2 = 0; a2 <= 6.4; a2 += 0.22) {
+            var rad = rr + Math.sin(a2 * 3 + ph0) * wob + Math.sin(a2 * 7 + ph0 * 2) * wob * 0.35;
+            var wx = sx + Math.cos(a2) * rad, wy = sy + Math.sin(a2) * rad * 0.82;
+            if (first) { x.moveTo(wx, wy); first = false; } else x.lineTo(wx, wy);
+          }
+          x.closePath(); x.stroke();
+        }
+        x.fillStyle = 'rgba(150,116,66,0.055)';
+        x.beginPath(); x.ellipse(sx, sy, sr * 0.92, sr * 0.76, 0, 0, 7); x.fill();
+        // darkened drip trail below one stain
+        if (i === 1) {
+          x.strokeStyle = 'rgba(132,100,58,0.16)'; x.lineWidth = 5;
+          x.beginPath(); x.moveTo(sx + sr * 0.4, sy + sr * 0.5);
+          x.quadraticCurveTo(sx + sr * 0.46, sy + sr * 0.9, sx + sr * 0.34, sy + sr * 1.25); x.stroke();
+        }
+      }
+      // thumb-worn / handled darkening at lower corners + one mid-edge rub
+      [[rnd() < 0.5 ? 54 : W - 54, H - 84, 96], [W * (0.3 + rnd() * 0.4), H - 18, 70]].forEach(function (tp) {
+        var tg = x.createRadialGradient(tp[0], tp[1], 0, tp[0], tp[1], tp[2]);
+        tg.addColorStop(0, 'rgba(118,90,52,0.20)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = tg; x.fillRect(tp[0] - tp[2], tp[1] - tp[2], tp[2] * 2, tp[2] * 2);
+      });
+      // tiny insect / pin holes and dark flecks
+      for (i = 0; i < 14; i++) {
+        x.fillStyle = 'rgba(70,50,28,' + (0.35 + rnd() * 0.3).toFixed(2) + ')';
+        x.beginPath(); x.arc(rnd() * W, rnd() * H, 0.8 + rnd() * 1.3, 0, 7); x.fill();
+      }
+      return x;
+    }
+    // darker gutter shadow beside the fold + faint sewing holes (quire stitching)
+    function paintGutter(x, W, H, rnd, side) {
+      // side: 'right' gutter at right edge (left-hand page), 'left' for right-hand page
+      var gw = W * 0.16, gx0 = side === 'right' ? W - gw : 0;
+      var gg = side === 'right' ? x.createLinearGradient(W - gw, 0, W, 0) : x.createLinearGradient(gw, 0, 0, 0);
+      gg.addColorStop(0, 'rgba(88,64,34,0)'); gg.addColorStop(0.72, 'rgba(88,64,34,0.13)');
+      gg.addColorStop(0.94, 'rgba(74,52,26,0.30)'); gg.addColorStop(1, 'rgba(58,40,20,0.38)');
+      x.fillStyle = gg; x.fillRect(gx0, 0, gw, H);
+      // soft highlight ridge just outside the shadow, as the leaf lifts from the fold
+      var hx = side === 'right' ? W - gw - 14 : gw + 2;
+      x.fillStyle = 'rgba(250,240,210,0.10)'; x.fillRect(hx, 0, 12, H);
+      // stitch holes down the gutter
+      var hx2 = side === 'right' ? W - 13 : 13, hy;
+      for (hy = 90; hy < H - 60; hy += 148 + rnd() * 30) {
+        x.fillStyle = 'rgba(60,42,22,0.55)';
+        x.beginPath(); x.ellipse(hx2, hy, 2.4, 3.6, 0, 0, 7); x.fill();
+        x.fillStyle = 'rgba(250,242,214,0.28)';
+        x.beginPath(); x.ellipse(hx2 + (side === 'right' ? -2 : 2), hy, 1, 2, 0, 0, 7); x.fill();
+      }
+    }
+    // uneven, handled edges painted onto the leaf: soft dark rim with jitter
+    function paintLeafEdges(x, W, H, rnd) {
+      var eg = x.createLinearGradient(0, 0, W, 0);
+      eg.addColorStop(0, 'rgba(96,72,40,0.30)'); eg.addColorStop(0.045, 'rgba(96,72,40,0)');
+      eg.addColorStop(0.955, 'rgba(96,72,40,0)'); eg.addColorStop(1, 'rgba(96,72,40,0.30)');
+      x.fillStyle = eg; x.fillRect(0, 0, W, H);
+      var eg2 = x.createLinearGradient(0, 0, 0, H);
+      eg2.addColorStop(0, 'rgba(96,72,40,0.26)'); eg2.addColorStop(0.035, 'rgba(96,72,40,0)');
+      eg2.addColorStop(0.965, 'rgba(96,72,40,0)'); eg2.addColorStop(1, 'rgba(96,72,40,0.26)');
+      x.fillStyle = eg2; x.fillRect(0, 0, W, H);
+      // jittered inner shadow line following a slightly irregular edge
+      x.strokeStyle = 'rgba(90,66,36,0.35)'; x.lineWidth = 2;
+      x.beginPath();
+      var step = 46, px, py;
+      x.moveTo(6 + rnd() * 3, 5 + rnd() * 3);
+      for (px = step; px < W; px += step) x.lineTo(px, 4 + rnd() * 4);
+      for (py = step; py < H; py += step) x.lineTo(W - 4 - rnd() * 4, py);
+      for (px = W - step; px > 0; px -= step) x.lineTo(px, H - 4 - rnd() * 4);
+      for (py = H - step; py > 0; py -= step) x.lineTo(4 + rnd() * 4, py);
+      x.closePath(); x.stroke();
+      x.strokeStyle = 'rgba(250,242,218,0.25)'; x.lineWidth = 1;
+      x.strokeRect(9, 9, W - 18, H - 18);
+      // edge wear: dark nibbles, tiny tears and frayed flecks along the rim
+      var ei, ex2, ey2;
+      for (ei = 0; ei < 90; ei++) {
+        var edgePick = rnd();
+        if (edgePick < 0.3) { ex2 = rnd() * W; ey2 = rnd() < 0.5 ? rnd() * 7 : H - rnd() * 7; }
+        else { ex2 = rnd() < 0.5 ? rnd() * 7 : W - rnd() * 7; ey2 = rnd() * H; }
+        x.fillStyle = 'rgba(92,68,38,' + (0.18 + rnd() * 0.30).toFixed(2) + ')';
+        x.beginPath(); x.ellipse(ex2, ey2, 1 + rnd() * 4.5, 0.8 + rnd() * 2.2, rnd() * 3, 0, 7); x.fill();
+      }
+      for (ei = 0; ei < 10; ei++) { // small corner / edge nicks — pale torn fibres
+        var nx = rnd() < 0.5 ? rnd() * 10 : W - rnd() * 10, ny = rnd() * H;
+        if (rnd() < 0.4) { nx = rnd() * W; ny = rnd() < 0.5 ? rnd() * 10 : H - rnd() * 10; }
+        x.strokeStyle = 'rgba(240,228,192,0.5)'; x.lineWidth = 1;
+        x.beginPath(); x.moveTo(nx, ny); x.lineTo(nx + (rnd() - 0.5) * 9, ny + (rnd() - 0.5) * 9); x.stroke();
+      }
+      // corners a touch darker and rounded by handling
+      [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (cn) {
+        var cg = x.createRadialGradient(cn[0], cn[1], 0, cn[0], cn[1], 58);
+        cg.addColorStop(0, 'rgba(96,70,38,0.28)'); cg.addColorStop(1, 'rgba(96,70,38,0)');
+        x.fillStyle = cg; x.fillRect(cn[0] - 58, cn[1] - 58, 116, 116);
+      });
+    }
+
+    // ================================================================
+    // VOYNICHESE — glyph-like characters drawn as strokes, never font text.
+    // Loops, hooks, minims, benches and tall "gallows" characters, set
+    // in flowing words along a gently wobbling baseline.
+    // ================================================================
+    function inkCol(rnd) {
+      // iron-gall brown-black, never uniform: some strokes near-black, some faded brown
+      var a = 0.62 + rnd() * 0.36, warm = rnd();
+      var rC = Math.round(44 + warm * 26), gC = Math.round(30 + warm * 16), bC = Math.round(16 + warm * 8);
+      return 'rgba(' + rC + ',' + gC + ',' + bC + ',' + a.toFixed(2) + ')';
+    }
+    function inkBlob(x, bx, by, s, rnd) {
+      // pooled ink where the quill touched down / lifted — hand-drawn unevenness
+      if (rnd() < 0.55) return;
+      x.fillStyle = inkCol(rnd);
+      x.beginPath(); x.ellipse(bx, by, s * (0.07 + rnd() * 0.06), s * (0.05 + rnd() * 0.05), rnd() * 3, 0, 7); x.fill();
+    }
+    // paragraph-initial gallows flourish: a tall gallows with a curled loop,
+    // wider stance and a trailing hairline — as the scribe opens a paragraph
+    function flourishGallows(x, gx, y, s, rnd) {
+      var S = s * 1.22;
+      x.strokeStyle = inkCol(rnd); x.lineCap = 'round'; x.lineJoin = 'round';
+      x.lineWidth = Math.max(1.7, S * 0.14);
+      x.beginPath();
+      x.moveTo(gx + S * 0.10, y); x.lineTo(gx + S * 0.10, y - S * 1.72);
+      x.moveTo(gx + S * 0.88, y); x.lineTo(gx + S * 0.88, y - S * 1.72);
+      x.moveTo(gx - S * 0.04, y - S * 1.74); x.lineTo(gx + S * 1.02, y - S * 1.74);
+      x.moveTo(gx - S * 0.04, y); x.lineTo(gx + S * 1.02, y);
+      x.stroke();
+      x.beginPath();
+      x.ellipse(gx + S * 0.30, y - S * 2.02, S * 0.22, S * 0.26, -0.2, 0, 7);
+      x.moveTo(gx + S * 0.68 + S * 0.22, y - S * 2.02);
+      x.ellipse(gx + S * 0.68, y - S * 2.02, S * 0.22, S * 0.26, 0.2, 0, 7);
+      x.stroke();
+      // curling flourish trailing off the top bar
+      x.lineWidth = Math.max(1.1, S * 0.08);
+      x.beginPath();
+      x.moveTo(gx + S * 1.02, y - S * 1.74);
+      x.bezierCurveTo(gx + S * 1.34, y - S * 1.86, gx + S * 1.30, y - S * 2.14, gx + S * 1.06, y - S * 2.06);
+      x.quadraticCurveTo(gx + S * 0.94, y - S * 2.0, gx + S * 1.04, y - S * 1.90);
+      x.stroke();
+      inkBlob(x, gx + S * 0.10, y, S, rnd); inkBlob(x, gx + S * 0.88, y, S, rnd);
+      return S * 1.34;
+    }
+    // each glyph: drawn at (gx, baseline y), height s; returns advance width.
+    // Height, slant and weight vary glyph to glyph — a hand, not a font.
+    function glyph(x, kind, gx, y, s, rnd) {
+      s = s * (0.88 + rnd() * 0.24);                    // x-height breathes
+      if (kind === 3 || kind === 4) s = s * (1.04 + rnd() * 0.10); // gallows stand taller still
+      var slant = (rnd() - 0.5) * s * 0.10;
+      gx += slant * 0.4;
+      x.strokeStyle = inkCol(rnd);
+      x.lineWidth = Math.max(1.3, s * (0.115 + rnd() * 0.045));
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      var w = s * 0.62, j = function () { return (rnd() - 0.5) * s * 0.09; };
+      inkBlob(x, gx + w * 0.3, y - s * 0.3, s, rnd);
+      x.beginPath();
+      if (kind === 0) {            // loop (o-like)
+        x.ellipse(gx + w / 2, y - s * 0.32, w * 0.34, s * 0.30, 0, 0, 7);
+      } else if (kind === 1) {     // loop with right stem down (a-like)
+        x.ellipse(gx + w * 0.32, y - s * 0.32, w * 0.30, s * 0.30, 0, 0, 7);
+        x.moveTo(gx + w * 0.62, y - s * 0.60);
+        x.lineTo(gx + w * 0.66, y);
+      } else if (kind === 2) {     // open hook (e / c-like)
+        x.arc(gx + w / 2, y - s * 0.34, s * 0.27, 0.7, 5.4);
+        x.moveTo(gx + w * 0.2, y - s * 0.36);
+        x.lineTo(gx + w * 0.78, y - s * 0.40);
+      } else if (kind === 3) {     // gallows: tall stem, loop at top
+        x.moveTo(gx + w * 0.5, y);
+        x.lineTo(gx + w * 0.5, y - s * 1.5);
+        x.moveTo(gx + w * 0.16, y); x.lineTo(gx + w * 0.84, y);
+        x.stroke();
+        x.beginPath();
+        x.ellipse(gx + w * 0.5, y - s * 1.52, w * 0.30, s * 0.26, 0, 0, 7);
+        w = s * 0.72;
+      } else if (kind === 4) {     // gallows with bench top (two loops on a bar)
+        x.moveTo(gx + w * 0.14, y); x.lineTo(gx + w * 0.14, y - s * 1.18);
+        x.moveTo(gx + w * 0.86, y); x.lineTo(gx + w * 0.86, y - s * 1.18);
+        x.moveTo(gx + w * 0.02, y - s * 1.20); x.lineTo(gx + w * 0.98, y - s * 1.20);
+        x.stroke();
+        x.beginPath();
+        x.ellipse(gx + w * 0.30, y - s * 1.44, w * 0.20, s * 0.22, 0, 0, 7);
+        x.moveTo(gx + w * 0.70 + w * 0.20, y - s * 1.44);
+        x.ellipse(gx + w * 0.70, y - s * 1.44, w * 0.20, s * 0.22, 0, 0, 7);
+        w = s * 0.95;
+      } else if (kind === 5) {     // two minims joined at the top (n-like)
+        x.moveTo(gx + w * 0.18, y); x.lineTo(gx + w * 0.18, y - s * 0.58);
+        x.quadraticCurveTo(gx + w * 0.5, y - s * 0.78, gx + w * 0.82, y - s * 0.58);
+        x.lineTo(gx + w * 0.82, y);
+      } else if (kind === 6) {     // hook falling below the line (y-like)
+        x.moveTo(gx + w * 0.16, y - s * 0.62);
+        x.quadraticCurveTo(gx + w * 0.2, y - s * 0.05, gx + w * 0.52, y + s * 0.02);
+        x.quadraticCurveTo(gx + w * 0.86, y - s * 0.05, gx + w * 0.84, y - s * 0.62);
+        x.moveTo(gx + w * 0.84, y - s * 0.62);
+        x.quadraticCurveTo(gx + w * 0.8, y + s * 0.42, gx + w * 0.40 + j(), y + s * 0.55);
+      } else if (kind === 7) {     // stem with a small flag curl (r-like)
+        x.moveTo(gx + w * 0.3, y); x.lineTo(gx + w * 0.3, y - s * 0.62);
+        x.quadraticCurveTo(gx + w * 0.34, y - s * 0.86, gx + w * 0.66, y - s * 0.80);
+        x.quadraticCurveTo(gx + w * 0.86, y - s * 0.76, gx + w * 0.82, y - s * 0.52);
+      } else if (kind === 8) {     // bench: two loops under one bar (sh-like)
+        x.moveTo(gx + w * 0.02, y - s * 0.66); x.lineTo(gx + w * 1.3, y - s * 0.66);
+        x.stroke();
+        x.beginPath();
+        x.ellipse(gx + w * 0.34, y - s * 0.34, w * 0.26, s * 0.30, 0, 0, 7);
+        x.moveTo(gx + w * 0.98 + w * 0.26, y - s * 0.34);
+        x.ellipse(gx + w * 0.98, y - s * 0.34, w * 0.26, s * 0.30, 0, 0, 7);
+        w = s * 1.05;
+      } else if (kind === 9) {     // tall wavy stem (long s-like)
+        x.moveTo(gx + w * 0.5, y);
+        x.bezierCurveTo(gx + w * 0.2, y - s * 0.5, gx + w * 0.8, y - s * 0.8, gx + w * 0.48, y - s * 1.28);
+        x.quadraticCurveTo(gx + w * 0.3, y - s * 1.5, gx + w * 0.55, y - s * 1.58);
+      } else if (kind === 10) {    // loop with a leaning ascender (d-like)
+        x.ellipse(gx + w * 0.36, y - s * 0.30, w * 0.32, s * 0.29, 0, 0, 7);
+        x.moveTo(gx + w * 0.66, y - s * 0.55);
+        x.quadraticCurveTo(gx + w * 0.85, y - s * 1.0, gx + w * 0.92, y - s * 1.30);
+      } else if (kind === 11) {    // cluster of minims
+        var k, n = 2 + Math.floor(rnd() * 2);
+        for (k = 0; k < n; k++) {
+          x.moveTo(gx + w * (0.16 + k * 0.3), y);
+          x.lineTo(gx + w * (0.16 + k * 0.3) + j(), y - s * 0.58);
+        }
+        w = s * (0.45 + n * 0.19);
+      } else {                     // loop with a tail dropping right (q-like '4')
+        x.moveTo(gx + w * 0.12, y - s * 0.28);
+        x.lineTo(gx + w * 0.62, y - s * 0.60);
+        x.lineTo(gx + w * 0.62, y + s * 0.28);
+        x.moveTo(gx + w * 0.30, y - s * 0.60);
+        x.lineTo(gx + w * 0.30, y);
+        x.quadraticCurveTo(gx + w * 0.32, y - s * 0.72, gx + w * 0.55, y - s * 0.68);
+      }
+      x.stroke();
+      return w + s * 0.16;
+    }
+    function drawWord(x, gx, y, s, rnd, firstGlyphKind) {
+      // Voynich words are short and even: mostly 3–6 signs, gallows sparse,
+      // benches and loops common, word-final hooks frequent.
+      var n = 3 + Math.floor(rnd() * 4), i, adv = 0, prevKind = -1;
+      for (i = 0; i < n; i++) {
+        var r = rnd(), kind;
+        if (i === 0 && firstGlyphKind !== undefined) kind = firstGlyphKind;
+        else if (r < 0.10) kind = 3 + Math.floor(rnd() * 2);       // gallows — sparse, taller
+        else if (r < 0.20) kind = 8;                               // bench
+        else if (i === n - 1 && rnd() < 0.38) kind = rnd() < 0.5 ? 6 : 12; // word-final hook / tail
+        else kind = [0, 1, 2, 0, 1, 5, 7, 9, 10, 11][Math.floor(rnd() * 10)];
+        var gy = y + (rnd() - 0.5) * 1.9;
+        var thisAdv = glyph(x, kind, gx + adv, gy, s, rnd);
+        // ligature-like join: a hairline quill link into the next sign, as in
+        // the real ductus where the pen rarely fully lifts inside a word
+        if (i < n - 1 && rnd() < 0.46 && kind !== 3 && kind !== 4 && kind !== 8) {
+          x.strokeStyle = inkCol(rnd); x.lineWidth = Math.max(0.9, s * 0.07);
+          x.beginPath();
+          x.moveTo(gx + adv + thisAdv - s * 0.18, gy - s * 0.05);
+          x.quadraticCurveTo(gx + adv + thisAdv + s * 0.02, gy - s * (0.10 + rnd() * 0.18), gx + adv + thisAdv + s * 0.16, gy - s * 0.28);
+          x.stroke();
+        }
+        prevKind = kind;
+        adv += thisAdv * (0.94 + rnd() * 0.10); // tight, slightly overlapping joins inside words
+      }
+      return adv;
+    }
+    // one flowing line of script from sx to ex along baseline y.
+    // No ruled lines in the original — the baseline drifts and settles by eye.
+    function scriptLine(x, sx, y, ex, s, rnd, paraStart) {
+      var gx = sx, drift = (rnd() - 0.5) * 2.2, wobPh = rnd() * 6.28;
+      if (paraStart) {
+        // paragraph opens with a flourished gallows, then the first word follows it
+        gx += flourishGallows(x, gx, y + 1, s, rnd) + s * 0.35;
+      }
+      var wordNo = 0;
+      while (true) {
+        var lineY = y + drift + Math.sin(gx * 0.011 + wobPh) * 1.15 + Math.sin(gx * 0.037 + wobPh * 2) * 0.4;
+        var adv = drawWord(x, gx, lineY, s, rnd);
+        // word-spacing rhythm: tight pairs, then a breath — grouped, not metronomic
+        var gap = s * (0.38 + rnd() * 0.34) + (wordNo % 3 === 2 ? s * 0.22 : 0);
+        gx += adv + gap; wordNo++;
+        if (gx > ex - s * 1.2) break;
+        if (gx > ex) break;
+      }
+    }
+    function scriptBlock(x, sx, top, ex, lines, lh, s, rnd, gapEvery) {
+      var y = top, i;
+      for (i = 0; i < lines; i++) {
+        // each block is a paragraph: its first line opens with the flourish
+        scriptLine(x, sx, y, ex - (rnd() < 0.22 ? s * (0.4 + rnd() * 0.9) : 0), s, rnd, i === 0);
+        y += lh * (0.96 + rnd() * 0.09);
+        if (gapEvery && (i + 1) % gapEvery === 0) y += lh * 0.55;
+      }
+      return y;
+    }
+
+    // ================================================================
+    // THE PLANT — a Voynich herbal drawing: naive hand, muted washes
+    // of green, red and blue over a dark brown outline.
+    // Drawn inside (285..660, 200..885) of the herbal page canvas.
+    // ================================================================
+    function drawPlant(x, rnd) {
+      var ink = '#4a3823';
+      function jr(a) { return (rnd() - 0.5) * a; }
+      function washPath(build, fill, lw) {
+        // outline first, then flat wash — the manuscript's order of work.
+        // The wash is deliberately uneven: a second, patchy pass and darker
+        // paint pooling toward the edges where the brush dried.
+        x.beginPath(); build();
+        x.fillStyle = fill; x.fill();
+        x.save(); x.clip();
+        var bb = { x: 9999, y: 9999 };
+        // patchy re-wash blobs inside the shape
+        var pi, pcx = 470, pcy = 540;
+        // estimate centre from current transform-free coords is unreliable,
+        // so pool generically: translucent darker flecks scattered will be
+        // clipped to the shape
+        for (pi = 0; pi < 7; pi++) {
+          x.beginPath();
+          x.ellipse(285 + rnd() * 380, 200 + rnd() * 690, 8 + rnd() * 22, 6 + rnd() * 16, rnd() * 3, 0, 7);
+          x.fillStyle = 'rgba(38,52,28,' + (0.05 + rnd() * 0.08).toFixed(2) + ')'; x.fill();
+        }
+        for (pi = 0; pi < 5; pi++) {
+          x.beginPath();
+          x.ellipse(285 + rnd() * 380, 200 + rnd() * 690, 6 + rnd() * 14, 5 + rnd() * 10, rnd() * 3, 0, 7);
+          x.fillStyle = 'rgba(255,246,214,' + (0.05 + rnd() * 0.06).toFixed(2) + ')'; x.fill();
+        }
+        x.restore();
+        x.beginPath(); build();
+        x.strokeStyle = ink; x.lineWidth = lw || 2.4; x.stroke();
+        // a broken second outline pass — hand redraw, slightly off-register
+        if (rnd() < 0.6) {
+          x.save(); x.translate(jr(1.6), jr(1.6));
+          x.beginPath(); build();
+          x.strokeStyle = 'rgba(74,56,35,0.35)'; x.lineWidth = 1; x.stroke();
+          x.restore();
+        }
+      }
+      function pool(cx, cy, r, col, a) {
+        var pg = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+        pg.addColorStop(0, col.replace('A', (a || 0.20).toFixed(2)));
+        pg.addColorStop(1, col.replace('A', '0'));
+        x.fillStyle = pg; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      }
+      function stem(pts, w0, w1, col) {
+        var i;
+        x.lineCap = 'round'; x.lineJoin = 'round';
+        for (i = 0; i < pts.length - 1; i++) {
+          var w = w0 + (w1 - w0) * (i / Math.max(1, pts.length - 2));
+          x.strokeStyle = ink; x.lineWidth = w + 4.4;
+          x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i + 1][0], pts[i + 1][1]); x.stroke();
+        }
+        for (i = 0; i < pts.length - 1; i++) {
+          var w2 = w0 + (w1 - w0) * (i / Math.max(1, pts.length - 2));
+          x.strokeStyle = col; x.lineWidth = w2;
+          x.beginPath(); x.moveTo(pts[i][0], pts[i][1]); x.lineTo(pts[i + 1][0], pts[i + 1][1]); x.stroke();
+        }
+      }
+      function leaf(lx, ly, len, wid, ang, fill) {
+        x.save(); x.translate(lx, ly); x.rotate(ang);
+        washPath(function () {
+          x.moveTo(0, 0);
+          x.quadraticCurveTo(len * 0.35, -wid + jr(5), len * 0.86, -wid * 0.16 + jr(4));
+          x.quadraticCurveTo(len * 1.03, jr(3), len * 0.86, wid * 0.16 + jr(4));
+          x.quadraticCurveTo(len * 0.35, wid + jr(5), 0, 0);
+        }, fill, 2.2);
+        // paint pooling at base and tip + pale blotches — dried watercolour
+        pool(len * 0.16, 0, wid * 0.95, 'rgba(30,48,24,A)', 0.22);
+        pool(len * 0.88, 0, wid * 0.7, 'rgba(30,48,24,A)', 0.16);
+        x.fillStyle = 'rgba(232,220,168,0.13)';
+        x.beginPath(); x.ellipse(len * 0.52, jr(wid * 0.4), len * 0.20, wid * 0.30, 0, 0, 7); x.fill();
+        // small dark flecks / insect nibbles in the blade
+        x.fillStyle = 'rgba(52,42,22,0.5)';
+        var fi2; for (fi2 = 0; fi2 < 3; fi2++) { x.beginPath(); x.arc(len * (0.25 + rnd() * 0.6), jr(wid * 0.9), 1 + rnd() * 1.4, 0, 7); x.fill(); }
+        // vein — central rib plus branching side veins, slightly wandering
+        x.strokeStyle = 'rgba(58,48,28,0.60)'; x.lineWidth = 1.5;
+        x.beginPath(); x.moveTo(4, 0); x.quadraticCurveTo(len * 0.5, jr(3.5), len * 0.90, jr(3)); x.stroke();
+        x.lineWidth = 1;
+        var v;
+        for (v = 0; v < 4; v++) {
+          var vx = len * (0.24 + v * 0.17);
+          x.beginPath(); x.moveTo(vx, jr(2)); x.quadraticCurveTo(vx + len * 0.07, -wid * 0.24, vx + len * 0.12, -wid * (0.38 + rnd() * 0.14)); x.stroke();
+          x.beginPath(); x.moveTo(vx, jr(2)); x.quadraticCurveTo(vx + len * 0.07, wid * 0.24, vx + len * 0.12, wid * (0.38 + rnd() * 0.14)); x.stroke();
+        }
+        x.restore();
+      }
+      function lobedLeaf(lx, ly, s, ang, fill) {
+        leaf(lx, ly, s * 0.95, s * 0.34, ang - 0.62, fill);
+        leaf(lx, ly, s * 1.1, s * 0.38, ang, fill);
+        leaf(lx, ly, s * 0.95, s * 0.34, ang + 0.62, fill);
+      }
+      function flower(fx, fy, r, petalFill, centreFill, petals) {
+        var i, a;
+        for (i = 0; i < petals; i++) {
+          a = (i / petals) * Math.PI * 2 + jr(0.15);
+          x.save(); x.translate(fx, fy); x.rotate(a);
+          washPath(function () {
+            x.moveTo(r * 0.25, 0);
+            x.quadraticCurveTo(r * 0.75, -r * 0.34 + jr(3), r * 1.15, jr(3));
+            x.quadraticCurveTo(r * 0.75, r * 0.34 + jr(3), r * 0.25, 0);
+          }, petalFill, 2);
+          x.restore();
+        }
+        // pooled colour at each petal base
+        for (i = 0; i < petals; i++) {
+          a = (i / petals) * Math.PI * 2;
+          pool(fx + Math.cos(a) * r * 0.42, fy + Math.sin(a) * r * 0.42, r * 0.34, 'rgba(40,26,18,A)', 0.18);
+        }
+        x.beginPath(); x.arc(fx, fy, r * 0.42, 0, 7);
+        x.fillStyle = centreFill; x.fill();
+        x.strokeStyle = ink; x.lineWidth = 2.2; x.stroke();
+        // ring of dots + dark seeds in the heart
+        x.fillStyle = 'rgba(40,30,16,0.85)';
+        for (i = 0; i < 9; i++) {
+          a = (i / 9) * Math.PI * 2;
+          x.beginPath(); x.arc(fx + Math.cos(a) * r * 0.24 + jr(2), fy + Math.sin(a) * r * 0.24 + jr(2), 1.5, 0, 7); x.fill();
+          x.beginPath(); x.arc(fx + jr(r * 0.4), fy + jr(r * 0.4), 1.8, 0, 7); x.fill();
+        }
+        // pale highlight fleck where the wash thinned
+        x.fillStyle = 'rgba(255,240,200,0.28)';
+        x.beginPath(); x.ellipse(fx - r * 0.14, fy - r * 0.16, r * 0.13, r * 0.09, -0.6, 0, 7); x.fill();
+      }
+      // documented herbal palette: washed, slightly muddy greens, slate blue,
+      // rust red, ochre yellow and brown — flat washes, never saturated
+      var greens = ['rgba(102,126,70,0.84)', 'rgba(124,140,84,0.82)', 'rgba(84,110,62,0.84)', 'rgba(92,122,102,0.80)', 'rgba(138,146,88,0.78)', 'rgba(74,102,110,0.76)'];
+      var gI = 0;
+      function G() { return greens[(gI++) % greens.length]; }
+
+      // branches first (behind leaves and flowers)
+      stem([[462, 782], [452, 660], [438, 540], [442, 420], [448, 322]], 13, 6, '#6d7a46'); // main stem
+      stem([[452, 660], [398, 606], [338, 566]], 7, 3.5, '#71804c');   // to left leaves
+      stem([[444, 520], [512, 486], [586, 470]], 7, 3.5, '#71804c');   // to right flower
+      stem([[442, 420], [392, 392], [356, 372]], 6, 3, '#71804c');      // to left flower
+      stem([[450, 600], [520, 636], [584, 656]], 6, 3, '#71804c');      // to berries
+      stem([[448, 470], [410, 452], [368, 452]], 5, 2.6, '#71804c');    // small left sprig
+
+      // leaves
+      lobedLeaf(462, 770, 92, Math.PI * 0.94, G());       // big basal leaf, left-down
+      lobedLeaf(466, 766, 84, Math.PI * 0.10, G());       // big basal leaf, right-down
+      leaf(338, 566, 104, 34, Math.PI + 0.5, G());
+      leaf(338, 566, 92, 30, Math.PI + 1.05, G());
+      leaf(348, 560, 84, 27, Math.PI + 0.12, 'rgba(150,94,72,0.72)'); // one reddened leaf
+      leaf(438, 540, 82, 26, -0.5, G());
+      leaf(438, 540, 76, 24, 0.45, G());
+      leaf(452, 660, 74, 23, 2.65, G());
+      leaf(452, 660, 70, 22, -2.6, 'rgba(110,132,120,0.78)');          // blue-green leaf
+      leaf(368, 452, 62, 20, Math.PI + 0.25, G());
+      leaf(368, 452, 54, 17, Math.PI - 0.35, G());
+      leaf(520, 636, 58, 19, 0.9, G());
+      // star-like whorl near the top of the stem
+      var wi;
+      for (wi = 0; wi < 6; wi++) {
+        leaf(446, 402, 46, 13, -1.5 + wi * 0.55, G());
+      }
+      // curling tendril + stem nodes / bumps — the odd, stylised Voynich growth
+      x.strokeStyle = ink; x.lineWidth = 3.4; x.beginPath();
+      x.moveTo(444, 500); x.bezierCurveTo(478, 478, 506, 492, 500, 516);
+      x.bezierCurveTo(496, 530, 480, 530, 478, 518); x.stroke();
+      x.strokeStyle = '#71804c'; x.lineWidth = 2.2; x.beginPath();
+      x.moveTo(444, 500); x.bezierCurveTo(478, 478, 506, 492, 500, 516);
+      x.bezierCurveTo(496, 530, 480, 530, 478, 518); x.stroke();
+      leaf(500, 516, 34, 11, 0.7, G());
+      x.fillStyle = 'rgba(74,56,35,0.75)';
+      [[452, 660], [442, 540], [446, 430]].forEach(function (nd) { x.beginPath(); x.arc(nd[0], nd[1], 3.2, 0, 7); x.fill(); });
+      // flowers and fruit
+      flower(448, 268, 44, 'rgba(164,74,58,0.85)', 'rgba(74,92,138,0.9)', 8);   // great red flower, blue heart
+      flower(350, 360, 27, 'rgba(88,106,148,0.85)', 'rgba(196,164,92,0.9)', 6); // blue flower, left
+      flower(596, 462, 25, 'rgba(88,106,148,0.85)', 'rgba(164,74,58,0.9)', 6);  // blue flower, right
+      flower(560, 300, 18, 'rgba(164,74,58,0.82)', 'rgba(196,164,92,0.9)', 5); // small red bud
+      flower(386, 300, 16, 'rgba(198,158,62,0.88)', 'rgba(120,74,38,0.9)', 7); // ochre-yellow flower — the fourth wash colour
+      flower(606, 560, 15, 'rgba(198,158,62,0.85)', 'rgba(88,106,148,0.9)', 6); // small yellow flower, lower right
+      stem([[442, 420], [492, 352], [548, 306]], 4.5, 2.2, '#71804c');          // stalk to the bud
+      stem([[444, 400], [412, 352], [392, 316]], 4, 2, '#71804c');              // stalk to the yellow flower
+      // red berries on the lower right branch
+      var bi, berryAt = [[584, 656], [600, 668], [572, 672], [592, 684], [610, 650]];
+      for (bi = 0; bi < berryAt.length; bi++) {
+        x.beginPath(); x.arc(berryAt[bi][0], berryAt[bi][1], 10 + jr(2), 0, 7);
+        x.fillStyle = 'rgba(156,66,54,0.86)'; x.fill();
+        x.strokeStyle = ink; x.lineWidth = 2; x.stroke();
+        x.fillStyle = 'rgba(255,225,200,0.35)';
+        x.beginPath(); x.arc(berryAt[bi][0] - 3, berryAt[bi][1] - 3, 2.6, 0, 7); x.fill();
+      }
+      // two hanging seed pods, brown
+      [[508, 590], [532, 606]].forEach(function (p) {
+        x.save(); x.translate(p[0], p[1]); x.rotate(0.5 + jr(0.15));
+        washPath(function () {
+          x.moveTo(0, 0);
+          x.quadraticCurveTo(13, 22, 7, 52);
+          x.quadraticCurveTo(2, 66, -3, 52);
+          x.quadraticCurveTo(-9, 22, 0, 0);
+        }, 'rgba(146,110,66,0.85)', 2);
+        x.strokeStyle = 'rgba(58,44,24,0.6)'; x.lineWidth = 1.2;
+        x.beginPath(); x.moveTo(1, 6); x.lineTo(0, 52); x.stroke();
+        x.restore();
+      });
+      // roots: a cluster of pale tubers with rootlets — the Voynich way
+      var tubers = [[462, 796, 30, 22], [434, 788, 21, 16], [490, 790, 22, 17], [450, 818, 24, 18], [478, 816, 20, 15]];
+      tubers.forEach(function (t) {
+        x.beginPath(); x.ellipse(t[0], t[1], t[2], t[3], jr(0.3), 0, 7);
+        x.fillStyle = 'rgba(172,134,90,0.9)'; x.fill();
+        // shaded underside + earthy pooling, pale crown where the wash thinned
+        x.beginPath(); x.ellipse(t[0], t[1] + t[3] * 0.38, t[2] * 0.82, t[3] * 0.5, 0, 0, 3.14); x.fillStyle = 'rgba(120,88,52,0.28)'; x.fill();
+        x.beginPath(); x.ellipse(t[0] - t[2] * 0.25, t[1] - t[3] * 0.35, t[2] * 0.4, t[3] * 0.28, -0.4, 0, 7); x.fillStyle = 'rgba(238,214,170,0.35)'; x.fill();
+        x.strokeStyle = ink; x.lineWidth = 2.3;
+        x.beginPath(); x.ellipse(t[0], t[1], t[2], t[3], 0, 0, 7); x.stroke();
+        // growth rings / wrinkles + soil flecks
+        x.strokeStyle = 'rgba(110,80,48,0.45)'; x.lineWidth = 1;
+        x.beginPath(); x.ellipse(t[0], t[1], t[2] * 0.62, t[3] * 0.55, 0, 0.5, 2.6); x.stroke();
+        x.fillStyle = 'rgba(110,80,48,0.55)';
+        var d;
+        for (d = 0; d < 6; d++) {
+          x.beginPath(); x.arc(t[0] + jr(t[2]), t[1] + jr(t[3]), 1.4 + rnd() * 1.2, 0, 7); x.fill();
+        }
+        // rootlets sprouting straight from each tuber
+        x.strokeStyle = 'rgba(74,56,35,0.85)'; x.lineWidth = 1.4;
+        for (d = 0; d < 3; d++) {
+          var sx2 = t[0] + jr(t[2] * 1.2), sy2 = t[1] + t[3] * 0.7;
+          x.beginPath(); x.moveTo(sx2, sy2);
+          x.quadraticCurveTo(sx2 + jr(7), sy2 + 12, sx2 + jr(11), sy2 + 22 + rnd() * 10); x.stroke();
+        }
+      });
+      // main rootlets: thicker near the tubers, hair-fine at the tips, branching
+      x.strokeStyle = 'rgba(74,56,35,0.92)'; x.lineCap = 'round';
+      var ri;
+      for (ri = 0; ri < 13; ri++) {
+        var rx = 418 + ri * 8.5 + jr(4), ry = 828, len2 = 34 + rnd() * 20, bend = jr(15);
+        x.lineWidth = 2 - ri * 0.04;
+        x.beginPath(); x.moveTo(rx, ry);
+        x.quadraticCurveTo(rx + bend * 0.5, ry + len2 * 0.55, rx + bend, ry + len2);
+        x.stroke();
+        if (rnd() < 0.6) {
+          x.lineWidth = 0.9;
+          x.beginPath(); x.moveTo(rx + bend * 0.5, ry + len2 * 0.55);
+          x.quadraticCurveTo(rx + bend * 0.5 + jr(6), ry + len2 * 0.8, rx + bend * 0.5 + jr(10), ry + len2 * 1.02);
+          x.stroke();
+        }
+      }
+    }
+    // a small sprig for the facing page
+    function drawSprig(x, sx, sy, rnd) {
+      var ink = '#4a3823';
+      x.strokeStyle = '#6d7a46'; x.lineCap = 'round';
+      x.lineWidth = 7; x.beginPath(); x.moveTo(sx, sy + 108); x.quadraticCurveTo(sx + 6, sy + 54, sx + 2, sy + 12); x.stroke();
+      x.lineWidth = 9; x.strokeStyle = ink;
+      x.beginPath(); x.moveTo(sx, sy + 108); x.quadraticCurveTo(sx + 6, sy + 54, sx + 2, sy + 12); x.stroke();
+      x.lineWidth = 5; x.strokeStyle = '#6d7a46';
+      x.beginPath(); x.moveTo(sx, sy + 108); x.quadraticCurveTo(sx + 6, sy + 54, sx + 2, sy + 12); x.stroke();
+      var cols = ['rgba(104,128,74,0.85)', 'rgba(122,142,88,0.85)'];
+      var i;
+      for (i = 0; i < 6; i++) {
+        var ly = sy + 22 + i * 14, side = i % 2 === 0 ? 1 : -1;
+        x.save(); x.translate(sx + 3, ly); x.rotate(side > 0 ? -0.5 : Math.PI + 0.5);
+        x.beginPath();
+        x.moveTo(0, 0);
+        x.quadraticCurveTo(20, -9, 40, -2);
+        x.quadraticCurveTo(20, 6, 0, 0);
+        x.fillStyle = cols[i % 2]; x.fill();
+        x.strokeStyle = ink; x.lineWidth = 1.8; x.stroke();
+        x.restore();
+      }
+      x.beginPath(); x.arc(sx + 2, sy + 2, 10, 0, 7);
+      x.fillStyle = 'rgba(164,74,58,0.88)'; x.fill();
+      x.strokeStyle = ink; x.lineWidth = 2; x.stroke();
+      // little roots
+      x.strokeStyle = 'rgba(74,56,35,0.9)'; x.lineWidth = 1.6;
+      for (i = 0; i < 4; i++) {
+        x.beginPath(); x.moveTo(sx - 6 + i * 5, sy + 110);
+        x.quadraticCurveTo(sx - 8 + i * 6, sy + 122, sx - 10 + i * 7, sy + 132);
+        x.stroke();
+      }
+    }
+
+    // ================================================================
+    // THE TWO PAGES
+    // ================================================================
+    var PW = 920, PH = 1260, ML = 66, MR = 854;
+    function herbalTexture() {
+      var c = mkCanvas(PW, PH), rnd = mulberry32(1404);
+      var x = vellumBase(c, rnd, '#d9caa6');
+      var S = 14.5, LH = 28;
+      // top paragraph flows full width
+      scriptBlock(x, ML, 96, MR, 4, LH, S, rnd, 0);
+      // middle: script runs in two columns around the plant
+      var y = 222, i;
+      for (i = 0; i < 24; i++) {
+        scriptLine(x, ML, y, 272, S - 1.5, rnd);
+        scriptLine(x, 668, y, MR, S - 1.5, rnd);
+        y += LH;
+        if (i === 11) y += 8;
+      }
+      // bottom paragraph full width again
+      scriptBlock(x, ML, 928, MR, 10, LH, S, rnd, 0);
+      // the plant, drawn over its clear ground
+      drawPlant(x, mulberry32(87));
+      paintGutter(x, PW, PH, rnd, 'right'); // herbal page is the left-hand page: fold at right
+      paintLeafEdges(x, PW, PH, rnd);
+      return ctex(c);
+    }
+    function scriptTexture() {
+      var c = mkCanvas(PW, PH), rnd = mulberry32(1438);
+      var x = vellumBase(c, rnd, '#d6c69e');
+      var S = 15, LH = 29;
+      var y = 98;
+      y = scriptBlock(x, ML, y, MR, 12, LH, S, rnd, 0) + LH * 0.7;   // paragraph one
+      y = scriptBlock(x, ML, y, MR, 11, LH, S, rnd, 0) + LH * 0.7;   // paragraph two
+      // small drawing, lower left; script keeps flowing to its right
+      drawSprig(x, 148, y + 6, mulberry32(51));
+      var yy = y + 22, i;
+      for (i = 0; i < 5; i++) { scriptLine(x, 268, yy, MR, S, rnd); yy += LH; }
+      y = y + 168;
+      scriptBlock(x, ML, y, MR, 9, LH, S, rnd, 0);                    // closing paragraph
+      // a tiny eight-point star doodled in the right margin
+      x.save(); x.translate(884, 640); x.strokeStyle = 'rgba(120,60,40,0.75)'; x.lineWidth = 2;
+      for (i = 0; i < 8; i++) {
+        x.rotate(Math.PI / 4);
+        x.beginPath(); x.moveTo(0, 0); x.lineTo(0, -13); x.stroke();
+      }
+      x.beginPath(); x.arc(0, 0, 3.4, 0, 7); x.stroke();
+      x.restore();
+      paintGutter(x, PW, PH, rnd, 'left'); // script page is the right-hand page: fold at left
+      paintLeafEdges(x, PW, PH, rnd);
+      return ctex(c);
+    }
+    // page-block sides: many fine wavy leaf lines
+    function pageEdgeTexture() {
+      var c = mkCanvas(1024, 512), rnd = mulberry32(408);
+      var x = c.getContext('2d'), W = 1024, H = 512;
+      x.fillStyle = '#cdbd97'; x.fillRect(0, 0, W, H);
+      var y = 3;
+      while (y < H) {
+        x.strokeStyle = 'rgba(112,90,58,' + (0.10 + rnd() * 0.26).toFixed(2) + ')';
+        x.lineWidth = 0.8 + rnd() * 1.1;
+        var ph = rnd() * 6.28, amp = 1 + rnd() * 2;
+        x.beginPath(); x.moveTo(0, y);
+        var xx;
+        for (xx = 0; xx <= W; xx += 32) x.lineTo(xx, y + Math.sin(xx * 0.018 + ph) * amp + (rnd() - 0.5) * 1.3);
+        x.stroke();
+        y += 1.7 + rnd() * 1.8;
+      }
+      var i;
+      for (i = 0; i < 6; i++) {
+        x.fillStyle = 'rgba(96,76,48,0.28)';
+        x.fillRect(0, rnd() * H, W, 2 + rnd() * 2);
+      }
+      for (i = 0; i < 7; i++) {
+        var sx = rnd() * W, sy = rnd() * H, sr = 20 + rnd() * 55;
+        var g = x.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        g.addColorStop(0, 'rgba(110,86,52,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+      }
+      return ctex(c);
+    }
+    // plain worn cover — tan vellum over boards, scuffed, no lettering
+    function coverTexture() {
+      var c = mkCanvas(620, 860), rnd = mulberry32(1912);
+      var x = c.getContext('2d'), W = 620, H = 860, i;
+      x.fillStyle = '#8d7350'; x.fillRect(0, 0, W, H);
+      for (i = 0; i < 90; i++) {
+        var gx = rnd() * W, gy = rnd() * H, gr = 26 + rnd() * 120;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        g.addColorStop(0, rnd() < 0.55 ? 'rgba(70,50,28,0.20)' : 'rgba(178,152,108,0.16)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      for (i = 0; i < 4200; i++) {
+        x.fillStyle = 'rgba(52,36,18,' + (0.04 + rnd() * 0.06).toFixed(3) + ')';
+        x.fillRect(rnd() * W, rnd() * H, 1.4, 1.4);
+      }
+      for (i = 0; i < 30; i++) { // scuffs
+        x.strokeStyle = 'rgba(196,170,124,' + (0.12 + rnd() * 0.16).toFixed(2) + ')';
+        x.lineWidth = 1;
+        var sx = rnd() * W, sy = rnd() * H, sa = rnd() * 6.28, sl = 8 + rnd() * 46;
+        x.beginPath(); x.moveTo(sx, sy);
+        x.lineTo(sx + Math.cos(sa) * sl, sy + Math.sin(sa) * sl); x.stroke();
+      }
+      var eg = x.createLinearGradient(0, 0, W, 0);
+      eg.addColorStop(0, 'rgba(46,32,16,0.4)'); eg.addColorStop(0.07, 'rgba(46,32,16,0)');
+      eg.addColorStop(0.93, 'rgba(46,32,16,0)'); eg.addColorStop(1, 'rgba(46,32,16,0.4)');
+      x.fillStyle = eg; x.fillRect(0, 0, W, H);
+      return ctex(c);
+    }
+    function woodTexture() {
+      var c = mkCanvas(512, 512), rnd = mulberry32(3);
+      var x = c.getContext('2d'), i;
+      x.fillStyle = '#5e4023'; x.fillRect(0, 0, 512, 512);
+      for (i = 0; i < 90; i++) {
+        var gx = rnd() * 512;
+        x.strokeStyle = 'rgba(46,28,12,' + (0.15 + rnd() * 0.25).toFixed(2) + ')';
+        x.lineWidth = 1 + rnd() * 2.5;
+        x.beginPath(); x.moveTo(gx, 0);
+        var yy, px = gx;
+        for (yy = 0; yy <= 512; yy += 32) { px += (rnd() - 0.5) * 10; x.lineTo(px, yy); }
+        x.stroke();
+      }
+      for (i = 0; i < 5; i++) {
+        x.strokeStyle = 'rgba(40,24,10,0.5)'; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(rnd() * 512, rnd() * 512, 8 + rnd() * 8, 5 + rnd() * 5, rnd(), 0, 7); x.stroke();
+      }
+      return ctex(c);
+    }
+
+    // ================================================================
+    // MATERIALS & SCENE
+    // ================================================================
+    var herbalTex = herbalTexture();
+    var scriptTex = scriptTexture();
+    var edgeTex = pageEdgeTexture();
+    var coverTex = coverTexture();
+    var woodTex = woodTexture();
+
+    var coverMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.82, metalness: 0.0 });
+    var coverPlain = new THREE.MeshStandardMaterial({ color: 0x84704e, roughness: 0.88 });
+    var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.94 });
+    var vellumPlain = new THREE.MeshStandardMaterial({ color: 0xd3c29a, roughness: 0.92 });
+    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.74 });
+    var herbalMat = new THREE.MeshStandardMaterial({ map: herbalTex, bumpMap: herbalTex, bumpScale: 0.24, roughness: 0.88 });
+    var scriptMat = new THREE.MeshStandardMaterial({ map: scriptTex, bumpMap: scriptTex, bumpScale: 0.24, roughness: 0.88 });
+
+    var disposables = [];
+    function track(g) { disposables.push(g); return g; }
+    function box(w, h, d, mats) {
+      var m = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, d)), mats);
+      m.castShadow = true; m.receiveShadow = true;
+      return m;
+    }
+    function shadowed(m) { m.castShadow = true; m.receiveShadow = true; return m; }
+
+    // lights — warm chiaroscuro over the open book
+    scene.add(new THREE.HemisphereLight(0x453218, 0x0a0603, 0.72));
+    var key = new THREE.DirectionalLight(0xffdcae, 1.5);
+    key.position.set(6, 13, 8);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -10; key.shadow.camera.right = 10;
+    key.shadow.camera.top = 10; key.shadow.camera.bottom = -10;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 40;
+    key.shadow.bias = -0.0004;
+    scene.add(key);
+    var rim = new THREE.DirectionalLight(0x8aa2c8, 0.3);
+    rim.position.set(-8, 6, -7);
+    scene.add(rim);
+    var glow = new THREE.PointLight(0xff9a50, 0.4, 26);
+    glow.position.set(-4, 3.2, 6);
+    scene.add(glow);
+    var spot = new THREE.SpotLight(0xffeabd, 1.05, 40, 0.62, 0.75, 1.1);
+    spot.position.set(0, 12, 3);
+    spot.target.position.set(0, 0, 0);
+    scene.add(spot); scene.add(spot.target);
+
+    var ground = new THREE.Mesh(
+      track(new THREE.CircleGeometry(40, 40)),
+      new THREE.MeshStandardMaterial({ color: 0x0b0704, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.86;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // low oak table
+    var table = new THREE.Group();
+    var tableTop = box(12.6, 0.42, 9.4, woodMat);
+    tableTop.position.y = -0.63;
+    table.add(tableTop);
+    [[-5.6, -4.0], [5.6, -4.0], [-5.6, 4.0], [5.6, 4.0]].forEach(function (p) {
+      var leg = box(0.6, 0.5, 0.6, woodMat);
+      leg.position.set(p[0], -0.95, p[1]);
+      table.add(leg);
+    });
+    scene.add(table);
+
+    // ================================================================
+    // THE OPEN BOOK — two halves from a gutter spine.
+    // 1 unit ≈ 2.3 cm: pages 4.6 × 6.5, covers a little larger.
+    // ================================================================
+    var book = new THREE.Group();
+    scene.add(book);
+
+    // rounded spine roll under the gutter
+    var spineRoll = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(0.52, 0.52, 6.9, 20, 1, false)),
+      coverPlain
+    );
+    spineRoll.rotation.x = Math.PI / 2;
+    spineRoll.scale.y = 1; spineRoll.scale.x = 1;
+    spineRoll.position.set(0, -0.28, 0);
+    spineRoll.scale.set(1, 1, 0.45);
+    book.add(shadowed(spineRoll));
+
+    function makeLeaf(side, mat, baseY) {
+      // segmented plane, curled: flat at the gutter, lifting at the fore-edge,
+      // with the front and back edges breathing up a touch
+      var W = 4.5, D = 6.4, SX = 26, SZ = 18;
+      var geo = track(new THREE.PlaneGeometry(W, D, SX, SZ));
+      geo.rotateX(-Math.PI / 2);
+      var pos = geo.attributes.position;
+      var i;
+      for (i = 0; i < pos.count; i++) {
+        var lx = pos.getX(i), lz = pos.getZ(i);
+        var u = (lx + W / 2) / W;                 // 0 at local left, 1 at local right
+        var dist = side < 0 ? (1 - u) : u;        // 0 at gutter, 1 at fore-edge
+        var curl = 0.30 * Math.pow(dist, 2.4);
+        var edge = 0.05 * Math.pow(Math.abs(lz) / (D / 2), 3);
+        var wave = 0.012 * Math.sin(lz * 2.1 + dist * 5.0);
+        // cockle: real vellum ripples, strongest near free edges, pinched at corners
+        var edgeFactor = Math.max(dist, Math.abs(lz) / (D / 2));
+        var cockle = 0.028 * Math.pow(edgeFactor, 2) * Math.sin(lz * 3.4 + dist * 7.5 + (side < 0 ? 1.3 : 0))
+                   + 0.016 * Math.pow(edgeFactor, 3) * Math.sin(lx * 5.2 - lz * 1.8);
+        var cornerPinch = 0.02 * Math.pow(Math.abs(lz) / (D / 2), 6) * Math.pow(dist, 2);
+        pos.setY(i, curl + edge + wave + cockle - cornerPinch);
+      }
+      geo.computeVertexNormals();
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.position.set(side * 2.42, baseY, 0);
+      return mesh;
+    }
+
+    function makeHalf(side, pageMat) {
+      var g = new THREE.Group();
+      // cover board, slightly larger than the pages, plain worn vellum binding
+      var cover = box(4.95, 0.16, 6.85,
+        [coverPlain, coverPlain, coverMat, coverPlain, coverPlain, coverPlain]);
+      cover.position.set(side * 2.5, -0.34, 0);
+      g.add(cover);
+      // page block: layered vellum edges, plain top hidden under the leaf
+      var block = box(4.62, 0.36, 6.55,
+        [edgeMat, edgeMat, vellumPlain, vellumPlain, edgeMat, edgeMat]);
+      // fore-edge must face outward, gutter faces the spine
+      if (side < 0) { block.material[0] = vellumPlain; block.material[1] = edgeMat; }
+      block.position.set(side * 2.44, -0.14, 0);   // block top sits at y = 0.04
+      g.add(block);
+      // the written leaf on top, gently curled, clear of the block everywhere
+      g.add(makeLeaf(side, pageMat, 0.15));
+      // a second, blank leaf beneath it: hidden at the gutter, peeking out
+      // only where its curl lifts it past the block top at the fore-edge
+      var under = makeLeaf(side, vellumPlain, 0.075);
+      under.rotation.y = side * 0.012;
+      g.add(under);
+      return g;
+    }
+    book.add(makeHalf(-1, herbalMat));
+    book.add(makeHalf(1, scriptMat));
+    book.position.y = 0.44;
+    book.rotation.x = 0.03;
+
+    // dust motes drifting in the light
+    var dustN = 120, dustPos = new Float32Array(dustN * 3), dustRnd = mulberry32(23);
+    var di;
+    for (di = 0; di < dustN; di++) {
+      dustPos[di * 3] = (dustRnd() - 0.5) * 18;
+      dustPos[di * 3 + 1] = dustRnd() * 10;
+      dustPos[di * 3 + 2] = (dustRnd() - 0.5) * 18;
+    }
+    var dustGeo = track(new THREE.BufferGeometry());
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      color: 0xd9b98a, size: 0.06, transparent: true, opacity: 0.4,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(dust);
+
+    // ================================================================
+    // CONTROLS — hand-written orbit: drag to turn, wheel / pinch to zoom
+    // ================================================================
+    var target = new THREE.Vector3(0, 0.4, 0);
+    var sph = { r: 12.4, theta: 0.45, phi: 1.02 };
+    var camAnim = null;
+    function applyCam() {
+      var sp = Math.sin(sph.phi),
+          cx = sph.r * sp * Math.sin(sph.theta),
+          cy = sph.r * Math.cos(sph.phi),
+          cz = sph.r * sp * Math.cos(sph.theta);
+      camera.position.set(target.x + cx, target.y + cy, target.z + cz);
+      camera.lookAt(target);
+    }
+    function flyTo(t, r, theta, phi) {
+      camAnim = {
+        t0: performance.now(), dur: 1050,
+        from: { tx: target.x, ty: target.y, tz: target.z, r: sph.r, th: sph.theta, ph: sph.phi },
+        to: { tx: t[0], ty: t[1], tz: t[2], r: r, th: theta, ph: phi }
+      };
+    }
+    var dragging = false, lastX = 0, lastY = 0, lastPinch = 0, idleTimer = null, autoSpin = true;
+    function poke() {
+      autoSpin = false;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { autoSpin = true; }, 9000);
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.classList.add('grabbing');
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      camAnim = null; poke();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      sph.theta -= dx * 0.006;
+      sph.phi = Math.max(0.25, Math.min(1.5, sph.phi - dy * 0.005));
+      poke();
+    });
+    function endDrag(e) {
+      dragging = false;
+      canvas.classList.remove('grabbing');
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      sph.r = Math.max(3.4, Math.min(24, sph.r * (1 + e.deltaY * 0.001)));
+      poke();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                           e.touches[0].clientY - e.touches[1].clientY);
+        if (lastPinch > 0) sph.r = Math.max(3.4, Math.min(24, sph.r * (lastPinch / d)));
+        lastPinch = d; poke();
+      }
+    }, { passive: false });
+    canvas.addEventListener('touchend', function () { lastPinch = 0; });
+
+    // views
+    function setActive(id) {
+      ['btnSpread', 'btnHerbal', 'btnScript'].forEach(function (b) {
+        document.getElementById(b).classList.toggle('active', b === id);
+      });
+    }
+    document.getElementById('btnSpread').addEventListener('click', function () {
+      setActive('btnSpread');
+      flyTo([0, 0.4, 0], 12.4, 0.45, 1.02);
+    });
+    document.getElementById('btnHerbal').addEventListener('click', function () {
+      setActive('btnHerbal');
+      flyTo([-2.35, 0.45, 0], 7.6, 0.18, 0.82);
+    });
+    document.getElementById('btnScript').addEventListener('click', function () {
+      setActive('btnScript');
+      flyTo([2.35, 0.45, 0], 7.6, -0.12, 0.82);
+    });
+
+    // ================================================================
+    // INFO CARDS
+    // ================================================================
+    var card = document.getElementById('infoCard');
+    var texts = {
+      about:
+        '<h2>About this book</h2>' +
+        '<p>Some 240 calfskin pages of writing and drawings that nobody can read. The book is named for Wilfrid Voynich, the dealer who bought it in 1912 from a Jesuit college near Rome; before that it passed through hands now mostly lost, and a letter tucked inside links it to the court of Rudolf II in Prague. In 2009 the University of Arizona carbon-dated the vellum to 1404&ndash;1438.</p>' +
+        '<p>Judging only by its pictures, the book falls into parts: plants, stars and planets, bathing figures, star charts, jars and roots, and dense pages of text. What those parts were for, nobody knows. The original &mdash; Beinecke MS 408 &mdash; is kept at Yale University&rsquo;s Beinecke Library.</p>',
+      writing:
+        '<h2>The writing</h2>' +
+        '<p>The script, sometimes called Voynichese, appears in no other book. It runs left to right in flowing words of a few dozen distinct signs &mdash; loops and hooks, short strokes, and tall characters like little gallows that rise above the line. The same word-shapes repeat often, and the text has patterns, yet no proposed reading has ever held up.</p>' +
+        '<p>Codebreakers, linguists and computers have all tried &mdash; including the cryptographers of two world wars. The writing on these pages is drawn sign by sign in that spirit: it looks the way the real script flows, but it says nothing, because the real one has never been made to say anything at all.</p>',
+      herbal:
+        '<h2>The herbal page</h2>' +
+        '<p>Most of the book is plants: more than a hundred full-page drawings, each wrapped in paragraphs of the unreadable text, in the manner of a medieval herbal &mdash; the kind of book that once told healers what a plant was good for. Roots, stems, leaves and flowers are painted in flat washes of green, red and blue-brown, in a hand that is careful but not quite natural.</p>' +
+        '<p>The trouble is that most of these plants match no known species convincingly. A few guesses have been offered for individual drawings; none has been settled. This page is modelled on that section &mdash; a strange plant, faithfully unread, at the centre of its own description.</p>'
+    };
+    function showInfo(k) {
+      card.innerHTML = texts[k];
+      ['btnAbout', 'btnWriting', 'btnHerbalInfo'].forEach(function (b) {
+        document.getElementById(b).classList.remove('active');
+      });
+      document.getElementById(k === 'about' ? 'btnAbout' : k === 'writing' ? 'btnWriting' : 'btnHerbalInfo').classList.add('active');
+    }
+    document.getElementById('btnAbout').addEventListener('click', function () { showInfo('about'); });
+    document.getElementById('btnWriting').addEventListener('click', function () { showInfo('writing'); });
+    document.getElementById('btnHerbalInfo').addEventListener('click', function () { showInfo('herbal'); });
+    showInfo('about');
+
+    // ================================================================
+    // RESIZE / LOOP / DISPOSE
+    // ================================================================
+    function resize() {
+      var w = canvas.clientWidth || canvas.parentNode.clientWidth;
+      var h = canvas.clientHeight || canvas.parentNode.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    applyCam();
+    veil.classList.add('hidden');
+
+    var running = true, lastT = performance.now();
+    document.addEventListener('visibilitychange', function () {
+      running = !document.hidden;
+      if (running) lastT = performance.now();
+    });
+    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (!running) return;
+      var dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      if (camAnim) {
+        var f = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(f);
+        target.x = camAnim.from.tx + (camAnim.to.tx - camAnim.from.tx) * e;
+        target.y = camAnim.from.ty + (camAnim.to.ty - camAnim.from.ty) * e;
+        target.z = camAnim.from.tz + (camAnim.to.tz - camAnim.from.tz) * e;
+        sph.r = camAnim.from.r + (camAnim.to.r - camAnim.from.r) * e;
+        sph.theta = camAnim.from.th + (camAnim.to.th - camAnim.from.th) * e;
+        sph.phi = camAnim.from.ph + (camAnim.to.ph - camAnim.from.ph) * e;
+        if (f >= 1) camAnim = null;
+      } else if (autoSpin && !dragging) {
+        sph.theta += dt * 0.07;
+      }
+      var pa = dustGeo.attributes.position.array;
+      for (var i = 0; i < dustN; i++) {
+        pa[i * 3 + 1] += dt * 0.14;
+        pa[i * 3] += Math.sin(now * 0.0004 + i) * dt * 0.1;
+        if (pa[i * 3 + 1] > 10) pa[i * 3 + 1] = 0;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+      applyCam();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(loop);
+
+    window.addEventListener('pagehide', function () {
+      running = false;
+      disposables.forEach(function (g) { if (g && g.dispose) g.dispose(); });
+      [herbalTex, scriptTex, edgeTex, coverTex, woodTex].forEach(function (t) { t.dispose(); });
+      renderer.dispose();
+    });
+  }
+})();
+</script>
+</body>
+</html>

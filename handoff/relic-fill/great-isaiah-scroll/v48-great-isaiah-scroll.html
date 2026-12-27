@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE GREAT ISAIAH SCROLL — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE GREAT ISAIAH SCROLL</h1>
+  <p>Parchment &middot; 54 Columns &middot; c. 150&ndash;100 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">The Israel Museum, Jerusalem &middot; Shrine of the Book &middot; 1QIsa&#700;</span>
+  <div class="rule"></div>
+  <p>The complete book of Isaiah &mdash; all 66 chapters &mdash; on 17 sheets of parchment sewn end to end, 7.34 metres long, in 54 columns of Hebrew square script, c. 150&ndash;100 BCE: roughly a thousand years older than the medieval copies scholars had before 1947. Its wording overwhelmingly matches the medieval text, but spelled more fully (extra vowel letters &mdash; it writes <i>l&#333;&#712;</i> where the medieval text has <i>l&#333;&#702;</i>), with real variant readings, mistakes, and visible scribal corrections. It proves neither letter-for-letter sameness across a millennium nor unreliability. The scribe left three blank lines after chapter 33, dividing the book into two halves. Found in Qumran Cave 1 in 1947, one of the seven original Dead Sea Scrolls; the original is kept in the dark and rarely shown. Shown here: five columns of the scroll unrolled between its rollers, the way the museum displays it.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.28, fitW: 1.9, fitH: 0.9, fitFloor: 1.0, theta: 0.12, phi: 1.12, minD: 0.5, maxD: 8, tiltX: 0, exposure: 1.4 };
+
+  // ============================================================
+  // V48 — THE GREAT ISAIAH SCROLL (1QIsa-a, Qumran Cave 1, 1947)
+  // 17 parchment sheets sewn end to end, 7.34 m long, ~26 cm high,
+  // 54 columns, complete Isaiah (66 chapters), c. 150-100 BCE.
+  // Best-preserved biblical scroll. 3-line blank gap after ch. 33
+  // (bottom of col 27); full spelling, variants, scribal
+  // corrections. Shown unrolled between wooden rollers, five
+  // columns of text, on a low dark plinth in a dim gallery.
+  // ============================================================
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  // ---------------- parchment texture (5 columns, hand-inked glyphs) ----------------
+  function strokeLetter(g, x, y, s, rng) {
+    const w = s * 0.82;
+    g.strokeStyle = 'rgba(43,30,16,' + (0.72 + rng() * 0.26).toFixed(2) + ')';
+    g.lineWidth = Math.max(1.1, s * 0.10);
+    g.lineCap = 'round';
+    const j = function () { return (rng() - 0.5) * s * 0.07; };
+    function seg(x1, y1, x2, y2) {
+      g.beginPath();
+      g.moveTo(x + x1 * w + j(), y + y1 * s + j());
+      g.lineTo(x + x2 * w + j(), y + y2 * s + j());
+      g.stroke();
+    }
+    function bar() { seg(0.05, 0.10, 0.95, 0.06); }
+    const kind = Math.floor(rng() * 12);
+    if (kind === 0) { bar(); seg(0.88, 0.08, 0.88, 0.92); seg(0.15, 0.92, 0.9, 0.95); }
+    else if (kind === 1) { bar(); seg(0.85, 0.08, 0.85, 0.98); seg(0.85, 0.98, 0.68, 0.90); }
+    else if (kind === 2) { seg(0.2, 0.10, 0.9, 0.06); seg(0.25, 0.08, 0.25, 0.90); seg(0.85, 0.08, 0.85, 0.90); }
+    else if (kind === 3) { seg(0.55, 0.06, 0.55, 0.95); seg(0.45, 0.06, 0.68, 0.12); }
+    else if (kind === 4) { seg(0.15, 0.12, 0.9, 0.08); seg(0.5, 0.10, 0.35, 0.95); seg(0.5, 0.10, 0.70, 0.95); }
+    else if (kind === 5) { seg(0.12, 0.08, 0.88, 0.10); seg(0.12, 0.10, 0.12, 0.90); seg(0.88, 0.10, 0.88, 0.90); seg(0.12, 0.90, 0.88, 0.92); }
+    else if (kind === 6) { seg(0.20, 0.08, 0.85, 0.08); seg(0.20, 0.08, 0.20, 0.90); seg(0.20, 0.90, 0.55, 0.92); }
+    else if (kind === 7) { seg(0.35, 0.06, 0.70, 0.50); seg(0.70, 0.50, 0.40, 0.95); seg(0.70, 0.50, 0.85, 0.95); }
+    else if (kind === 8) { seg(0.20, 0.10, 0.85, 0.06); seg(0.20, 0.08, 0.20, 0.95); seg(0.20, 0.70, 0.75, 0.72); }
+    else if (kind === 9) { seg(0.15, 0.08, 0.90, 0.12); seg(0.30, 0.10, 0.30, 0.85); seg(0.30, 0.50, 0.70, 0.50); }
+    else if (kind === 10) { seg(0.55, 0.05, 0.55, 0.70); seg(0.40, 0.05, 0.70, 0.05); seg(0.55, 0.70, 0.75, 0.95); }
+    else { bar(); seg(0.85, 0.08, 0.85, 0.90); seg(0.20, 0.90, 0.85, 0.93); }
+    if (rng() < 0.32) { // serif flick
+      g.beginPath(); g.moveTo(x + 0.02 * w, y + 0.06 * s); g.lineTo(x + 0.14 * w, y + 0.13 * s); g.stroke();
+    }
+  }
+
+  function drawWord(g, xRight, y, s, rng) {
+    const n = 2 + Math.floor(rng() * 5);
+    let x = xRight;
+    for (let i = 0; i < n; i++) {
+      x -= s * 0.92;
+      strokeLetter(g, x, y, s, rng);
+      x -= s * 0.06;
+    }
+    return xRight - x + s * 0.35; // word width incl. trailing space
+  }
+
+  function parchmentTexture() {
+    const W = 2048, H = 665, rng = makeRng(125);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    // aged tan base
+    const base = g.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0, '#d3b483'); base.addColorStop(0.5, '#cdb079'); base.addColorStop(1, '#c2a26c');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // mottling
+    for (let i = 0; i < 700; i++) {
+      const r = 6 + rng() * 42;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(150,110,62,' + (0.04 + rng() * 0.09).toFixed(3) + ')'
+        : 'rgba(238,214,164,' + (0.04 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, r, 0, TAU); g.fill();
+    }
+    // stains
+    for (let i = 0; i < 26; i++) {
+      const x = rng() * W, y = rng() * H, r = 18 + rng() * 60;
+      const st = g.createRadialGradient(x, y, 2, x, y, r);
+      st.addColorStop(0, 'rgba(120,82,40,0.16)'); st.addColorStop(1, 'rgba(120,82,40,0)');
+      g.fillStyle = st; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // darker edges (top/bottom of the sheet)
+    let eg = g.createLinearGradient(0, 0, 0, H);
+    eg.addColorStop(0, 'rgba(96,64,30,0.55)'); eg.addColorStop(0.07, 'rgba(96,64,30,0)');
+    eg.addColorStop(0.93, 'rgba(96,64,30,0)'); eg.addColorStop(1, 'rgba(96,64,30,0.55)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(96,64,30,0.45)'); eg.addColorStop(0.04, 'rgba(96,64,30,0)');
+    eg.addColorStop(0.96, 'rgba(96,64,30,0)'); eg.addColorStop(1, 'rgba(96,64,30,0.45)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+
+    // 17-sheet seams (two faint sewn seams cross this 5-column window)
+    [700, 1400].forEach(function (sx) {
+      g.fillStyle = 'rgba(118,84,44,0.22)'; g.fillRect(sx - 4, 0, 8, H);
+      g.strokeStyle = 'rgba(70,48,24,0.55)'; g.lineWidth = 2;
+      g.setLineDash([7, 9]);
+      g.beginPath(); g.moveTo(sx - 9, 0); g.lineTo(sx - 9, H); g.stroke();
+      g.beginPath(); g.moveTo(sx + 9, 0); g.lineTo(sx + 9, H); g.stroke();
+      g.setLineDash([]);
+    });
+
+    // two repaired patches
+    function patch(px, py, pw, ph) {
+      g.fillStyle = 'rgba(168,130,78,0.75)'; g.fillRect(px, py, pw, ph);
+      g.strokeStyle = 'rgba(74,50,26,0.7)'; g.lineWidth = 2.5; g.setLineDash([9, 7]);
+      g.strokeRect(px + 4, py + 4, pw - 8, ph - 8); g.setLineDash([]);
+      g.fillStyle = 'rgba(120,86,44,0.25)'; g.fillRect(px, py + ph - 8, pw, 8);
+    }
+    patch(1230, 470, 150, 74);
+    patch(320, 120, 120, 60);
+
+    // columns of text: 5 columns, right-to-left (first column on the right)
+    const mL = 90, mR = 90, mT = 60, mB = 60;
+    const gutter = 56;
+    const colW = (W - mL - mR - 4 * gutter) / 5;
+    const rowH = 21.5, s = 15;
+    const rows = Math.floor((H - mT - mB) / rowH);
+    let cancelPos = null, squeezeInfo = null;
+    for (let col = 0; col < 5; col++) {
+      const xRight = W - mR - col * (colW + gutter);
+      const xLeft = xRight - colW;
+      const lastRow = (col === 2) ? rows - 4 : rows; // 3 blank lines at bottom of the middle column (the chapter-33 gap)
+      for (let r = 0; r < lastRow; r++) {
+        const y = mT + r * rowH;
+        // faint drypoint ruled line
+        g.strokeStyle = 'rgba(96,64,30,0.16)'; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(xLeft, y + s * 0.95); g.lineTo(xRight, y + s * 0.95); g.stroke();
+        let x = xRight - 8;
+        const rowEnd = x;
+        let guard = 0;
+        while (x - 60 > xLeft + 8 && guard++ < 40) {
+          const w = drawWord(g, x, y, s, rng);
+          x -= w;
+          if (x - 60 < xLeft + 60 && rng() < 0.4) break; // ragged left edge
+        }
+        if (col === 1 && r === 9) squeezeInfo = { x: x + 90, y: y };
+        if (col === 3 && r === 14) cancelPos = { x: rowEnd - 10, y: y };
+      }
+    }
+    // scribal correction 1: squeezed-in word above the line (interlinear insertion)
+    if (squeezeInfo) {
+      let sx = squeezeInfo.x;
+      for (let i = 0; i < 4; i++) { sx -= 11; strokeLetter(g, sx, squeezeInfo.y - 13, 9, rng); }
+    }
+    // scribal correction 2: cancellation dots over a word (the scribe's delete marks)
+    if (cancelPos) {
+      g.fillStyle = 'rgba(43,30,16,0.9)';
+      g.beginPath(); g.arc(cancelPos.x - 8, cancelPos.y - 5, 2.2, 0, TAU); g.fill();
+      g.beginPath(); g.arc(cancelPos.x - 22, cancelPos.y - 5, 2.2, 0, TAU); g.fill();
+    }
+    return toTex(c);
+  }
+
+  function woodTexture() {
+    const S = 256, rng = makeRng(71);
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    g.fillStyle = '#3a2514'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 90; i++) {
+      const y = rng() * S;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(24,14,7,0.5)' : 'rgba(96,64,36,0.35)';
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath(); g.moveTo(0, y);
+      g.bezierCurveTo(S * 0.3, y + (rng() - 0.5) * 14, S * 0.7, y + (rng() - 0.5) * 14, S, y);
+      g.stroke();
+    }
+    return toTex(c);
+  }
+
+  function woundTexture() { // parchment wound around the roller: fine layer lines
+    const Wc = 512, Hc = 128, rng = makeRng(72);
+    const c = document.createElement('canvas'); c.width = Wc; c.height = Hc;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c8a878'; g.fillRect(0, 0, Wc, Hc);
+    for (let y = 0; y < Hc; y += 2) {
+      const v = 150 + Math.floor(rng() * 70);
+      g.fillStyle = 'rgba(' + v + ',' + (v - 40) + ',' + (v - 90) + ',0.55)';
+      g.fillRect(0, y, Wc, 1.4);
+    }
+    for (let i = 0; i < 40; i++) { // darker bands = wraps
+      g.fillStyle = 'rgba(100,70,36,' + (0.15 + rng() * 0.2).toFixed(2) + ')';
+      g.fillRect(rng() * Wc, 0, 2 + rng() * 5, Hc);
+    }
+    return toTex(c);
+  }
+
+  function spiralCapTexture() { // roller end: spiral of wound parchment around wood core
+    const S = 256, rng = makeRng(73);
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    const cx = S / 2, cy = S / 2;
+    for (let r = 120; r > 46; r -= 3) {
+      const v = 165 + Math.floor(rng() * 55);
+      g.strokeStyle = 'rgb(' + v + ',' + (v - 45) + ',' + (v - 100) + ')';
+      g.lineWidth = 3.4;
+      g.beginPath(); g.arc(cx + (rng() - 0.5) * 5, cy + (rng() - 0.5) * 5, r, 0, TAU); g.stroke();
+    }
+    const core = g.createRadialGradient(cx, cy, 4, cx, cy, 46);
+    core.addColorStop(0, '#5a3a20'); core.addColorStop(1, '#2c1c0e');
+    g.fillStyle = core; g.beginPath(); g.arc(cx, cy, 46, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(20,12,6,0.8)'; g.lineWidth = 5;
+    g.beginPath(); g.arc(cx, cy, 120, 0, TAU); g.stroke();
+    return toTex(c);
+  }
+
+  // ---------------- the unrolled strip ----------------
+  const stripTex = parchmentTexture();
+  const stripMat = new THREE.MeshStandardMaterial({ map: stripTex, roughness: 0.88, metalness: 0.0 });
+  const stripGeo = new THREE.PlaneGeometry(0.9, 0.2813, 120, 8);
+  (function displace() {
+    const pos = stripGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getY(i); // plane local: x length, y width(before rotate)
+      const ax = Math.abs(x);
+      let yy = 0.0035 * Math.sin(x * 9.1 + 0.8) + 0.0022 * Math.sin(x * 21.7 + 2.1);
+      yy += 0.006 * Math.pow(z / 0.14, 2); // edges curl up a little
+      if (ax > 0.30) { // ends rise gently toward the rollers
+        const t = Math.min(1, (ax - 0.30) / 0.15);
+        yy += 0.032 * t * t * (3 - 2 * t);
+      }
+      pos.setY(i, z);
+      pos.setZ(i, yy);
+    }
+    stripGeo.computeVertexNormals();
+  })();
+  stripGeo.rotateX(-Math.PI / 2);
+  const strip = new THREE.Mesh(stripGeo, stripMat);
+  strip.position.y = 0.150;
+  strip.castShadow = strip.receiveShadow = true;
+  tilt.add(strip);
+
+  // ---------------- rollers: wood core + wound parchment ----------------
+  const woodTex = woodTexture(), woundTex = woundTexture(), capTex = spiralCapTexture();
+  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.6, metalness: 0.05 });
+  const woundMat = new THREE.MeshStandardMaterial({ map: woundTex, roughness: 0.85, metalness: 0.0 });
+  const capMat = new THREE.MeshStandardMaterial({ map: capTex, roughness: 0.85, metalness: 0.0 });
+
+  function makeRoller(xPos) {
+    const grp = new THREE.Group();
+    const wood = new THREE.Mesh(new THREE.CylinderGeometry(0.040, 0.040, 0.50, 24), woodMat);
+    wood.rotation.x = Math.PI / 2;
+    wood.castShadow = wood.receiveShadow = true;
+    grp.add(wood);
+    // wound parchment body (cylinder with spiral end caps)
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.075, 0.075, 0.40, 48, 1, false),
+      [woundMat, capMat, capMat]
+    );
+    body.rotation.x = Math.PI / 2;
+    body.castShadow = body.receiveShadow = true;
+    grp.add(body);
+    // little turned knobs at the wood ends
+    [-0.27, 0.27].forEach(function (z) {
+      const knob = new THREE.Mesh(new THREE.SphereGeometry(0.030, 18, 12), woodMat);
+      knob.position.z = z; knob.scale.set(1, 1, 0.8);
+      knob.castShadow = true;
+      grp.add(knob);
+    });
+    // cradle blocks holding the roller
+    [-0.14, 0.14].forEach(function (z) {
+      const block = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.075, 0.07), woodMat);
+      block.position.set(0, -0.115, z);
+      block.castShadow = block.receiveShadow = true;
+      grp.add(block);
+    });
+    grp.position.set(xPos, 0.195, 0);
+    return grp;
+  }
+  tilt.add(makeRoller(-0.53));
+  tilt.add(makeRoller(0.53));
+
+  // ---------------- low dark plinth ----------------
+  const plinthG = new THREE.Group();
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x12100c, roughness: 0.45, metalness: 0.25 });
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.12, 0.55), plinthMat);
+  plinth.position.y = 0.06;
+  plinth.castShadow = plinth.receiveShadow = true;
+  plinthG.add(plinth);
+  // thin gold inlay line on the plinth face (Divine Archives gold)
+  const inlay = new THREE.Mesh(
+    new THREE.BoxGeometry(1.58, 0.008, 0.004),
+    new THREE.MeshStandardMaterial({ color: 0xd9a950, roughness: 0.35, metalness: 0.85 })
+  );
+  inlay.position.set(0, 0.085, 0.276);
+  plinthG.add(inlay);
+  tilt.add(plinthG);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x5a452c, 0x0a0603, 0.42));
+  const key = new THREE.DirectionalLight(0xffe2b0, 1.85);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.0);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.45);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.7);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  // warm gallery spot centred on the parchment
+  const topSpot = new THREE.SpotLight(0xffdf9e, 2.0, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.15, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.4, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.1, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.22;
+    candleR.intensity = 1.1 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.18;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Codex Sinaiticus — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE CODEX SINAITICUS</h1>
+  <p>4th Century &middot; Greek Uncial &middot; Four Columns</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Oldest near-complete Bible &middot; Divided among four libraries</span>
+  <div class="rule"></div>
+  <p>Written on fine vellum around 330&ndash;360 AD, the Codex Sinaiticus is the earliest surviving near-complete Christian Bible: the oldest complete New Testament in existence, with about half of the Greek Old Testament alongside it. Each page measures roughly 38 by 34.5 centimetres and carries four narrow columns of 48 lines in uncial Greek &mdash; written as <em>scriptio continua</em>, without spaces, accents or punctuation &mdash; copied by three or four scribes, perhaps among the Bibles Constantine commissioned from Eusebius. Constantin von Tischendorf found leaves in a waste basket at St Catherine&rsquo;s Monastery, Sinai, in 1844, and the bulk of the codex there in 1859; it is now divided between the British Library, Leipzig, St Petersburg and the monastery itself. Its text is one of the two great pillars of biblical scholarship, and it differs in famous places: Mark ends at 16:8, and the story of the adulteress is absent; after Revelation come the Epistle of Barnabas and the Shepherd of Hermas. The binding shown is a modern display binding &mdash; the leaves reached London as a coverless stack of quires . The pages are lettered with the real opening of John&rsquo;s Gospel in the codex&rsquo;s own uncial hand &mdash; four columns to the page, written without spaces, as its scribes set it down &mdash; though the model itself is a modern study, not the manuscript.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // SEEDED RNG
+  // ============================================================
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  // ============================================================
+  // AGED VELLUM — fine 4th-century parchment: pale, smooth, foxed
+  // ============================================================
+  function vellumBase(g, W, H, rng) {
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#e9d8ae'); base.addColorStop(0.45, '#e3cd9e');
+    base.addColorStop(0.8, '#dcc48e'); base.addColorStop(1, '#d4b67e');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    var i, x, y, r;
+    for (i = 0; i < 70; i++) {
+      x = rng() * W; y = rng() * H; r = 24 + rng() * 110;
+      var gr = g.createRadialGradient(x, y, 2, x, y, r);
+      var dark = rng() < 0.55;
+      gr.addColorStop(0, dark ? 'rgba(150,110,60,' + (0.03 + rng() * 0.07).toFixed(3) + ')' : 'rgba(255,242,210,' + (0.03 + rng() * 0.06).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    // foxing — small brown freckles
+    for (i = 0; i < 520; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(120,82,40,' + (0.07 + rng() * 0.15).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, 0.5 + rng() * 1.7, 0, 6.2832); g.fill();
+    }
+    // darkened fore-edge and head/tail
+    var edge = g.createLinearGradient(0, 0, W * 0.08, 0);
+    edge.addColorStop(0, 'rgba(100,66,28,0.26)'); edge.addColorStop(1, 'rgba(100,66,28,0)');
+    g.fillStyle = edge; g.fillRect(0, 0, W * 0.08, H);
+    var edgeR = g.createLinearGradient(W, 0, W - W * 0.08, 0);
+    edgeR.addColorStop(0, 'rgba(100,66,28,0.26)'); edgeR.addColorStop(1, 'rgba(100,66,28,0)');
+    g.fillStyle = edgeR; g.fillRect(W - W * 0.08, 0, W * 0.08, H);
+    var top = g.createLinearGradient(0, 0, 0, H * 0.06);
+    top.addColorStop(0, 'rgba(100,66,28,0.20)'); top.addColorStop(1, 'rgba(100,66,28,0)');
+    g.fillStyle = top; g.fillRect(0, 0, W, H * 0.06);
+    var bot = g.createLinearGradient(0, H, 0, H - H * 0.06);
+    bot.addColorStop(0, 'rgba(100,66,28,0.20)'); bot.addColorStop(1, 'rgba(100,66,28,0)');
+    g.fillStyle = bot; g.fillRect(0, H - H * 0.06, W, H * 0.06);
+    // skin pores / fibre
+    for (i = 0; i < 700; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(190,155,100,' + (0.08 + rng() * 0.10).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.2, 0.8);
+    }
+  }
+
+  // ============================================================
+  // UNCIAL GREEK — the real text of John's Gospel, lettered by hand.
+  // Every letter is drawn as strokes in the 4th-century biblical
+  // uncial book hand: rounded lunate sigma and epsilon, letters
+  // standing between two lines, no spaces, accents or punctuation
+  // (scriptio continua) — and the sacred names contracted with an
+  // overline (nomina sacra), as the Sinaiticus scribes wrote them.
+  // The stream below is John 1:1 onward, keeping Sinaiticus' own
+  // readings at 1:13, 1:18, 1:34 and 3:13. [Brackets] = contraction.
+  // ============================================================
+  var SCRIPT = [
+    'ΕΝΑΡΧΗΗΝΟΛΟΓΟΣ ΚΑΙΟΛΟΓΟΣΗΝΠΡΟΣΤΟΝ[ΘΝ] ΚΑΙ[ΘΣ]ΗΝΟΛΟΓΟΣ',
+    'ΟΥΤΟΣΗΝΕΝΑΡΧΗΠΡΟΣΤΟΝ[ΘΝ]',
+    'ΠΑΝΤΑΔΙΑΥΤΟΥΕΓΕΝΕΤΟ ΚΑΙΧΩΡΙΣΑΥΤΟΥΕΓΕΝΕΤΟΟΥΔΕΕΝ ΟΓΕΓΟΝΕΝ',
+    'ΕΝΑΥΤΩΖΩΗΗΝ ΚΑΙΗΖΩΗΗΝΤΟΦΩΣΤΩΝ[ΑΝΩΝ]',
+    'ΚΑΙΤΟΦΩΣΕΝΤΗΣΚΟΤΙΑΦΑΙΝΕΙ ΚΑΙΗΣΚΟΤΙΑΑΥΤΟΟΥΚΑΤΕΛΑΒΕΝ',
+    'ΕΓΕΝΕΤΟ[ΑΝΟΣ]ΑΠΕΣΤΑΛΜΕΝΟΣΠΑΡΑ[ΘΥ] ΟΝΟΜΑΑΥΤΩΙΩΑΝΝΗΣ',
+    'ΟΥΤΟΣΗΛΘΕΝΕΙΣΜΑΡΤΥΡΙΑΝ ΙΝΑΜΑΡΤΥΡΗΣΗΠΕΡΙΤΟΥΦΩΤΟΣ ΙΝΑΠΑΝΤΕΣΠΙΣΤΕΥΣΩΣΙΝΔΙΑΥΤΟΥ',
+    'ΟΥΚΗΝΕΚΕΙΝΟΣΤΟΦΩΣ ΑΛΛΙΝΑΜΑΡΤΥΡΗΣΗΠΕΡΙΤΟΥΦΩΤΟΣ',
+    'ΗΝΤΟΦΩΣΤΟΑΛΗΘΙΝΟΝ ΟΦΩΤΙΖΕΙΠΑΝΤΑ[ΑΝΟΝ] ΕΡΧΟΜΕΝΟΝΕΙΣΤΟΝΚΟΣΜΟΝ',
+    'ΕΝΤΩΚΟΣΜΩΗΝ ΚΑΙΟΚΟΣΜΟΣΔΙΑΥΤΟΥΕΓΕΝΕΤΟ ΚΑΙΟΚΟΣΜΟΣΑΥΤΟΝΟΥΚΕΓΝΩ',
+    'ΕΙΣΤΑΙΔΙΑΗΛΘΕΝ ΚΑΙΟΙΙΔΙΟΙΑΥΤΟΝΟΥΠΑΡΕΛΑΒΟΝ',
+    'ΟΣΟΙΔΕΕΛΑΒΟΝΑΥΤΟΝ ΕΔΩΚΕΝΑΥΤΟΙΣΕΞΟΥΣΙΑΝΤΕΚΝΑ[ΘΥ]ΓΕΝΕΣΘΑΙ ΤΟΙΣΠΙΣΤΕΥΟΥΣΙΝΕΙΣΤΟΟΝΟΜΑΑΥΤΟΥ',
+    'ΟΣΟΥΚΕΞΑΙΜΑΤΩΝ ΟΥΔΕΕΚΘΕΛΗΜΑΤΟΣΣΑΡΚΟΣ ΟΥΔΕΕΚΘΕΛΗΜΑΤΟΣΑΝΔΡΟΣ ΑΛΛΕΚ[ΘΥ]ΕΓΕΝΝΗΘΗ',
+    'ΚΑΙΟΛΟΓΟΣΣΑΡΞΕΓΕΝΕΤΟ ΚΑΙΕΣΚΗΝΩΣΕΝΕΝΗΜΙΝ ΚΑΙΕΘΕΑΣΑΜΕΘΑΤΗΝΔΟΞΑΝΑΥΤΟΥ ΔΟΞΑΝΩΣΜΟΝΟΓΕΝΟΥΣΠΑΡΑ[ΠΡΣ] ΠΛΗΡΗΣΧΑΡΙΤΟΣΚΑΙΑΛΗΘΕΙΑΣ',
+    'ΙΩΑΝΝΗΣΜΑΡΤΥΡΕΙΠΕΡΙΑΥΤΟΥ ΚΑΙΚΕΚΡΑΓΕΝΛΕΓΩΝ ΟΥΤΟΣΗΝΟΝΕΙΠΟΝ ΟΟΠΙΣΩΜΟΥΕΡΧΟΜΕΝΟΣ ΕΜΠΡΟΣΘΕΝΜΟΥΓΕΓΟΝΕΝ ΟΤΙΠΡΩΤΟΣΜΟΥΗΝ',
+    'ΟΤΙΕΚΤΟΥΠΛΗΡΩΜΑΤΟΣΑΥΤΟΥ ΗΜΕΙΣΠΑΝΤΕΣΕΛΑΒΟΜΕΝ ΚΑΙΧΑΡΙΝΑΝΤΙΧΑΡΙΤΟΣ',
+    'ΟΤΙΟΝΟΜΟΣΔΙΑΜΩΥΣΕΩΣΕΔΟΘΗ ΗΧΑΡΙΣΚΑΙΗΑΛΗΘΕΙΑ ΔΙΑ[ΙΥ][ΧΥ]ΕΓΕΝΕΤΟ',
+    '[ΘΝ]ΟΥΔΕΙΣΕΩΡΑΚΕΝΠΩΠΟΤΕ ΜΟΝΟΓΕΝΗΣ[ΘΣ] ΟΩΝΕΙΣΤΟΝΚΟΛΠΟΝΤΟΥ[ΠΡΣ] ΕΚΕΙΝΟΣΕΞΗΓΗΣΑΤΟ',
+    'ΚΑΙΑΥΤΗΕΣΤΙΝΗΜΑΡΤΥΡΙΑΤΟΥΙΩΑΝΝΟΥ ΟΤΕΑΠΕΣΤΕΙΛΑΝΟΙΙΟΥΔΑΙΟΙ ΕΞΙΕΡΟΣΟΛΥΜΩΝΙΕΡΕΙΣΚΑΙΛΕΥΙΤΑΣ ΙΝΑΕΡΩΤΗΣΩΣΙΝΑΥΤΟΝ ΣΥΤΙΣΕΙ',
+    'ΚΑΙΩΜΟΛΟΓΗΣΕΝ ΚΑΙΟΥΚΗΡΝΗΣΑΤΟ ΚΑΙΩΜΟΛΟΓΗΣΕΝΟΤΙ ΕΓΩΟΥΚΕΙΜΙΟ[ΧΣ]',
+    'ΚΑΙΗΡΩΤΗΣΑΝΑΥΤΟΝ ΤΙΟΥΝ ΣΥΗΛΙΑΣΕΙ ΚΑΙΛΕΓΕΙ ΟΥΚΕΙΜΙ ΟΠΡΟΦΗΤΗΣΕΙΣΥ ΚΑΙΑΠΕΚΡΙΘΗ ΟΥ',
+    'ΕΙΠΑΝΟΥΝΑΥΤΩ ΤΙΣΕΙ ΙΝΑΑΠΟΚΡΙΣΙΝΔΩΜΕΝΤΟΙΣΠΕΜΨΑΣΙΝΗΜΑΣ ΤΙΛΕΓΕΙΣΠΕΡΙΣΕΑΥΤΟΥ',
+    'ΕΦΗ ΕΓΩΦΩΝΗΒΟΩΝΤΟΣΕΝΤΗΕΡΗΜΩ ΕΥΘΥΝΑΤΕΤΗΝΟΔΟΝ[ΚΥ] ΚΑΘΩΣΕΙΠΕΝΗΣΑΙΑΣΟΠΡΟΦΗΤΗΣ',
+    'ΚΑΙΑΠΕΣΤΑΛΜΕΝΟΙΗΣΑΝΕΚΤΩΝΦΑΡΙΣΑΙΩΝ',
+    'ΚΑΙΗΡΩΤΗΣΑΝΑΥΤΟΝΚΑΙΕΙΠΑΝΑΥΤΩ ΤΙΟΥΝΒΑΠΤΙΖΕΙΣ ΕΙΣΥΟΥΚΕΙΟ[ΧΣ] ΟΥΔΕΗΛΙΑΣ ΟΥΔΕΟΠΡΟΦΗΤΗΣ',
+    'ΑΠΕΚΡΙΘΗΑΥΤΟΙΣΟΙΩΑΝΝΗΣΛΕΓΩΝ ΕΓΩΒΑΠΤΙΖΩΕΝΥΔΑΤΙ ΜΕΣΟΣΥΜΩΝΕΣΤΗΚΕΝ ΟΝΥΜΕΙΣΟΥΚΟΙΔΑΤΕ',
+    'ΟΟΠΙΣΩΜΟΥΕΡΧΟΜΕΝΟΣ ΟΥΟΥΚΕΙΜΙΕΓΩΑΞΙΟΣ ΙΝΑΛΥΣΩΑΥΤΟΥΤΟΝΙΜΑΝΤΑΤΟΥΥΠΟΔΗΜΑΤΟΣ',
+    'ΤΑΥΤΑΕΝΒΗΘΑΝΙΑΕΓΕΝΕΤΟ ΠΕΡΑΝΤΟΥΙΟΡΔΑΝΟΥ ΟΠΟΥΗΝΟΙΩΑΝΝΗΣΒΑΠΤΙΖΩΝ',
+    'ΤΗΕΠΑΥΡΙΟΝΒΛΕΠΕΙΤΟΝ[ΙΝ]ΕΡΧΟΜΕΝΟΝΠΡΟΣΑΥΤΟΝ ΚΑΙΛΕΓΕΙ ΙΔΕΟΑΜΝΟΣΤΟΥ[ΘΥ] ΟΑΙΡΩΝΤΗΝΑΜΑΡΤΙΑΝΤΟΥΚΟΣΜΟΥ',
+    'ΟΥΤΟΣΕΣΤΙΝΥΠΕΡΟΥΕΓΩΕΙΠΟΝ ΟΠΙΣΩΜΟΥΕΡΧΕΤΑΙΑΝΗΡ ΟΣΕΜΠΡΟΣΘΕΝΜΟΥΓΕΓΟΝΕΝ ΟΤΙΠΡΩΤΟΣΜΟΥΗΝ',
+    'ΚΑΓΩΟΥΚΗΔΕΙΝΑΥΤΟΝ ΑΛΛΙΝΑΦΑΝΕΡΩΘΗΤΩ[ΙΗΛ] ΔΙΑΤΟΥΤΟΗΛΘΟΝΕΓΩΕΝΥΔΑΤΙΒΑΠΤΙΖΩΝ',
+    'ΚΑΙΕΜΑΡΤΥΡΗΣΕΝΙΩΑΝΝΗΣΛΕΓΩΝ ΟΤΙΤΕΘΕΑΜΑΙΤΟ[ΠΝΑ]ΚΑΤΑΒΑΙΝΟΝ ΩΣΠΕΡΙΣΤΕΡΑΝΕΞ[ΟΥΝΟΥ] ΚΑΙΕΜΕΙΝΕΝΕΠΑΥΤΟΝ',
+    'ΚΑΓΩΟΥΚΗΔΕΙΝΑΥΤΟΝ ΑΛΛΟΠΕΜΨΑΣΜΕΒΑΠΤΙΖΕΙΝΕΝΥΔΑΤΙ ΕΚΕΙΝΟΣΜΟΙΕΙΠΕΝ ΕΦΟΝΑΝΙΔΗΣΤΟ[ΠΝΑ]ΚΑΤΑΒΑΙΝΟΝ ΚΑΙΜΕΝΟΝΕΠΑΥΤΟΝ ΟΥΤΟΣΕΣΤΙΝΟΒΑΠΤΙΖΩΝΕΝ[ΠΝΙ]ΑΓΙΩ',
+    'ΚΑΓΩΕΩΡΑΚΑ ΚΑΙΜΕΜΑΡΤΥΡΗΚΑΟΤΙ ΟΥΤΟΣΕΣΤΙΝΟΕΚΛΕΚΤΟΣΤΟΥ[ΘΥ]',
+    'ΤΗΕΠΑΥΡΙΟΝΠΑΛΙΝΕΙΣΤΗΚΕΙΟΙΩΑΝΝΗΣ ΚΑΙΕΚΤΩΝΜΑΘΗΤΩΝΑΥΤΟΥΔΥΟ',
+    'ΚΑΙΕΜΒΛΕΨΑΣΤΩ[ΙΥ]ΠΕΡΙΠΑΤΟΥΝΤΙ ΛΕΓΕΙ ΙΔΕΟΑΜΝΟΣΤΟΥ[ΘΥ]',
+    'ΚΑΙΗΚΟΥΣΑΝΟΙΔΥΟΜΑΘΗΤΑΙΑΥΤΟΥΛΑΛΟΥΝΤΟΣ ΚΑΙΗΚΟΛΟΥΘΗΣΑΝΤΩ[ΙΥ]',
+    'ΣΤΡΑΦΕΙΣΔΕΟ[ΙΣ] ΚΑΙΘΕΑΣΑΜΕΝΟΣΑΥΤΟΥΣΑΚΟΛΟΥΘΟΥΝΤΑΣ ΛΕΓΕΙΑΥΤΟΙΣ ΤΙΖΗΤΕΙΤΕ ΟΙΔΕΕΙΠΑΝΑΥΤΩ ΡΑΒΒΙ ΟΛΕΓΕΤΑΙΜΕΘΕΡΜΗΝΕΥΟΜΕΝΟΝΔΙΔΑΣΚΑΛΕ ΠΟΥΜΕΝΕΙΣ',
+    'ΛΕΓΕΙΑΥΤΟΙΣ ΕΡΧΕΣΘΕΚΑΙΟΨΕΣΘΕ ΗΛΘΑΝΟΥΝΚΑΙΕΙΔΑΝΠΟΥΜΕΝΕΙ ΚΑΙΠΑΡΑΥΤΩΕΜΕΙΝΑΝΤΗΝΗΜΕΡΑΝΕΚΕΙΝΗΝ ΩΡΑΗΝΩΣΔΕΚΑΤΗ',
+    'ΗΝΑΝΔΡΕΑΣΟΑΔΕΛΦΟΣΣΙΜΩΝΟΣΠΕΤΡΟΥ ΕΙΣΕΚΤΩΝΔΥΟΤΩΝΑΚΟΥΣΑΝΤΩΝΠΑΡΑΙΩΑΝΝΟΥ ΚΑΙΑΚΟΛΟΥΘΗΣΑΝΤΩΝΑΥΤΩ',
+    'ΕΥΡΙΣΚΕΙΟΥΤΟΣΠΡΩΤΟΝΤΟΝΑΔΕΛΦΟΝΤΟΝΙΔΙΟΝΣΙΜΩΝΑ ΚΑΙΛΕΓΕΙΑΥΤΩ ΕΥΡΗΚΑΜΕΝΤΟΝΜΕΣΣΙΑΝ ΟΕΣΤΙΝΜΕΘΕΡΜΗΝΕΥΟΜΕΝΟΝ[ΧΣ]',
+    'ΗΓΑΓΕΝΑΥΤΟΝΠΡΟΣΤΟΝ[ΙΝ] ΕΜΒΛΕΨΑΣΑΥΤΩΟ[ΙΣ]ΕΙΠΕΝ ΣΥΕΙΣΙΜΩΝΟ[ΥΣ]ΙΩΑΝΝΟΥ ΣΥΚΛΗΘΗΣΗΚΗΦΑΣ ΟΕΡΜΗΝΕΥΕΤΑΙΠΕΤΡΟΣ',
+    'ΤΗΕΠΑΥΡΙΟΝΗΘΕΛΗΣΕΝΕΞΕΛΘΕΙΝΕΙΣΤΗΝΓΑΛΙΛΑΙΑΝ ΚΑΙΕΥΡΙΣΚΕΙΦΙΛΙΠΠΟΝ ΚΑΙΛΕΓΕΙΑΥΤΩΟ[ΙΣ] ΑΚΟΛΟΥΘΕΙΜΟΙ',
+    'ΗΝΔΕΟΦΙΛΙΠΠΟΣΑΠΟΒΗΘΣΑΙΔΑ ΕΚΤΗΣΠΟΛΕΩΣΑΝΔΡΕΟΥΚΑΙΠΕΤΡΟΥ',
+    'ΕΥΡΙΣΚΕΙΦΙΛΙΠΠΟΣΤΟΝΝΑΘΑΝΑΗΛ ΚΑΙΛΕΓΕΙΑΥΤΩ ΟΝΕΓΡΑΨΕΝΜΩΥΣΗΣΕΝΤΩΝΟΜΩ ΚΑΙΟΙΠΡΟΦΗΤΑΙ ΕΥΡΗΚΑΜΕΝ[ΙΝ]ΥΙΟΝΤΟΥΙΩΣΗΦ ΤΟΝΑΠΟΝΑΖΑΡΕΤ',
+    'ΚΑΙΕΙΠΕΝΑΥΤΩΝΑΘΑΝΑΗΛ ΕΚΝΑΖΑΡΕΤΔΥΝΑΤΑΙΤΙΑΓΑΘΟΝΕΙΝΑΙ ΛΕΓΕΙΑΥΤΩΦΙΛΙΠΠΟΣ ΕΡΧΟΥΚΑΙΙΔΕ',
+    'ΕΙΔΕΝΟ[ΙΣ]ΤΟΝΝΑΘΑΝΑΗΛΕΡΧΟΜΕΝΟΝΠΡΟΣΑΥΤΟΝ ΚΑΙΛΕΓΕΙΠΕΡΙΑΥΤΟΥ ΙΔΕΑΛΗΘΩΣΙΣΡΑΗΛΙΤΗΣ ΕΝΩΔΟΛΟΣΟΥΚΕΣΤΙΝ',
+    'ΛΕΓΕΙΠΡΟΣΑΥΤΟΝΝΑΘΑΝΑΗΛ ΠΟΘΕΝΜΕΓΙΝΩΣΚΕΙΣ ΑΠΕΚΡΙΘΗ[ΙΣ]ΚΑΙΕΙΠΕΝΑΥΤΩ ΠΡΟΤΟΥΣΕΦΙΛΙΠΠΟΝΦΩΝΗΣΑΙ ΟΝΤΑΥΠΟΤΗΝΣΥΚΗΝΕΙΔΟΝΣΕ',
+    'ΑΠΕΚΡΙΘΗΑΥΤΩΝΑΘΑΝΑΗΛ ΡΑΒΒΙ ΣΥΕΙΟ[ΥΣ]ΤΟΥ[ΘΥ] ΣΥΒΑΣΙΛΕΥΣΕΙΤΟΥ[ΙΗΛ]',
+    'ΑΠΕΚΡΙΘΗ[ΙΣ]ΚΑΙΕΙΠΕΝΑΥΤΩ ΟΤΙΕΙΠΟΝΣΟΙ ΟΤΙΕΙΔΟΝΣΕΥΠΟΚΑΤΩΤΗΣΣΥΚΗΣ ΠΙΣΤΕΥΕΙΣ ΜΕΙΖΩΤΟΥΤΩΝΟΨΗ',
+    'ΚΑΙΛΕΓΕΙΑΥΤΩ ΑΜΗΝΑΜΗΝΛΕΓΩΥΜΙΝ ΟΨΕΣΘΕΤΟΝ[ΟΥΝΟΝ]ΑΝΕΩΓΟΤΑ ΚΑΙΤΟΥΣΑΓΓΕΛΟΥΣΤΟΥ[ΘΥ] ΑΝΑΒΑΙΝΟΝΤΑΣΚΑΙΚΑΤΑΒΑΙΝΟΝΤΑΣ ΕΠΙΤΟΝ[ΥΝ]ΤΟΥ[ΑΝΟΥ]',
+    'ΚΑΙΤΗΗΜΕΡΑΤΗΤΡΙΤΗ ΓΑΜΟΣΕΓΕΝΕΤΟΕΝΚΑΝΑΤΗΣΓΑΛΙΛΑΙΑΣ ΚΑΙΗΝΗ[ΜΗΡ]ΤΟΥ[ΙΥ]ΕΚΕΙ',
+    'ΕΚΛΗΘΗΔΕΚΑΙΟ[ΙΣ] ΚΑΙΟΙΜΑΘΗΤΑΙΑΥΤΟΥΕΙΣΤΟΝΓΑΜΟΝ',
+    'ΚΑΙΥΣΤΕΡΗΣΑΝΤΟΣΟΙΝΟΥ ΛΕΓΕΙΗ[ΜΗΡ]ΤΟΥ[ΙΥ]ΠΡΟΣΑΥΤΟΝ ΟΙΝΟΝΟΥΚΕΧΟΥΣΙΝ',
+    'ΚΑΙΛΕΓΕΙΑΥΤΗΟ[ΙΣ] ΤΙΕΜΟΙΚΑΙΣΟΙΓΥΝΑΙ ΟΥΠΩΗΚΕΙΗΩΡΑΜΟΥ',
+    'ΛΕΓΕΙΗ[ΜΗΡ]ΑΥΤΟΥΤΟΙΣΔΙΑΚΟΝΟΙΣ ΟΤΙΑΝΛΕΓΗΥΜΙΝΠΟΙΗΣΑΤΕ',
+    'ΗΣΑΝΔΕΕΚΕΙΛΙΘΙΝΑΙΥΔΡΙΑΙΕΞ ΚΑΤΑΤΟΝΚΑΘΑΡΙΣΜΟΝΤΩΝΙΟΥΔΑΙΩΝΚΕΙΜΕΝΑΙ ΧΩΡΟΥΣΑΙΑΝΑΜΕΤΡΗΤΑΣΔΥΟΗΤΡΕΙΣ',
+    'ΛΕΓΕΙΑΥΤΟΙΣΟ[ΙΣ] ΓΕΜΙΣΑΤΕΤΑΣΥΔΡΙΑΣΥΔΑΤΟΣ ΚΑΙΕΓΕΜΙΣΑΝΑΥΤΑΣΕΩΣΑΝΩ',
+    'ΚΑΙΛΕΓΕΙΑΥΤΟΙΣ ΑΝΤΛΗΣΑΤΕΝΥΝ ΚΑΙΦΕΡΕΤΕΤΩΑΡΧΙΤΡΙΚΛΙΝΩ ΟΙΔΕΗΝΕΓΚΑΝ',
+    'ΩΣΔΕΕΓΕΥΣΑΤΟΟΑΡΧΙΤΡΙΚΛΙΝΟΣΤΟΥΔΩΡΟΙΝΟΝΓΕΓΕΝΗΜΕΝΟΝ ΚΑΙΟΥΚΗΔΕΙΠΟΘΕΝΕΣΤΙΝ ΟΙΔΕΔΙΑΚΟΝΟΙΗΔΕΙΣΑΝ ΟΙΑΝΤΛΗΚΟΤΕΣΤΟΥΔΩΡ ΦΩΝΕΙΤΟΝΝΥΜΦΙΟΝΟΑΡΧΙΤΡΙΚΛΙΝΟΣ',
+    'ΚΑΙΛΕΓΕΙΑΥΤΩ ΠΑΣ[ΑΝΟΣ]ΠΡΩΤΟΝΤΟΝΚΑΛΟΝΟΙΝΟΝΤΙΘΗΣΙΝ ΚΑΙΟΤΑΝΜΕΘΥΣΘΩΣΙΝ ΤΟΤΕΤΟΝΕΛΑΣΣΩ ΣΥΤΕΤΗΡΗΚΑΣΤΟΝΚΑΛΟΝΟΙΝΟΝΕΩΣΑΡΤΙ',
+    'ΤΑΥΤΗΝΕΠΟΙΗΣΕΝΑΡΧΗΝΤΩΝΣΗΜΕΙΩΝΟ[ΙΣ]ΕΝΚΑΝΑΤΗΣΓΑΛΙΛΑΙΑΣ ΚΑΙΕΦΑΝΕΡΩΣΕΝΤΗΝΔΟΞΑΝΑΥΤΟΥ ΚΑΙΕΠΙΣΤΕΥΣΑΝΕΙΣΑΥΤΟΝΟΙΜΑΘΗΤΑΙΑΥΤΟΥ',
+    'ΜΕΤΑΤΟΥΤΟΚΑΤΕΒΗΕΙΣΚΑΦΑΡΝΑΟΥΜ ΑΥΤΟΣΚΑΙΗ[ΜΗΡ]ΑΥΤΟΥ ΚΑΙΟΙΑΔΕΛΦΟΙΑΥΤΟΥ ΚΑΙΟΙΜΑΘΗΤΑΙΑΥΤΟΥ ΚΑΙΕΚΕΙΕΜΕΙΝΑΝ ΟΥΠΟΛΛΑΣΗΜΕΡΑΣ',
+    'ΚΑΙΕΓΓΥΣΗΝΤΟΠΑΣΧΑΤΩΝΙΟΥΔΑΙΩΝ ΚΑΙΑΝΕΒΗΕΙΣΙΕΡΟΣΟΛΥΜΑΟ[ΙΣ]',
+    'ΚΑΙΕΥΡΕΝΕΝΤΩΙΕΡΩΤΟΥΣΠΩΛΟΥΝΤΑΣ ΒΟΑΣΚΑΙΠΡΟΒΑΤΑΚΑΙΠΕΡΙΣΤΕΡΑΣ ΚΑΙΤΟΥΣΚΕΡΜΑΤΙΣΤΑΣΚΑΘΗΜΕΝΟΥΣ',
+    'ΚΑΙΠΟΙΗΣΑΣΦΡΑΓΕΛΛΙΟΝΕΚΣΧΟΙΝΙΩΝ ΠΑΝΤΑΣΕΞΕΒΑΛΕΝΕΚΤΟΥΙΕΡΟΥ ΤΑΤΕΠΡΟΒΑΤΑΚΑΙΤΟΥΣΒΟΑΣ ΚΑΙΤΩΝΚΟΛΛΥΒΙΣΤΩΝΕΞΕΧΕΕΝΤΑΚΕΡΜΑΤΑ ΚΑΙΤΑΣΤΡΑΠΕΖΑΣΑΝΕΤΡΕΨΕΝ',
+    'ΚΑΙΤΟΙΣΤΑΣΠΕΡΙΣΤΕΡΑΣΠΩΛΟΥΣΙΝΕΙΠΕΝ ΑΡΑΤΕΤΑΥΤΑΕΝΤΕΥΘΕΝ ΜΗΠΟΙΕΙΤΕΤΟΝΟΙΚΟΝΤΟΥ[ΠΡΣ]ΜΟΥ ΟΙΚΟΝΕΜΠΟΡΙΟΥ',
+    'ΕΜΝΗΣΘΗΣΑΝΔΕΟΙΜΑΘΗΤΑΙΑΥΤΟΥ ΟΤΙΓΕΓΡΑΜΜΕΝΟΝΕΣΤΙΝ ΟΖΗΛΟΣΤΟΥΟΙΚΟΥΣΟΥ ΚΑΤΑΦΑΓΕΤΑΙΜΕ',
+    'ΑΠΕΚΡΙΘΗΣΑΝΟΥΝΟΙΙΟΥΔΑΙΟΙ ΚΑΙΕΙΠΑΝΑΥΤΩ ΤΙΣΗΜΕΙΟΝΔΕΙΚΝΥΕΙΣΗΜΙΝ ΟΤΙΤΑΥΤΑΠΟΙΕΙΣ',
+    'ΑΠΕΚΡΙΘΗ[ΙΣ]ΚΑΙΕΙΠΕΝΑΥΤΟΙΣ ΛΥΣΑΤΕΤΟΝΝΑΟΝΤΟΥΤΟΝ ΚΑΙΕΝΤΡΙΣΙΝΗΜΕΡΑΙΣΕΓΕΡΩΑΥΤΟΝ',
+    'ΕΙΠΑΝΟΥΝΟΙΙΟΥΔΑΙΟΙ ΤΕΣΣΕΡΑΚΟΝΤΑΚΑΙΕΞΕΤΕΣΙΝΟΙΚΟΔΟΜΗΘΗΟΝΑΟΣΟΥΤΟΣ ΚΑΙΣΥΕΝΤΡΙΣΙΝΗΜΕΡΑΙΣΕΓΕΡΕΙΣΑΥΤΟΝ',
+    'ΕΚΕΙΝΟΣΔΕΕΛΕΓΕΝΠΕΡΙΤΟΥΝΑΟΥΤΟΥΣΩΜΑΤΟΣΑΥΤΟΥ',
+    'ΟΤΕΟΥΝΗΓΕΡΘΗΕΚΝΕΚΡΩΝ ΕΜΝΗΣΘΗΣΑΝΟΙΜΑΘΗΤΑΙΑΥΤΟΥ ΟΤΙΤΟΥΤΟΕΛΕΓΕΝ ΚΑΙΕΠΙΣΤΕΥΣΑΝΤΗΓΡΑΦΗ ΚΑΙΤΩΛΟΓΩ ΟΝΕΙΠΕΝΟ[ΙΣ]',
+    'ΩΣΔΕΗΝΕΝΤΟΙΣΙΕΡΟΣΟΛΥΜΟΙΣ ΕΝΤΩΠΑΣΧΑΕΝΤΗΕΟΡΤΗ ΠΟΛΛΟΙΕΠΙΣΤΕΥΣΑΝΕΙΣΤΟΟΝΟΜΑΑΥΤΟΥ ΘΕΩΡΟΥΝΤΕΣΑΥΤΟΥΤΑΣΗΜΕΙΑ ΑΕΠΟΙΕΙ',
+    'ΑΥΤΟΣΔΕ[ΙΣ]ΟΥΚΕΠΙΣΤΕΥΕΝΕΑΥΤΟΝΑΥΤΟΙΣ ΔΙΑΤΟΑΥΤΟΝΓΙΝΩΣΚΕΙΝΠΑΝΤΑΣ',
+    'ΚΑΙΟΤΙΟΥΧΡΕΙΑΝΕΙΧΕΝ ΙΝΑΤΙΣΜΑΡΤΥΡΗΣΗΠΕΡΙΤΟΥ[ΑΝΟΥ] ΑΥΤΟΣΓΑΡΕΓΙΝΩΣΚΕΝ ΤΙΗΝΕΝΤΩ[ΑΝΩ]',
+    'ΗΝΔΕ[ΑΝΟΣ]ΕΚΤΩΝΦΑΡΙΣΑΙΩΝ ΝΙΚΟΔΗΜΟΣΟΝΟΜΑΑΥΤΩ ΑΡΧΩΝΤΩΝΙΟΥΔΑΙΩΝ',
+    'ΟΥΤΟΣΗΛΘΕΝΠΡΟΣΑΥΤΟΝΝΥΚΤΟΣ ΚΑΙΕΙΠΕΝΑΥΤΩ ΡΑΒΒΙ ΟΙΔΑΜΕΝΟΤΙΑΠΟ[ΘΥ]ΕΛΗΛΥΘΑΣΔΙΔΑΣΚΑΛΟΣ ΟΥΔΕΙΣΓΑΡΔΥΝΑΤΑΙΤΑΥΤΑΤΑΣΗΜΕΙΑΠΟΙΕΙΝ ΑΣΥΠΟΙΕΙΣ ΕΑΝΜΗΗΟ[ΘΣ]ΜΕΤΑΥΤΟΥ',
+    'ΑΠΕΚΡΙΘΗ[ΙΣ]ΚΑΙΕΙΠΕΝΑΥΤΩ ΑΜΗΝΑΜΗΝΛΕΓΩΣΟΙ ΕΑΝΜΗΤΙΣΓΕΝΝΗΘΗΑΝΩΘΕΝ ΟΥΔΥΝΑΤΑΙΙΔΕΙΝΤΗΝΒΑΣΙΛΕΙΑΝΤΟΥ[ΘΥ]',
+    'ΛΕΓΕΙΠΡΟΣΑΥΤΟΝΝΙΚΟΔΗΜΟΣ ΠΩΣΔΥΝΑΤΑΙ[ΑΝΟΣ]ΓΕΝΝΗΘΗΝΑΙΓΕΡΩΝΩΝ ΜΗΔΥΝΑΤΑΙΕΙΣΤΗΝΚΟΙΛΙΑΝΤΗΣ[ΜΡΣ]ΑΥΤΟΥ ΔΕΥΤΕΡΟΝΕΙΣΕΛΘΕΙΝΚΑΙΓΕΝΝΗΘΗΝΑΙ',
+    'ΑΠΕΚΡΙΘΗ[ΙΣ] ΑΜΗΝΑΜΗΝΛΕΓΩΣΟΙ ΕΑΝΜΗΤΙΣΓΕΝΝΗΘΗΕΞΥΔΑΤΟΣΚΑΙ[ΠΝΣ] ΟΥΔΥΝΑΤΑΙΕΙΣΕΛΘΕΙΝΕΙΣΤΗΝΒΑΣΙΛΕΙΑΝΤΟΥ[ΘΥ]',
+    'ΤΟΓΕΓΕΝΝΗΜΕΝΟΝΕΚΤΗΣΣΑΡΚΟΣ ΣΑΡΞΕΣΤΙΝ ΚΑΙΤΟΓΕΓΕΝΝΗΜΕΝΟΝΕΚΤΟΥ[ΠΝΣ] [ΠΝΑ]ΕΣΤΙΝ',
+    'ΜΗΘΑΥΜΑΣΗΣΟΤΙΕΙΠΟΝΣΟΙ ΔΕΙΥΜΑΣΓΕΝΝΗΘΗΝΑΙΑΝΩΘΕΝ',
+    'ΤΟ[ΠΝΑ]ΟΠΟΥΘΕΛΕΙΠΝΕΙ ΚΑΙΤΗΝΦΩΝΗΝΑΥΤΟΥΑΚΟΥΕΙΣ ΑΛΛΟΥΚΟΙΔΑΣΠΟΘΕΝΕΡΧΕΤΑΙ ΚΑΙΠΟΥΥΠΑΓΕΙ ΟΥΤΩΣΕΣΤΙΝΠΑΣ ΟΓΕΓΕΝΝΗΜΕΝΟΣΕΚΤΟΥ[ΠΝΣ]',
+    'ΑΠΕΚΡΙΘΗΝΙΚΟΔΗΜΟΣΚΑΙΕΙΠΕΝΑΥΤΩ ΠΩΣΔΥΝΑΤΑΙΤΑΥΤΑΓΕΝΕΣΘΑΙ',
+    'ΑΠΕΚΡΙΘΗ[ΙΣ]ΚΑΙΕΙΠΕΝΑΥΤΩ ΣΥΕΙΟΔΙΔΑΣΚΑΛΟΣΤΟΥ[ΙΗΛ] ΚΑΙΤΑΥΤΑΟΥΓΙΝΩΣΚΕΙΣ',
+    'ΑΜΗΝΑΜΗΝΛΕΓΩΣΟΙ ΟΤΙΟΟΙΔΑΜΕΝΛΑΛΟΥΜΕΝ ΚΑΙΟΕΩΡΑΚΑΜΕΝΜΑΡΤΥΡΟΥΜΕΝ ΚΑΙΤΗΝΜΑΡΤΥΡΙΑΝΗΜΩΝΟΥΛΑΜΒΑΝΕΤΕ',
+    'ΕΙΤΑΕΠΙΓΕΙΑΕΙΠΟΝΥΜΙΝ ΚΑΙΟΥΠΙΣΤΕΥΕΤΕ ΠΩΣΕΑΝΕΙΠΩΥΜΙΝΤΑΕΠΟΥΡΑΝΙΑ ΠΙΣΤΕΥΣΕΤΕ',
+    'ΚΑΙΟΥΔΕΙΣΑΝΑΒΕΒΗΚΕΝΕΙΣΤΟΝ[ΟΥΝΟΝ] ΕΙΜΗΟΕΚΤΟΥ[ΟΥΝΟΥ]ΚΑΤΑΒΑΣ Ο[ΥΣ]ΤΟΥ[ΑΝΟΥ] ΟΩΝΕΝΤΩ[ΟΥΝΩ]',
+    'ΚΑΙΚΑΘΩΣΜΩΥΣΗΣΥΨΩΣΕΝΤΟΝΟΦΙΝΕΝΤΗΕΡΗΜΩ ΟΥΤΩΣΥΨΩΘΗΝΑΙΔΕΙ ΤΟΝ[ΥΝ]ΤΟΥ[ΑΝΟΥ]',
+    'ΙΝΑΠΑΣΟΠΙΣΤΕΥΩΝΕΝΑΥΤΩ ΜΗΑΠΟΛΗΤΑΙΑΛΛΕΧΗΖΩΗΝΑΙΩΝΙΟΝ',
+    'ΟΥΤΩΣΓΑΡΗΓΑΠΗΣΕΝΟ[ΘΣ]ΤΟΝΚΟΣΜΟΝ ΩΣΤΕΤΟΝ[ΥΝ]ΤΟΝΜΟΝΟΓΕΝΗΕΔΩΚΕΝ ΙΝΑΠΑΣΟΠΙΣΤΕΥΩΝΕΙΣΑΥΤΟΝ ΜΗΑΠΟΛΗΤΑΙΑΛΛΕΧΗΖΩΗΝΑΙΩΝΙΟΝ',
+    'ΟΥΓΑΡΑΠΕΣΤΕΙΛΕΝΟ[ΘΣ]ΤΟΝ[ΥΝ]ΕΙΣΤΟΝΚΟΣΜΟΝ ΙΝΑΚΡΙΝΗΤΟΝΚΟΣΜΟΝ ΑΛΛΙΝΑΣΩΘΗΟΚΟΣΜΟΣΔΙΑΥΤΟΥ',
+    'ΟΠΙΣΤΕΥΩΝΕΙΣΑΥΤΟΝΟΥΚΡΙΝΕΤΑΙ ΟΔΕΜΗΠΙΣΤΕΥΩΝΗΔΗΚΕΚΡΙΤΑΙ ΟΤΙΜΗΠΕΠΙΣΤΕΥΚΕΝΕΙΣΤΟΟΝΟΜΑ ΤΟΥΜΟΝΟΓΕΝΟΥΣ[ΥΥ]ΤΟΥ[ΘΥ]',
+    'ΑΥΤΗΔΕΕΣΤΙΝΗΚΡΙΣΙΣ ΟΤΙΤΟΦΩΣΕΛΗΛΥΘΕΝΕΙΣΤΟΝΚΟΣΜΟΝ ΚΑΙΗΓΑΠΗΣΑΝΟΙ[ΑΝΟΙ]ΜΑΛΛΟΝΤΟΣΚΟΤΟΣ ΗΤΟΦΩΣ ΗΝΓΑΡΑΥΤΩΝΠΟΝΗΡΑΤΑΕΡΓΑ',
+    'ΠΑΣΓΑΡΟΦΑΥΛΑΠΡΑΣΣΩΝ ΜΙΣΕΙΤΟΦΩΣ ΚΑΙΟΥΚΕΡΧΕΤΑΙΠΡΟΣΤΟΦΩΣ ΙΝΑΜΗΕΛΕΓΧΘΗΤΑΕΡΓΑΑΥΤΟΥ',
+    'ΟΔΕΠΟΙΩΝΤΗΝΑΛΗΘΕΙΑΝ ΕΡΧΕΤΑΙΠΡΟΣΤΟΦΩΣ ΙΝΑΦΑΝΕΡΩΘΗΑΥΤΟΥΤΑΕΡΓΑ ΟΤΙΕΝ[ΘΩ]ΕΣΤΙΝΕΙΡΓΑΣΜΕΝΑ',
+    'ΜΕΤΑΤΑΥΤΑΗΛΘΕΝΟ[ΙΣ] ΚΑΙΟΙΜΑΘΗΤΑΙΑΥΤΟΥ ΕΙΣΤΗΝΙΟΥΔΑΙΑΝΓΗΝ ΚΑΙΕΚΕΙΔΙΕΤΡΙΒΕΝΜΕΤΑΥΤΩΝ ΚΑΙΕΒΑΠΤΙΖΕΝ',
+    'ΗΝΔΕΚΑΙΟΙΩΑΝΝΗΣΒΑΠΤΙΖΩΝ ΕΝΑΙΝΩΝΕΓΓΥΣΤΟΥΣΑΛΕΙΜ ΟΤΙΥΔΑΤΑΠΟΛΛΑΗΝΕΚΕΙ ΚΑΙΠΑΡΕΓΙΝΟΝΤΟΚΑΙΕΒΑΠΤΙΖΟΝΤΟ',
+    'ΟΥΠΩΓΑΡΗΝΒΕΒΛΗΜΕΝΟΣ ΕΙΣΤΗΝΦΥΛΑΚΗΝΟΙΩΑΝΝΗΣ',
+    'ΕΓΕΝΕΤΟΟΥΝΖΗΤΗΣΙΣ ΕΚΤΩΝΜΑΘΗΤΩΝΙΩΑΝΝΟΥ ΜΕΤΑΙΟΥΔΑΙΟΥΠΕΡΙΚΑΘΑΡΙΣΜΟΥ',
+    'ΚΑΙΗΛΘΟΝΠΡΟΣΤΟΝΙΩΑΝΝΗΝ ΚΑΙΕΙΠΑΝΑΥΤΩ ΡΑΒΒΙ ΟΣΗΝΜΕΤΑΣΟΥ ΠΕΡΑΝΤΟΥΙΟΡΔΑΝΟΥ ΩΣΥΜΕΜΑΡΤΥΡΗΚΑΣ ΙΔΕΟΥΤΟΣΒΑΠΤΙΖΕΙ ΚΑΙΠΑΝΤΕΣΕΡΧΟΝΤΑΙΠΡΟΣΑΥΤΟΝ',
+    'ΑΠΕΚΡΙΘΗΙΩΑΝΝΗΣΚΑΙΕΙΠΕΝ ΟΥΔΥΝΑΤΑΙ[ΑΝΟΣ]ΛΑΜΒΑΝΕΙΝΟΥΔΕΕΝ ΕΑΝΜΗΗΔΕΔΟΜΕΝΟΝΑΥΤΩ ΕΚΤΟΥ[ΟΥΝΟΥ]',
+    'ΑΥΤΟΙΥΜΕΙΣΜΟΙΜΑΡΤΥΡΕΙΤΕ ΟΤΙΕΙΠΟΝ ΕΓΩΟΥΚΕΙΜΙΟ[ΧΣ] ΑΛΛΟΤΙΑΠΕΣΤΑΛΜΕΝΟΣΕΙΜΙ ΕΜΠΡΟΣΘΕΝΕΚΕΙΝΟΥ',
+    'ΟΕΧΩΝΤΗΝΝΥΜΦΗΝΝΥΜΦΙΟΣΕΣΤΙΝ ΟΔΕΦΙΛΟΣΤΟΥΝΥΜΦΙΟΥ ΟΕΣΤΗΚΩΣΚΑΙΑΚΟΥΩΝΑΥΤΟΥ ΧΑΡΑΧΑΙΡΕΙ ΔΙΑΤΗΝΦΩΝΗΝΤΟΥΝΥΜΦΙΟΥ ΑΥΤΗΟΥΝΗΧΑΡΑΗΕΜΗΠΕΠΛΗΡΩΤΑΙ',
+    'ΕΚΕΙΝΟΝΔΕΙΑΥΞΑΝΕΙΝ ΕΜΕΔΕΕΛΑΤΤΟΥΣΘΑΙ',
+    'ΟΑΝΩΘΕΝΕΡΧΟΜΕΝΟΣ ΕΠΑΝΩΠΑΝΤΩΝΕΣΤΙΝ ΟΩΝΕΚΤΗΣΓΗΣ ΕΚΤΗΣΓΗΣΕΣΤΙΝ ΚΑΙΕΚΤΗΣΓΗΣΛΑΛΕΙ ΟΕΚΤΟΥ[ΟΥΝΟΥ]ΕΡΧΟΜΕΝΟΣ ΕΠΑΝΩΠΑΝΤΩΝΕΣΤΙΝ',
+    'ΟΕΩΡΑΚΕΝΚΑΙΗΚΟΥΣΕΝ ΤΟΥΤΟΜΑΡΤΥΡΕΙ ΚΑΙΤΗΝΜΑΡΤΥΡΙΑΝΑΥΤΟΥ ΟΥΔΕΙΣΛΑΜΒΑΝΕΙ',
+    'ΟΛΑΒΩΝΑΥΤΟΥΤΗΝΜΑΡΤΥΡΙΑΝ ΕΣΦΡΑΓΙΣΕΝΟΤΙΟ[ΘΣ]ΑΛΗΘΗΣΕΣΤΙΝ',
+    'ΟΝΓΑΡΑΠΕΣΤΕΙΛΕΝΟ[ΘΣ] ΤΑΡΗΜΑΤΑΤΟΥ[ΘΥ]ΛΑΛΕΙ ΟΥΓΑΡΕΚΜΕΤΡΟΥΔΙΔΩΣΙΝΤΟ[ΠΝΑ]',
+    'Ο[ΠΗΡ]ΑΓΑΠΑΤΟΝ[ΥΝ] ΚΑΙΠΑΝΤΑΔΕΔΩΚΕΝΕΝΤΗΧΕΙΡΙΑΥΤΟΥ',
+    'ΟΠΙΣΤΕΥΩΝΕΙΣΤΟΝ[ΥΝ]ΕΧΕΙΖΩΗΝΑΙΩΝΙΟΝ ΟΔΕΑΠΕΙΘΩΝΤΩ[ΥΩ] ΟΥΚΟΨΕΤΑΙΖΩΗΝ ΑΛΛΗΟΡΓΗΤΟΥ[ΘΥ]ΜΕΝΕΙΕΠΑΥΤΟΝ',
+    'ΩΣΟΥΝΕΓΝΩΟ[ΚΣ] ΟΤΙΗΚΟΥΣΑΝΟΙΦΑΡΙΣΑΙΟΙ ΟΤΙ[ΙΣ]ΠΛΕΙΟΝΑΣΜΑΘΗΤΑΣΠΟΙΕΙ ΚΑΙΒΑΠΤΙΖΕΙΗΙΩΑΝΝΗΣ',
+    'ΚΑΙΤΟΙΓΕ[ΙΣ]ΑΥΤΟΣΟΥΚΕΒΑΠΤΙΖΕΝ ΑΛΛΟΙΜΑΘΗΤΑΙΑΥΤΟΥ',
+    'ΑΦΗΚΕΝΤΗΝΙΟΥΔΑΙΑΝ ΚΑΙΑΠΗΛΘΕΝΠΑΛΙΝΕΙΣΤΗΝΓΑΛΙΛΑΙΑΝ',
+    'ΕΔΕΙΔΕΑΥΤΟΝΔΙΕΡΧΕΣΘΑΙ ΔΙΑΤΗΣΣΑΜΑΡΕΙΑΣ',
+    'ΕΡΧΕΤΑΙΟΥΝΕΙΣΠΟΛΙΝΤΗΣΣΑΜΑΡΕΙΑΣ ΛΕΓΟΜΕΝΗΝΣΥΧΑΡ ΠΛΗΣΙΟΝΤΟΥΧΩΡΙΟΥ ΟΕΔΩΚΕΝΙΑΚΩΒΤΩΙΩΣΗΦΤΩ[ΥΩ]ΑΥΤΟΥ'
+  ].join(' ');
+
+  // ---- stroke-built uncial letterforms (unit box: 0 top, 1 baseline) ----
+  function PL(x1, y1, x2, y2) { return [[x1, y1], [x2, y2]]; }
+  function ARC(cx, cy, rx, ry, a0, a1) {
+    var pts = [], n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / 9));
+    for (var i = 0; i <= n; i++) {
+      var t = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      pts.push([cx + rx * Math.cos(t), cy - ry * Math.sin(t)]);
+    }
+    return pts;
+  }
+  function QUAD(x1, y1, cx, cy, x2, y2) {
+    var pts = [];
+    for (var i = 0; i <= 10; i++) {
+      var t = i / 10, u = 1 - t;
+      pts.push([u * u * x1 + 2 * u * t * cx + t * t * x2, u * u * y1 + 2 * u * t * cy + t * t * y2]);
+    }
+    return pts;
+  }
+  var GLYPHS = {
+    'Α': [PL(0.08, 1.00, 0.50, 0.04), PL(0.50, 0.04, 0.92, 1.00), PL(0.27, 0.64, 0.73, 0.64)],
+    'Β': [PL(0.14, 0.02, 0.14, 0.98), ARC(0.36, 0.25, 0.27, 0.21, 90, -90), ARC(0.38, 0.72, 0.32, 0.24, 90, -90), PL(0.14, 0.04, 0.37, 0.04), PL(0.14, 0.47, 0.37, 0.47)],
+    'Γ': [PL(0.10, 0.06, 0.88, 0.06), PL(0.13, 0.06, 0.13, 0.98)],
+    'Δ': [PL(0.50, 0.03, 0.94, 0.98), PL(0.94, 0.98, 0.06, 0.98), PL(0.06, 0.98, 0.50, 0.03)],
+    'Ε': [ARC(0.54, 0.50, 0.42, 0.47, 52, 308), PL(0.30, 0.50, 0.76, 0.50)],
+    'Ζ': [PL(0.12, 0.06, 0.86, 0.06), QUAD(0.86, 0.06, 0.78, 0.55, 0.16, 0.94), PL(0.16, 0.94, 0.88, 0.94)],
+    'Η': [PL(0.12, 0.02, 0.12, 0.98), PL(0.86, 0.02, 0.86, 0.98), PL(0.12, 0.50, 0.86, 0.50)],
+    'Θ': [ARC(0.50, 0.50, 0.40, 0.48, 0, 360), PL(0.15, 0.50, 0.85, 0.50)],
+    'Ι': [PL(0.20, 0.02, 0.20, 0.98)],
+    'Κ': [PL(0.13, 0.02, 0.13, 0.98), PL(0.82, 0.03, 0.21, 0.50), PL(0.25, 0.46, 0.86, 0.98)],
+    'Λ': [PL(0.07, 0.98, 0.50, 0.03), PL(0.50, 0.03, 0.93, 0.98)],
+    'Μ': [PL(0.07, 0.02, 0.07, 0.98), PL(0.95, 0.02, 0.95, 0.98), PL(0.07, 0.05, 0.51, 0.55), PL(0.51, 0.55, 0.95, 0.05)],
+    'Ν': [PL(0.11, 0.02, 0.11, 0.98), PL(0.89, 0.02, 0.89, 0.98), PL(0.11, 0.05, 0.89, 0.95)],
+    'Ξ': [PL(0.16, 0.08, 0.84, 0.08), PL(0.30, 0.50, 0.70, 0.50), PL(0.16, 0.92, 0.84, 0.92), PL(0.50, 0.10, 0.50, 0.28), PL(0.50, 0.72, 0.50, 0.90)],
+    'Ο': [ARC(0.50, 0.50, 0.39, 0.47, 0, 360)],
+    'Π': [PL(0.11, 0.03, 0.11, 0.98), PL(0.89, 0.03, 0.89, 0.98), PL(0.11, 0.05, 0.89, 0.05)],
+    'Ρ': [PL(0.15, 0.02, 0.15, 0.98), ARC(0.42, 0.24, 0.29, 0.20, 90, -90), PL(0.15, 0.04, 0.43, 0.04), PL(0.15, 0.44, 0.42, 0.44)],
+    'Σ': [ARC(0.55, 0.50, 0.44, 0.48, 55, 305)],
+    'Τ': [PL(0.07, 0.06, 0.93, 0.06), PL(0.50, 0.06, 0.50, 0.98)],
+    'Υ': [QUAD(0.08, 0.03, 0.16, 0.38, 0.50, 0.52), QUAD(0.92, 0.03, 0.84, 0.38, 0.50, 0.52), PL(0.50, 0.52, 0.50, 0.98)],
+    'Φ': [ARC(0.50, 0.50, 0.33, 0.46, 0, 360), PL(0.50, -0.05, 0.50, 1.05)],
+    'Χ': [PL(0.11, 0.04, 0.89, 0.96), PL(0.89, 0.04, 0.11, 0.96)],
+    'Ψ': [QUAD(0.07, 0.02, 0.14, 0.30, 0.50, 0.34), QUAD(0.93, 0.02, 0.86, 0.30, 0.50, 0.34), PL(0.50, 0.32, 0.50, 1.00)],
+    'Ω': [ARC(0.50, 0.50, 0.40, 0.45, 172, 8), PL(0.10, 0.44, 0.13, 0.94), PL(0.90, 0.44, 0.87, 0.94), PL(0.13, 0.94, 0.36, 0.94), PL(0.64, 0.94, 0.87, 0.94), PL(0.50, 0.94, 0.50, 0.70)]
+  };
+  var GW = { 'Α': 0.98, 'Β': 0.80, 'Γ': 0.88, 'Δ': 0.98, 'Ε': 0.86, 'Ζ': 0.92, 'Η': 0.98, 'Θ': 0.88, 'Ι': 0.38, 'Κ': 0.92, 'Λ': 0.96, 'Μ': 1.04, 'Ν': 0.98, 'Ξ': 0.92, 'Ο': 0.84, 'Π': 0.98, 'Ρ': 0.78, 'Σ': 0.86, 'Τ': 0.98, 'Υ': 0.94, 'Φ': 0.74, 'Χ': 0.92, 'Ψ': 0.94, 'Ω': 1.02 };
+  var INK_RGB = '38,27,15';
+  function inkA(a) { return 'rgba(' + INK_RGB + ',' + a.toFixed(3) + ')'; }
+
+  // ---- page geometry, shared by both leaves (mirrored margins) ----
+  var PG = { W: 2048, H: 1856, outerM: 116, gutterM: 88, topM: 118, botM: 120, colGap: 66, LINES: 48 };
+  PG.tbW = PG.W - PG.outerM - PG.gutterM;
+  PG.colW = (PG.tbW - 3 * PG.colGap) / 4;
+  PG.tbH = PG.H - PG.topM - PG.botM;
+  PG.lineH = PG.tbH / PG.LINES;
+  PG.capH = PG.lineH * 0.64;
+  var INITIAL_SIZE = PG.lineH * 1.30;
+  var INITIAL_W = (GW['Ε'] + 0.16) * INITIAL_SIZE + 14;
+
+  function advOf(ch) { return ((GW[ch] || 0.9) + 0.16) * PG.capH; }
+  function itemW(it) {
+    if (it.t === 'g') return advOf(it.ch);
+    var s = 0;
+    for (var i = 0; i < it.chars.length; i++) s += advOf(it.chars[i]);
+    return s * 0.94 + PG.capH * 0.12;
+  }
+  function parseScript() {
+    var items = [], s = SCRIPT;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charAt(i);
+      if (c === '[') {
+        var j = s.indexOf(']', i);
+        items.push({ t: 'n', chars: s.slice(i + 1, j).split('') });
+        i = j;
+      } else if (c >= 'Α' && c <= 'Ω') {
+        items.push({ t: 'g', ch: c });
+      }
+    }
+    return items;
+  }
+  // Lay the whole stream out once into justified lines; the left leaf
+  // takes lines 1–192, the right leaf continues 193–384.
+  var FLOW = null;
+  function buildFlow() {
+    var items = parseScript(), lines = [], cur = [], curW = 0;
+    function capFor(idx) { return (idx === 0 || idx === 1) ? PG.colW - INITIAL_W : PG.colW - 4; }
+    for (var i = 0; i < items.length; i++) {
+      var w = itemW(items[i]);
+      if (cur.length && curW + w > capFor(lines.length)) {
+        lines.push({ items: cur, w: curW });
+        cur = []; curW = 0;
+      }
+      cur.push({ it: items[i], w: w });
+      curW += w;
+    }
+    if (cur.length) lines.push({ items: cur, w: curW });
+    return lines;
+  }
+
+  function strokeGlyph(g, ch, x, baseY, size, color, lw) {
+    var strokes = GLYPHS[ch];
+    if (!strokes) return;
+    g.strokeStyle = color;
+    g.lineWidth = lw || size * 0.115;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    for (var s = 0; s < strokes.length; s++) {
+      var pts = strokes[s];
+      for (var i = 0; i < pts.length; i++) {
+        var px = x + pts[i][0] * size, py = baseY - size + pts[i][1] * size;
+        if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+    }
+    g.stroke();
+  }
+  // one hand-lettered glyph: a breath of jitter, never two alike
+  function handGlyph(g, ch, x, baseY, size, rng) {
+    g.save();
+    g.translate(x + size * 0.5 + (rng() - 0.5) * 1.7, baseY - size * 0.5 + (rng() - 0.5) * 2.0);
+    g.rotate((rng() - 0.5) * 0.02);
+    strokeGlyph(g, ch, -size * 0.5, size * 0.5, size, inkA(0.85 + rng() * 0.13), size * 0.115);
+    g.restore();
+  }
+  function drawWord(g, word, x, baseY, size, color) {
+    g.save();
+    for (var i = 0; i < word.length; i++) {
+      strokeGlyph(g, word.charAt(i), x, baseY, size, color, size * 0.13);
+      x += ((GW[word.charAt(i)] || 0.9) + 0.16) * size;
+    }
+    g.restore();
+    return x;
+  }
+  function wordWidth(word, size) {
+    var s = 0;
+    for (var i = 0; i < word.length; i++) s += ((GW[word.charAt(i)] || 0.9) + 0.16) * size;
+    return s;
+  }
+
+  function drawPageCanvas(gutter /* 'left' | 'right' */, seed) {
+    if (!FLOW) FLOW = buildFlow();
+    var W = PG.W, H = PG.H, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    vellumBase(g, W, H, rng);
+
+    var leftM = (gutter === 'left') ? PG.outerM : PG.gutterM;
+    var rightM = (gutter === 'left') ? PG.gutterM : PG.outerM;
+    function colX(col) { return leftM + col * (PG.colW + PG.colGap); }
+    var pageIdx = (gutter === 'left') ? 0 : 1;
+
+    // ---- Gospel title over the first leaf, in rubricated brown-red ----
+    if (gutter === 'left') {
+      var title = 'ΕΥΑΓΓΕΛΙΟΝ ΚΑΤΑ ΙΩΑΝΝΗΝ', tSize = 31;
+      var tw = 0, ti;
+      var tParts = title.split(' ');
+      for (ti = 0; ti < tParts.length; ti++) tw += wordWidth(tParts[ti], tSize) + tSize * 0.55;
+      tw -= tSize * 0.55;
+      var tx = leftM + (PG.tbW - tw) / 2;
+      for (ti = 0; ti < tParts.length; ti++) {
+        tx = drawWord(g, tParts[ti], tx, 78, tSize, 'rgba(122,44,26,0.85)') + tSize * 0.55;
+      }
+      g.strokeStyle = 'rgba(122,44,26,0.45)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(leftM + 30, 98); g.lineTo(W - rightM - 30, 98); g.stroke();
+      // the great opening initial, standing out into the margin (ekthesis)
+      var initBaseY = PG.topM + PG.lineH + PG.lineH * 0.74;
+      strokeGlyph(g, 'Ε', colX(0) - INITIAL_W * 0.22, initBaseY, INITIAL_SIZE, inkA(0.95), INITIAL_SIZE * 0.105);
+    }
+
+    // ---- the four columns of real text ----
+    for (var li = 0; li < PG.LINES * 4; li++) {
+      var gl = pageIdx * PG.LINES * 4 + li;
+      var line = FLOW[gl];
+      if (!line) break;
+      var col = Math.floor(li / PG.LINES), row = li % PG.LINES;
+      var baseY = PG.topM + row * PG.lineH + PG.lineH * 0.74;
+      var cx = colX(col);
+      var x0 = cx + ((gl === 0 || gl === 1) ? INITIAL_W : 0);
+      // paragraphos: a short stroke in the margin, as the scribes marked pauses
+      if (row > 1 && rng() < 0.05) {
+        g.strokeStyle = inkA(0.42); g.lineWidth = 2.2;
+        g.beginPath(); g.moveTo(cx - 22, baseY - PG.capH * 0.30); g.lineTo(cx - 7, baseY - PG.capH * 0.30); g.stroke();
+      }
+      var cap = (gl === 0 || gl === 1) ? PG.colW - INITIAL_W : PG.colW - 4;
+      var extra = cap - line.w;
+      var items = line.items;
+      var gapAdd = (items.length > 1 && extra > 0) ? Math.min(extra / (items.length - 1), PG.capH * 0.38) : 0;
+      var x = x0;
+      for (var ii = 0; ii < items.length; ii++) {
+        if (gl === 0 && ii === 0) continue; // the enlarged initial, drawn above
+        var ent = items[ii], it = ent.it;
+        if (it.t === 'g') {
+          handGlyph(g, it.ch, x, baseY, PG.capH, rng);
+        } else {
+          // nomen sacrum: contracted letters + the scribe's overline
+          var sx = x;
+          for (var k = 0; k < it.chars.length; k++) {
+            handGlyph(g, it.chars[k], sx, baseY, PG.capH, rng);
+            sx += advOf(it.chars[k]) * 0.94;
+          }
+          g.strokeStyle = inkA(0.88); g.lineWidth = PG.capH * 0.075;
+          g.beginPath(); g.moveTo(x - 2, baseY - PG.capH * 1.16); g.lineTo(sx + 2, baseY - PG.capH * 1.16); g.stroke();
+          x = sx;
+        }
+        x += (it.t === 'g' ? ent.w : 0) + gapAdd;
+      }
+      // occasional corrector's dot above the line — the manuscript is heavily corrected
+      if (rng() < 0.05) {
+        g.fillStyle = inkA(0.5);
+        g.beginPath(); g.arc(cx + rng() * PG.colW, baseY - PG.capH * 1.2, 2.2, 0, 6.2832); g.fill();
+      }
+    }
+
+    // ---- Eusebian canon numerals in the OUTER margin (documented feature) ----
+    var nums = ['ΚΕ', 'ΡΚΓ', 'ΙΑ', 'ΜΘ', 'ΣΙ', 'ΛΔ'];
+    for (var mi = 0; mi < nums.length; mi++) {
+      var my = PG.topM + (mi + 0.65) / nums.length * PG.tbH;
+      var nw = wordWidth(nums[mi], 21);
+      var nx = (gutter === 'left') ? 40 : W - 40 - nw;
+      drawWord(g, nums[mi], nx, my, 21, inkA(0.42));
+    }
+
+    // ---- gutter-side shading (page dips into the binding) ----
+    var gut = g.createLinearGradient(gutter === 'left' ? W : 0, 0, gutter === 'left' ? W - PG.gutterM - 96 : PG.gutterM + 96, 0);
+    gut.addColorStop(0, 'rgba(70,45,20,0.40)'); gut.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = gut;
+    if (gutter === 'left') g.fillRect(W - PG.gutterM - 104, 0, PG.gutterM + 104, H);
+    else g.fillRect(0, 0, PG.gutterM + 104, H);
+
+    // ---- quire signature low in the outer margin (documented) ----
+    var sig = (gutter === 'left') ? 'ΛΓ' : 'ΛΔ';
+    var sw = wordWidth(sig, 22);
+    drawWord(g, sig, (gutter === 'left') ? W - 46 - sw : 46, H - 34, 22, inkA(0.5));
+
+    return c;
+  }
+
+  // ---- quire edges: hundreds of thin leaf-lines (the surviving ~400 leaves) ----
+  function pageEdgeTexture(seed) {
+    var W = 512, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#d8c091'; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 190; i++) {
+      var y = (i / 190) * H + (rng() - 0.5) * 1.4;
+      g.strokeStyle = 'rgba(105,80,45,' + (0.22 + rng() * 0.45).toFixed(3) + ')';
+      g.lineWidth = 0.5 + rng() * 0.8;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rng() - 0.5) * 2.5); g.stroke();
+    }
+    // grime bands + quire gaps
+    for (var bi = 0; bi < 8; bi++) {
+      var by = rng() * H;
+      var gr = g.createLinearGradient(0, by - 10, 0, by + 10);
+      gr.addColorStop(0, 'rgba(110,80,40,0)'); gr.addColorStop(0.5, 'rgba(110,80,40,0.28)'); gr.addColorStop(1, 'rgba(110,80,40,0)');
+      g.fillStyle = gr; g.fillRect(0, by - 10, W, 20);
+    }
+    // a few darker quire-separation lines
+    for (var qi = 0; qi < 10; qi++) {
+      var qy = rng() * H;
+      g.strokeStyle = 'rgba(60,40,20,0.55)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(0, qy); g.lineTo(W, qy); g.stroke();
+    }
+    return c;
+  }
+
+  // ---- plain aged vellum for block tops (hidden under the curved page) ----
+  function plainVellum(seed) {
+    var W = 256, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    vellumBase(c.getContext('2d'), W, H, rng);
+    return c;
+  }
+
+  // ---- dark leather for the display binding ----
+  function leatherTexture(seed) {
+    var W = 256, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#2c1c0f'); base.addColorStop(0.5, '#221507'); base.addColorStop(1, '#190f06');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 2600; i++) {
+      var x = rng() * W, y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(95,62,32,' + (0.05 + rng() * 0.10).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.06 + rng() * 0.12).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    for (var e = 0; e < 140; e++) {
+      var ex = rng() < 0.5 ? rng() * 16 : W - rng() * 16, ey = rng() * H;
+      g.fillStyle = 'rgba(150,105,58,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(ex, ey, 2 + rng() * 5, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+
+  // ---- dark walnut for the cradle ----
+  function woodTexture(seed) {
+    var W = 256, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0, '#241309'); base.addColorStop(0.5, '#1c0e06'); base.addColorStop(1, '#140a04');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 60; i++) {
+      var y = rng() * H;
+      g.strokeStyle = 'rgba(120,80,45,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.lineWidth = 0.8 + rng() * 1.8;
+      g.beginPath();
+      g.moveTo(0, y);
+      for (var x = 0; x <= W; x += 16) g.lineTo(x, y + Math.sin(x * 0.05 + rng() * 6) * 2);
+      g.stroke();
+    }
+    return c;
+  }
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe, brightened for phones
+  // ============================================================
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  var isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.0 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.28;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 22, 55);
+
+  var camera = new THREE.PerspectiveCamera(46, stage.clientWidth / stage.clientHeight, 0.05, 80);
+  var camTarget = new THREE.Vector3(0, 1.02, 0);
+  var theta = 0.42, phi = 1.00;
+  var camDist = 9.5, camDistMin = 2.2, camDistMax = 22;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 3.30 / tanH;   // closer in, so the columns of letters read at default view
+    var needH = 2.45 / tanV;
+    return Math.max(3.9, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#5a4226'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // chiaroscuro: dim room, one warm pool on the pages
+  scene.add(new THREE.HemisphereLight(0x7a5c36, 0x0d0803, 0.5));
+  var key = new THREE.DirectionalLight(0xffe2b0, 3.6);
+  key.position.set(3.0, 5.4, 3.6);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -5; key.shadow.camera.right = 5;
+  key.shadow.camera.top = 6; key.shadow.camera.bottom = -1;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.4);
+  rim.position.set(-4.2, 2.8, -3.8); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.6);
+  fill.position.set(-2.0, 1.2, 3.2); scene.add(fill);
+  // warm reading spot straight onto the open pages
+  var pageSpot = new THREE.SpotLight(0xffe3ae, 3.2, 20, 0.62, 0.6, 1.1);
+  pageSpot.position.set(0.6, 7.2, 1.6);
+  pageSpot.target.position.set(0, 1.1, 0);
+  scene.add(pageSpot); scene.add(pageSpot.target);
+  var candleL = new THREE.PointLight(0xff9a3c, 2.2, 10, 2.0); candleL.position.set(-4.4, 1.4, 2.2); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.7, 9, 2.0); candleR.position.set(4.2, 1.1, -1.2); scene.add(candleR);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var book = new THREE.Group();
+  turntable.add(book);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || book).add(m);
+    return m;
+  }
+  function toTex(cv, srgb) {
+    var t = new THREE.CanvasTexture(cv);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // ============================================================
+  // DIMENSIONS — real codex: pages 38.1 x 34.5 cm. 1 unit = 10 cm.
+  // Each leaf 3.81 wide x 3.45 deep; open spread ~7.6 x 3.45.
+  // ============================================================
+  var PAGE_W = 3.81, PAGE_D = 3.45;
+  var BOARD_W = 4.02, BOARD_D = 3.66, BOARD_H = 0.07;
+  var BLK_H = 0.55;
+  var TILT = 0.06; // shallow cradle tilt
+  var BOARD_Y = 0.62, BOARD_CX = 1.93;
+
+  var leftPageTex = toTex(drawPageCanvas('left', 7001), true);
+  var rightPageTex = toTex(drawPageCanvas('right', 7002), true);
+  var edgeTex = toTex(pageEdgeTexture(77), true);
+  var vellumTex = toTex(plainVellum(78), true);
+  var leatherTex = toTex(leatherTexture(99), true);
+  leatherTex.wrapS = leatherTex.wrapT = THREE.RepeatWrapping;
+  var woodTex = toTex(woodTexture(55), true);
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+
+  var pageLMat = new THREE.MeshStandardMaterial({ map: leftPageTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.25 });
+  var pageRMat = new THREE.MeshStandardMaterial({ map: rightPageTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.25 });
+  var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.2 });
+  var vellumMat = new THREE.MeshStandardMaterial({ map: vellumTex, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.2 });
+  var leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.72, metalness: 0.05, envMapIntensity: 0.5 });
+  var leatherDark = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.8, metalness: 0.0, envMapIntensity: 0.3, color: 0x9a7a52 });
+  var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.62, metalness: 0.0, envMapIntensity: 0.45 });
+
+  // ---- cradle: base slab + two angled walnut risers ----
+  var base = mesh(new THREE.BoxGeometry(5.1, 0.16, 4.35), woodMat, 0, 0.08, 0);
+  base.castShadow = true; base.receiveShadow = true;
+  [-1, 1].forEach(function (s) {
+    var riser = mesh(new THREE.BoxGeometry(2.55, 0.34, 4.15), woodMat, s * 1.24, 0.32, 0);
+    riser.rotation.z = -s * 0.085; // inner edge rises toward the gutter
+  });
+  // low front lip on the cradle
+  [-1, 1].forEach(function (s) {
+    mesh(new THREE.BoxGeometry(0.14, 0.30, 4.15), woodMat, s * 2.42, 0.30, 0);
+  });
+
+  // ---- leather binding boards, slightly larger than the leaves ----
+  [-1, 1].forEach(function (s) {
+    var b = mesh(new THREE.BoxGeometry(BOARD_W, BOARD_H, BOARD_D), leatherMat, s * BOARD_CX, BOARD_Y, 0);
+    b.rotation.z = s * TILT; // outer edge dips into the cradle
+  });
+  // spine: rounded leather ridge in the gutter, with raised bands
+  var spine = mesh(new THREE.CylinderGeometry(0.30, 0.30, BOARD_D - 0.10, 24), leatherMat, 0, BOARD_Y - 0.02, 0);
+  spine.rotation.x = Math.PI / 2;
+  spine.scale.y = 1; spine.scale.x = 1;
+  for (var bi = 0; bi < 4; bi++) {
+    var band = mesh(new THREE.TorusGeometry(0.305, 0.028, 10, 24), leatherDark, 0, BOARD_Y - 0.02, -1.35 + bi * 0.9);
+    // torus ring already encircles the spine's z-axis — no rotation needed
+  }
+  // leather turn-ins peeking past the page blocks at the fore-edge
+  [-1, 1].forEach(function (s) {
+    mesh(new THREE.BoxGeometry(0.16, 0.035, BOARD_D - 0.06), leatherDark, s * (BOARD_CX + BOARD_W / 2 - 0.10), BOARD_Y + BOARD_H / 2 + 0.012, 0);
+  });
+
+  // ---- page blocks: thick quire stacks under each open page ----
+  // box material order: +x, -x, +y, -y, +z, -z
+  var BLK_Y = BOARD_Y + BOARD_H / 2 + BLK_H / 2;
+  [-1, 1].forEach(function (s) {
+    var mats = [edgeMat, edgeMat, vellumMat, vellumMat, edgeMat, edgeMat];
+    var blk = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, BLK_H, PAGE_D), mats);
+    blk.position.set(s * BOARD_CX, BLK_Y, 0);
+    blk.rotation.z = s * TILT;
+    blk.castShadow = true; blk.receiveShadow = true;
+    book.add(blk);
+  });
+  var BLOCK_TOP = BLK_Y + BLK_H / 2;
+
+  // ---- the two open pages: curved vellum with four columns of uncial script ----
+  function makePage(side, mat) {
+    // side: -1 = left leaf, +1 = right leaf
+    var geo = new THREE.PlaneGeometry(PAGE_W, PAGE_D, 48, 12);
+    var pos = geo.attributes.position;
+    for (var j = 0; j < pos.count; j++) {
+      var lx = pos.getX(j), ly = pos.getY(j);
+      // t = 0 at the gutter, 1 at the fore-edge
+      var t = side === 1 ? (lx + PAGE_W / 2) / PAGE_W : (PAGE_W / 2 - lx) / PAGE_W;
+      var v = Math.abs(ly) / (PAGE_D / 2); // 0 centre, 1 at head/tail
+      var z = -0.40 * Math.pow(1 - t, 2.2)   // deep dip into the gutter
+              + 0.09 * Math.pow(t, 2.6)       // gentle lift at the fore-edge
+              + 0.04 * Math.pow(v, 3);        // slight curl at head and tail
+      pos.setZ(j, z);
+    }
+    geo.computeVertexNormals();
+    var p = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+      map: mat === 'L' ? leftPageTex : rightPageTex,
+      roughness: 0.88, metalness: 0.0, envMapIntensity: 0.25,
+      side: THREE.DoubleSide
+    }));
+    p.geometry.rotateX(-Math.PI / 2); // into XZ; canvas top lands at far side (correct reading)
+    p.position.set(side * BOARD_CX, BLOCK_TOP + 0.12, 0);
+    p.rotation.z = side * TILT;
+    p.castShadow = true; p.receiveShadow = true;
+    book.add(p);
+    return p;
+  }
+  makePage(-1, 'L');
+  makePage(1, 'R');
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.22)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.07)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 5.5), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.14; placeCamera(); }
+    candleL.intensity = 2.2 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.32;
+    candleR.intensity = 1.7 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.26;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Veil of Veronica — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE VEIL OF VERONICA</h1>
+  <p>The True Image &middot; Acheiropoietos Tradition &middot; St Peter&rsquo;s, Rome</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Tradition, Not Record &middot; The Face That Faded</span>
+  <div class="rule"></div>
+  <p>Tradition tells it simply: on the road to Calvary, a woman named Veronica stepped from the crowd, wiped the face of Christ with her veil, and drew it away bearing his likeness &mdash; an image &ldquo;not made by hands.&rdquo; No Gospel tells the story; it grows in the telling over centuries, and by the early 700s a veil answering to it was venerated at St Peter&rsquo;s in Rome, where Dante himself came to gaze. A relic is still shown there each Passion Sunday, carried high in its heavy frame &mdash; but briefly, and from a distance, and the image can no longer be made out. When the cloth was last closely inspected, in 1907, what remained was a square of yellowed fabric, penny-hued, with two large, faint rust-brown stains where the features had been. This rendition follows those last eyewitness descriptions and the older copies made when the face could still be seen: long hair falling to the shoulders, a beard parting into two points. Other cloths claim the same honour &mdash; the veil of Manoppello chief among them. What is certain is the devotion.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+
+  // ============================================================
+  // THE CLOTH — a square of fabric yellowed to a penny hue, the
+  // face upon it all but erased: two large faint rust-brown
+  // stains where the features were (Wilpert, 1907). The ghost of
+  // the face follows the old copies: long hair to the shoulders,
+  // beard parting into two points, eyes nearly closed.
+  // ============================================================
+  function veilCanvas() {
+    const W = 1024, H = 1024, rng = makeRng(1907);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, W * 0.3, H);
+    grad.addColorStop(0, '#c9ad74'); grad.addColorStop(0.5, '#bfa065'); grad.addColorStop(1, '#b08d54');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    // weave
+    for (let y = 0; y < H; y += 3) { g.fillStyle = 'rgba(110,84,44,0.05)'; g.fillRect(0, y, W, 1); }
+    for (let x = 0; x < W; x += 3) { g.fillStyle = 'rgba(255,246,220,0.04)'; g.fillRect(x, 0, 1, H); }
+    // age: blotches, water marks, frayed darkening at edges
+    for (let i = 0; i < 34; i++) {
+      const x = rng() * W, y = rng() * H, r = 26 + rng() * 120;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, rng() < 0.7
+        ? 'rgba(140,102,52,' + (0.05 + rng() * 0.08).toFixed(3) + ')'
+        : 'rgba(88,62,30,' + (0.05 + rng() * 0.07).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    const eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(80,56,26,0.28)'); eg.addColorStop(0.06, 'rgba(80,56,26,0)');
+    eg.addColorStop(0.94, 'rgba(80,56,26,0)'); eg.addColorStop(1, 'rgba(80,56,26,0.30)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+
+    // soft-stain helper: layered radial washes, never a hard line
+    function wash(x, y, rx, ry, col, aMax, layers) {
+      for (let i = 0; i < (layers || 7); i++) {
+        const f = 1 - i / (layers || 7) * 0.55;
+        const gr = g.createRadialGradient(x, y, 1, x, y, rx * f);
+        gr.addColorStop(0, 'rgba(' + col + ',' + (aMax * (0.35 + 0.65 * i / (layers || 7))).toFixed(3) + ')');
+        gr.addColorStop(1, 'rgba(' + col + ',0)');
+        g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y);
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx * f, 0, TAU); g.fill();
+        g.restore();
+      }
+    }
+    const RUST = '122,74,40', DARK = '96,56,30';
+    const cx = W / 2, topY = H * 0.16;
+    // hair: two long masses falling to the shoulders
+    wash(cx - 148, topY + 250, 92, 240, DARK, 0.16);
+    wash(cx + 148, topY + 250, 92, 240, DARK, 0.16);
+    wash(cx - 132, topY + 330, 66, 150, RUST, 0.13);
+    wash(cx + 132, topY + 330, 66, 150, RUST, 0.13);
+    // crown of the head
+    wash(cx, topY + 60, 150, 90, DARK, 0.13);
+    // the face oval — a paler ghost within the hair
+    wash(cx, topY + 205, 118, 158, '226,196,148', 0.20);
+    wash(cx, topY + 205, 90, 124, '232,204,158', 0.16);
+    // brow shadow
+    wash(cx, topY + 130, 96, 26, RUST, 0.17);
+    // nearly-closed eyes: two faint horizontal smudges
+    wash(cx - 46, topY + 168, 34, 10, DARK, 0.25);
+    wash(cx + 46, topY + 168, 34, 10, DARK, 0.25);
+    // nose: the faintest vertical shade
+    wash(cx, topY + 226, 13, 44, RUST, 0.11);
+    // mouth: a short soft line, slightly parted
+    wash(cx, topY + 296, 30, 9, DARK, 0.19);
+    // cheeks: the old copies showed bruising, esp. one cheek
+    wash(cx - 74, topY + 232, 34, 26, RUST, 0.10);
+    // beard: parting into two points below the chin
+    wash(cx - 40, topY + 372, 46, 74, DARK, 0.18);
+    wash(cx + 40, topY + 372, 46, 74, DARK, 0.18);
+    wash(cx, topY + 330, 62, 40, RUST, 0.10);
+    // the two great rust-brown stains of the 1907 description,
+    // broad and faint, overlying where the features were
+    wash(cx - 120, topY + 330, 130, 190, RUST, 0.10, 9);
+    wash(cx + 130, topY + 200, 110, 150, RUST, 0.08, 9);
+    // scattered foxing spots
+    for (let i = 0; i < 60; i++) {
+      wash(rng() * W, rng() * H, 3 + rng() * 9, 3 + rng() * 9, DARK, 0.10 + rng() * 0.12, 3);
+    }
+    return c;
+  }
+
+  function toTex(cv) {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // ============================================================
+  // THE FRAMED VEIL — heavy gilt frame (the one three canons
+  // carry), glass before the cloth, standing on an easel ledge.
+  // ============================================================
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xcfa64f, metalness: 1.0, roughness: 0.34, envMapIntensity: 1.3 });
+  const goldDarkMat = new THREE.MeshStandardMaterial({ color: 0x9a742f, metalness: 1.0, roughness: 0.46, envMapIntensity: 1.05 });
+  const piece = new THREE.Group();
+
+  const FW2 = 1.56, FH2 = 1.78, FD = 0.085; // frame outer dims
+  function bar(w, h, d, x, y, z, mat) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat || goldMat);
+    m.position.set(x, y, z);
+    m.castShadow = true; m.receiveShadow = true;
+    piece.add(m);
+    return m;
+  }
+  const cy = FH2 / 2 + 0.14; // frame centre height (stands on its ledge)
+  // outer molding
+  bar(FW2, 0.15, FD, 0, cy + FH2 / 2 - 0.075, 0);
+  bar(FW2, 0.15, FD, 0, cy - FH2 / 2 + 0.075, 0);
+  bar(0.15, FH2 - 0.3, FD, -FW2 / 2 + 0.075, cy, 0);
+  bar(0.15, FH2 - 0.3, FD, FW2 / 2 - 0.075, cy, 0);
+  // inner raised fillet
+  bar(FW2 - 0.24, 0.055, FD + 0.03, 0, cy + FH2 / 2 - 0.175, 0.008, goldDarkMat);
+  bar(FW2 - 0.24, 0.055, FD + 0.03, 0, cy - FH2 / 2 + 0.175, 0.008, goldDarkMat);
+  bar(0.055, FH2 - 0.4, FD + 0.03, -FW2 / 2 + 0.175, cy, 0.008, goldDarkMat);
+  bar(0.055, FH2 - 0.4, FD + 0.03, FW2 / 2 - 0.175, cy, 0.008, goldDarkMat);
+  // beaded ornament along the outer edge
+  const beadGeo = new THREE.SphereGeometry(0.021, 10, 8);
+  for (let x = -FW2 / 2 + 0.1; x <= FW2 / 2 - 0.09; x += 0.075) {
+    for (const yy of [cy + FH2 / 2 - 0.075, cy - FH2 / 2 + 0.075]) {
+      const bd = new THREE.Mesh(beadGeo, goldDarkMat);
+      bd.position.set(x, yy, FD / 2 + 0.012); piece.add(bd);
+    }
+  }
+  // crest: a small cross finial above the frame
+  const crossV = bar(0.045, 0.24, 0.045, 0, cy + FH2 / 2 + 0.10, 0, goldMat);
+  bar(0.15, 0.045, 0.045, 0, cy + FH2 / 2 + 0.13, 0, goldMat);
+  const crossBall = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 10), goldMat);
+  crossBall.position.set(0, cy + FH2 / 2 + 0.245, 0); piece.add(crossBall);
+  // dark back board
+  const backBoard = bar(FW2 - 0.06, FH2 - 0.06, 0.03, 0, cy, -FD / 2 - 0.005,
+    new THREE.MeshStandardMaterial({ color: 0x2a1c0d, roughness: 0.9 }));
+  backBoard.castShadow = true;
+
+  // the cloth, gently waved, behind glass
+  const clothGeo = new THREE.PlaneGeometry(1.26, 1.46, 42, 42);
+  (function () {
+    const pos = clothGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      pos.setZ(i, 0.010 * Math.sin(x * 5.1 + 0.7) * Math.cos(y * 3.4)
+               + 0.008 * Math.sin(y * 7.3 + 1.9)
+               - 0.02 * Math.pow(Math.abs(x) / 0.63, 3));
+    }
+    clothGeo.computeVertexNormals();
+  })();
+  const cloth = new THREE.Mesh(clothGeo, new THREE.MeshStandardMaterial({
+    map: toTex(veilCanvas()), roughness: 0.94, metalness: 0.0, envMapIntensity: 0.3
+  }));
+  cloth.position.set(0, cy, -0.01);
+  cloth.receiveShadow = true;
+  piece.add(cloth);
+  const glass = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.3, 1.5),
+    new THREE.MeshStandardMaterial({ color: 0xfff4dd, transparent: true, opacity: 0.07, roughness: 0.06, metalness: 0.0, envMapIntensity: 1.7, depthWrite: false })
+  );
+  glass.position.set(0, cy, FD / 2 + 0.006);
+  piece.add(glass);
+
+  // easel: front ledge and a rear prop
+  bar(1.3, 0.05, 0.16, 0, 0.115, 0.05, goldDarkMat);
+  const prop = new THREE.Mesh(new THREE.BoxGeometry(0.07, 1.5, 0.05),
+    new THREE.MeshStandardMaterial({ color: 0x3a2812, roughness: 0.8 }));
+  prop.position.set(0, 0.72, -0.34); prop.rotation.x = 0.42;
+  prop.castShadow = true;
+  piece.add(prop);
+
+  const tilt = new THREE.Group();
+  tilt.rotation.x = -0.06;
+  tilt.add(piece);
+  const spin = new THREE.Group();
+  spin.add(tilt);
+  spin.position.set(0, 0.03, 0);
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.5));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.2; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.85);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.05, 14, 0.5, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.8);
+  topSpot.target.position.set(0, 0.95, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  // ---------- archival mount card ----------
+  const cardTex = (function () {
+    const c = document.createElement('canvas'); c.width = 640; c.height = 448;
+    const g = c.getContext('2d');
+    const rng = makeRng(818);
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, 640, 448);
+    for (let i = 0; i < 2400; i++) {
+      const x = rng() * 640, y = rng() * 448;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, 640 - 36, 448 - 36);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(2.8, 0.05, 2.2),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 })
+  );
+  card.position.set(0, 0.025, 0);
+  card.castShadow = true; card.receiveShadow = true;
+  turntable.add(card);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.4), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, 1.02, 0);
+  const theta = 0.44, phi = 1.02;
+  let camDist = 4.2, camDistMin = 1.4, camDistMax = 10;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(3.0, 1.1 / tanH, 1.35 / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: the stone turns in the hand ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.20, Math.max(-0.30, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

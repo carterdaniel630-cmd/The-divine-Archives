@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE CYRUS CYLINDER — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE CYRUS CYLINDER</h1>
+  <p>Baked Clay Barrel &middot; Babylonian Cuneiform &middot; After 539 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">British Museum, London &middot; Found at Babylon, 1879</span>
+  <div class="rule"></div>
+  <p>A barrel of baked clay, about 23 centimetres long, covered in 45 lines of Babylonian cuneiform. It was buried in the foundations of Babylon after Cyrus of Persia took the city in 539 BCE, and it speaks in his name: the god Marduk chose him, the city's temples were restored, and peoples and gods carried off by earlier kings were sent home. Foundation deposits like this were royal proclamations, not law codes &mdash; though in the twentieth century the cylinder was widely retold as an ancient charter of human rights, a claim historians treat with care: the honest label is the skilful propaganda of a conqueror, in a long Mesopotamian tradition. It is broken, and shown broken: a piece was missing until a small fragment in Yale's collection was recognised and joined to it. The wedges here follow the cylinder's dense, line-by-line hand without transcribing it.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  // per-piece camera/framing config — the object code may override
+  const CFG = { camY: 0.72, fitW: 1.16, fitH: 1.0, theta: 0.15, phi: 0.88, minD: 1.4, maxD: 10, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V35 — THE CYRUS CYLINDER (Babylon, after 539 BCE)
+  // A barrel of baked clay, 22.5 cm in the original, covered in
+  // 45 lines of Babylonian cuneiform. It is broken, and shown
+  // broken: the end section carries the missing wedge, a rough
+  // fracture face closes the main barrel, and a small detached
+  // fragment rests beside it — as the Yale fragment was found
+  // apart and recognised. The wedges are drawn in the cylinder's
+  // dense line-by-line character; they do not transcribe it.
+  // ============================================================
+  CFG.camY = 0.52; CFG.fitW = 1.38; CFG.fitH = 0.95; CFG.theta = 0.35; CFG.phi = 0.95; CFG.exposure = 1.52;
+
+  function clayBase(g, rng, W, H) {
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#9a7c58'); grad.addColorStop(0.5, '#8d6f4c'); grad.addColorStop(1, '#82643f');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(60,42,22,' + (0.03 + rng() * 0.06).toFixed(3) + ')' : 'rgba(226,200,152,' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2.4, 1 + rng() * 2);
+    }
+    for (let i = 0; i < 10; i++) { // firing clouds
+      const x = rng() * W, y = rng() * H, r = 30 + rng() * 90;
+      const rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(70,50,28,0.12)'); rg.addColorStop(1, 'rgba(70,50,28,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+  }
+
+  // one cuneiform sign-cluster: wedges packed in a small cell
+  function wedgeCluster(g, rng, x, y, w, h, style) {
+    g.fillStyle = style;
+    const kind = rng();
+    function vWedge(cx, cy, s) { // vertical wedge: head at top, point down
+      g.beginPath(); g.moveTo(cx - s / 2, cy); g.lineTo(cx + s / 2, cy); g.lineTo(cx, cy + s * 1.9); g.closePath(); g.fill();
+    }
+    function hWedge(cx, cy, s) { // horizontal wedge: head at left, point right
+      g.beginPath(); g.moveTo(cx, cy - s / 2); g.lineTo(cx, cy + s / 2); g.lineTo(cx + s * 1.9, cy); g.closePath(); g.fill();
+    }
+    if (kind < 0.3) {
+      const n = 2 + (rng() * 3 | 0);
+      for (let i = 0; i < n; i++) vWedge(x + 4 + i * (w / n), y + 2, Math.min(6, w / n - 1.5));
+    } else if (kind < 0.52) {
+      const n = 1 + (rng() * 2 | 0);
+      for (let i = 0; i < n; i++) hWedge(x + 2, y + 4 + i * (h / (n + 0.5)), 5.5);
+      if (rng() < 0.6) vWedge(x + w - 7, y + 2, 5);
+    } else if (kind < 0.74) {
+      vWedge(x + 4, y + 2, 5.5); vWedge(x + 4, y + h / 2, 5.5);
+      hWedge(x + w / 2, y + h / 2 - 3, 5.5);
+    } else if (kind < 0.9) {
+      // Winkelhaken + a tall wedge
+      g.beginPath(); g.moveTo(x + 2, y + 2); g.lineTo(x + 8, y + 2); g.lineTo(x + 2, y + 8); g.closePath(); g.fill();
+      vWedge(x + w - 6, y + 2, 5.5);
+    } else {
+      const n = 3 + (rng() * 2 | 0);
+      for (let i = 0; i < n; i++) vWedge(x + 3 + i * (w / n), y + 2 + (i % 2) * 3, 4.6);
+    }
+  }
+
+  function cylinderCanvas(seed) {
+    const W = 1024, H = 1024, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    clayBase(g, rng, W, H);
+    const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    const b = bc.getContext('2d');
+    b.fillStyle = '#8c8c8c'; b.fillRect(0, 0, W, H);
+    // text band: 45 lines along the barrel (v), wedges flowing around (u)
+    const bandTop = 108, bandBot = 916, lines = 45, lh = (bandBot - bandTop) / lines;
+    for (let i = 0; i < lines; i++) {
+      const y = bandTop + i * lh;
+      g.strokeStyle = 'rgba(52,36,18,0.5)'; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
+      let x = rng() * 8;
+      while (x < W - 20) {
+        const cw = 13 + rng() * 10;
+        wedgeCluster(g, rng, x, y + 2.5, cw, lh - 5, 'rgba(43,29,15,0.88)');
+        wedgeCluster(b, rng, x, y + 2.5, cw, lh - 5, 'rgba(20,20,20,0.9)');
+        x += cw + 2.5 + rng() * 3.5;
+      }
+    }
+    // hairline cracks wandering the surface
+    g.strokeStyle = 'rgba(40,26,12,0.55)'; g.lineWidth = 1.2;
+    for (let i = 0; i < 5; i++) {
+      let x = rng() * W, y = rng() * H * 0.7;
+      g.beginPath(); g.moveTo(x, y);
+      for (let s = 0; s < 7; s++) { x += (rng() - 0.4) * 60; y += 20 + rng() * 46; g.lineTo(x, y); }
+      g.stroke();
+    }
+    return { color: c, bump: bc };
+  }
+
+  const cyl = cylinderCanvas(539);
+  const cylTex = toTex(cyl.color); cylTex.wrapS = THREE.RepeatWrapping;
+  const cylBmp = new THREE.CanvasTexture(cyl.bump); cylBmp.wrapS = THREE.RepeatWrapping;
+  const clayMat = new THREE.MeshStandardMaterial({ map: cylTex, bumpMap: cylBmp, bumpScale: 0.8, roughness: 0.93, metalness: 0, envMapIntensity: 0.18, side: THREE.DoubleSide });
+  const roughClayMat = new THREE.MeshStandardMaterial({ color: 0x6e5638, roughness: 1.0, envMapIntensity: 0.08 });
+
+  function barrelGeo(len, rEnd, rMid, phiStart, phiLen) {
+    const pts = [];
+    pts.push(new THREE.Vector2(0.02, -len / 2));
+    pts.push(new THREE.Vector2(rEnd, -len / 2));
+    pts.push(new THREE.Vector2(rEnd + (rMid - rEnd) * 0.55, -len * 0.32));
+    pts.push(new THREE.Vector2(rMid, 0));
+    pts.push(new THREE.Vector2(rEnd + (rMid - rEnd) * 0.55, len * 0.32));
+    pts.push(new THREE.Vector2(rEnd, len / 2));
+    pts.push(new THREE.Vector2(0.02, len / 2));
+    return new THREE.LatheGeometry(pts, 64, phiStart, phiLen);
+  }
+
+  const piece = new THREE.Group();
+  const barrel = new THREE.Group();
+
+  // main barrel — about four-fifths of the whole
+  const main = new THREE.Mesh(barrelGeo(1.72, 0.315, 0.475, 0, TAU), clayMat);
+  main.castShadow = true; main.receiveShadow = true;
+  main.position.y = -0.18;
+  barrel.add(main);
+
+  // fracture face at the broken end: a jagged rough-clay disc
+  const fracGeo = new THREE.CylinderGeometry(0.335, 0.35, 0.07, 40, 2);
+  (function jag() {
+    const pos = fracGeo.attributes.position, rng = makeRng(12);
+    for (let i = 0; i < pos.count; i++) {
+      pos.setX(i, pos.getX(i) + (rng() - 0.5) * 0.03);
+      pos.setZ(i, pos.getZ(i) + (rng() - 0.5) * 0.03);
+    }
+    fracGeo.computeVertexNormals();
+  })();
+  const frac = new THREE.Mesh(fracGeo, roughClayMat);
+  frac.position.y = 0.70;
+  frac.castShadow = true;
+  barrel.add(frac);
+
+  // the end section, its wedge missing, set a breath apart
+  const endPiece = new THREE.Mesh(barrelGeo(0.52, 0.30, 0.40, 0.8, 3.85), clayMat);
+  endPiece.position.y = 0.99;
+  endPiece.rotation.y = 2.1;
+  endPiece.castShadow = true; endPiece.receiveShadow = true;
+  barrel.add(endPiece);
+  // rough clay showing inside the end piece's gap
+  const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.315, 0.30, 0.5, 24, 1, true), roughClayMat);
+  inner.position.y = 0.99;
+  barrel.add(inner);
+
+  barrel.rotation.z = Math.PI / 2;      // lay the barrel on its side
+  barrel.position.y = 0.60;
+  piece.add(barrel);
+
+  // the detached fragment, resting in front on the mount
+  const frag = new THREE.Mesh(barrelGeo(0.4, 0.30, 0.40, 0, 1.85), clayMat);
+  frag.rotation.set(0.4, 0.7, Math.PI / 2 - 0.25);
+  frag.position.set(0.62, 0.30, 0.78);
+  frag.castShadow = true; frag.receiveShadow = true;
+  piece.add(frag);
+
+  // low mount tray the barrel rests in
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.85, envMapIntensity: 0.2 });
+  const tray = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.09, 0.56), woodMat);
+  tray.position.set(-0.08, 0.095, 0);
+  tray.castShadow = true; tray.receiveShadow = true;
+  piece.add(tray);
+
+  // archival mount card
+  const cardTex = toTex((function () {
+    const W = 512, H = 384, rng = makeRng(90920);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, W - 36, H - 36);
+    return c;
+  })());
+  const card = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.3),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, envMapIntensity: 0.2 }));
+  card.position.y = 0.025;
+  card.castShadow = true; card.receiveShadow = true;
+  piece.add(card);
+
+  const tilt = new THREE.Group(); tilt.add(piece);
+  const spin = new THREE.Group(); spin.add(tilt);
+
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: drag to turn, pinch/scroll to zoom ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

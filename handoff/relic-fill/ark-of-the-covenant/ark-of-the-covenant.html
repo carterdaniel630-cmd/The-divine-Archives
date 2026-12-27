@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Ark of the Covenant — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0805; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { position:fixed; top:18px; right:20px; z-index:10; pointer-events:none; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:right; line-height:1.9; }
+  #plaque { position:fixed; left:0; right:0; bottom:0; z-index:10; background:linear-gradient(to top, rgba(5,3,1,0.97) 58%, rgba(5,3,1,0.55) 100%); border-top:1px solid rgba(217,169,80,0.35); padding:14px 22px calc(16px + env(safe-area-inset-bottom)) 22px; pointer-events:none; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #hint { display:none; }
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+  #veil { position:fixed; left:0; right:0; top:36%; z-index:5; text-align:center; pointer-events:none; transition:opacity 0.7s ease; }
+  #veil .veil-rule { width:56px; height:2px; background:#d9a950; margin:0 auto 12px auto; opacity:0.85; }
+  #veil p { margin:0; color:#b39a63; font-size:11px; letter-spacing:0.3em; text-transform:uppercase; }
+  #veil.done { opacity:0; }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE ARK OF THE COVENANT</h1>
+  <p>Exodus 25 &middot; Acacia &amp; Gold</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Witness &middot; Not Spectacle</span>
+  <div class="rule"></div>
+  <p>Built to the description in Exodus&nbsp;25: a chest of acacia wood overlaid with gold inside and out, two and a half cubits long and one and a half wide and high, with a gold crown around its top, four gold rings and gilded carrying poles that were never removed, a cover of solid gold &mdash; the mercy seat &mdash; and two cherubim of hammered gold facing one another, their wings spread over it. The fate of the original Ark is unknown, and no surviving artifact exists; this is a reverent rendition after the text, not a claim upon the lost original.</p>
+</div>
+<div id="veil" class="serif"><div class="veil-rule"></div><p>Preparing the Exhibit</p></div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  // ---------- baked textures: painted once, loaded after first paint ----------
+  function loadTexturesScript() {
+    return new Promise(function (resolve) {
+      if (window.ARK_TEXTURES) { resolve(true); return; }
+      var s = document.createElement('script');
+      s.src = 'ark-textures.js';
+      s.onload = function () { resolve(true); };
+      s.onerror = function () { resolve(false); };
+      document.head.appendChild(s);
+    });
+  }
+  function loadBakedTextures() {
+    var T = window.ARK_TEXTURES;
+    if (!T) return Promise.resolve(null);
+    function img(src) {
+      return new Promise(function (resolve, reject) {
+        var i = new Image();
+        i.onload = function () { resolve(i); };
+        i.onerror = function () { reject(new Error('texture image failed to load')); };
+        i.src = src;
+      });
+    }
+    function mk(image, srgb, aniso) {
+      var t = new THREE.Texture(image);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = aniso;
+      t.needsUpdate = true;
+      return t;
+    }
+    return Promise.all([
+      img(T.goldMap), img(T.goldBump), img(T.goldRough),
+      img(T.goldbrightMap), img(T.goldbrightBump), img(T.goldbrightRough),
+      img(T.acaciaMap), img(T.acaciaBump)
+    ]).then(function (a) {
+      return {
+        gold: { map: mk(a[0], true, 8), bump: mk(a[1], false, 8), rough: mk(a[2], false, 8) },
+        goldBright: { map: mk(a[3], true, 8), bump: mk(a[4], false, 8), rough: mk(a[5], false, 8) },
+        acaciaMap: mk(a[6], true, 8),
+        acaciaBump: mk(a[7], false, 1)
+      };
+    }).catch(function () { return null; });
+  }
+  function bakedAcaciaMaterial(baked) {
+    return new THREE.MeshStandardMaterial({ map: baked.acaciaMap, bumpMap: baked.acaciaBump, bumpScale: 0.6, roughness: 0.78, metalness: 0.92, envMapIntensity: 1.05 });
+  }
+
+  // ---------- geometry merge: ~800 small meshes become one per material ----------
+  function mergeGeometries(geoms) {
+    // indexed merge: original vertex counts are preserved (no expansion),
+    // non-indexed sources (extrusions) get sequential indices
+    var totalVerts = 0, totalIdx = 0, i, j;
+    for (i = 0; i < geoms.length; i++) {
+      totalVerts += geoms[i].attributes.position.count;
+      totalIdx += geoms[i].index ? geoms[i].index.count : geoms[i].attributes.position.count;
+    }
+    var pos = new Float32Array(totalVerts * 3), nor = new Float32Array(totalVerts * 3), uv = new Float32Array(totalVerts * 2);
+    var idx = new Uint32Array(totalIdx);
+    var vOff = 0, iOff = 0;
+    for (i = 0; i < geoms.length; i++) {
+      var g = geoms[i], n = g.attributes.position.count;
+      pos.set(g.attributes.position.array, vOff * 3);
+      nor.set(g.attributes.normal.array, vOff * 3);
+      if (g.attributes.uv) uv.set(g.attributes.uv.array, vOff * 2);
+      if (g.index) {
+        var gi = g.index.array;
+        for (j = 0; j < gi.length; j++) idx[iOff + j] = gi[j] + vOff;
+        iOff += gi.length;
+      } else {
+        for (j = 0; j < n; j++) idx[iOff + j] = vOff + j;
+        iOff += n;
+      }
+      vOff += n;
+    }
+    var out = new THREE.BufferGeometry();
+    out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    out.setIndex(new THREE.BufferAttribute(idx, 1));
+    return out;
+  }
+  function mergeArkGeometry(arkGroup) {
+    arkGroup.updateWorldMatrix(true, true);
+    var inv = new THREE.Matrix4().copy(arkGroup.matrixWorld).invert();
+    var rel = new THREE.Matrix4();
+    var meshes = [];
+    arkGroup.traverse(function (o) { if (o.isMesh) meshes.push(o); });
+    var buckets = {};
+    meshes.forEach(function (m) {
+      if (!m.visible) return;
+      rel.multiplyMatrices(inv, m.matrixWorld);
+      var g = m.geometry.clone();
+      g.applyMatrix4(rel);
+      g.computeBoundingSphere();
+      // small parts — beads, dentils, bosses, fingers, lid lines — never cast shadows
+      var small = g.boundingSphere.radius < 0.055;
+      var key = m.material.uuid + (small ? '|s' : '|c');
+      if (!buckets[key]) buckets[key] = { mat: m.material, cast: !small, geoms: [] };
+      buckets[key].geoms.push(g);
+    });
+    meshes.forEach(function (m) { if (m.parent) m.removeFromParent(); });
+    Object.keys(buckets).forEach(function (k) {
+      var b = buckets[k];
+      var merged = new THREE.Mesh(mergeGeometries(b.geoms), b.mat);
+      merged.castShadow = b.cast;
+      merged.receiveShadow = true;
+      arkGroup.add(merged);
+    });
+  }
+
+  function buildScene(baked) {
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 16, 34);
+
+  var camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 1.14, 0);
+  var theta = 0.62, phi = 1.08;
+  var camDist = 4.2, camDistMin = 1.6, camDistMax = 9;
+  function fitDistance() {
+    var aspect = window.innerWidth / window.innerHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 2.0 / tanH;
+    var needH = 1.62 / tanV;
+    return Math.max(3.6, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    // lift the composition so the Ark sits above the plaque
+    camera.setViewOffset(window.innerWidth, window.innerHeight, 0, -window.innerHeight * 0.07, window.innerWidth, window.innerHeight);
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.42));
+  var key = new THREE.DirectionalLight(0xffe2b0, 3.4);
+  key.position.set(3.0, 5.0, 3.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.2; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.6, 2.6, -3.4); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 0.38);
+  front.position.set(0.5, 2.2, 5.5); scene.add(front);
+  var seatGlow = new THREE.PointLight(0xffb45e, 2.1, 7, 1.8);
+  seatGlow.position.set(0, 2.45, 0.45); scene.add(seatGlow);
+  // chiaroscuro candle warmth — low warm points left/right, deep shadows elsewhere
+  var candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 0.85, 12, 0.55, 0.65, 1.2); topSpot.position.set(0.4, 5.8, 0.6); topSpot.target.position.set(0, 1.62, 0); scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var ark = new THREE.Group();
+  turntable.add(ark);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || ark).add(m);
+    return m;
+  }
+
+  // ---------- hammered gold texture: dimples, tool marks, patina ----------
+  function goldCanvases(seed, patina) {
+    var W = 512, H = 512, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    var bg = bc.getContext('2d');
+    var rc = document.createElement('canvas'); rc.width = 256; rc.height = 256;
+    var rg2 = rc.getContext('2d');
+    var i, x, y;
+    function blob(ctx, xx, yy, r, col, a) {
+      var gr = ctx.createRadialGradient(xx, yy, 1, xx, yy, r);
+      gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', '0'));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(xx, yy, r, 0, 6.2832); ctx.fill();
+    }
+    function w3(ctx, xx, yy, r, col, a) { blob(ctx, xx, yy, r, col, a); blob(ctx, xx - W, yy, r, col, a); blob(ctx, xx + W, yy, r, col, a); }
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#d9ab48'); base.addColorStop(0.4, '#c9973a');
+    base.addColorStop(0.7, '#d5aa4c'); base.addColorStop(1, '#bb8a32');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (i = 0; i < 48; i++) {
+      x = rng() * W; y = rng() * H;
+      w3(g, x, y, 50 + rng() * 150, rng() < 0.5 ? 'rgba(242,204,112,A)' : 'rgba(148,98,38,A)', (0.05 + rng() * 0.09).toFixed(3));
+    }
+    var dimples = [];
+    for (i = 0; i < 980; i++) dimples.push({ x: rng() * W, y: rng() * H, r: 3 + rng() * 11, a: 0.12 + rng() * 0.22 });
+    dimples.forEach(function (d) {
+      w3(g, d.x, d.y, d.r, 'rgba(110,64,20,A)', d.a.toFixed(3));
+      w3(g, d.x + d.r * 0.35, d.y - d.r * 0.35, d.r * 0.7, 'rgba(255,234,172,A)', (d.a * 0.85).toFixed(3));
+      // crisp hammer facet edge — tiny angular highlight
+      g.strokeStyle = 'rgba(255,240,180,' + (d.a * 0.55).toFixed(3) + ')'; g.lineWidth = 0.7;
+      g.beginPath(); g.arc(d.x, d.y, d.r * 0.62, -0.9, 0.6); g.stroke();
+    });
+    // faceted hammer planes — irregular polygons catching light differently
+    for (i = 0; i < 140; i++) {
+      x = rng() * W; y = rng() * H; var fr = 9 + rng() * 22;
+      g.fillStyle = rng() < 0.5 ? 'rgba(255,225,150,' + (0.04 + rng() * 0.07).toFixed(3) + ')' : 'rgba(130,82,28,' + (0.04 + rng() * 0.07).toFixed(3) + ')';
+      g.beginPath(); g.moveTo(x, y);
+      for (var vi = 1; vi < 5; vi++) { var va = vi * 1.57 + rng() * 0.6; g.lineTo(x + Math.cos(va) * fr * (0.6 + rng() * 0.5), y + Math.sin(va) * fr * (0.6 + rng() * 0.5)); }
+      g.closePath(); g.fill();
+    }
+    // chisel / tool marks: short scored strokes
+    for (i = 0; i < 210; i++) {
+      x = rng() * W; y = rng() * H;
+      var len = 6 + rng() * 22, ang = rng() * 6.2832;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(255,228,162,' + (0.05 + rng() * 0.08).toFixed(3) + ')' : 'rgba(112,68,24,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke();
+    }
+    for (i = 0; i < 340; i++) {
+      y = rng() * H; x = rng() * W;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(255,226,160,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(120,74,26,' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      g.lineWidth = 0.7; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 + rng() * 80, y + (rng() - 0.5) * 2); g.stroke();
+    }
+    // aged patina settling in the recesses
+    var pn = Math.round(30 * (patina || 1));
+    for (i = 0; i < pn; i++) {
+      x = rng() * W; y = rng() * H;
+      w3(g, x, y, 24 + rng() * 62, 'rgba(88,54,20,A)', (0.06 + rng() * 0.09).toFixed(3));
+    }
+    for (i = 0; i < 1600; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(88,52,18,' + (0.06 + rng() * 0.1).toFixed(3) + ')' : 'rgba(255,240,192,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, 0.4 + rng() * 1.3, 0, 6.2832); g.fill();
+    }
+    bg.fillStyle = '#7f7f7f'; bg.fillRect(0, 0, W, H);
+    dimples.forEach(function (d) {
+      blob(bg, d.x, d.y, d.r, 'rgba(38,38,38,A)', '0.55');
+      blob(bg, d.x, d.y + d.r * 0.5, d.r * 0.9, 'rgba(205,205,205,A)', '0.30');
+      blob(bg, d.x - W, d.y, d.r, 'rgba(38,38,38,A)', '0.55');
+      blob(bg, d.x + W, d.y, d.r, 'rgba(38,38,38,A)', '0.55');
+    });
+    for (i = 0; i < 2600; i++) {
+      x = rng() * W; y = rng() * H;
+      var gv = 100 + ((rng() * 60) | 0);
+      bg.fillStyle = 'rgba(' + gv + ',' + gv + ',' + gv + ',0.5)'; bg.fillRect(x, y, 1.4, 1.4);
+    }
+    rg2.fillStyle = 'rgb(102,102,102)'; rg2.fillRect(0, 0, 256, 256);
+    for (i = 0; i < 240; i++) {
+      x = rng() * 256; y = rng() * 256;
+      var rr2 = 8 + rng() * 30, colr = rng() < 0.6 ? 'rgba(152,152,152,' : 'rgba(68,68,68,';
+      var gr2 = rg2.createRadialGradient(x, y, 1, x, y, rr2);
+      gr2.addColorStop(0, colr + '0.4)'); gr2.addColorStop(1, colr + '0)');
+      rg2.fillStyle = gr2; rg2.beginPath(); rg2.arc(x, y, rr2, 0, 6.2832); rg2.fill();
+    }
+    function toTex(cv, srgb) {
+      var t = new THREE.CanvasTexture(cv);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8; return t;
+    }
+    return { map: toTex(c, true), bump: toTex(bc, false), rough: toTex(rc, false) };
+  }
+
+  var goldTex = baked ? baked.gold : goldCanvases(2511, 1.35);
+  var goldMat = new THREE.MeshStandardMaterial({ map: goldTex.map, bumpMap: goldTex.bump, bumpScale: 0.9, roughnessMap: goldTex.rough, roughness: 0.92, metalness: 1.0, envMapIntensity: 1.15 });
+  var goldDark = new THREE.MeshStandardMaterial({ map: goldTex.map, bumpMap: goldTex.bump, bumpScale: 0.9, roughnessMap: goldTex.rough, roughness: 1.0, metalness: 1.0, envMapIntensity: 0.85, color: 0x9a7c3f });
+  var goldBrightTex = baked ? baked.goldBright : goldCanvases(2519, 0.5);
+  var goldBright = new THREE.MeshStandardMaterial({ map: goldBrightTex.map, bumpMap: goldBrightTex.bump, bumpScale: 0.55, roughnessMap: goldBrightTex.rough, roughness: 0.88, metalness: 1.0, envMapIntensity: 1.25 });
+  var goldPolished = new THREE.MeshStandardMaterial({ map: goldBrightTex.map, bumpMap: goldBrightTex.bump, bumpScale: 0.18, roughness: 0.58, metalness: 1.0, envMapIntensity: 1.0, color: 0xc7a24d });
+  var goldWing = goldBright.clone(); goldWing.side = THREE.DoubleSide;
+  var goldFeather = new THREE.MeshStandardMaterial({ map: goldBrightTex.map, bumpMap: goldBrightTex.bump, bumpScale: 0.45, roughness: 0.82, metalness: 1.0, envMapIntensity: 1.2, side: THREE.DoubleSide });
+  var goldFeatherDark = new THREE.MeshStandardMaterial({ map: goldTex.map, bumpMap: goldTex.bump, bumpScale: 0.6, roughness: 0.95, metalness: 1.0, envMapIntensity: 0.9, color: 0xb9975a, side: THREE.DoubleSide });
+  var woodMat = new THREE.MeshStandardMaterial({ color: 0x4a2f16, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.25 });
+  // Acacia grain seen through gold overlay — wavy grain, knots, gold wash in recesses
+  function acaciaPanelMaterial() {
+    var W = 512, H = 512, rng = makeRng(8421);
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, W, 0); base.addColorStop(0, '#8a6a2e'); base.addColorStop(0.35, '#a8833c'); base.addColorStop(0.65, '#7d5e28'); base.addColorStop(1, '#967233'); g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // long wavy grain lines
+    for (var li = 0; li < 90; li++) {
+      var gy = rng() * H, amp = 3 + rng() * 9, per = 90 + rng() * 160, dark = rng() < 0.62;
+      g.strokeStyle = dark ? 'rgba(62,38,12,' + (0.18 + rng() * 0.28).toFixed(3) + ')' : 'rgba(255,220,140,' + (0.10 + rng() * 0.16).toFixed(3) + ')';
+      g.lineWidth = dark ? (0.8 + rng() * 1.6) : (1 + rng() * 2); g.beginPath();
+      for (var px = 0; px <= W; px += 8) { var yy = gy + Math.sin(px / per * 6.28 + li) * amp + Math.sin(px * 0.02 + li * 2) * 1.2; if (px === 0) g.moveTo(px, yy); else g.lineTo(px, yy); }
+      g.stroke();
+    }
+    for (var ki = 0; ki < 5; ki++) { var kx = 60 + rng() * 390, ky = 60 + rng() * 390; for (var kr = 14; kr > 2; kr -= 3) { g.strokeStyle = 'rgba(58,34,10,' + (0.25 - kr * 0.01).toFixed(3) + ')'; g.lineWidth = 1.1; g.beginPath(); g.ellipse(kx, ky, kr * 1.7, kr, 0.3, 0, 6.28); g.stroke(); } g.fillStyle = 'rgba(40,22,6,0.55)'; g.beginPath(); g.ellipse(kx, ky, 3.5, 2.2, 0.3, 0, 6.28); g.fill(); }
+    // gold leaf wear — brighter on raised grain, patina in troughs
+    for (var bi = 0; bi < 70; bi++) { var bx = rng() * W, by = rng() * H, br = 18 + rng() * 60; var rg = g.createRadialGradient(bx, by, 1, bx, by, br); rg.addColorStop(0, rng() < 0.5 ? 'rgba(255,232,160,0.14)' : 'rgba(70,44,14,0.14)'); rg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = rg; g.beginPath(); g.arc(bx, by, br, 0, 6.28); g.fill(); }
+    var tex = new THREE.CanvasTexture(c); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    var bc = document.createElement('canvas'); bc.width = 256; bc.height = 256; var bg2 = bc.getContext('2d'); bg2.fillStyle = '#808080'; bg2.fillRect(0, 0, 256, 256);
+    for (var gi = 0; gi < 50; gi++) { bg2.strokeStyle = 'rgba(40,40,40,0.35)'; bg2.lineWidth = 1.2; bg2.beginPath(); var yy2 = rng() * 256; bg2.moveTo(0, yy2); bg2.bezierCurveTo(80, yy2 + rng() * 8 - 4, 170, yy2 + rng() * 8 - 4, 256, yy2); bg2.stroke(); }
+    var bump = new THREE.CanvasTexture(bc); bump.wrapS = bump.wrapT = THREE.RepeatWrapping;
+    return new THREE.MeshStandardMaterial({ map: tex, bumpMap: bump, bumpScale: 0.6, roughness: 0.78, metalness: 0.92, envMapIntensity: 1.05 });
+  }
+  var acaciaGoldMat = baked ? bakedAcaciaMaterial(baked) : acaciaPanelMaterial();
+
+  // ============================================================
+  // DIMENSIONS — Exodus 25:10: 2.5 x 1.5 x 1.5 cubits.
+  // L=2.50 (x), D=1.50 (z), chest height 1.50 incl. feet + crown.
+  // ============================================================
+  var L = 2.5, D = 1.5;
+  var BODY_Y0 = 0.14, BODY_Y1 = 1.32, BODY_H = BODY_Y1 - BODY_Y0, BODY_CY = (BODY_Y0 + BODY_Y1) / 2;
+
+  // feet — four feet at the corners, with stepped base molding
+  [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (s) {
+    mesh(new THREE.BoxGeometry(0.19, 0.16, 0.19), goldMat, s[0] * (L / 2 - 0.12), 0.078, s[1] * (D / 2 - 0.12));
+    mesh(new THREE.BoxGeometry(0.23, 0.045, 0.23), goldBright, s[0] * (L / 2 - 0.12), 0.028, s[1] * (D / 2 - 0.12));
+    var toe = mesh(new THREE.SphereGeometry(0.088, 16, 12), goldMat, s[0] * (L / 2 - 0.12), 0.035, s[1] * (D / 2 - 0.12));
+    toe.scale.set(1.2, 0.55, 1.2);
+  });
+  // continuous base molding — three stepped courses + beaded course
+  mesh(new THREE.BoxGeometry(L + 0.13, 0.055, D + 0.13), goldBright, 0, 0.135, 0);
+  mesh(new THREE.BoxGeometry(L + 0.09, 0.05, D + 0.09), goldMat, 0, 0.185, 0);
+  mesh(new THREE.BoxGeometry(L + 0.12, 0.04, D + 0.12), goldDark, 0, 0.105, 0);
+  (function () {
+    var beadGeo = new THREE.SphereGeometry(0.018, 10, 8);
+    for (var bi = 0; bi <= 18; bi++) { var bx = -L / 2 - 0.04 + bi * (L + 0.08) / 18; [D / 2 + 0.068, -D / 2 - 0.068].forEach(function (zz) { var b = new THREE.Mesh(beadGeo, goldBright); b.position.set(bx, 0.135, zz); b.castShadow = true; ark.add(b); }); }
+    for (var bj = 1; bj <= 13; bj++) { var bz = -D / 2 - 0.04 + bj * (D + 0.08) / 14; [L / 2 + 0.068, -L / 2 - 0.068].forEach(function (xx) { var b2 = new THREE.Mesh(beadGeo, goldBright); b2.position.set(xx, 0.135, bz); b2.castShadow = true; ark.add(b2); }); }
+  })();
+
+  // chest body — gold-clad acacia (wood itself nowhere on show)
+  mesh(new THREE.BoxGeometry(L, BODY_H, D), goldMat, 0, BODY_CY, 0);
+  // faint inner shadow line under the lid, all round
+  mesh(new THREE.BoxGeometry(L + 0.015, 0.022, D + 0.015), goldDark, 0, BODY_Y1 - 0.03, 0);
+
+  // top and bottom trim slabs
+  mesh(new THREE.BoxGeometry(L + 0.07, 0.075, D + 0.07), goldMat, 0, BODY_Y0 + 0.055, 0);
+  mesh(new THREE.BoxGeometry(L + 0.07, 0.075, D + 0.07), goldMat, 0, BODY_Y1 - 0.055, 0);
+
+  // corner pillars
+  [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (s) {
+    mesh(new THREE.BoxGeometry(0.11, BODY_H - 0.06, 0.11), goldBright, s[0] * (L / 2 - 0.015), BODY_CY, s[1] * (D / 2 - 0.015));
+  });
+
+  // ---------- fine paneling: recessed panels with raised frames ----------
+  function panel(parent, w, h, cx, cy, cz, rotY) {
+    var grp = new THREE.Group();
+    grp.position.set(cx, cy, cz); grp.rotation.y = rotY || 0;
+    parent.add(grp);
+    // recessed field — acacia grain showing through the gold overlay (Exodus: wood overlaid with gold)
+    var inner = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, h - 0.06, 0.018), acaciaGoldMat);
+    inner.castShadow = true; inner.receiveShadow = true; grp.add(inner);
+    var t = 0.055, dep = 0.042;
+    [[0, h / 2 - t / 2, w, t], [0, -h / 2 + t / 2, w, t]].forEach(function (b) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], dep), goldBright);
+      m.position.set(b[0], b[1], 0.006); m.castShadow = true; m.receiveShadow = true; grp.add(m);
+      var m2 = new THREE.Mesh(new THREE.BoxGeometry(b[2] - 0.02, 0.016, dep + 0.012), goldMat);
+      m2.position.set(b[0], b[1], 0.008); m2.castShadow = true; grp.add(m2);
+    });
+    [[-w / 2 + t / 2, 0], [w / 2 - t / 2, 0]].forEach(function (b) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(t, h - 2 * t, dep), goldBright);
+      m.position.set(b[0], b[1], 0.006); m.castShadow = true; m.receiveShadow = true; grp.add(m);
+    });
+    // stepped inner molding — two crisp lines defining the panel field
+    var line = new THREE.Mesh(new THREE.BoxGeometry(w - 0.16, h - 0.16, 0.010), goldBright);
+    line.position.z = 0.012; line.castShadow = false; line.receiveShadow = true; grp.add(line);
+    var hole = new THREE.Mesh(new THREE.BoxGeometry(w - 0.20, h - 0.20, 0.012), acaciaGoldMat);
+    hole.position.z = 0.015; hole.receiveShadow = true; grp.add(hole);
+    var line2 = new THREE.Mesh(new THREE.BoxGeometry(w - 0.28, h - 0.28, 0.008), goldMat);
+    line2.position.z = 0.018; line2.receiveShadow = true; grp.add(line2);
+    var centre = new THREE.Mesh(new THREE.BoxGeometry(w - 0.32, h - 0.32, 0.010), acaciaGoldMat);
+    centre.position.z = 0.020; centre.receiveShadow = true; grp.add(centre);
+    // corner rosettes on the frame — small hammered bosses
+    [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (cc) {
+      var boss = new THREE.Mesh(new THREE.SphereGeometry(0.020, 10, 8), goldBright);
+      boss.position.set(cc[0] * (w / 2 - t / 2), cc[1] * (h / 2 - t / 2), 0.032); boss.scale.z = 0.6; boss.castShadow = true; grp.add(boss);
+    });
+    return grp;
+  }
+  // long sides: three panels each
+  [-0.79, 0, 0.79].forEach(function (px) {
+    panel(ark, 0.68, 0.84, px, BODY_CY, D / 2 + 0.004, 0);
+    panel(ark, 0.68, 0.84, px, BODY_CY, -D / 2 - 0.004, Math.PI);
+  });
+  // ends: one broad panel each
+  panel(ark, 0.92, 0.84, L / 2 + 0.004, BODY_CY, 0, Math.PI / 2);
+  panel(ark, 0.92, 0.84, -L / 2 - 0.004, BODY_CY, 0, -Math.PI / 2);
+
+  // ============================================================
+  // CROWN — the gold molding around the top edge (Exodus 25:11)
+  // ============================================================
+  mesh(new THREE.BoxGeometry(L + 0.10, 0.05, D + 0.10), goldMat, 0, 1.345, 0);
+  mesh(new THREE.BoxGeometry(L + 0.18, 0.06, D + 0.18), goldBright, 0, 1.40, 0);
+  mesh(new THREE.BoxGeometry(L + 0.11, 0.05, D + 0.11), goldMat, 0, 1.452, 0);
+  mesh(new THREE.BoxGeometry(L + 0.14, 0.022, D + 0.14), goldBright, 0, 1.475, 0);
+  // beading along the crown's widest course — crisp, two-tone, tightly spaced
+  (function () {
+    var bead = new THREE.SphereGeometry(0.024, 12, 10);
+    var beadSmall = new THREE.SphereGeometry(0.013, 10, 8);
+    var i, bx, bz;
+    for (i = 0; i <= 18; i++) {
+      bx = -L / 2 - 0.06 + i * (L + 0.12) / 18;
+      [D / 2 + 0.092, -D / 2 - 0.092].forEach(function (zz) {
+        var b = new THREE.Mesh(bead, goldBright); b.position.set(bx, 1.40, zz); b.castShadow = true; ark.add(b);
+        var bs = new THREE.Mesh(beadSmall, goldDark); bs.position.set(bx + 0.032, 1.40, zz); bs.castShadow = true; ark.add(bs);
+      });
+    }
+    for (i = 1; i <= 11; i++) {
+      bz = -D / 2 - 0.06 + i * (D + 0.12) / 12;
+      [L / 2 + 0.092, -L / 2 - 0.092].forEach(function (xx) {
+        var b2 = new THREE.Mesh(bead, goldBright); b2.position.set(xx, 1.40, bz); b2.castShadow = true; ark.add(b2);
+      });
+    }
+    // dentil course under the crown
+    for (i = 0; i <= 18; i++) { bx = -L / 2 + i * L / 18; [D / 2 + 0.055, -D / 2 - 0.055].forEach(function (zz) { var d = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.038, 0.018), goldDark); d.position.set(bx, 1.345, zz); d.castShadow = true; ark.add(d); }); }
+  })();
+
+  // ============================================================
+  // MERCY SEAT — a slab of solid gold (Exodus 25:17)
+  // ============================================================
+  // thick, weighty slab — solid gold, with stepped edge and polished centre
+  mesh(new THREE.BoxGeometry(L + 0.16, 0.07, D + 0.16), goldDark, 0, 1.495, 0);
+  mesh(new THREE.BoxGeometry(L + 0.14, 0.13, D + 0.14), goldMat, 0, 1.565, 0);
+  mesh(new THREE.BoxGeometry(L + 0.10, 0.045, D + 0.10), goldMat, 0, 1.648, 0);
+  // polished centre where the cherubim face each other — smoother, brighter, low roughness
+  mesh(new THREE.BoxGeometry(L - 0.55, 0.018, D - 0.42), goldPolished, 0, 1.678, 0);
+  mesh(new THREE.BoxGeometry(L + 0.04, 0.022, D + 0.04), goldBright, 0, 1.682, 0).visible = false;
+  var SEAT_TOP = 1.688;
+
+  // ============================================================
+  // RINGS AND POLES — four gold rings on the feet; acacia poles
+  // overlaid with gold, slid through and left in place (25:12-15)
+  // ============================================================
+  var POLE_Y = 0.34, POLE_Z = 0.83;
+  [-1, 1].forEach(function (sz) {
+    [-1.02, 1.02].forEach(function (rx) {
+      // mounting block with stepped plate + patina recess
+      mesh(new THREE.BoxGeometry(0.13, 0.16, 0.06), goldDark, rx, POLE_Y, sz * (D / 2 + 0.01));
+      mesh(new THREE.BoxGeometry(0.11, 0.14, 0.10), goldMat, rx, POLE_Y, sz * (D / 2 + 0.03));
+      var ring = mesh(new THREE.TorusGeometry(0.115, 0.032, 14, 36), goldBright, rx, POLE_Y, sz * POLE_Z);
+      ring.rotation.y = Math.PI / 2;
+      var ringInner = mesh(new THREE.TorusGeometry(0.115, 0.014, 10, 32), goldDark, rx, POLE_Y, sz * (POLE_Z + 0.018 * sz));
+      ringInner.rotation.y = Math.PI / 2;
+    });
+    // the pole itself — slightly tapered, with wrapped bands
+    var pole = mesh(new THREE.CylinderGeometry(0.045, 0.045, 3.62, 24), goldMat, 0, POLE_Y, sz * POLE_Z);
+    pole.rotation.z = Math.PI / 2;
+    // decorative wrapped bands along the pole
+    [-1.45, -0.55, 0.55, 1.45].forEach(function (bx) {
+      var band = mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.045, 18), goldBright, bx, POLE_Y, sz * POLE_Z);
+      band.rotation.z = Math.PI / 2;
+      var band2 = mesh(new THREE.TorusGeometry(0.048, 0.008, 8, 24), goldDark, bx + 0.032, POLE_Y, sz * POLE_Z);
+      band2.rotation.y = Math.PI / 2;
+    });
+    // collars where the pole passes each ring — double collar
+    [-1.02, 1.02].forEach(function (rx) {
+      var col = mesh(new THREE.CylinderGeometry(0.060, 0.060, 0.09, 18), goldBright, rx, POLE_Y, sz * POLE_Z);
+      col.rotation.z = Math.PI / 2;
+      var col2 = mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.028, 18), goldDark, rx, POLE_Y, sz * POLE_Z);
+      col2.rotation.z = Math.PI / 2;
+    });
+    // rounded finials; a whisper of bare acacia at the very cut end
+    [-1.81, 1.81].forEach(function (ex) {
+      var fin = mesh(new THREE.SphereGeometry(0.056, 18, 14), goldBright, ex, POLE_Y, sz * POLE_Z);
+      fin.scale.x = 1.35;
+      var cap = mesh(new THREE.TorusGeometry(0.038, 0.010, 8, 20), goldDark, ex - Math.sign(ex) * 0.045, POLE_Y, sz * POLE_Z);
+      cap.rotation.y = Math.PI / 2;
+      var end = mesh(new THREE.CylinderGeometry(0.031, 0.031, 0.020, 14), woodMat, ex + Math.sign(ex) * 0.062, POLE_Y, sz * POLE_Z);
+      end.rotation.z = Math.PI / 2;
+    });
+  });
+
+  // ============================================================
+  // CHERUBIM — hammered gold, kneeling, facing one another,
+  // wings spread upward overshadowing the mercy seat (25:18-20).
+  // Stylised and solemn: smooth heads, a diadem, folded arms,
+  // layered upraised wings. Built facing +z, then turned inward.
+  // ============================================================
+  function wingGeometry() {
+    var s = new THREE.Shape();
+    s.moveTo(0, 0);
+    s.quadraticCurveTo(0.26, 0.18, 0.235, 0.52);
+    s.quadraticCurveTo(0.22, 0.72, 0.03, 0.86);
+    s.quadraticCurveTo(-0.08, 0.60, -0.08, 0.28);
+    s.quadraticCurveTo(-0.07, 0.10, 0, 0);
+    var geo = new THREE.ExtrudeGeometry(s, { depth: 0.032, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelSegments: 2, curveSegments: 14 });
+    return geo;
+  }
+  var wingGeo = wingGeometry();
+  // Single feather — pointed oval vane, unit length, centred shaft line in the geometry
+  function featherGeometry() {
+    var s = new THREE.Shape();
+    s.moveTo(0, 0);
+    s.bezierCurveTo(0.075, 0.12, 0.085, 0.42, 0.028, 0.78);
+    s.quadraticCurveTo(0.012, 0.92, 0, 1.0);
+    s.quadraticCurveTo(-0.012, 0.92, -0.028, 0.78);
+    s.bezierCurveTo(-0.085, 0.42, -0.075, 0.12, 0, 0);
+    var geo = new THREE.ExtrudeGeometry(s, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 1, curveSegments: 10 });
+    geo.translate(0, 0, -0.006);
+    return geo;
+  }
+  var featherGeo = featherGeometry();
+
+  function makeCherub() {
+    var grp = new THREE.Group();
+    function cm(geo, mat, x, y, z) {
+      var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true; grp.add(m); return m;
+    }
+    function hm(parent, geo, mat, x, y, z) {
+      var m = new THREE.Mesh(geo, mat); m.position.set(x, y, z);
+      m.castShadow = true; m.receiveShadow = true; parent.add(m); return m;
+    }
+    // plinth the figure kneels upon, one with the seat — stepped and beaded
+    cm(new THREE.CylinderGeometry(0.22, 0.25, 0.045, 28), goldBright, 0, 0.022, 0);
+    cm(new THREE.TorusGeometry(0.225, 0.012, 8, 36), goldDark, 0, 0.045, 0).rotation.x = Math.PI / 2;
+    // ---- KNEELING LOWER BODY — two knees forward, shins folded back, robe pooling ----
+    var robe = cm(new THREE.CylinderGeometry(0.125, 0.225, 0.30, 24), goldBright, 0, 0.19, -0.01);
+    robe.scale.z = 1.22;
+    // robe hem — flared, wavy edge sitting on the seat
+    var hem = cm(new THREE.CylinderGeometry(0.225, 0.245, 0.055, 24), goldMat, 0, 0.065, -0.01); hem.scale.z = 1.22;
+    [-1, 1].forEach(function (sk) {
+      var knee = cm(new THREE.SphereGeometry(0.088, 18, 14), goldBright, sk * 0.075, 0.105, 0.155);
+      knee.scale.set(1.0, 0.78, 1.15);
+      // folded shin trailing back under the robe
+      var shin = cm(new THREE.CylinderGeometry(0.042, 0.036, 0.20, 12), goldMat, sk * 0.085, 0.055, -0.12);
+      shin.rotation.x = Math.PI / 2 - 0.18; shin.rotation.z = sk * 0.12;
+      var foot = cm(new THREE.SphereGeometry(0.042, 12, 10), goldBright, sk * 0.09, 0.035, -0.225);
+      foot.scale.set(0.9, 0.55, 1.5);
+    });
+    // robe drapery — seven deep vertical folds falling from waist to hem
+    for (var fi = -3; fi <= 3; fi++) {
+      var fx = fi * 0.052, fz = 0.185 - Math.abs(fi) * 0.016;
+      var fold = cm(new THREE.CylinderGeometry(0.013, 0.017, 0.24, 8), fi % 2 === 0 ? goldMat : goldDark, fx, 0.19, fz * 0.82);
+      fold.rotation.x = 0.10; fold.scale.z = 0.6;
+      var fold2 = cm(new THREE.CylinderGeometry(0.010, 0.014, 0.20, 8), goldDark, fx + 0.026, 0.20, fz * 0.78);
+      fold2.rotation.x = 0.10; fold2.scale.z = 0.5;
+    }
+    // ---- TORSO — upright in reverence, broad shoulders, wrapped robe ----
+    var torso = cm(new THREE.CylinderGeometry(0.105, 0.135, 0.32, 20), goldBright, 0, 0.475, 0);
+    torso.scale.z = 0.84;
+    var chest = cm(new THREE.SphereGeometry(0.112, 20, 16), goldBright, 0, 0.60, 0.005); chest.scale.set(1.08, 0.78, 0.88);
+    var waist = cm(new THREE.TorusGeometry(0.128, 0.016, 10, 28), goldDark, 0, 0.335, 0); waist.rotation.x = Math.PI / 2; waist.scale.set(1, 1.22, 1);
+    // diagonal sash / robe wrap across the chest
+    var sash = cm(new THREE.BoxGeometry(0.052, 0.30, 0.018), goldMat, 0.01, 0.51, 0.088);
+    sash.rotation.z = 0.62; sash.rotation.x = -0.08;
+    var sashEdge = cm(new THREE.BoxGeometry(0.010, 0.30, 0.020), goldBright, 0.045, 0.51, 0.090);
+    sashEdge.rotation.z = 0.62;
+    // chest folds
+    [-0.06, -0.02, 0.03, 0.07].forEach(function (fx2) {
+      var cf = cm(new THREE.BoxGeometry(0.010, 0.17, 0.009), goldDark, fx2, 0.50, 0.090 - Math.abs(fx2) * 0.30);
+      cf.rotation.x = 0.05;
+    });
+    // ---- ARMS & HANDS IN REVERENCE — palms pressed together at the breast ----
+    [-1, 1].forEach(function (sa) {
+      // upper arm descending from shoulder
+      var upper = cm(new THREE.CylinderGeometry(0.036, 0.031, 0.20, 12), goldMat, sa * 0.125, 0.545, 0.01);
+      upper.rotation.z = sa * 0.38; upper.rotation.x = -0.12;
+      // forearm sweeping inward and up to centre
+      var fore = cm(new THREE.CylinderGeometry(0.029, 0.025, 0.19, 12), goldBright, sa * 0.058, 0.475, 0.075);
+      fore.rotation.z = sa * -0.62; fore.rotation.x = -0.42;
+      // sleeve cuff
+      var cuff = cm(new THREE.CylinderGeometry(0.038, 0.040, 0.045, 12), goldDark, sa * 0.098, 0.505, 0.045);
+      cuff.rotation.z = sa * -0.55; cuff.rotation.x = -0.35;
+    });
+    // joined hands — two palms together, fingers pointing up, thumbs crossed
+    [-1, 1].forEach(function (sh) {
+      var palm = cm(new THREE.BoxGeometry(0.016, 0.105, 0.052), goldBright, sh * 0.009, 0.545, 0.118);
+      palm.rotation.x = -0.18; palm.rotation.z = sh * 0.04;
+      // fingers — four fine tapered fingers per hand, together
+      for (var fg = 0; fg < 4; fg++) {
+        var finger = cm(new THREE.CylinderGeometry(0.0055, 0.0065, 0.052 - fg * 0.004, 8), goldBright, sh * 0.009, 0.615 - fg * 0.001, 0.104 + fg * 0.009);
+        finger.rotation.x = -0.18 + fg * 0.02;
+      }
+      var thumb = cm(new THREE.CylinderGeometry(0.006, 0.007, 0.045, 8), goldBright, sh * 0.018, 0.53, 0.128);
+      thumb.rotation.z = sh * 0.7; thumb.rotation.x = -0.3;
+    });
+    // ---- HEAD — serene, downcast, with real features (hammered gold) ----
+    var headGrp = new THREE.Group(); headGrp.position.set(0, 0.715, 0.012); headGrp.rotation.x = 0.30; grp.add(headGrp);
+    var skull = hm(headGrp, new THREE.SphereGeometry(0.115, 28, 22), goldBright, 0, 0, 0); skull.scale.set(0.90, 1.16, 0.96);
+    // jaw and chin — narrower lower face
+    var jaw = hm(headGrp, new THREE.SphereGeometry(0.082, 20, 16), goldBright, 0, -0.075, 0.022); jaw.scale.set(0.88, 0.95, 0.90);
+    var chin = hm(headGrp, new THREE.SphereGeometry(0.032, 14, 12), goldBright, 0, -0.128, 0.052); chin.scale.set(1.0, 0.75, 0.9);
+    // cheeks
+    [-1, 1].forEach(function (sc) {
+      var cheek = hm(headGrp, new THREE.SphereGeometry(0.038, 14, 12), goldBright, sc * 0.052, -0.045, 0.072); cheek.scale.set(1, 0.9, 0.65);
+      var ear = hm(headGrp, new THREE.SphereGeometry(0.026, 12, 10), goldMat, sc * 0.102, -0.012, -0.005); ear.scale.set(0.45, 1.0, 0.75);
+    });
+    // BROW — a single serene ridge above downcast eyes
+    var brow = hm(headGrp, new THREE.CylinderGeometry(0.014, 0.014, 0.132, 10), goldMat, 0, 0.028, 0.098);
+    brow.rotation.z = Math.PI / 2; brow.rotation.y = 0; brow.scale.set(1, 1, 0.65);
+    var browShadow = hm(headGrp, new THREE.BoxGeometry(0.128, 0.010, 0.008), goldDark, 0, 0.016, 0.103);
+    // EYES — closed lids, lashes down: flattened dark-gold lids with a fine lid line
+    [-1, 1].forEach(function (se) {
+      var lid = hm(headGrp, new THREE.SphereGeometry(0.026, 14, 10), goldMat, se * 0.040, -0.002, 0.094); lid.scale.set(1.05, 0.55, 0.55);
+      var lidLine = hm(headGrp, new THREE.TorusGeometry(0.024, 0.0035, 6, 18), goldDark, se * 0.040, -0.006, 0.102);
+      lidLine.scale.set(1.05, 0.55, 1); lidLine.rotation.x = 0.25;
+      var browSingle = hm(headGrp, new THREE.BoxGeometry(0.042, 0.007, 0.010), goldDark, se * 0.040, 0.034, 0.102); browSingle.rotation.z = se * -0.08;
+    });
+    // NOSE — bridge, tip and nostril base
+    var noseBridge = hm(headGrp, new THREE.BoxGeometry(0.020, 0.062, 0.018), goldBright, 0, -0.018, 0.108); noseBridge.rotation.x = 0.10;
+    var noseTip = hm(headGrp, new THREE.SphereGeometry(0.016, 12, 10), goldBright, 0, -0.050, 0.114); noseTip.scale.set(1.05, 0.85, 0.9);
+    var noseBase = hm(headGrp, new THREE.SphereGeometry(0.022, 12, 10), goldBright, 0, -0.058, 0.104); noseBase.scale.set(1.25, 0.55, 0.75);
+    [-1, 1].forEach(function (sn) { var nost = hm(headGrp, new THREE.SphereGeometry(0.006, 8, 6), goldDark, sn * 0.010, -0.062, 0.112); nost.scale.set(1, 0.6, 0.6); });
+    // LIPS — full, closed, serene: upper lip, lower lip, mouth line, corners
+    var mouthLine = hm(headGrp, new THREE.BoxGeometry(0.046, 0.005, 0.006), goldDark, 0, -0.088, 0.098);
+    var upperLip = hm(headGrp, new THREE.SphereGeometry(0.020, 14, 10), goldMat, 0, -0.082, 0.096); upperLip.scale.set(1.35, 0.50, 0.70);
+    var lowerLip = hm(headGrp, new THREE.SphereGeometry(0.018, 14, 10), goldBright, 0, -0.097, 0.094); lowerLip.scale.set(1.25, 0.55, 0.75);
+    [-1, 1].forEach(function (sm) { var corner = hm(headGrp, new THREE.SphereGeometry(0.005, 8, 6), goldDark, sm * 0.024, -0.088, 0.094); });
+    // philtrum
+    hm(headGrp, new THREE.BoxGeometry(0.006, 0.014, 0.005), goldDark, 0, -0.070, 0.106);
+    // HAIR — cap, side locks and back fall, with incised strands
+    var hair = hm(headGrp, new THREE.SphereGeometry(0.118, 24, 18), goldMat, 0, 0.018, -0.030); hair.scale.set(0.94, 1.20, 0.92);
+    [-1, 1].forEach(function (sl) {
+      var lock = hm(headGrp, new THREE.CylinderGeometry(0.020, 0.014, 0.15, 10), goldMat, sl * 0.098, -0.085, -0.018); lock.rotation.z = sl * 0.10;
+      for (var st = 0; st < 3; st++) { var strand = hm(headGrp, new THREE.BoxGeometry(0.004, 0.13, 0.004), goldDark, sl * (0.092 + st * 0.007), -0.085, -0.002 + st * 0.006); strand.rotation.z = sl * 0.10; }
+    });
+    var backHair = hm(headGrp, new THREE.BoxGeometry(0.15, 0.20, 0.035), goldMat, 0, -0.09, -0.098); backHair.rotation.x = 0.08;
+    // DIADEM — band with beaded edge and central medallion
+    var diadem = hm(headGrp, new THREE.TorusGeometry(0.112, 0.015, 10, 32), goldMat, 0, 0.055, 0.002); diadem.rotation.x = Math.PI / 2 - 0.20;
+    var medallion = hm(headGrp, new THREE.SphereGeometry(0.020, 12, 10), goldBright, 0, 0.045, 0.108); medallion.scale.set(1, 1.15, 0.55);
+    for (var db = -3; db <= 3; db++) { var dbead = hm(headGrp, new THREE.SphereGeometry(0.006, 8, 6), goldBright, db * 0.028, 0.072 + Math.abs(db) * -0.002, 0.096 - Math.abs(db) * 0.010); }
+    // neck
+    cm(new THREE.CylinderGeometry(0.042, 0.050, 0.07, 14), goldBright, 0, 0.655, 0.005);
+    var collar = cm(new THREE.TorusGeometry(0.058, 0.013, 8, 22), goldDark, 0, 0.628, 0.005); collar.rotation.x = Math.PI / 2;
+    // ---- WINGS — individually layered feathers sweeping up and over the seat ----
+    [-1, 1].forEach(function (sw) {
+      var pivot = new THREE.Group();
+      pivot.position.set(sw * 0.065, 0.54, -0.085);
+      // sweep: up, out, then tips bowing inward over the seat (local -x toward midline at top handled by feather fan)
+      pivot.rotation.z = sw * -0.26;
+      pivot.rotation.y = sw * 0.22;
+      pivot.rotation.x = -0.30;
+      grp.add(pivot);
+      function feather(parent, len, wid, x, y, z, rz, rx, mat) {
+        var f = new THREE.Mesh(featherGeo, mat);
+        f.scale.set(wid / 0.16, len, 1);
+        f.position.set(x, y, z); f.rotation.z = rz; f.rotation.x = rx || 0;
+        f.castShadow = true; f.receiveShadow = true; parent.add(f);
+        if (mat === goldBright) { var shaft = new THREE.Mesh(new THREE.BoxGeometry(0.007, len * 0.92, 0.006), goldDark); shaft.position.set(0, len * 0.46, 0.010); f.add(shaft); }
+        return f;
+      }
+      // backing membrane — hammered shape behind the feathers so no gaps show dark
+      var back = new THREE.Mesh(wingGeo, goldFeather);
+      back.scale.set(sw < 0 ? -1.38 : 1.38, 1.16, 1); back.position.set(sw * 0.01, -0.01, -0.022);
+      back.castShadow = true; back.receiveShadow = true; pivot.add(back);
+      var pi, t, ang;
+      // PRIMARIES — longest flight feathers, fanning up and outward, tips curving inward
+      for (pi = 0; pi < 9; pi++) {
+        t = pi / 8;
+        ang = sw * (-0.14 + t * 0.60);
+        var plen = 0.60 + Math.sin(t * 1.9) * 0.06 - t * 0.03;
+        feather(pivot, plen, 0.150 - t * 0.022, sw * t * 0.145, t * 0.045, -0.006 + t * 0.004, -ang, -0.06 - t * 0.08, pi % 2 ? goldFeather : goldBright);
+      }
+      // SECONDARIES — shorter row in front, overlapping the primaries' bases
+      for (pi = 0; pi < 8; pi++) {
+        t = pi / 7;
+        ang = sw * (-0.08 + t * 0.48);
+        feather(pivot, 0.42 + Math.sin(t * 2.0) * 0.04, 0.132, sw * t * 0.11, 0.03 + t * 0.03, 0.028, -ang, -0.04, pi % 2 ? goldBright : goldFeather);
+      }
+      // COVERTS — small scalloped feathers in two overlapping rows at the wing base
+      for (pi = 0; pi < 6; pi++) {
+        t = pi / 5;
+        ang = sw * (-0.04 + t * 0.40);
+        feather(pivot, 0.26, 0.112, sw * t * 0.08, 0.015 + t * 0.02, 0.058, -ang, 0, goldFeather);
+        feather(pivot, 0.19, 0.098, sw * t * 0.07 + sw * 0.015, -0.01 + t * 0.015, 0.082, -ang * 0.9, 0, goldBright);
+      }
+      // shoulder covert mound
+      var shoulder = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 12), goldBright);
+      shoulder.scale.set(1.15, 0.85, 0.9); shoulder.position.set(0, 0.01, 0.045); shoulder.castShadow = true; pivot.add(shoulder);
+    });
+    return grp;
+  }
+  var cherubL = makeCherub();
+  cherubL.position.set(-0.86, SEAT_TOP, 0); cherubL.rotation.y = Math.PI / 2; cherubL.scale.setScalar(1.27);
+  ark.add(cherubL);
+  var cherubR = makeCherub();
+  cherubR.position.set(0.86, SEAT_TOP, 0); cherubR.rotation.y = -Math.PI / 2; cherubR.scale.setScalar(1.27);
+  ark.add(cherubR);
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.16; placeCamera(); }
+    seatGlow.intensity = 2.1 + Math.sin(clock.elapsedTime * 1.4) * 0.25 + Math.sin(clock.elapsedTime * 3.7) * 0.12;
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  mergeArkGeometry(ark);
+  animate();
+  requestAnimationFrame(function () {
+    var veil = document.getElementById('veil');
+    if (veil) {
+      veil.dataset.readyMs = String(Math.round(performance.now()));
+      veil.classList.add('done');
+      setTimeout(function () { veil.style.display = 'none'; }, 800);
+    }
+  });
+  }
+
+  // ---------- boot: the document paints first (title, plaque, veil), ----------
+  // ---------- then textures load, then the scene builds ----------
+  function boot() {
+    loadTexturesScript().then(loadBakedTextures).then(function (baked) { buildScene(baked); });
+  }
+  function startBoot() {
+    requestAnimationFrame(function () { requestAnimationFrame(boot); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startBoot);
+  else startBoot();
+})();
+</script>
+</body>
+</html>

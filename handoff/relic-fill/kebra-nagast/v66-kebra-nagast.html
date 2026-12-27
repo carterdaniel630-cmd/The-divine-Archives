@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE KEBRA NAGAST — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE KEBRA NAGAST</h1>
+  <p>The Glory of the Kings &middot; Ge'ez codex &middot; redacted 1314&ndash;1321</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Living scripture &middot; a medieval redaction, not an ancient document &middot; sacred to Ethiopian Orthodoxy and Rastafari</span>
+  <div class="rule"></div>
+  <p>The <em>Kebra Nagast</em>, &ldquo;The Glory of the Kings,&rdquo; is Ethiopia&rsquo;s great book of kings &mdash; 117 chapters and some 30,000 words of Ge&rsquo;ez narrative telling how the Queen of Sheba, Makeda, visited King Solomon, bore his son Menelik I, and how the Ark of the Covenant came from Jerusalem to Ethiopia, ordaining Ethiopia&rsquo;s kings the doubly-divinely-sanctioned heirs of Israel&rsquo;s line. It is <strong>not</strong> an ancient document: its own colophon dates the redaction to <strong>1314&ndash;1321</strong>, compiled by five Aksumite clerics led by Isaac for Yabika Egzi of Aksum &mdash; written right after the Solomonic restoration under Yekuno Amlak, to legitimize the new dynasty against the Zagwe. The Queen-of-Sheba cycle is the book&rsquo;s own claim, carried as living sacred history in the Ethiopian Orthodox Tewahedo Church and dear to Rastafari; outside Ethiopia historians read it as legend, not verified history. In 1868 British soldiers looted hundreds of manuscripts from Tewodros II&rsquo;s library at Magdala; a <em>Kebra Nagast</em> copy was returned to Emperor Yohannes IV in 1872 at his personal plea &mdash; he wrote that without it his people would not obey him. This is a faithful copy of the tradition: parchment leaves in unsupported link-stitch, laced into rough-hewn wooden boards in leather, the syllabic Ge&rsquo;ez hand in black soot ink with red plant-ink rubrics and a woven <em>harag</em> headpiece, kept in the leather satchel that carries it from church to church. Presented as a witness to living scripture, not a verdict on its claims.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.34, fitW: 1.25, fitH: 1.05, fitFloor: 2.1, theta: 0.42, phi: 1.02, minD: 0.5, maxD: 6, exposure: 1.16 };
+
+  // ============================================================
+  // V66 — THE KEBRA NAGAST
+  // Open Ge'ez codex on a wooden cradle: two justified columns
+  // of stroke-drawn fidels in black soot ink, red rubrication,
+  // harag headpiece band on the incipit page, parchment leaves
+  // laced into wooden boards in tooled leather. Reverent,
+  // living-scripture framing, honestly dated.
+  // ============================================================
+
+  const rng = makeRng(660066);
+  const PW = 768, PH = 1024;
+
+  // ---------- stroke-drawn Ge'ez-style fidel engine ----------
+  function drawFidel(g, cx, cy, s, ink) {
+    g.save(); g.translate(cx, cy);
+    g.rotate((rng() - 0.5) * 0.06);
+    g.strokeStyle = ink; g.fillStyle = ink;
+    g.lineWidth = Math.max(1.3, s / 9); g.lineCap = 'round'; g.lineJoin = 'round';
+    const h = s / 2, q = s / 4;
+    const r = rng();
+    g.beginPath();
+    if (r < 0.30) {                        // stem with two bars
+      g.moveTo(0, -h); g.lineTo(0, h);
+      g.moveTo(-q, -h * 0.85); g.lineTo(q, -h * 0.85);
+      g.moveTo(-q * 0.8, 0); g.lineTo(q * 0.8, 0);
+    } else if (r < 0.50) {                 // double stem, arched top
+      g.moveTo(-q, -h * 0.4); g.lineTo(-q, h * 0.8);
+      g.moveTo(q, -h * 0.4); g.lineTo(q, h * 0.8);
+      g.arc(0, -h * 0.4, q, Math.PI, 0);
+    } else if (r < 0.68) {                 // waisted loops
+      g.arc(0, -q * 0.9, q * 0.72, 0, TAU);
+      g.moveTo(0, -q * 0.2); g.lineTo(0, q * 0.6);
+      g.arc(0, q * 0.95, q * 0.55, 0, TAU);
+    } else if (r < 0.85) {                 // stem with right hook
+      g.moveTo(0, -h); g.lineTo(0, h * 0.8);
+      g.moveTo(0, -q * 0.2); g.quadraticCurveTo(q * 1.5, -q * 0.3, q * 1.1, q * 1.2);
+      g.moveTo(-q * 0.7, -h * 0.85); g.lineTo(q * 0.7, -h * 0.85);
+    } else {                               // triple-barred stem
+      g.moveTo(0, -h); g.lineTo(0, h);
+      const bars = [-h * 0.6, 0, h * 0.6];
+      for (let i = 0; i < 3; i++) { g.moveTo(-q * 0.7, bars[i]); g.lineTo(q * 0.7, bars[i]); }
+    }
+    g.stroke();
+    if (rng() < 0.16) {                    // word-separator dot
+      g.beginPath(); g.arc(q * 0.95, -h * 0.45, s * 0.05, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  function haragBand(g, x, y, w) {
+    // woven red/black decorative headpiece
+    g.save();
+    g.fillStyle = '#8e2f1e'; g.fillRect(x, y, w, 26);
+    g.fillStyle = '#1c1712';
+    for (let i = 0; i < w / 16; i++) {
+      const bx = x + i * 16;
+      g.beginPath(); g.moveTo(bx, y + 26); g.lineTo(bx + 8, y); g.lineTo(bx + 16, y + 26); g.closePath(); g.fill();
+    }
+    g.strokeStyle = '#c8973f'; g.lineWidth = 2;
+    g.strokeRect(x + 3, y + 3, w - 6, 20);
+    g.restore();
+  }
+
+  function pageCanvas(incipit) {
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    const g = c.getContext('2d');
+    // parchment
+    g.fillStyle = '#cdbd97'; g.fillRect(0, 0, PW, PH);
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = 'rgba(' + (120 + rng() * 60 | 0) + ',' + (95 + rng() * 45 | 0) + ',' + (60 + rng() * 30 | 0) + ',' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      const s = 2 + rng() * 22;
+      g.fillRect(rng() * PW, rng() * PH, s, s * (0.3 + rng()));
+    }
+    // edge darkening
+    const eg = g.createLinearGradient(0, 0, PW, 0);
+    eg.addColorStop(0, 'rgba(80,58,30,0.35)'); eg.addColorStop(0.06, 'rgba(80,58,30,0)');
+    eg.addColorStop(0.94, 'rgba(80,58,30,0)'); eg.addColorStop(1, 'rgba(80,58,30,0.35)');
+    g.fillStyle = eg; g.fillRect(0, 0, PW, PH);
+    const black = 'rgba(28,24,20,0.92)', red = 'rgba(150,44,28,0.95)';
+    if (incipit) haragBand(g, 90, 56, PW - 180);
+    const top = incipit ? 120 : 84;
+    const lines = 24, cols = [PW * 0.315, PW * 0.685];
+    const lineH = (PH - top - 90) / lines;
+    const fidH = lineH * 0.62;
+    for (let li = 0; li < lines; li++) {
+      const y = top + li * lineH + lineH / 2;
+      const isRubric = (incipit && li === 0) || (!incipit && li === 0) || rng() < 0.045;
+      for (let ci = 0; ci < 2; ci++) {
+        const n = 11 + (rng() * 4 | 0);
+        const colW = PW * 0.28;
+        for (let k = 0; k < n; k++) {
+          const x = cols[ci] - colW / 2 + (k / (n - 1)) * colW;
+          const ink = isRubric ? red : (rng() < 0.02 ? red : black);
+          drawFidel(g, x + (rng() - 0.5) * 4, y, fidH, ink);
+        }
+      }
+      // line-end anchor mark (kechel), occasional
+      if (rng() < 0.35) {
+        g.strokeStyle = black; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(PW - 66, y - 5); g.lineTo(PW - 52, y + 5); g.stroke();
+      }
+    }
+    return c;
+  }
+
+  const leftTex = toTex(pageCanvas(false));
+  const rightTex = toTex(pageCanvas(true));
+
+  const leatherC = document.createElement('canvas'); leatherC.width = 256; leatherC.height = 256;
+  (function () {
+    const g = leatherC.getContext('2d');
+    g.fillStyle = '#4a2f1c'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = 'rgba(' + (40 + rng() * 40 | 0) + ',' + (25 + rng() * 25 | 0) + ',14,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(rng() * 256, rng() * 256, 1 + rng() * 6, 1 + rng() * 6);
+    }
+    g.strokeStyle = 'rgba(140,100,60,0.35)'; g.lineWidth = 2;
+    for (let i = -256; i < 512; i += 32) {
+      g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 256, 256); g.stroke();
+      g.beginPath(); g.moveTo(i + 256, 0); g.lineTo(i, 256); g.stroke();
+    }
+  })();
+  const leatherTex = toTex(leatherC);
+
+  // ---------------- geometry ----------------
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: 0.85 });
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.9 });
+
+  // cradle: two angled wedges
+  const wedgeG = new THREE.BoxGeometry(0.62, 0.07, 0.14);
+  const wL = new THREE.Mesh(wedgeG, woodMat); wL.position.set(-0.17, 0.20, 0); wL.rotation.z = 0.10;
+  const wR = new THREE.Mesh(wedgeG, woodMat); wR.position.set(0.17, 0.20, 0); wR.rotation.z = -0.10;
+  wL.castShadow = wR.castShadow = true; wL.receiveShadow = wR.receiveShadow = true;
+  const basePlinth = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.17, 0.42), new THREE.MeshStandardMaterial({ color: 0x241b12, roughness: 0.95 }));
+  basePlinth.position.y = 0.085; basePlinth.castShadow = true; basePlinth.receiveShadow = true;
+  tilt.add(basePlinth, wL, wR);
+
+  // book block (page stack)
+  const pageBlockMat = new THREE.MeshStandardMaterial({ color: 0xc9b98f, roughness: 0.9 });
+  const blockL = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.035, 0.30), pageBlockMat);
+  blockL.position.set(-0.118, 0.245, 0); blockL.rotation.z = 0.055;
+  const blockR = blockL.clone(); blockR.position.x = 0.118; blockR.rotation.z = -0.055;
+  blockL.castShadow = blockR.castShadow = true;
+  tilt.add(blockL, blockR);
+
+  // open pages with script
+  const pageMatL = new THREE.MeshStandardMaterial({ map: leftTex, roughness: 0.85 });
+  const pageMatR = new THREE.MeshStandardMaterial({ map: rightTex, roughness: 0.85 });
+  const pageGeo = new THREE.PlaneGeometry(0.23, 0.30, 8, 8);
+  (function () {
+    const p = pageGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      p.setZ(i, Math.sin((x / 0.23 + 0.5) * Math.PI) * 0.012 + Math.cos((y / 0.30) * Math.PI) * 0.004);
+    }
+    pageGeo.computeVertexNormals();
+  })();
+  const pgL = new THREE.Mesh(pageGeo, pageMatL);
+  pgL.rotation.x = -Math.PI / 2; pgL.rotation.z = 0; pgL.position.set(-0.117, 0.266, 0); pgL.rotation.y = Math.PI;
+  const pgR = new THREE.Mesh(pageGeo, pageMatR);
+  pgR.rotation.x = -Math.PI / 2; pgR.position.set(0.117, 0.266, 0);
+  // tilt pages along the wedge angle
+  pgL.rotation.order = 'YXZ'; pgR.rotation.order = 'YXZ';
+  pgL.rotation.y = Math.PI; pgL.rotation.z = 0.055;
+  pgR.rotation.z = -0.055;
+  pgL.castShadow = pgR.castShadow = true;
+  tilt.add(pgL, pgR);
+
+  // wooden boards + leather covers lying open at the sides
+  const boardGeo = new THREE.BoxGeometry(0.25, 0.014, 0.32);
+  const covL = new THREE.Mesh(boardGeo, leatherMat);
+  covL.position.set(-0.365, 0.175, 0); covL.rotation.z = 0.16;
+  const covR = covL.clone(); covR.position.x = 0.365; covR.rotation.z = -0.16;
+  covL.castShadow = covR.castShadow = true; covL.receiveShadow = covR.receiveShadow = true;
+  tilt.add(covL, covR);
+
+  // quire stitching hint: three dark bands across the gutter
+  for (let i = -1; i <= 1; i++) {
+    const st = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.006, 0.05), new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: 1 }));
+    st.position.set(0, 0.262, i * 0.09); tilt.add(st);
+  }
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 8, 18);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.5));
+  const key = new THREE.SpotLight(0xffe2b0, 2.9, 12, 0.7, 0.7, 1.15);
+  key.position.set(1.0, 2.6, 2.4);
+  key.target.position.set(0, 0.25, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.3; key.shadow.camera.far = 10;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // frontal wash so the script stays readable — candlelight, not floodlight
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 0.95);
+  faceLight.position.set(0.3, 1.4, 3.2); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.8);
+  rim.position.set(-2.2, 1.8, -2.2); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 7, 2.0); galleryL.position.set(-1.8, 1.0, 1.2); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 6, 2.0); galleryR.position.set(1.8, 0.9, -0.8); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.8), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.02, 40);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 2.1; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE POPOL VUH MANUSCRIPT — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE POPOL VUH MANUSCRIPT</h1>
+  <p>The Ximénez Copy &middot; K'iche' &amp; Spanish in Parallel Columns &middot; c. 1701&ndash;1703</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Newberry Library, Chicago &middot; Ayer Collection</span>
+  <div class="rule"></div>
+  <p>The Popol Vuh &mdash; the &lsquo;Book of the People&rsquo; &mdash; is the K'iche' Maya account of creation: the making of the world, the hero twins, and the first dawn. It was first written down in the K'iche' language, in Latin letters, in the mid-1500s, after the Spanish invasion; that original is lost. What survives is this copy, made about 1701&ndash;1703 by the Dominican friar Francisco Ximénez at Chichicastenango, who set the K'iche' text and his own Spanish translation side by side in parallel columns &mdash; the layout this open spread follows. The manuscript later passed through collectors' hands to Chicago, where it rests today in the Newberry Library. The two hands here are drawn in the character of Ximénez's colonial script; they evoke his columns rather than transcribe them.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  // per-piece camera/framing config — the object code may override
+  const CFG = { camY: 0.72, fitW: 1.16, fitH: 1.0, theta: 0.15, phi: 0.88, minD: 1.4, maxD: 10, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V32 — POPOL VUH MANUSCRIPT (the Ximénez copy, c. 1701–1703)
+  // Open bound manuscript on a cradle. Each page carries the
+  // friar's famous parallel columns: K'iche' on the left of the
+  // page, his Spanish translation on the right. The hands are
+  // stroke-drawn in the character of his colonial script — they
+  // evoke the two columns; they do not transcribe them.
+  // ============================================================
+  CFG.camY = 0.62; CFG.fitW = 1.30; CFG.fitH = 1.02; CFG.theta = 0.10; CFG.phi = 0.92; CFG.exposure = 1.5;
+
+  const INK_K = 'rgba(46,32,20,0.92)';   // K'iche' column hand
+  const INK_S = 'rgba(64,40,22,0.88)';   // Spanish column hand
+
+  // one word of colonial handwriting: a wavy baseline ligature
+  // with ascenders, loops and descenders, drawn left to right
+  function colonialWord(g, rng, x, by, inkStyle, cursive) {
+    const len = 22 + rng() * 52;
+    g.strokeStyle = inkStyle; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.lineWidth = 1.9 + rng() * 0.5;
+    g.beginPath(); g.moveTo(x, by);
+    const n = 3 + (rng() * 3 | 0);
+    for (let i = 1; i <= n; i++) {
+      const px = x + (len * i) / n;
+      const py = by + (rng() - 0.5) * 3.2 - (cursive ? Math.sin(i * 1.7) * 1.6 : 0);
+      g.quadraticCurveTo(px - len / (2 * n), by + (rng() - 0.5) * 5, px, py);
+    }
+    g.stroke();
+    // letter features along the word
+    let cx = x + 2 + rng() * 4;
+    while (cx < x + len - 4) {
+      const r = rng();
+      g.lineWidth = 1.8 + rng() * 0.4;
+      if (r < 0.26) {            // tall ascender with a loop
+        g.beginPath();
+        g.moveTo(cx, by);
+        g.quadraticCurveTo(cx - 2.5, by - 12 - rng() * 4, cx + 1.5, by - 13 - rng() * 3);
+        g.quadraticCurveTo(cx + 4, by - 8, cx + 1, by - 1);
+        g.stroke();
+        cx += 7 + rng() * 5;
+      } else if (r < 0.5) {      // round body letter (o / a / e)
+        g.beginPath(); g.arc(cx + 2.4, by - 3.2, 2.6 + rng() * 1.1, 0, TAU); g.stroke();
+        cx += 7 + rng() * 4;
+      } else if (r < 0.68) {     // descender sweeping below the line
+        g.beginPath();
+        g.moveTo(cx, by - 5);
+        g.quadraticCurveTo(cx + 1, by + 7 + rng() * 3, cx - 5 - rng() * 4, by + 8 + rng() * 2);
+        g.stroke();
+        cx += 6 + rng() * 4;
+      } else if (r < 0.84) {     // two short minims
+        g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + 0.8, by - 6.5); g.stroke();
+        g.beginPath(); g.moveTo(cx + 4.4, by); g.lineTo(cx + 5.2, by - 6.5); g.stroke();
+        cx += 9 + rng() * 4;
+      } else {                   // dotted i
+        g.beginPath(); g.moveTo(cx, by); g.lineTo(cx + 0.8, by - 6.5); g.stroke();
+        g.fillStyle = inkStyle; g.beginPath(); g.arc(cx + 1.6, by - 10, 0.9, 0, TAU); g.fill();
+        cx += 6 + rng() * 4;
+      }
+    }
+    return x + len;
+  }
+
+  function handLine(g, rng, x0, x1, by, inkStyle, cursive) {
+    let x = x0;
+    while (x < x1 - 16) {
+      x = colonialWord(g, rng, x, by, inkStyle, cursive) + 5 + rng() * 6;
+      if (rng() < 0.05) break; // the odd short line-end
+    }
+  }
+
+  function pageCanvas(seed, isLeft) {
+    const W = 660, H = 900, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    // aged paper
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#e6d3a3'); grad.addColorStop(0.5, '#dcc491'); grad.addColorStop(1, '#d3b87f');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 5200; i++) {
+      g.fillStyle = rng() < 0.55 ? 'rgba(146,110,58,' + (0.03 + rng() * 0.06).toFixed(3) + ')' : 'rgba(90,64,30,' + (0.02 + rng() * 0.05).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2.2, 1);
+    }
+    // foxing spots and a darker fore-edge
+    for (let i = 0; i < 26; i++) {
+      const x = rng() * W, y = rng() * H, r = 3 + rng() * 13;
+      const rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(150,96,40,0.20)'); rg.addColorStop(1, 'rgba(150,96,40,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    const eg = g.createLinearGradient(isLeft ? 0 : W, 0, isLeft ? 46 : W - 46, 0);
+    eg.addColorStop(0, 'rgba(96,66,28,0.28)'); eg.addColorStop(1, 'rgba(96,66,28,0)');
+    g.fillStyle = eg; g.fillRect(isLeft ? 0 : W - 46, 0, 46, H);
+    // gutter shading toward the spine
+    const gg = g.createLinearGradient(isLeft ? W : 0, 0, isLeft ? W - 60 : 60, 0);
+    gg.addColorStop(0, 'rgba(80,54,22,0.30)'); gg.addColorStop(1, 'rgba(80,54,22,0)');
+    g.fillStyle = gg; g.fillRect(isLeft ? W - 60 : 0, 0, 60, H);
+
+    // the two parallel columns: K'iche' left, Spanish right,
+    // a faint ruled divide between them — Ximénez's layout
+    const colL = [52, 292], colR = [330, 606];
+    g.strokeStyle = 'rgba(120,84,40,0.35)'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(311, 56); g.lineTo(311, H - 48); g.stroke();
+    const top = 84, lineH = 27.5, lines = 28;
+    for (let i = 0; i < lines; i++) {
+      const by = top + i * lineH;
+      if (rng() < 0.07) continue; // a gap in the writing
+      handLine(g, rng, colL[0], colL[1], by, INK_K, false);
+      handLine(g, rng, colR[0], colR[1], by, INK_S, true);
+      // a red paragraph mark now and then, as the copy carries
+      if (rng() < 0.10) {
+        g.strokeStyle = 'rgba(158,44,30,0.75)'; g.lineWidth = 1.8;
+        const px = colL[0] - 14;
+        g.beginPath(); g.moveTo(px, by - 8); g.lineTo(px, by + 2); g.moveTo(px + 4.5, by - 8); g.lineTo(px + 4.5, by + 2);
+        g.moveTo(px, by - 8); g.quadraticCurveTo(px + 7, by - 10, px + 4.5, by - 4); g.stroke();
+      }
+    }
+    // folio number in the friar's hand at the outer top corner
+    g.fillStyle = 'rgba(64,40,22,0.8)';
+    g.font = 'italic 26px Georgia, serif'; g.textAlign = isLeft ? 'left' : 'right';
+    g.fillText(isLeft ? '34' : '35', isLeft ? 40 : W - 40, 48);
+
+    // bump pass: identical columns as soft relief
+    const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    const b = bc.getContext('2d');
+    b.fillStyle = '#8a8a8a'; b.fillRect(0, 0, W, H);
+    const rng2 = makeRng(seed);
+    for (let i = 0; i < lines; i++) {
+      const by = top + i * lineH;
+      if (rng2() < 0.07) continue;
+      b.strokeStyle = 'rgba(40,40,40,0.55)'; b.lineWidth = 2;
+      let x = colL[0];
+      while (x < colL[1] - 16) { const e = colonialWord(b, rng2, x, by, 'rgba(40,40,40,0.55)', false); x = e + 5 + rng2() * 6; if (rng2() < 0.05) break; }
+      x = colR[0];
+      while (x < colR[1] - 16) { const e = colonialWord(b, rng2, x, by, 'rgba(40,40,40,0.55)', true); x = e + 5 + rng2() * 6; if (rng2() < 0.05) break; }
+      if (rng2() < 0.10) { b.beginPath(); b.moveTo(0, 0); b.stroke(); }
+    }
+    return { color: c, bump: bc };
+  }
+
+  // gently curved page: lifts away from the spine, eases at the fore-edge
+  function pageGeo(w, h, dir) {
+    const geo = new THREE.PlaneGeometry(w, h, 26, 6);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const t = (x / w + 0.5);              // 0 at spine edge (after placement), 1 at fore-edge
+      const s = Math.min(1, Math.max(0, dir > 0 ? t : 1 - t));
+      pos.setZ(i, 0.115 * Math.pow(s, 1.7) - 0.028 * Math.sin(s * Math.PI));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const piece = new THREE.Group();
+
+  // ---- binding: dark leather covers + page block ----
+  const leatherTex = toTex((function () {
+    const W = 512, H = 512, rng = makeRng(1701);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#33200f'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(0,0,0,' + (0.05 + rng() * 0.1).toFixed(3) + ')' : 'rgba(150,102,54,' + (0.03 + rng() * 0.06).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1 + rng() * 2);
+    }
+    return c;
+  })());
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.72, metalness: 0.02, envMapIntensity: 0.35 });
+  const blockMat = new THREE.MeshStandardMaterial({ color: 0xcdb684, roughness: 0.94, envMapIntensity: 0.15 });
+
+  const PW = 1.06, PH = 1.46, book = new THREE.Group();
+  for (const dir of [-1, 1]) {
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.045, 0.028, PH + 0.05), leatherMat);
+    cover.position.set(dir * (PW / 2 + 0.012), 0.014, 0);
+    cover.castShadow = true; cover.receiveShadow = true;
+    book.add(cover);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.085, PH), blockMat);
+    block.position.set(dir * (PW / 2 + 0.006), 0.07, 0);
+    block.castShadow = true; block.receiveShadow = true;
+    book.add(block);
+  }
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, PH + 0.05, 20, 1, false, 0, Math.PI), leatherMat);
+  spine.rotation.z = Math.PI / 2; spine.rotation.y = Math.PI / 2;
+  spine.position.set(0, 0.055, 0);
+  spine.castShadow = true;
+  book.add(spine);
+
+  // ---- the open spread ----
+  const pagesL = pageCanvas(3401, true), pagesR = pageCanvas(3502, false);
+  function addPage(pages, dir) {
+    const tex = toTex(pages.color); const bmp = new THREE.CanvasTexture(pages.bump);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: bmp, bumpScale: 0.5, roughness: 0.9, metalness: 0, envMapIntensity: 0.25, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(pageGeo(PW, PH, dir), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(dir * PW / 2, 0.118, 0);
+    m.castShadow = true; m.receiveShadow = true;
+    book.add(m);
+  }
+  addPage(pagesL, -1); addPage(pagesR, 1);
+  book.position.y = 0.20;
+  piece.add(book);
+
+  // ---- wooden cradle ----
+  const woodTex = toTex((function () {
+    const W = 512, H = 512, rng = makeRng(99);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2a1a0c'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 42; i++) {
+      const y = rng() * H;
+      g.strokeStyle = 'rgba(206,158,92,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 3;
+      g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(W * 0.3, y + (rng() - 0.5) * 8, W * 0.7, y + (rng() - 0.5) * 8, W, y); g.stroke();
+    }
+    return c;
+  })());
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+  const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.82, metalness: 0.03, envMapIntensity: 0.25 });
+  const cradle = new THREE.Group();
+  const cBase = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.09, 1.86), woodMat);
+  cBase.position.y = 0.045; cBase.castShadow = true; cBase.receiveShadow = true; cradle.add(cBase);
+  for (const sx of [-1.06, 1.06]) {
+    const wedge = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.34, 1.7), woodMat);
+    wedge.position.set(sx, 0.22, 0); wedge.castShadow = true; wedge.receiveShadow = true; cradle.add(wedge);
+  }
+  const lipF = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.1, 0.07), woodMat);
+  lipF.position.set(0, 0.13, 0.9); lipF.castShadow = true; cradle.add(lipF);
+  piece.add(cradle);
+
+  const tilt = new THREE.Group(); tilt.add(piece);
+  const spin = new THREE.Group(); spin.add(tilt);
+
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: drag to turn, pinch/scroll to zoom ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

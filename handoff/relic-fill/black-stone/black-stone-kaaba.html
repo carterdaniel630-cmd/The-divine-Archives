@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Black Stone — The Divine Archives</title>
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #0a0603; overflow: hidden;
+    font-family: Georgia, 'Times New Roman', 'Cinzel', serif;
+    -webkit-user-select: none; user-select: none;
+    touch-action: none;
+  }
+  #scene { position: fixed; inset: 0; display: block; cursor: grab; }
+  #scene.dragging { cursor: grabbing; }
+  .overlay { position: fixed; left: 0; right: 0; pointer-events: none; z-index: 10; }
+  #title {
+    top: 0; padding: 26px 22px 0; text-align: center;
+    color: #d9b878; letter-spacing: 0.14em;
+    font-size: 13px; text-transform: uppercase;
+  }
+  #title .rule {
+    width: 64px; height: 1px; background: #8a6a2f; margin: 10px auto 0; opacity: 0.7;
+  }
+  #plaque {
+    bottom: 0; padding: 14px 24px 30px;
+    background: linear-gradient(to top, rgba(10,6,3,0.94) 55%, rgba(10,6,3,0));
+    text-align: center;
+  }
+  #plaque p {
+    margin: 0 auto; max-width: 560px;
+    color: #cdb98f; font-size: 14px; line-height: 1.65; font-style: italic;
+  }
+  #hint {
+    bottom: 4px; text-align: center; color: #6b5a3a;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="overlay" id="title">The Black Stone<div class="rule"></div></div>
+<div class="overlay" id="plaque"><p>The Black Stone, set in its silver frame in the eastern corner of the Kaaba, Mecca. A single fragmented stone, dark and worn smooth by centuries of touch. Sacred in Islam; shown here as witness, not spectacle.</p></div>
+<div class="overlay" id="hint">drag to turn &nbsp;&middot;&nbsp; pinch to draw near</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* Reference-grounded measurements (Burckhardt 1814; Burton 1853; modern record):
+     - Exposed stone face ~20 x 16 cm, irregular oval, undulated, slightly sunk centre
+     - ~7-8 fragments cemented; deep reddish-brown approaching black; polished by touch
+     - Brownish cement border ring, then a WIDE silver band, broader below, swelling below
+     - Silver frame teardrops to a soft point at the top (see reference photo) */
+
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 260, 620);
+
+  var camera = new THREE.PerspectiveCamera(38, 1, 0.5, 900);
+  camera.position.set(0, 4, 190);
+
+  var relic = new THREE.Group();   // stone + frame: this is what the visitor turns
+  scene.add(relic);
+
+  /* ---------- environment: soft warm studio for polish + silver ---------- */
+  function makeEnvironment() {
+    var envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x030202);
+    function card(w, h, color, x, y, z, ry) {
+      var m = new THREE.Mesh(
+        new THREE.PlaneGeometry(w, h),
+        new THREE.MeshBasicMaterial({ color: color })
+      );
+      m.position.set(x, y, z);
+      m.rotation.y = ry || 0;
+      envScene.add(m);
+    }
+    card(30, 14, new THREE.Color(3.4, 2.3, 1.35), 16, 20, 10, -0.5);
+    card(20, 10, new THREE.Color(1.7, 1.9, 2.6), -22, 10, 6, 0.7);
+    card(44, 7,  new THREE.Color(1.15, 0.9, 0.55), 0, -18, 12, 0);
+    card(14, 24, new THREE.Color(2.6, 2.4, 2.2), 0, 12, -20, Math.PI);
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var tex = pmrem.fromScene(envScene, 0.06).texture;
+    pmrem.dispose();
+    return tex;
+  }
+  scene.environment = makeEnvironment();
+
+  /* ---------- helpers ---------- */
+  function n3(x, y, z) {
+    return Math.sin(x * 1.7 + y * 2.3) * Math.cos(y * 1.3 + z * 1.9) * Math.sin(z * 2.1 + x * 1.1);
+  }
+  function canvasTexture(size, draw) {
+    var c = document.createElement('canvas');
+    c.width = c.height = size;
+    draw(c.getContext('2d'), size);
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  var STONE_RX = 9, STONE_RY = 10.5, STONE_CY = 1;   // exposed face ~18 x 21 cm
+
+  /* Dome profile shared by every fragment: worn-smooth crown,
+     gently sunk centre (Burton), fine undulation (Burckhardt) */
+  function domeZ(x, y) {
+    var nx = x / STONE_RX, ny = (y - STONE_CY) / STONE_RY;
+    var r2 = Math.min(1, nx * nx + ny * ny);
+    var crown = 2.3 * Math.pow(Math.max(0, 1 - r2), 0.65);
+    var sunk = -0.55 * (1 - r2);
+    var und = 0.16 * n3(x * 0.5, y * 0.5, 3.7);
+    return crown + sunk + und;
+  }
+
+  /* ---------- THE STONE: 8 fitted fragments, one cracked mass ---------- */
+  var stoneGroup = new THREE.Group();
+  relic.add(stoneGroup);
+
+  var stoneTex = canvasTexture(512, function (g, s) {
+    g.fillStyle = '#1e1411'; g.fillRect(0, 0, s, s);
+    for (var i = 0; i < 700; i++) {                       // deep red-brown mottling
+      var x = Math.random() * s, y = Math.random() * s, r = 3 + Math.random() * 18;
+      g.fillStyle = ['#2e1c14', '#3a2417', '#241611', '#40281a', '#1a120e'][i % 5];
+      g.globalAlpha = 0.35 + Math.random() * 0.35;
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+    }
+    for (var j = 0; j < 46; j++) {                        // sparse whitish / yellowish specks
+      var sx = Math.random() * s, sy = Math.random() * s;
+      g.fillStyle = j % 2 ? 'rgba(201,191,174,0.55)' : 'rgba(185,154,85,0.5)';
+      g.globalAlpha = 0.5 + Math.random() * 0.4;
+      g.beginPath(); g.arc(sx, sy, 0.8 + Math.random() * 1.6, 0, 7); g.fill();
+    }
+    g.globalAlpha = 1;
+  });
+  stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping;
+
+  // dark cement bed the fragments sit in (shows only as thin joints)
+  var bedShape = new THREE.Shape();
+  bedShape.absellipse(0, STONE_CY, STONE_RX + 0.7, STONE_RY + 0.7, 0, Math.PI * 2, false, 0);
+  var bed = new THREE.Mesh(
+    new THREE.ShapeGeometry(bedShape, 48),
+    new THREE.MeshStandardMaterial({ color: 0x170d0a, roughness: 0.92 })
+  );
+  bed.position.z = 0.35;
+  stoneGroup.add(bed);
+
+  var fragDefs = [
+    { cx: -4.2, cy:  7.0, r: 3.6 },
+    { cx:  4.0, cy:  7.2, r: 3.4 },
+    { cx: -5.6, cy:  1.5, r: 3.5 },
+    { cx:  0.3, cy:  2.8, r: 4.0 },
+    { cx:  5.8, cy:  1.0, r: 3.3 },
+    { cx: -3.8, cy: -4.0, r: 3.6 },
+    { cx:  3.6, cy: -4.2, r: 3.5 },
+    { cx:  0.2, cy: -7.6, r: 2.8 }
+  ];
+  fragDefs.forEach(function (f, idx) {
+    var pts = 9, shrink = 0.28;
+    var shape = new THREE.Shape();
+    var rot = (idx * 2.399) % (Math.PI * 2);   // golden-angle spread, deterministic
+    for (var i = 0; i <= pts; i++) {
+      var a = rot + (i / pts) * Math.PI * 2;
+      var rr = (f.r - shrink) * (1 + 0.22 * n3(Math.cos(a) * 2 + idx, Math.sin(a) * 2, idx * 1.3));
+      var px = f.cx + Math.cos(a) * rr, py = f.cy + Math.sin(a) * rr;
+      if (i === 0) shape.moveTo(px, py); else shape.lineTo(px, py);
+    }
+    var geo = new THREE.ShapeGeometry(shape, 5);
+    var pos = geo.attributes.position, v = new THREE.Vector3();
+    var lift = idx * 0.12;                       // faint stagger: fitted, not fused
+    for (var k = 0; k < pos.count; k++) {
+      v.fromBufferAttribute(pos, k);
+      pos.setZ(k, 0.9 + lift + domeZ(v.x, v.y));
+    }
+    geo.computeVertexNormals();
+    var tint = [0xffffff, 0xf5efef, 0xffffff, 0xefe8e8, 0xffffff, 0xf7f1f1, 0xffffff, 0xefe9e9][idx];
+    var mesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+      map: stoneTex, color: tint,
+      roughness: 0.28, metalness: 0.0,
+      clearcoat: 1.0, clearcoatRoughness: 0.13,   // centuries of touch: glassy skin
+      envMapIntensity: 1.6
+    }));
+    stoneGroup.add(mesh);
+  });
+
+  // brownish cement border ring between stone and silver (Burckhardt: 2-3 in. broad)
+  var cementShape = new THREE.Shape();
+  cementShape.absellipse(0, STONE_CY, 11.2, 12.7, 0, Math.PI * 2, false, 0);
+  var cementHole = new THREE.Path();
+  cementHole.absellipse(0, STONE_CY, STONE_RX + 0.4, STONE_RY + 0.4, 0, Math.PI * 2, true, 0);
+  cementShape.holes.push(cementHole);
+  var cementRing = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(cementShape, { depth: 0.5, bevelEnabled: false, curveSegments: 72 }),
+    new THREE.MeshStandardMaterial({ color: 0x2b1a10, roughness: 0.9 })
+  );
+  cementRing.position.z = 0.1;
+  relic.add(cementRing);
+
+  /* ---------- THE SILVER FRAME: wide puffy teardrop band, soft point at top ----------
+     Built as a fat tube swept along a teardrop path (the reference photo shows
+     a rounded, cushion-like silver mass, not a flat ring). */
+  var framePath = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, 27.5, 0),
+    new THREE.Vector3(5, 25.5, 0),
+    new THREE.Vector3(10.5, 23, 0),
+    new THREE.Vector3(16.5, 17, 0),
+    new THREE.Vector3(21, 6.5, 0),
+    new THREE.Vector3(20.5, -6.5, 0),
+    new THREE.Vector3(16, -16.5, 0),
+    new THREE.Vector3(8, -22.5, 0),
+    new THREE.Vector3(0, -24, 0),
+    new THREE.Vector3(-8, -22.5, 0),
+    new THREE.Vector3(-16, -16.5, 0),
+    new THREE.Vector3(-20.5, -6.5, 0),
+    new THREE.Vector3(-21, 6.5, 0),
+    new THREE.Vector3(-16.5, 17, 0),
+    new THREE.Vector3(-10.5, 23, 0),
+    new THREE.Vector3(-5, 25.5, 0)
+  ], true, 'centripetal');
+
+  var frameGeo = new THREE.TubeGeometry(framePath, 180, 6.8, 24, true);
+
+  var engraveTex = canvasTexture(512, function (g, s) {
+    g.fillStyle = '#808080'; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(46,46,46,0.8)';
+    for (var y = 0; y < s; y += 7) {
+      g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(s, y); g.stroke();
+    }
+    g.strokeStyle = 'rgba(64,64,64,0.45)';
+    for (var x = 0; x < s; x += 11) {
+      g.lineWidth = 1; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, s); g.stroke();
+    }
+  });
+  engraveTex.wrapS = engraveTex.wrapT = THREE.RepeatWrapping;
+  engraveTex.repeat.set(10, 3);
+
+  var frame = new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({
+    color: 0xd4d8e0, metalness: 1.0, roughness: 0.22,
+    bumpMap: engraveTex, bumpScale: 0.15, envMapIntensity: 1.25
+  }));
+  frame.scale.z = 0.78;          // cushion front, flatter back against the wall
+  frame.position.z = 0.4;
+  relic.add(frame);
+
+  /* ---------- KISWA SUGGESTION: dark drape + gold-embroidered band (static) ---------- */
+  var drapeTex = canvasTexture(512, function (g, s) {
+    g.fillStyle = '#070505'; g.fillRect(0, 0, s, s);
+    for (var x = 0; x < s; x += 16) {
+      var gr = g.createLinearGradient(x, 0, x + 16, 0);
+      gr.addColorStop(0, 'rgba(0,0,0,0.5)');
+      gr.addColorStop(0.5, 'rgba(38,30,26,0.35)');
+      gr.addColorStop(1, 'rgba(0,0,0,0.5)');
+      g.fillStyle = gr; g.fillRect(x, 0, 16, s);
+    }
+  });
+  drapeTex.wrapS = drapeTex.wrapT = THREE.RepeatWrapping;
+  drapeTex.repeat.set(3, 2);
+  var drape = new THREE.Mesh(
+    new THREE.PlaneGeometry(190, 130),
+    new THREE.MeshStandardMaterial({ map: drapeTex, roughness: 0.95 })
+  );
+  drape.position.z = -24;
+  scene.add(drape);
+
+  var bandTex = canvasTexture(512, function (g, s) {
+    g.fillStyle = '#7d5f26'; g.fillRect(0, 0, s, s * 0.5);
+    g.fillStyle = '#a8853c'; g.fillRect(0, 0, s, s * 0.12);
+    g.fillStyle = '#a8853c'; g.fillRect(0, s * 0.38, s, s * 0.12);
+    g.strokeStyle = 'rgba(230,200,130,0.75)'; g.lineWidth = 2;
+    for (var x = 0; x <= s; x += 32) {
+      g.beginPath(); g.moveTo(x, s * 0.16); g.lineTo(x + 16, s * 0.25); g.lineTo(x, s * 0.34); g.closePath(); g.stroke();
+    }
+  });
+  bandTex.wrapS = THREE.RepeatWrapping; bandTex.repeat.set(5, 1);
+  var band = new THREE.Mesh(
+    new THREE.PlaneGeometry(190, 8),
+    new THREE.MeshStandardMaterial({ map: bandTex, roughness: 0.55, metalness: 0.45, envMapIntensity: 0.7 })
+  );
+  band.position.set(0, 38, -23.4);
+  scene.add(band);
+
+  /* ---------- quiet lighting ---------- */
+  scene.add(new THREE.HemisphereLight(0x2a2018, 0x050403, 0.9));
+
+  var key = new THREE.SpotLight(0xffdcae, 1150, 300, 0.42, 0.55, 1.6);
+  key.position.set(30, 38, 60);
+  key.target.position.set(0, 2, 0);
+  scene.add(key, key.target);
+
+  var stoneGlow = new THREE.PointLight(0xffe2c2, 900, 150, 1.8);  // lifts the stone's mottling
+  stoneGlow.position.set(2, 8, 58);
+  scene.add(stoneGlow);
+
+  var rim = new THREE.DirectionalLight(0xcfd8ff, 1.6);
+  rim.position.set(-36, 14, -20);
+  scene.add(rim);
+
+  var fill = new THREE.PointLight(0xffe7c4, 90, 160, 1.8);
+  fill.position.set(-20, -16, 48);
+  scene.add(fill);
+
+  /* ---------- custom controls: drag to turn, pinch/wheel to draw near ---------- */
+  var dragging = false, lastX = 0, lastY = 0;
+  var autoSpin = true;
+  var pinchD = 0;
+  var MIN_Z = 46, MAX_Z = 260;
+
+  function stopSpin() { autoSpin = false; }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('dragging');
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    stopSpin();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    relic.rotation.y += dx * 0.008;
+    relic.rotation.x = Math.max(-0.5, Math.min(0.5, relic.rotation.x + dy * 0.006));
+  });
+  function endDrag() {
+    dragging = false;
+    canvas.classList.remove('dragging');
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    stopSpin();
+    camera.position.z = Math.max(MIN_Z, Math.min(MAX_Z, camera.position.z + e.deltaY * 0.06));
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      stopSpin();
+      var d = Math.hypot(
+        e.touches[0].clientX - e.touches[1].clientX,
+        e.touches[0].clientY - e.touches[1].clientY
+      );
+      if (pinchD > 0) {
+        camera.position.z = Math.max(MIN_Z, Math.min(MAX_Z, camera.position.z - (d - pinchD) * 0.14));
+      }
+      pinchD = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchD = 0; });
+
+  function resize() {
+    var w = window.innerWidth, h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var clock = new THREE.Clock();
+  (function tick() {
+    requestAnimationFrame(tick);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoSpin) relic.rotation.y += dt * 0.18;
+    renderer.render(scene, camera);
+  })();
+})();
+</script>
+</body>
+</html>

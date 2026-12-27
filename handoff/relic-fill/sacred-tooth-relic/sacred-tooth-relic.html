@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Sacred Tooth Relic — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE SACRED TOOTH RELIC</h1>
+  <p>The Reliquary Caskets &middot; Sri Dalada Maligawa, Kandy &middot; Sri Lanka</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Never Displayed &middot; The Casket Is What Pilgrims See</span>
+  <div class="rule"></div>
+  <p>Tradition holds that after the Buddha&rsquo;s cremation his left canine tooth was kept at Kalinga in India, and in the 4th century CE Princess Hemamala hid it in her hair to carry it with Prince Danta to Sri Lanka. From then the tooth became the palladium of Sinhalese kingship &mdash; whoever held it was held to hold the right to rule the island &mdash; and it travelled with the royal capital until it came to rest at Kandy in the late 1500s, in the temple beside the royal palace. The tooth itself is not shown to pilgrims; what they venerate is its reliquary &mdash; seven nested golden caskets in the shape of a stupa, studded with precious gems. Shown here is such a casket: bell-shaped and jewel-set, with concentric ring mouldings and a ringed, pointed spire tipped with a jewel, resting on a lotus-petal pedestal, with the smaller procession casket beside it and a golden lotus hung above. In the 1560s the Portuguese claimed to have seized a tooth and burned it at Goa; Sinhalese tradition holds that what they took was a substitute. Each year in July or August the Esala Perahera carries a replica relic casket through Kandy by night &mdash; the relic itself does not leave its chamber. This is a living sacred object, still venerated daily; it is shown here as witness, not spectacle.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+
+  function toTex(cv) {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // ============================================================
+  // WORKED METAL SKINS — hammered gold and silver-gilt, drawn on
+  // canvas: warm gradient, brushed streaks, hammer speckle.
+  // ============================================================
+  function metalCanvas(base, hi, lo, seed) {
+    const W = 512, H = 512, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, W * 0.25, H);
+    grad.addColorStop(0, hi); grad.addColorStop(0.5, base); grad.addColorStop(1, lo);
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    // brushed horizontal streaks
+    for (let i = 0; i < 260; i++) {
+      const y = rng() * H;
+      g.strokeStyle = rng() < 0.5
+        ? 'rgba(255,240,200,' + (0.02 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(30,20,8,' + (0.02 + rng() * 0.05).toFixed(3) + ')';
+      g.lineWidth = 0.6 + rng() * 1.6;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rng() - 0.5) * 8); g.stroke();
+    }
+    // hammer dents
+    for (let i = 0; i < 1500; i++) {
+      const x = rng() * W, y = rng() * H, r = 2 + rng() * 9;
+      const rg = g.createRadialGradient(x, y, 0.4, x, y, r);
+      rg.addColorStop(0, rng() < 0.5
+        ? 'rgba(0,0,0,' + (0.04 + rng() * 0.08).toFixed(3) + ')'
+        : 'rgba(255,246,214,' + (0.03 + rng() * 0.07).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // fine grain
+    for (let i = 0; i < 6000; i++) {
+      const x = rng() * W, y = rng() * H;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(0,0,0,' + (0.03 + rng() * 0.06).toFixed(3) + ')'
+        : 'rgba(255,244,205,' + (0.02 + rng() * 0.05).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 1.8, 1);
+    }
+    return c;
+  }
+
+  const goldTex = toTex(metalCanvas('#b98f4e', '#d9b268', '#7d5c26', 2701));
+  goldTex.wrapS = goldTex.wrapT = THREE.RepeatWrapping;
+  const goldDarkTex = toTex(metalCanvas('#9a7438', '#bd9a52', '#5f451c', 2702));
+  goldDarkTex.wrapS = goldDarkTex.wrapT = THREE.RepeatWrapping;
+  const silverTex = toTex(metalCanvas('#c3beb2', '#ece8dd', '#83807a', 2703));
+  silverTex.wrapS = silverTex.wrapT = THREE.RepeatWrapping;
+
+  const goldMat = new THREE.MeshStandardMaterial({
+    map: goldTex, bumpMap: goldTex, bumpScale: 0.6,
+    color: 0xe8c887, metalness: 0.92, roughness: 0.34, envMapIntensity: 1.25
+  });
+  const goldDarkMat = new THREE.MeshStandardMaterial({
+    map: goldDarkTex, bumpMap: goldDarkTex, bumpScale: 0.6,
+    color: 0xd8b26a, metalness: 0.9, roughness: 0.42, envMapIntensity: 1.1
+  });
+  const goldBrightMat = new THREE.MeshStandardMaterial({
+    color: 0xe6c27a, metalness: 0.95, roughness: 0.24, envMapIntensity: 1.45
+  });
+  const silverMat = new THREE.MeshStandardMaterial({
+    map: silverTex, bumpMap: silverTex, bumpScale: 0.5,
+    color: 0xf4f1e8, metalness: 0.92, roughness: 0.28, envMapIntensity: 1.3
+  });
+  const silverDarkMat = new THREE.MeshStandardMaterial({
+    map: silverTex, bumpMap: silverTex, bumpScale: 0.5,
+    color: 0xcfccc2, metalness: 0.9, roughness: 0.4, envMapIntensity: 1.1
+  });
+
+  // gem palette — ruby, emerald, sapphire, diamond-white
+  const gemMats = [
+    new THREE.MeshStandardMaterial({ color: 0xb01230, emissive: 0x3d020d, metalness: 0.2, roughness: 0.18, envMapIntensity: 1.6 }),
+    new THREE.MeshStandardMaterial({ color: 0x0f8a4d, emissive: 0x032b16, metalness: 0.2, roughness: 0.18, envMapIntensity: 1.6 }),
+    new THREE.MeshStandardMaterial({ color: 0x2447b8, emissive: 0x060f38, metalness: 0.2, roughness: 0.18, envMapIntensity: 1.6 }),
+    new THREE.MeshStandardMaterial({ color: 0xf2efe4, emissive: 0x2a281e, metalness: 0.1, roughness: 0.1, envMapIntensity: 2.0 })
+  ];
+  const rubyMat = gemMats[0];
+
+  // ============================================================
+  // STUPA-PROFILE CASKET — a lathe: stepped base rings, a bell
+  // (dagoba) dome, a neck ring, then a stepped conical spire.
+  // Profile returns points from the foot (y=0) to the point.
+  // ============================================================
+  function stupaPoints() {
+    const raw = [
+      [0.0, 0.0], [0.60, 0.0], [0.60, 0.05], [0.56, 0.09], [0.56, 0.13],
+      [0.50, 0.17], [0.53, 0.21], [0.47, 0.26], [0.47, 0.30],
+      [0.52, 0.34], [0.54, 0.44], [0.53, 0.56], [0.49, 0.68],
+      [0.42, 0.79], [0.34, 0.88], [0.27, 0.95],
+      [0.26, 0.99], [0.20, 1.02], [0.20, 1.06], [0.14, 1.09],
+      [0.16, 1.12], [0.13, 1.20], [0.14, 1.24], [0.10, 1.32],
+      [0.11, 1.36], [0.07, 1.44], [0.08, 1.48], [0.04, 1.56],
+      [0.045, 1.60], [0.0, 1.68]
+    ];
+    return raw.map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+  }
+
+  function addGemRing(parent, y, radius, count, size) {
+    const geo = new THREE.SphereGeometry(size, 10, 8);
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU;
+      const gem = new THREE.Mesh(geo, gemMats[i % gemMats.length]);
+      gem.position.set(Math.cos(a) * radius, y, Math.sin(a) * radius);
+      gem.castShadow = true;
+      parent.add(gem);
+    }
+  }
+
+  function addRing(parent, y, radius, tube, mat) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radius, tube, 10, 48), mat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = y;
+    ring.castShadow = true; ring.receiveShadow = true;
+    parent.add(ring);
+    return ring;
+  }
+
+  // lotus-petal pedestal: a low drum ringed with upturned petals
+  function lotusPedestal(radius, mat) {
+    const grp = new THREE.Group();
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 1.06, 0.17, 40), mat);
+    drum.position.y = 0.085;
+    drum.castShadow = true; drum.receiveShadow = true;
+    grp.add(drum);
+    addRing(grp, 0.165, radius + 0.005, 0.014, goldBrightMat);
+    const petalGeo = new THREE.SphereGeometry(1, 12, 8);
+    const n = 16;
+    for (let i = 0; i < n; i++) {
+      const holder = new THREE.Group();
+      holder.rotation.y = (i / n) * TAU;
+      const petal = new THREE.Mesh(petalGeo, mat);
+      petal.scale.set(0.085, 0.045, 0.21);
+      petal.position.set(0, 0.10, radius - 0.02);
+      petal.rotation.x = -0.42;
+      petal.castShadow = true; petal.receiveShadow = true;
+      holder.add(petal);
+      grp.add(holder);
+    }
+    return grp;
+  }
+
+  // one complete stupa casket. `mat` is the body metal.
+  function buildCasket(mat, trimMat, withGems, pedestalMat) {
+    const grp = new THREE.Group();
+    grp.add(lotusPedestal(0.64, pedestalMat || goldDarkMat));
+    const body = new THREE.Mesh(new THREE.LatheGeometry(stupaPoints(), 56), mat);
+    body.position.y = 0.17;
+    body.castShadow = true; body.receiveShadow = true;
+    grp.add(body);
+    // concentric ring mouldings over the steps of the profile
+    addRing(grp, 0.17 + 0.115, 0.565, 0.016, trimMat);
+    addRing(grp, 0.17 + 0.285, 0.475, 0.014, trimMat);
+    addRing(grp, 0.17 + 1.04, 0.205, 0.015, trimMat);
+    addRing(grp, 0.17 + 1.215, 0.14, 0.012, trimMat);
+    addRing(grp, 0.17 + 1.34, 0.11, 0.011, trimMat);
+    addRing(grp, 0.17 + 1.465, 0.08, 0.010, trimMat);
+    if (withGems) {
+      addGemRing(grp, 0.17 + 0.50, 0.545, 20, 0.026);
+      addGemRing(grp, 0.17 + 0.225, 0.515, 18, 0.022);
+      addGemRing(grp, 0.17 + 0.955, 0.278, 14, 0.020);
+    }
+    // finial: gold ball, ruby jewel, tiny point
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 10), trimMat);
+    ball.position.y = 0.17 + 1.685; ball.castShadow = true; grp.add(ball);
+    const jewel = new THREE.Mesh(new THREE.OctahedronGeometry(0.058), rubyMat);
+    jewel.position.y = 0.17 + 1.775; jewel.castShadow = true; grp.add(jewel);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.075, 10), trimMat);
+    tip.position.y = 0.17 + 1.865; tip.castShadow = true; grp.add(tip);
+    return grp;
+  }
+
+  // ============================================================
+  // THE PIECE — the golden innermost casket, the silver-gilt
+  // procession casket beside it, hanging lamps at the edges.
+  // NO tooth is modelled: the tooth is never displayed.
+  // ============================================================
+  const piece = new THREE.Group();
+
+  const mainCasket = buildCasket(goldMat, goldBrightMat, true, goldDarkMat);
+  mainCasket.position.set(-0.38, 0.10, 0.02);
+  piece.add(mainCasket);
+
+  // procession (Perahera) casket — silver-gilt, gold trim, smaller;
+  // the casket carried in procession stands in for the relic itself.
+  const procCasket = buildCasket(silverMat, goldBrightMat, true, silverDarkMat);
+  procCasket.scale.set(0.60, 0.60, 0.60);
+  procCasket.position.set(0.82, 0.10, 0.28);
+  piece.add(procCasket);
+
+  // golden lotus hung above the procession casket (as in the chamber)
+  const lotusHang = new THREE.Group();
+  const lChain = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.005, 0.85, 6), goldDarkMat);
+  lChain.position.y = 0.425;
+  lotusHang.add(lChain);
+  const lCenter = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), rubyMat);
+  lotusHang.add(lCenter);
+  const lPetalGeo = new THREE.SphereGeometry(1, 10, 8);
+  for (let i = 0; i < 8; i++) {
+    const holder = new THREE.Group();
+    holder.rotation.y = (i / 8) * TAU;
+    const petal = new THREE.Mesh(lPetalGeo, goldBrightMat);
+    petal.scale.set(0.045, 0.022, 0.115);
+    petal.position.set(0, -0.012, 0.085);
+    petal.rotation.x = 0.5;
+    holder.add(petal);
+    lotusHang.add(holder);
+  }
+  lotusHang.position.set(0.82, 2.18, 0.28);
+  piece.add(lotusHang);
+
+  // hanging oil lamps at the edges — brass bowls on chains, lit
+  function hangingLamp(x, z, chainLen) {
+    const grp = new THREE.Group();
+    const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, chainLen, 6), goldDarkMat);
+    chain.position.y = chainLen / 2 + 0.05;
+    grp.add(chain);
+    const bowlPts = [
+      new THREE.Vector2(0.0, 0.0), new THREE.Vector2(0.055, 0.008),
+      new THREE.Vector2(0.13, 0.045), new THREE.Vector2(0.155, 0.085),
+      new THREE.Vector2(0.145, 0.095), new THREE.Vector2(0.10, 0.06),
+      new THREE.Vector2(0.03, 0.038), new THREE.Vector2(0.0, 0.036)
+    ];
+    const bowl = new THREE.Mesh(new THREE.LatheGeometry(bowlPts, 28), goldDarkMat);
+    bowl.castShadow = true;
+    grp.add(bowl);
+    const oil = new THREE.Mesh(new THREE.CircleGeometry(0.115, 24),
+      new THREE.MeshStandardMaterial({ color: 0xffb84d, emissive: 0xff8c2e, emissiveIntensity: 1.5, roughness: 0.6 }));
+    oil.rotation.x = -Math.PI / 2;
+    oil.position.y = 0.062;
+    grp.add(oil);
+    const flame = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+    flame.scale.set(0.7, 1.7, 0.7);
+    flame.position.y = 0.125;
+    grp.add(flame);
+    grp.position.set(x, 1.62, z);
+    grp.userData.flame = flame;
+    return grp;
+  }
+  const lampL = hangingLamp(-1.28, 0.85, 1.55);
+  const lampR = hangingLamp(1.38, 0.05, 1.30);
+  piece.add(lampL); piece.add(lampR);
+
+  // plinth
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(3.05, 0.1, 1.95),
+    new THREE.MeshStandardMaterial({ color: 0x191512, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.25 })
+  );
+  plinth.position.y = 0.05;
+  plinth.castShadow = true; plinth.receiveShadow = true;
+  piece.add(plinth);
+
+  const tilt = new THREE.Group();
+  tilt.add(piece);
+  const spin = new THREE.Group();
+  spin.add(tilt);
+  spin.position.set(0, 0.05, 0);
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.32;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.55));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.8; key.shadow.camera.right = 2.8;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.6);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.55);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 2.1, 8, 2.0); candleL.position.set(-1.28, 1.78, 0.85); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.6, 7, 2.0); candleR.position.set(1.38, 1.78, 0.05); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.15, 14, 0.5, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.8);
+  topSpot.target.position.set(0, 1.1, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  // ---------- archival mount card ----------
+  const cardTex = (function () {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+    const g = c.getContext('2d');
+    const rng = makeRng(818);
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, 512, 384);
+    for (let i = 0; i < 2400; i++) {
+      const x = rng() * 512, y = rng() * 384;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, 512 - 36, 384 - 36);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(3.3, 0.05, 2.4),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 })
+  );
+  card.position.set(0, 0.025, 0);
+  card.castShadow = true; card.receiveShadow = true;
+  turntable.add(card);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, 1.08, 0);
+  const theta = 0.5, phi = 1.03;
+  let camDist = 4.2, camDistMin = 1.4, camDistMax = 10;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(3.4, 1.80 / tanH, 1.95 / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: the piece turns in the hand ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    const t = clock.elapsedTime;
+    candleL.intensity = 2.1 + Math.sin(t * 2.3 + 1.2) * 0.3;
+    candleR.intensity = 1.6 + Math.sin(t * 2.9 + 4.0) * 0.24;
+    const fL = lampL.userData.flame, fR = lampR.userData.flame;
+    if (fL) fL.scale.set(0.7, 1.7 + Math.sin(t * 7.1) * 0.22, 0.7);
+    if (fR) fR.scale.set(0.7, 1.7 + Math.sin(t * 8.3 + 2.0) * 0.22, 0.7);
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

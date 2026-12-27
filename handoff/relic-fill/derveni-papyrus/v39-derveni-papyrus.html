@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE DERVENI PAPYRUS — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE DERVENI PAPYRUS</h1>
+  <p>The Oldest Book in Europe &middot; Charred on a Pyre &middot; Roll c. 340&ndash;320 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Archaeological Museum of Thessaloniki</span>
+  <div class="rule"></div>
+  <p>The oldest surviving book in Europe, saved by the fire that should have destroyed it. The roll &mdash; made about 340&ndash;320 BCE, in the age of Philip of Macedon and Alexander, and carrying a text composed around 400 BCE &mdash; was laid on a funeral pyre at Derveni, near Thessaloniki. The flames carbonised the papyrus without consuming it, and in that blackened state it survived in the ash until road-workers uncovered the tomb in 1962. Only the upper part of the roll remains: conservators separated the lump into 266 fragments, which scholars have arranged into 26 columns. The text is a philosopher's line-by-line commentary on a poem attributed to Orpheus, in which Night advises, Kronos acts, and Zeus becomes the beginning, middle and end of all things; the commentator reads the poem as a riddle about the physical world, and along the way quotes Heraclitus &mdash; &lsquo;the sun: the breadth of a human foot&rsquo; &mdash; the oldest surviving copy of that philosopher's words. Who wrote it is unknown. The official edition appeared only in 2006; in 2015 the roll became the first Greek item on UNESCO's Memory of the World register. It is shown as it survives: the written band above, the char below, with fragments resting beside it. The Greek is drawn in the character of its hand, not transcribed.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  // per-piece camera/framing config — the object code may override
+  const CFG = { camY: 0.72, fitW: 1.16, fitH: 1.0, theta: 0.15, phi: 0.88, minD: 1.4, maxD: 10, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V39 — THE DERVENI PAPYRUS (roll c. 340–320 BCE)
+  // The oldest surviving book in Europe: a commentary on an
+  // Orphic poem, half-burned on a funeral pyre at Derveni and
+  // saved by its own burning — the fire carbonised the roll
+  // without consuming it. Only the upper part survives, in 266
+  // fragments arranged into 26 columns. It is shown as it
+  // survives: the written band above, the char below. The Greek
+  // is drawn in the character of the hand, not transcribed.
+  // ============================================================
+  CFG.camY = 0.5; CFG.fitW = 1.58; CFG.fitH = 0.92; CFG.theta = 0.22; CFG.phi = 0.8; CFG.exposure = 1.74;
+
+  // a small stroke hand for Greek capitals, each letter a set of
+  // polylines in a unit box (y down, baseline at 1)
+  const GLYPHS = {
+    'Α': [[[0, 1], [0.5, 0], [1, 1]], [[0.26, 0.6], [0.74, 0.6]]],
+    'Β': [[[0.16, 0], [0.16, 1]], [[0.16, 0.04], [0.58, 0.04], [0.74, 0.24], [0.58, 0.46], [0.16, 0.46]], [[0.16, 0.46], [0.64, 0.5], [0.8, 0.74], [0.6, 0.97], [0.16, 0.97]]],
+    'Γ': [[[0.86, 0.06], [0.14, 0.06], [0.14, 1]]],
+    'Δ': [[[0, 1], [0.5, 0], [1, 1], [0, 1]]],
+    'Ε': [[[0.86, 0.04], [0.18, 0.04], [0.18, 0.97], [0.86, 0.97]], [[0.18, 0.5], [0.68, 0.5]]],
+    'Ζ': [[[0.12, 0.05], [0.86, 0.05], [0.16, 0.95], [0.88, 0.95]]],
+    'Η': [[[0.15, 0], [0.15, 1]], [[0.85, 0], [0.85, 1]], [[0.15, 0.5], [0.85, 0.5]]],
+    'Ι': [[[0.5, 0], [0.5, 1]]],
+    'Κ': [[[0.18, 0], [0.18, 1]], [[0.84, 0.04], [0.2, 0.48]], [[0.24, 0.44], [0.86, 1]]],
+    'Λ': [[[0, 1], [0.5, 0], [1, 1]]],
+    'Μ': [[[0.04, 1], [0.04, 0], [0.5, 0.6], [0.96, 0], [0.96, 1]]],
+    'Ν': [[[0.12, 1], [0.12, 0], [0.88, 1], [0.88, 0]]],
+    'Ξ': [[[0.14, 0.06], [0.86, 0.06]], [[0.3, 0.42], [0.7, 0.42]], [[0.2, 0.68], [0.8, 0.68]], [[0.14, 0.95], [0.86, 0.95]]],
+    'Π': [[[0.12, 1], [0.12, 0.05], [0.88, 0.05], [0.88, 1]]],
+    'Ρ': [[[0.18, 1], [0.18, 0.04]], [[0.18, 0.04], [0.6, 0.04], [0.79, 0.26], [0.6, 0.5], [0.18, 0.5]]],
+    'Σ': [[[0.86, 0.05], [0.2, 0.05], [0.56, 0.48], [0.2, 0.95], [0.88, 0.95]]],
+    'Τ': [[[0.07, 0.05], [0.93, 0.05]], [[0.5, 0.05], [0.5, 1]]],
+    'Υ': [[[0.07, 0], [0.5, 0.44]], [[0.93, 0], [0.5, 0.44]], [[0.5, 0.44], [0.5, 1]]],
+    'Χ': [[[0.1, 0], [0.9, 1]], [[0.9, 0], [0.1, 1]]],
+    'Ψ': [[[0.07, 0], [0.5, 0.48]], [[0.93, 0], [0.5, 0.48]], [[0.5, 0], [0.5, 1]]]
+  };
+  const ROUND = { 'Ο': 1, 'Θ': 1, 'Φ': 1, 'Ω': 1 };
+  const LETTERS = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ'.split('');
+
+  function greekLetter(g, ch, x, y, s, ink, lw) {
+    g.strokeStyle = ink; g.lineWidth = lw || s * 0.16; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (ROUND[ch]) {
+      g.beginPath(); g.ellipse(x + s / 2, y + s / 2, s * (ch === 'Φ' ? 0.34 : 0.42), s * 0.5, 0, 0, TAU); g.stroke();
+      if (ch === 'Θ') { g.beginPath(); g.moveTo(x + s * 0.1, y + s / 2); g.lineTo(x + s * 0.9, y + s / 2); g.stroke(); }
+      if (ch === 'Φ') { g.beginPath(); g.moveTo(x + s / 2, y - s * 0.06); g.lineTo(x + s / 2, y + s * 1.06); g.stroke(); }
+      if (ch === 'Ω') {
+        g.beginPath(); g.moveTo(x + s * 0.16, y + s * 0.98); g.lineTo(x + s * 0.34, y + s * 0.98); g.stroke();
+        g.beginPath(); g.moveTo(x + s * 0.66, y + s * 0.98); g.lineTo(x + s * 0.84, y + s * 0.98); g.stroke();
+      }
+      return;
+    }
+    const strokes = GLYPHS[ch]; if (!strokes) return;
+    for (const st of strokes) {
+      g.beginPath();
+      st.forEach(function (pt, i) { const px = x + pt[0] * s, py = y + pt[1] * s; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); });
+      g.stroke();
+    }
+  }
+
+  function greekWord(g, rng, x, y, s, ink) {
+    const n = 2 + (rng() * 5 | 0);
+    for (let i = 0; i < n; i++) {
+      greekLetter(g, LETTERS[(rng() * LETTERS.length) | 0], x, y, s, ink);
+      x += s * 1.24;
+    }
+    return x;
+  }
+
+  function greekColumn(g, rng, x0, y0, w, lines, s, ink) {
+    const lh = s * 1.5;
+    for (let i = 0; i < lines; i++) {
+      let x = x0;
+      const y = y0 + i * lh;
+      while (x < x0 + w - s * 2.4) { x = greekWord(g, rng, x, y, s, ink) + s * 1.1; if (rng() < 0.08) break; }
+    }
+  }
+
+  function papyrusBase(g, rng, W, H, dark) {
+    const grad = g.createLinearGradient(0, 0, 0, H);
+    if (dark) { grad.addColorStop(0, '#6b4a26'); grad.addColorStop(0.55, '#54381a'); grad.addColorStop(1, '#221503'); }
+    else { grad.addColorStop(0, '#8d683a'); grad.addColorStop(0.55, '#7a562b'); grad.addColorStop(0.82, '#4c3016'); grad.addColorStop(1, '#2e1c07'); }
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 7000; i++) {   // papyrus fibres
+      g.fillStyle = rng() < 0.5 ? 'rgba(30,18,6,' + (0.04 + rng() * 0.07).toFixed(3) + ')' : 'rgba(214,178,120,' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 3 + rng() * 9, 1);
+    }
+    // char blotches climbing from the burned lower edge
+    for (let i = 0; i < 260; i++) {
+      const x = rng() * W, y = H - Math.pow(rng(), 1.8) * H * 0.52, r = 4 + rng() * 26;
+      const rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(8,4,1,' + (0.25 + rng() * 0.4).toFixed(3) + ')'); rg.addColorStop(1, 'rgba(8,4,1,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+  }
+
+  // ---------- the unrolled sheet ----------
+  function sheetCanvas(seed) {
+    const W = 2048, H = 512, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    papyrusBase(g, rng, W, H, false);
+    const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    const b = bc.getContext('2d');
+    b.fillStyle = '#8a8a8a'; b.fillRect(0, 0, W, H);
+    papyrusBase(b, makeRng(seed + 5), W, H, true);
+    // columns of the commentary across the surviving band
+    const INK = 'rgba(24,14,5,0.92)', BINK = 'rgba(30,30,30,0.75)';
+    const colW = 168, gap = 36, top = 44, s = 9.2, lines = 21;
+    for (let x = 60; x + colW < W - 30; x += colW + gap) {
+      greekColumn(g, rng, x, top, colW, lines, s, INK);
+      greekColumn(b, makeRng(seed + x), x, top, colW, lines, s, BINK);
+    }
+    return { color: c, bump: bc };
+  }
+
+  const piece = new THREE.Group();
+  const mount = new THREE.Group();
+
+  const sheet = sheetCanvas(402);
+  const sheetTex = toTex(sheet.color); const sheetBmp = new THREE.CanvasTexture(sheet.bump);
+  const sheetMat = new THREE.MeshStandardMaterial({ map: sheetTex, bumpMap: sheetBmp, bumpScale: 0.6, roughness: 0.94, metalness: 0, envMapIntensity: 0.22, side: THREE.DoubleSide });
+
+  // sheet geometry: lower edge torn up by the burn line, right end curling
+  const sheetGeo = new THREE.PlaneGeometry(2.62, 0.68, 110, 12);
+  (function tear() {
+    const pos = sheetGeo.attributes.position, rng = makeRng(61);
+    const cuts = [];
+    for (let i = 0; i <= 110; i++) cuts.push(0.1 + rng() * 0.24 + Math.sin(i * 0.35) * 0.05);
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      const col = Math.round((x / 2.62 + 0.5) * 110);
+      const cut = cuts[Math.max(0, Math.min(110, col))];         // how much of the lower band is gone
+      const yn = y / 0.68 + 0.5;                                  // 0 bottom, 1 top
+      if (yn < cut) pos.setY(i, -0.34 + cut * 0.68 + (rng() - 0.5) * 0.012);
+      if (x > 1.12) pos.setZ(i, Math.pow((x - 1.12) / 0.19, 2) * 0.05);   // curl at the free end
+      pos.setZ(i, pos.getZ(i) + Math.sin(x * 3.1) * 0.006);       // gentle waviness
+      pos.setZ(i, pos.getZ(i) + (1 - (x + 1.31) / 2.62) * 0.30);  // slope: off the roll's top, down to the board
+    }
+    sheetGeo.computeVertexNormals();
+  })();
+  const sheetMesh = new THREE.Mesh(sheetGeo, sheetMat);
+  sheetMesh.rotation.x = -Math.PI / 2;
+  sheetMesh.position.set(0.28, 0.195, 0);
+  sheetMesh.castShadow = true; sheetMesh.receiveShadow = true;
+  mount.add(sheetMesh);
+
+  // the rolled remainder, on its rod, at the left
+  const rollTex = toTex((function () {
+    const W = 512, H = 512, rng = makeRng(88);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    papyrusBase(g, rng, W, H, true);
+    g.strokeStyle = 'rgba(16,9,3,0.5)'; g.lineWidth = 2;
+    for (let y = 20; y < H; y += 26) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    return c;
+  })());
+  const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.72, 40),
+    new THREE.MeshStandardMaterial({ map: rollTex, roughness: 0.95, envMapIntensity: 0.18 }));
+  roll.rotation.x = Math.PI / 2;
+  roll.position.set(-1.16, 0.345, 0);
+  roll.castShadow = true; roll.receiveShadow = true;
+  mount.add(roll);
+  const spiralTex = toTex((function () {
+    const W = 256, rng = makeRng(99);
+    const c = document.createElement('canvas'); c.width = W; c.height = W;
+    const g = c.getContext('2d');
+    g.fillStyle = '#3d2712'; g.fillRect(0, 0, W, W);
+    g.strokeStyle = 'rgba(12,6,2,0.8)'; g.lineWidth = 3;
+    g.beginPath();
+    for (let a = 0; a < Math.PI * 11; a += 0.12) {
+      const r = 4 + a * 3.4, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r;
+      if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    }
+    g.stroke();
+    return c;
+  })());
+  for (const sz of [-1, 1]) {
+    const cap = new THREE.Mesh(new THREE.CircleGeometry(0.175, 40),
+      new THREE.MeshStandardMaterial({ map: spiralTex, roughness: 0.95, envMapIntensity: 0.15 }));
+    cap.position.set(-1.16, 0.345, sz * 0.362);
+    if (sz < 0) cap.rotation.y = Math.PI;
+    mount.add(cap);
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.2, 16),
+      new THREE.MeshStandardMaterial({ color: 0x2e1c0c, roughness: 0.8, envMapIntensity: 0.2 }));
+    rod.rotation.x = Math.PI / 2;
+    rod.position.set(-1.16, 0.345, sz * 0.44);
+    rod.castShadow = true;
+    mount.add(rod);
+  }
+
+  // charred fragments resting on the card below the sheet
+  const fragTex = toTex((function () {
+    const W = 256, H = 256, rng = makeRng(4242);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    papyrusBase(g, rng, W, H, false);
+    for (let i = 0; i < 5; i++) greekColumn(g, makeRng(500 + i), 18 + i * 6, 26 + i * 14, 210, 4, 13, 'rgba(20,11,4,0.95)');
+    return c;
+  })());
+  const fragMat = new THREE.MeshStandardMaterial({ map: fragTex, roughness: 0.97, envMapIntensity: 0.12, side: THREE.DoubleSide });
+  const fragSpots = [[-0.5, 0.9, 0.34, 0.5], [0.12, 1.0, 0.26, -0.4], [0.72, 0.88, 0.3, 0.9], [1.14, 0.98, 0.22, 0.2]];
+  for (const f of fragSpots) {
+    const shp = new THREE.Shape();
+    const rng = makeRng((f[0] * 1000) | 0);
+    for (let i = 0; i < 7; i++) {
+      const a = i * TAU / 7, r = f[2] * (0.6 + rng() * 0.55);
+      const px = Math.cos(a) * r, py = Math.sin(a) * r * 0.66;
+      if (i === 0) shp.moveTo(px, py); else shp.lineTo(px, py);
+    }
+    shp.closePath();
+    const m = new THREE.Mesh(new THREE.ShapeGeometry(shp), fragMat);
+    m.rotation.x = -Math.PI / 2; m.rotation.z = f[3];
+    m.position.set(f[0], 0.052, f[1]);
+    m.castShadow = true; m.receiveShadow = true;
+    mount.add(m);
+  }
+
+  // low plinth slab beneath the roll and sheet, on the house mount card
+  const board = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.12, 1.24),
+    new THREE.MeshStandardMaterial({ color: 0x20130a, roughness: 0.85, envMapIntensity: 0.2 }));
+  board.position.set(0.1, 0.11, 0);
+  board.castShadow = true; board.receiveShadow = true;
+  mount.add(board);
+  piece.add(mount);
+  const cardTex = toTex((function () {
+    const W = 512, H = 384, rng = makeRng(90340);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, W - 36, H - 36);
+    return c;
+  })());
+  const card = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.05, 2.5),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, envMapIntensity: 0.2 }));
+  card.position.y = 0.025;
+  card.castShadow = true; card.receiveShadow = true;
+  piece.add(card);
+
+  const tilt = new THREE.Group(); tilt.add(piece);
+  const spin = new THREE.Group(); spin.add(tilt);
+
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: drag to turn, pinch/scroll to zoom ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

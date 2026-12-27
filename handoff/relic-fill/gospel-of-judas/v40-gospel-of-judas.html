@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE GOSPEL OF JUDAS — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE GOSPEL OF JUDAS</h1>
+  <p>Codex Tchacos &middot; A Coptic Papyrus Codex &middot; Radiocarbon 220&ndash;340 CE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Coptic Museum, Cairo</span>
+  <div class="rule"></div>
+  <p>Around 180 CE the church father Irenaeus, cataloguing books he condemned, mentioned a &lsquo;Gospel of Judas&rsquo; honoured by a group that also honoured Cain. For some seventeen centuries that single sentence was all anyone knew of it. Then, in the 1970s, a leather-bound papyrus codex in Coptic came to light, probably from a burial cave near al-Minya in Middle Egypt. Among its texts &mdash; a letter of Peter, a work about James &mdash; was one whose last page ends with the words &lsquo;The Gospel of Judas&rsquo;. The codex is now called the Codex Tchacos. What happened to it next nearly finished what time had not: offered for sale in 1983 and left unsold, it spent sixteen years in a safe-deposit box in Hicksville, New York, where damp and heat crumbled it. Bought in 2000 by the dealer Frieda Tchacos Nussberger, it passed to conservators who reassembled about a thousand fragments. Radiocarbon dating places the codex between 220 and 340 CE; its text is a Coptic translation of a Greek original, most likely the very one Irenaeus knew. The book itself is authentic and ancient &mdash; that much is solid. What its text claims is a separate matter: it is a Sethian Gnostic dialogue, written a century and more after the events it describes, not a historical record of Judas or Jesus; and whether its Judas is a hero, a tragic figure or a demon &mdash; the &lsquo;thirteenth daimon&rsquo; of the text &mdash; turned on translation choices made for its 2006 unveiling and is still debated. The leaves here are drawn in the character of its Coptic hand, with its losses left in: the lacunae, the wormholes, the missing corners are the codex's own.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  // per-piece camera/framing config — the object code may override
+  const CFG = { camY: 0.72, fitW: 1.16, fitH: 1.0, theta: 0.15, phi: 0.88, minD: 1.4, maxD: 10, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V40 — THE GOSPEL OF JUDAS · CODEX TCHACOS (220–340 CE)
+  // A leather-bound papyrus codex in Coptic, found in Middle
+  // Egypt in the 1970s, crumbled by sixteen years in a New York
+  // safe-deposit box, and reassembled from about a thousand
+  // fragments. Its last page ends with the title: 'The Gospel
+  // of Judas'. The book is authentic and ancient; what its text
+  // claims is another matter, and the plaque keeps the two
+  // apart. The Coptic is drawn in the character of the hand.
+  // ============================================================
+  CFG.camY = 0.6; CFG.fitW = 1.3; CFG.fitH = 1.02; CFG.theta = 0.12; CFG.phi = 0.94; CFG.exposure = 1.56;
+
+  const GLYPHS = {
+    'Α': [[[0, 1], [0.5, 0], [1, 1]], [[0.26, 0.6], [0.74, 0.6]]],
+    'Β': [[[0.16, 0], [0.16, 1]], [[0.16, 0.04], [0.58, 0.04], [0.74, 0.24], [0.58, 0.46], [0.16, 0.46]], [[0.16, 0.46], [0.64, 0.5], [0.8, 0.74], [0.6, 0.97], [0.16, 0.97]]],
+    'Γ': [[[0.86, 0.06], [0.14, 0.06], [0.14, 1]]],
+    'Δ': [[[0, 1], [0.5, 0], [1, 1], [0, 1]]],
+    'Ε': [[[0.86, 0.04], [0.18, 0.04], [0.18, 0.97], [0.86, 0.97]], [[0.18, 0.5], [0.68, 0.5]]],
+    'Ζ': [[[0.12, 0.05], [0.86, 0.05], [0.16, 0.95], [0.88, 0.95]]],
+    'Η': [[[0.15, 0], [0.15, 1]], [[0.85, 0], [0.85, 1]], [[0.15, 0.5], [0.85, 0.5]]],
+    'Ι': [[[0.5, 0], [0.5, 1]]],
+    'Κ': [[[0.18, 0], [0.18, 1]], [[0.84, 0.04], [0.2, 0.48]], [[0.24, 0.44], [0.86, 1]]],
+    'Λ': [[[0, 1], [0.5, 0], [1, 1]]],
+    'Μ': [[[0.04, 1], [0.04, 0], [0.5, 0.6], [0.96, 0], [0.96, 1]]],
+    'Ν': [[[0.12, 1], [0.12, 0], [0.88, 1], [0.88, 0]]],
+    'Ξ': [[[0.14, 0.06], [0.86, 0.06]], [[0.3, 0.42], [0.7, 0.42]], [[0.2, 0.68], [0.8, 0.68]], [[0.14, 0.95], [0.86, 0.95]]],
+    'Π': [[[0.12, 1], [0.12, 0.05], [0.88, 0.05], [0.88, 1]]],
+    'Ρ': [[[0.18, 1], [0.18, 0.04]], [[0.18, 0.04], [0.6, 0.04], [0.79, 0.26], [0.6, 0.5], [0.18, 0.5]]],
+    'Σ': [[[0.86, 0.05], [0.2, 0.05], [0.56, 0.48], [0.2, 0.95], [0.88, 0.95]]],
+    'Τ': [[[0.07, 0.05], [0.93, 0.05]], [[0.5, 0.05], [0.5, 1]]],
+    'Υ': [[[0.07, 0], [0.5, 0.44]], [[0.93, 0], [0.5, 0.44]], [[0.5, 0.44], [0.5, 1]]],
+    'Χ': [[[0.1, 0], [0.9, 1]], [[0.9, 0], [0.1, 1]]],
+    'Ψ': [[[0.07, 0], [0.5, 0.48]], [[0.93, 0], [0.5, 0.48]], [[0.5, 0], [0.5, 1]]]
+  };
+  const ROUND = { 'Ο': 1, 'Θ': 1, 'Φ': 1, 'Ω': 1 };
+  const LETTERS = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩϢϤϦϪϬ'.split('');
+
+  function copticLetter(g, ch, x, y, s, ink) {
+    g.strokeStyle = ink; g.lineWidth = s * 0.17; g.lineCap = 'round'; g.lineJoin = 'round';
+    if (ch === 'Ϣ') { g.beginPath(); g.arc(x + s / 2, y + s * 0.3, s * 0.3, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x + s / 2, y + s * 0.58); g.lineTo(x + s / 2, y + s); g.stroke(); return; }
+    if (ch === 'Ϥ') { g.beginPath(); g.moveTo(x + s * 0.2, y + s); g.lineTo(x + s * 0.3, y + s * 0.1); g.quadraticCurveTo(x + s * 0.55, y - s * 0.08, x + s * 0.72, y + s * 0.16); g.stroke(); g.beginPath(); g.moveTo(x + s * 0.05, y + s * 0.42); g.lineTo(x + s * 0.55, y + s * 0.42); g.stroke(); return; }
+    if (ch === 'Ϧ') { g.beginPath(); g.arc(x + s / 2, y + s * 0.34, s * 0.3, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(x + s * 0.2, y + s * 0.98); g.quadraticCurveTo(x + s / 2, y + s * 0.6, x + s * 0.8, y + s * 0.98); g.stroke(); return; }
+    if (ch === 'Ϫ') { g.beginPath(); g.moveTo(x + s * 0.15, y + s * 0.05); g.lineTo(x + s * 0.85, y + s * 0.05); g.stroke(); g.beginPath(); g.moveTo(x + s * 0.5, y + s * 0.05); g.lineTo(x + s * 0.5, y + s * 0.95); g.stroke(); g.beginPath(); g.arc(x + s * 0.5, y + s * 0.3, s * 0.16, 0, TAU); g.stroke(); return; }
+    if (ch === 'Ϭ') { g.beginPath(); g.arc(x + s / 2, y + s * 0.42, s * 0.34, Math.PI * 0.75, Math.PI * 2.1); g.stroke(); g.beginPath(); g.moveTo(x + s * 0.55, y + s * 0.72); g.lineTo(x + s * 0.5, y + s * 1.0); g.stroke(); return; }
+    if (ROUND[ch]) {
+      g.beginPath(); g.ellipse(x + s / 2, y + s / 2, s * (ch === 'Φ' ? 0.34 : 0.42), s * 0.5, 0, 0, TAU); g.stroke();
+      if (ch === 'Θ') { g.beginPath(); g.moveTo(x + s * 0.1, y + s / 2); g.lineTo(x + s * 0.9, y + s / 2); g.stroke(); }
+      if (ch === 'Φ') { g.beginPath(); g.moveTo(x + s / 2, y - s * 0.06); g.lineTo(x + s / 2, y + s * 1.06); g.stroke(); }
+      return;
+    }
+    const strokes = GLYPHS[ch]; if (!strokes) return;
+    for (const st of strokes) {
+      g.beginPath();
+      st.forEach(function (pt, i) { const px = x + pt[0] * s, py = y + pt[1] * s; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); });
+      g.stroke();
+    }
+  }
+
+  function copticLine(g, rng, x0, x1, y, s, ink) {
+    let x = x0;
+    while (x < x1 - s * 2.2) {
+      const n = 2 + (rng() * 5 | 0);
+      for (let i = 0; i < n && x < x1 - s; i++) { copticLetter(g, LETTERS[(rng() * LETTERS.length) | 0], x, y, s, ink); x += s * 1.26; }
+      x += s * 1.15;
+      if (rng() < 0.07) break;
+    }
+  }
+
+  // the page silhouette: frayed edges, and (for the left leaf) a lost corner
+  function pageOutline(g, W, H, rng, lostCorner) {
+    const m = 7, pts = [];
+    const steps = 26;
+    for (let i = 0; i <= steps; i++) pts.push([m + (W - 2 * m) * i / steps, m + (rng() - 0.5) * 5]);
+    for (let i = 1; i <= steps; i++) pts.push([W - m + (rng() - 0.5) * 5, m + (H - 2 * m) * i / steps]);
+    if (lostCorner) {  // bottom outer corner gone: cut diagonally
+      pts.push([W - m - 120 - rng() * 30, H - m]);
+      pts.push([W - m, H - m - 150 - rng() * 30]);
+      // reorder: simpler to just add a notch region below
+    }
+    for (let i = 1; i <= steps; i++) pts.push([W - m - (W - 2 * m) * i / steps, H - m + (rng() - 0.5) * 5]);
+    for (let i = 1; i < steps; i++) pts.push([m + (rng() - 0.5) * 5, H - m - (H - 2 * m) * i / steps]);
+    g.beginPath();
+    pts.forEach(function (p, i) { if (i === 0) g.moveTo(p[0], p[1]); else g.lineTo(p[0], p[1]); });
+    g.closePath();
+  }
+
+  function judasPage(seed, isLeft, isTitle) {
+    const W = 620, H = 860, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    const b = bc.getContext('2d');
+    b.fillStyle = '#8a8a8a'; b.fillRect(0, 0, W, H);
+    g.save(); pageOutline(g, W, H, makeRng(seed + 3), false); g.clip();
+    // fibrous papyrus, darker and more brittle than parchment
+    const grad = g.createLinearGradient(0, 0, W * 0.3, H);
+    grad.addColorStop(0, '#96683a'); grad.addColorStop(0.5, '#86602f'); grad.addColorStop(1, '#75512a');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(52,32,12,' + (0.04 + rng() * 0.07).toFixed(3) + ')' : 'rgba(226,192,138,' + (0.03 + rng() * 0.06).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 2 + rng() * 8, 1);
+    }
+    for (let i = 0; i < 8; i++) {   // water stains from the years of neglect
+      const x = rng() * W, y = rng() * H, r = 40 + rng() * 110;
+      const rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(56,34,12,0.28)'); rg.addColorStop(1, 'rgba(56,34,12,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // gutter shadow
+    const gg = g.createLinearGradient(isLeft ? W : 0, 0, isLeft ? W - 60 : 60, 0);
+    gg.addColorStop(0, 'rgba(44,26,8,0.35)'); gg.addColorStop(1, 'rgba(44,26,8,0)');
+    g.fillStyle = gg; g.fillRect(isLeft ? W - 60 : 0, 0, 60, H);
+    // darkened, fraying edges
+    g.strokeStyle = 'rgba(46,28,10,0.5)'; g.lineWidth = 10;
+    g.strokeRect(2, 2, W - 4, H - 4);
+
+    // one column of Coptic, in the codex's single-column format
+    const INK = 'rgba(36,22,10,0.94)';
+    const top = 84, lh = 24.6, lines = 29, s = 10.8;
+    for (let i = 0; i < lines; i++) {
+      if (rng() < 0.05) continue;
+      copticLine(g, rng, 92, 528, top + i * lh, s, INK);
+    }
+    if (isTitle) {   // the last leaf: the title line, written larger, as the codex ends
+      const ty = top + lines * lh + 26;
+      g.strokeStyle = 'rgba(90,30,16,0.55)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(92, ty - 14); g.lineTo(528, ty - 14); g.stroke();
+      let x = 150;
+      const title = 'ΠΕΥΑΓΓΕΛΙΟΝ'.split('');
+      for (const ch of title) { copticLetter(g, ch, x, ty, 17, 'rgba(30,16,6,0.96)'); x += 22; }
+    }
+    // lacunae: patches where the leaf has simply gone
+    for (let i = 0; i < 7; i++) {
+      const x = 60 + rng() * (W - 160), y = 60 + rng() * (H - 160), r = 16 + rng() * 44;
+      g.fillStyle = 'rgba(40,24,9,' + (0.5 + rng() * 0.3).toFixed(3) + ')';
+      g.beginPath();
+      for (let a = 0; a < 8; a++) { const ang = a * TAU / 8, rr = r * (0.6 + rng() * 0.6); const px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr; if (a === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+      g.closePath(); g.fill();
+    }
+    for (let i = 0; i < 260; i++) {  // wormholes
+      g.fillStyle = 'rgba(30,18,6,' + (0.35 + rng() * 0.4).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 0.8 + rng() * 1.8, 0, TAU); g.fill();
+    }
+    g.restore();
+    if (!isLeft) {   // the right leaf has lost its lower outer corner
+      g.save(); g.globalCompositeOperation = 'destination-out';
+      g.beginPath(); g.moveTo(W - 150, H); g.lineTo(W, H - 190); g.lineTo(W, H); g.closePath(); g.fill();
+      g.restore();
+    } else {         // the left leaf, a bite from its top edge
+      g.save(); g.globalCompositeOperation = 'destination-out';
+      g.beginPath(); g.moveTo(180, 0); g.lineTo(320, 0); g.lineTo(250, 44); g.closePath(); g.fill();
+      g.restore();
+    }
+    return { color: c, bump: bc };
+  }
+
+  function pageGeo(w, h, dir) {
+    const geo = new THREE.PlaneGeometry(w, h, 26, 6);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const t = (x / w + 0.5);
+      const s = Math.min(1, Math.max(0, dir > 0 ? t : 1 - t));
+      pos.setZ(i, 0.1 * Math.pow(s, 1.7) - 0.024 * Math.sin(s * Math.PI));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const piece = new THREE.Group();
+
+  // ---- worn leather binding, larger than the leaves it barely holds ----
+  const leatherTex = toTex((function () {
+    const W = 512, H = 512, rng = makeRng(1970);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#2e1c0e'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(0,0,0,' + (0.06 + rng() * 0.12).toFixed(3) + ')' : 'rgba(150,104,54,' + (0.03 + rng() * 0.06).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1 + rng() * 2);
+    }
+    for (let i = 0; i < 24; i++) {   // scuffs and cracks
+      g.strokeStyle = 'rgba(12,6,2,' + (0.3 + rng() * 0.3).toFixed(3) + ')'; g.lineWidth = 1;
+      const x = rng() * W, y = rng() * H;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 60, y + (rng() - 0.5) * 60); g.stroke();
+    }
+    return c;
+  })());
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.82, metalness: 0.02, envMapIntensity: 0.3 });
+  const blockMat = new THREE.MeshStandardMaterial({ color: 0x9a7648, roughness: 0.97, envMapIntensity: 0.15 });
+
+  const PW = 1.0, PH = 1.4, book = new THREE.Group();
+  for (const dir of [-1, 1]) {
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.07, 0.026, PH + 0.07), leatherMat);
+    cover.position.set(dir * (PW / 2 + 0.014), 0.013, 0);
+    cover.castShadow = true; cover.receiveShadow = true;
+    book.add(cover);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.075, PH), blockMat);
+    block.position.set(dir * (PW / 2 + 0.006), 0.062, 0);
+    block.castShadow = true; block.receiveShadow = true;
+    book.add(block);
+  }
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, PH + 0.07, 20, 1, false, 0, Math.PI), leatherMat);
+  spine.rotation.z = Math.PI / 2; spine.rotation.y = Math.PI / 2;
+  spine.position.set(0, 0.05, 0);
+  spine.castShadow = true;
+  book.add(spine);
+
+  function addPage(pages, dir) {
+    const tex = toTex(pages.color); tex.anisotropy = 8;
+    const bmp = new THREE.CanvasTexture(pages.bump);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: bmp, bumpScale: 0.4, roughness: 0.95, metalness: 0, envMapIntensity: 0.22, side: THREE.DoubleSide, alphaTest: 0.45 });
+    const m = new THREE.Mesh(pageGeo(PW, PH, dir), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(dir * PW / 2, 0.104, 0);
+    m.castShadow = true; m.receiveShadow = true;
+    book.add(m);
+  }
+  addPage(judasPage(5511, true, false), -1);
+  addPage(judasPage(5560, false, true), 1);
+  book.position.y = 0.13;
+  piece.add(book);
+
+  // ---- low rails + mount card ----
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.85, envMapIntensity: 0.2 });
+  for (const sx of [-0.7, 0.7]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.09, 1.62), woodMat);
+    rail.position.set(sx, 0.045, 0);
+    rail.castShadow = true; rail.receiveShadow = true;
+    piece.add(rail);
+  }
+  const cardTex = toTex((function () {
+    const W = 512, H = 384, rng = makeRng(90220);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, W - 36, H - 36);
+    return c;
+  })());
+  const card = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.05, 2.25),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, envMapIntensity: 0.2 }));
+  card.position.y = 0.025;
+  card.castShadow = true; card.receiveShadow = true;
+  piece.add(card);
+
+  const tilt = new THREE.Group(); tilt.add(piece);
+  const spin = new THREE.Group(); spin.add(tilt);
+
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: drag to turn, pinch/scroll to zoom ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

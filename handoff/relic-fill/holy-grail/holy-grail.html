@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Holy Grail — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE HOLY GRAIL</h1>
+  <p>The cup of legend &middot; medieval tradition</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>The Holy Grail &mdash; the cup said to have held Christ&rsquo;s blood, sought by Arthur&rsquo;s knights in the medieval romances. The Grail is a treasure of story and faith: many churches keep claimant cups, but no vessel is agreed to be the Grail, and its tale belongs to legend. This piece renders the cup as medieval artists imagined it.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 3.5, 8);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+
+  // ---------- orbit state ----------
+  var camTarget = new THREE.Vector3(0, 0.68, 0);
+  function fitDistance() {
+    // frame the whole chalice (foot, knopped stem, bowl and plinth)
+    // in both portrait and landscape viewports
+    var aspect = window.innerWidth / window.innerHeight;
+    var tanHalf = Math.tan((42 * Math.PI / 180) / 2);
+    var dH = 0.98 / tanHalf;
+    var dW = 0.70 / (tanHalf * aspect);
+    return Math.max(dH, dW) * 1.05;
+  }
+  var DEF_YAW = 0.62, DEF_PITCH = 0.30, DEF_DIST = fitDistance();
+  var yaw = DEF_YAW, pitch = DEF_PITCH;
+  var dist = DEF_DIST, distTarget = DEF_DIST;
+  var DIST_MIN = 1.55, DIST_MAX = 7.0;
+  var PITCH_MIN = -0.32, PITCH_MAX = 1.18;
+
+  function clampDist(d) { return Math.max(DIST_MIN, Math.min(DIST_MAX, d)); }
+  function clampPitch(p) { return Math.max(PITCH_MIN, Math.min(PITCH_MAX, p)); }
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + dist * Math.sin(yaw) * cp,
+      camTarget.y + dist * sp,
+      camTarget.z + dist * Math.cos(yaw) * cp
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for metal reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.4, 4.0, 2.8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.3; key.shadow.camera.right = 1.3;
+  key.shadow.camera.top = 2.0; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  key.target.position.set(0, 0.55, 0);
+  scene.add(key); scene.add(key.target);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  // soft warm glow hovering over the bowl so the inside catches a pool of light
+  var bowlGlow = new THREE.PointLight(0xffd9a0, 1.6, 2.2, 1.6);
+  bowlGlow.position.set(0.15, 1.85, 0.25);
+  scene.add(bowlGlow);
+
+  // ---------- procedural textures ----------
+  function hammerCanvas() {
+    // planished gold: shallow hammer dents + faint working streaks (bump data)
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#808080'; g.fillRect(0, 0, 512, 512);
+    var i, x, y, r, gr;
+    for (i = 0; i < 150; i++) {
+      y = Math.random() * 512;
+      g.strokeStyle = Math.random() < 0.5 ? 'rgba(100,100,100,0.20)' : 'rgba(165,165,165,0.18)';
+      g.lineWidth = 1 + Math.random() * 2;
+      g.beginPath();
+      g.moveTo(0, y);
+      g.bezierCurveTo(170, y + (Math.random() * 10 - 5), 340, y + (Math.random() * 10 - 5), 512, y);
+      g.stroke();
+    }
+    for (i = 0; i < 520; i++) {
+      x = Math.random() * 512; y = Math.random() * 512; r = 3 + Math.random() * 10;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      if (Math.random() < 0.7) gr.addColorStop(0, 'rgba(52,52,52,0.50)');
+      else gr.addColorStop(0, 'rgba(205,205,205,0.45)');
+      gr.addColorStop(1, 'rgba(128,128,128,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    return c;
+  }
+
+  function roughnessCanvas() {
+    // aged gold roughness: polished high spots, rougher patina blotches
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#6f6f6f'; g.fillRect(0, 0, 512, 512);
+    var i, x, y, r, v, gr;
+    for (i = 0; i < 120; i++) {
+      x = Math.random() * 512; y = Math.random() * 512; r = 8 + Math.random() * 36;
+      v = 78 + Math.floor(Math.random() * 70);
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(' + v + ',' + v + ',' + v + ',0.85)');
+      gr.addColorStop(1, 'rgba(111,111,111,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    for (i = 0; i < 34; i++) { // patina: darker on the map = rougher in three (bright = rough)
+      x = Math.random() * 512; y = Math.random() * 512; r = 5 + Math.random() * 20;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, 'rgba(178,178,178,0.75)');
+      gr.addColorStop(1, 'rgba(111,111,111,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    return c;
+  }
+
+  function interlaceCanvas() {
+    // chased vine interlace for the bowl band: gold ground, dark incised
+    // vines crossing in a wave, leaves and berries, framed by incised rules.
+    // One tile; repeats around the bowl.
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#bd9436');
+    grad.addColorStop(0.5, '#e6c05c');
+    grad.addColorStop(1, '#bd9436');
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 256);
+    var i, x, y;
+    for (i = 0; i < 260; i++) { // mottling so the band is worked gold, not flat print
+      x = Math.random() * 1024; y = Math.random() * 256;
+      g.fillStyle = 'rgba(' + (Math.random() < 0.5 ? '60,38,6' : '255,232,160') + ',' + (Math.random() * 0.10) + ')';
+      g.beginPath(); g.arc(x, y, 2 + Math.random() * 9, 0, Math.PI * 2); g.fill();
+    }
+    function incised(drawFn) {
+      // highlight burr just above, then the dark cut itself
+      g.save(); g.translate(0, -2.4);
+      g.strokeStyle = 'rgba(255,240,190,0.38)'; g.fillStyle = 'rgba(255,240,190,0.38)';
+      drawFn(); g.restore();
+      g.save();
+      g.strokeStyle = 'rgba(46,28,4,0.92)'; g.fillStyle = 'rgba(46,28,4,0.92)';
+      drawFn(); g.restore();
+    }
+    // framing rules top and bottom
+    [22, 40, 216, 234].forEach(function (yy) {
+      incised(function () {
+        g.lineWidth = (yy === 40 || yy === 216) ? 3 : 5;
+        g.beginPath(); g.moveTo(0, yy); g.lineTo(1024, yy); g.stroke();
+      });
+    });
+    // two vines weaving in opposite phase
+    function vine(phase, amp) {
+      g.lineWidth = 6.5; g.lineCap = 'round';
+      g.beginPath();
+      for (x = -20; x <= 1044; x += 8) {
+        y = 128 + Math.sin((x / 1024) * Math.PI * 2 + phase) * amp;
+        if (x === -20) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    incised(function () { vine(0, 52); });
+    incised(function () { vine(Math.PI, 52); });
+    // leaves at the wave crests
+    function leaf(lx, ly, ang, s) {
+      g.save(); g.translate(lx, ly); g.rotate(ang); g.scale(s, s);
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.quadraticCurveTo(16, -15, 36, -4);
+      g.quadraticCurveTo(16, 7, 0, 0);
+      g.fill();
+      g.restore();
+    }
+    for (i = 0; i < 4; i++) {
+      var bx = 128 + i * 256;
+      incised(function () {
+        leaf(bx - 128, 128 - 52, -0.5, 1.0);
+        leaf(bx + 128, 128 + 52, Math.PI + 0.5, 1.0);
+        leaf(bx, 128, 0.4, 0.8);
+      });
+    }
+    // berries: rings of dots where the vines cross
+    for (i = 0; i < 4; i++) {
+      var cxp = 256 * i;
+      incised(function () {
+        g.beginPath(); g.arc(cxp, 128, 13, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(cxp, 128, 4.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(cxp + 512 > 1024 ? cxp - 512 : cxp + 512, 128, 13, 0, Math.PI * 2); g.stroke();
+      });
+    }
+    // small punched dots along the rules
+    incised(function () {
+      for (x = 16; x < 1024; x += 32) {
+        g.beginPath(); g.arc(x, 58, 3.2, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(x, 198, 3.2, 0, Math.PI * 2); g.fill();
+      }
+    });
+    return c;
+  }
+
+  function footBandCanvas() {
+    // simple inscribed band for the foot: rules, a zigzag frieze, punched dots
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 128;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 128);
+    grad.addColorStop(0, '#b28a2e');
+    grad.addColorStop(0.5, '#d3ab48');
+    grad.addColorStop(1, '#a87f28');
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 128);
+    function incised(drawFn) {
+      g.save(); g.translate(0, -1.8);
+      g.strokeStyle = 'rgba(255,240,190,0.35)'; g.fillStyle = 'rgba(255,240,190,0.35)';
+      drawFn(); g.restore();
+      g.save();
+      g.strokeStyle = 'rgba(46,28,4,0.9)'; g.fillStyle = 'rgba(46,28,4,0.9)';
+      drawFn(); g.restore();
+    }
+    [14, 114].forEach(function (yy) {
+      incised(function () {
+        g.lineWidth = 4;
+        g.beginPath(); g.moveTo(0, yy); g.lineTo(1024, yy); g.stroke();
+      });
+    });
+    incised(function () {
+      g.lineWidth = 4.5; g.lineJoin = 'miter';
+      g.beginPath();
+      for (var x = 0; x <= 1024; x += 64) {
+        if ((x / 64) % 2 === 0) { if (x === 0) g.moveTo(x, 88); else g.lineTo(x, 88); }
+        else g.lineTo(x, 40);
+      }
+      g.stroke();
+      for (var d = 32; d < 1024; d += 64) {
+        g.beginPath(); g.arc(d, 64, 4, 0, Math.PI * 2); g.fill();
+      }
+    });
+    return c;
+  }
+
+  function stoneCanvas() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#888888'; g.fillRect(0, 0, 256, 256);
+    var i, x, y, r, gr;
+    for (i = 0; i < 200; i++) {
+      x = Math.random() * 256; y = Math.random() * 256; r = 2 + Math.random() * 14;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, Math.random() < 0.5 ? 'rgba(52,52,52,0.4)' : 'rgba(190,190,190,0.3)');
+      gr.addColorStop(1, 'rgba(136,136,136,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    return c;
+  }
+
+  function srgbTex(cv, rx, ry) {
+    var t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (rx) t.repeat.set(rx, ry || 1);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  function dataTex(cv, rx, ry) {
+    var t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (rx) t.repeat.set(rx, ry || 1);
+    t.anisotropy = 8;
+    return t;
+  }
+
+  var hammerCv = hammerCanvas();
+  var roughCv = roughnessCanvas();
+  var interlaceCv = interlaceCanvas();
+  var footCv = footBandCanvas();
+
+  // ---------- materials ----------
+  var goldMat = new THREE.MeshStandardMaterial({
+    color: 0xd8ab4a,
+    metalness: 1.0,
+    roughness: 0.92,
+    roughnessMap: dataTex(roughCv, 5, 2),
+    bumpMap: dataTex(hammerCv, 5, 2),
+    bumpScale: 0.35,
+    vertexColors: true,
+    envMapIntensity: 1.3
+  });
+  var goldPolished = new THREE.MeshStandardMaterial({
+    color: 0xe0b456, metalness: 1.0, roughness: 0.24,
+    bumpMap: dataTex(hammerCv, 3, 1), bumpScale: 0.12,
+    envMapIntensity: 1.5
+  });
+  var bandMat = new THREE.MeshStandardMaterial({
+    map: srgbTex(interlaceCv, 6, 1),
+    bumpMap: dataTex(interlaceCv, 6, 1),
+    bumpScale: 0.55,
+    color: 0xffffff, metalness: 1.0, roughness: 0.38,
+    envMapIntensity: 1.45
+  });
+  var footBandMat = new THREE.MeshStandardMaterial({
+    map: srgbTex(footCv, 8, 1),
+    bumpMap: dataTex(footCv, 8, 1),
+    bumpScale: 0.8,
+    color: 0xffffff, metalness: 1.0, roughness: 0.46,
+    envMapIntensity: 1.2
+  });
+  var innerGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xb98f34, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.1
+  });
+  var garnetMat = new THREE.MeshStandardMaterial({
+    color: 0x7d1424, metalness: 0.15, roughness: 0.14,
+    emissive: 0x2a0208, envMapIntensity: 1.7
+  });
+  var sapphireMat = new THREE.MeshStandardMaterial({
+    color: 0x1d3468, metalness: 0.15, roughness: 0.14,
+    emissive: 0x060d24, envMapIntensity: 1.7
+  });
+  var stoneMat = new THREE.MeshStandardMaterial({
+    color: 0x2e251b, metalness: 0.05, roughness: 0.92,
+    bumpMap: dataTex(stoneCanvas(), 3, 1), bumpScale: 0.5,
+    envMapIntensity: 0.3
+  });
+
+  // ---------- the relic ----------
+  var relic = new THREE.Group();
+  scene.add(relic);
+
+  function addMesh(geo, mat, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || relic).add(m);
+    return m;
+  }
+  function latheFrom(pairs, segments) {
+    var pts = [];
+    for (var i = 0; i < pairs.length; i++) pts.push(new THREE.Vector2(pairs[i][0], pairs[i][1]));
+    var geo = new THREE.LatheGeometry(pts, segments || 128);
+    geo.computeVertexNormals();
+    return geo;
+  }
+  function gauss(x, mu, sig) { var d = (x - mu) / sig; return Math.exp(-d * d); }
+  function applyPatina(geo) {
+    // aged darkening baked into vertex colours: foot underside edge,
+    // the grooves either side of the knop, the bowl's lower shoulder,
+    // and a whisper inside the bowl.
+    var pos = geo.attributes.position;
+    var colors = new Float32Array(pos.count * 3);
+    for (var i = 0; i < pos.count; i++) {
+      var y = pos.getY(i), r = Math.sqrt(pos.getX(i) * pos.getX(i) + pos.getZ(i) * pos.getZ(i));
+      var f = 1.0;
+      if (y < 0.03) f = 0.74; else if (y < 0.09) f = 0.88;
+      f *= 1 - 0.24 * gauss(y, 0.378, 0.028);   // groove below knop
+      f *= 1 - 0.24 * gauss(y, 0.662, 0.028);   // groove above knop
+      f *= 1 - 0.13 * gauss(y, 0.80, 0.05);     // bowl shoulder recess
+      f *= 1 - 0.10 * gauss(y, 0.135, 0.035);   // foot-to-stem recess
+      if (y > 0.86 && r < 0.545 && y < 1.47) f *= 0.92; // inside of the bowl
+      colors[i * 3] = f;
+      colors[i * 3 + 1] = f * 0.985;
+      colors[i * 3 + 2] = f * 0.94;
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  }
+
+  // main body: one lathe profile — flared foot, knopped stem, deep bowl,
+  // over the lip and down inside so the cup is truly hollow. NO handles.
+  var profile = [
+    [0.0, 0.0], [0.30, 0.0], [0.42, 0.0], [0.455, 0.012], [0.46, 0.03],
+    [0.45, 0.055], [0.42, 0.075], [0.34, 0.095], [0.24, 0.115],
+    [0.16, 0.14], [0.125, 0.175], [0.105, 0.22], [0.10, 0.28],
+    [0.102, 0.33], [0.115, 0.37], [0.15, 0.405], [0.195, 0.44],
+    [0.22, 0.485], [0.225, 0.52], [0.22, 0.555], [0.195, 0.595],
+    [0.15, 0.635], [0.115, 0.67], [0.105, 0.71], [0.11, 0.75],
+    [0.14, 0.79], [0.20, 0.83], [0.30, 0.88], [0.40, 0.95],
+    [0.475, 1.04], [0.52, 1.14], [0.545, 1.26], [0.555, 1.36],
+    [0.565, 1.43], [0.575, 1.47],
+    [0.545, 1.47], [0.535, 1.42], [0.525, 1.32], [0.50, 1.18],
+    [0.455, 1.06], [0.38, 0.96], [0.26, 0.90], [0.12, 0.865], [0.0, 0.855]
+  ];
+  var bodyGeo = latheFrom(profile, 128);
+  applyPatina(bodyGeo);
+  addMesh(bodyGeo, goldMat);
+
+  // polished lip rim ring
+  (function () {
+    var lip = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.009, 12, 96), goldPolished);
+    lip.rotation.x = Math.PI / 2;
+    lip.position.y = 1.47;
+    lip.castShadow = true;
+    relic.add(lip);
+  })();
+
+  // chased interlace band hugging the bowl
+  addMesh(latheFrom([[0.500, 1.075], [0.514, 1.12], [0.528, 1.175], [0.543, 1.235], [0.551, 1.29], [0.554, 1.325]], 128), bandMat);
+  // thin polished rules framing the band
+  [[0.497, 1.062], [0.553, 1.338]].forEach(function (p) {
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(p[0], 0.006, 10, 96), goldPolished);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = p[1];
+    ring.castShadow = true;
+    relic.add(ring);
+  });
+
+  // inscribed band around the foot
+  addMesh(latheFrom([[0.464, 0.016], [0.466, 0.032], [0.458, 0.052], [0.448, 0.062]], 128), footBandMat);
+
+  // collar rings either side of the knop
+  [[0.118, 0.378], [0.118, 0.662]].forEach(function (p) {
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(p[0], 0.013, 12, 64), goldPolished);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = p[1];
+    ring.castShadow = true;
+    relic.add(ring);
+  });
+
+  // cabochon gems set around the knop: garnets and dark sapphires, alternating
+  (function gems() {
+    var gemGeo = new THREE.SphereGeometry(0.046, 20, 14);
+    var bezelGeo = new THREE.TorusGeometry(0.049, 0.011, 10, 28);
+    for (var k = 0; k < 8; k++) {
+      var a = (k / 8) * Math.PI * 2;
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var bezel = new THREE.Mesh(bezelGeo, goldPolished);
+      bezel.position.set(ca * 0.218, 0.52, sa * 0.218);
+      bezel.rotation.y = Math.PI / 2 - a;
+      bezel.castShadow = true;
+      relic.add(bezel);
+      var gem = new THREE.Mesh(gemGeo, (k % 2 === 0) ? garnetMat : sapphireMat);
+      gem.position.set(ca * 0.212, 0.52, sa * 0.212);
+      gem.rotation.y = Math.PI / 2 - a;
+      gem.scale.set(1, 1, 0.58); // flattened cabochon dome facing outward
+      gem.castShadow = true;
+      relic.add(gem);
+    }
+  })();
+
+  // pooled light inside the bowl: a warm disc resting in the hollow
+  (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 6, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,226,160,0.85)');
+    rg.addColorStop(0.45, 'rgba(214,164,74,0.45)');
+    rg.addColorStop(1, 'rgba(120,84,26,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pool = new THREE.Mesh(
+      new THREE.CircleGeometry(0.44, 48),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = 1.02;
+    relic.add(pool);
+    // and a smooth darker-gold inner floor just beneath it
+    var floor = new THREE.Mesh(new THREE.CircleGeometry(0.445, 48), innerGoldMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = 1.015;
+    floor.receiveShadow = true;
+    relic.add(floor);
+  })();
+
+  // ---------- plinth and ground ----------
+  var plinthGeo = latheFrom([
+    [0.0, -0.14], [0.62, -0.14], [0.68, -0.125], [0.695, -0.09],
+    [0.695, -0.035], [0.665, -0.008], [0.60, 0.0], [0.0, 0.0]
+  ], 96);
+  (function () { // plinth gets plain white vertex colours? it has no vertexColors material, skip
+  })();
+  var plinth = new THREE.Mesh(plinthGeo, stoneMat);
+  plinth.castShadow = true; plinth.receiveShadow = true;
+  scene.add(plinth);
+
+  var ground = new THREE.Mesh(
+    new THREE.CircleGeometry(9, 48),
+    new THREE.MeshStandardMaterial({ color: 0x0b0704, metalness: 0.0, roughness: 1.0, envMapIntensity: 0.12 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.141;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  var shadowCatcher = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.45 })
+  );
+  shadowCatcher.rotation.x = -Math.PI / 2;
+  shadowCatcher.position.y = -0.139;
+  shadowCatcher.receiveShadow = true;
+  scene.add(shadowCatcher);
+
+  // faint warm pool of light on the ground beneath the plinth
+  (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(217,169,80,0.20)');
+    rg.addColorStop(1, 'rgba(217,169,80,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var tex = new THREE.CanvasTexture(c);
+    var pool = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.6, 3.6),
+      new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+    );
+    pool.rotation.x = -Math.PI / 2;
+    pool.position.y = -0.137;
+    scene.add(pool);
+  })();
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, double-tap reset ----------
+  var dragging = false, lastX = 0, lastY = 0;
+  var velYaw = 0, velPitch = 0;
+  var pointers = new Map();
+  var pinchD0 = 0, pinchDist0 = DEF_DIST;
+  var lastInteract = performance.now() - 6000; // idle spin soon after load
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = performance.now(); }
+  function resetView() {
+    yaw = DEF_YAW; pitch = DEF_PITCH;
+    DEF_DIST = fitDistance();
+    distTarget = DEF_DIST; dist = DEF_DIST;
+    velYaw = 0; velPitch = 0;
+    placeCamera();
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    markInteract();
+    var now = performance.now();
+    if (pointers.size === 1) {
+      if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 48) {
+        resetView();
+        lastTapTime = 0;
+      } else {
+        lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+      }
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      velYaw = 0; velPitch = 0;
+    } else if (pointers.size === 2) {
+      dragging = false;
+      var p = Array.from(pointers.values());
+      pinchD0 = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      pinchDist0 = distTarget;
+    }
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    markInteract();
+    if (pointers.size === 2) {
+      var p = Array.from(pointers.values());
+      var d = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      if (pinchD0 > 0 && d > 0) distTarget = clampDist(pinchDist0 * (pinchD0 / d));
+      return;
+    }
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    velYaw = -dx * 0.0052;
+    velPitch = dy * 0.0052;
+    yaw += velYaw;
+    pitch = clampPitch(pitch + velPitch);
+  });
+
+  function endPointer(e) {
+    pointers.delete(e.pointerId);
+    if (pointers.size === 0) dragging = false;
+    if (pointers.size === 1) {
+      var p = Array.from(pointers.values())[0];
+      lastX = p.x; lastY = p.y; dragging = true;
+    }
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    distTarget = clampDist(distTarget * (1 + (e.deltaY > 0 ? 0.09 : -0.09)));
+  }, { passive: false });
+
+  canvas.addEventListener('dblclick', function (e) {
+    e.preventDefault();
+    resetView();
+  });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ---------- loop ----------
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (!dragging && pointers.size === 0) {
+      yaw += velYaw;
+      pitch = clampPitch(pitch + velPitch);
+      velYaw *= 0.94; velPitch *= 0.94;
+      if (performance.now() - lastInteract > 3500) yaw += dt * 0.22; // slow idle turn
+    }
+    dist += (distTarget - dist) * Math.min(1, dt * 8);
+    placeCamera();
+    // gentle breathing of the glow over the bowl
+    bowlGlow.intensity = 1.6 + Math.sin(clock.elapsedTime * 0.7) * 0.25;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.__grailReady = true;
+})();
+</script>
+</body>
+</html>

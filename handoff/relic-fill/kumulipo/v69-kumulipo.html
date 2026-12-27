@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE KUMULIPO — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE KUMULIPO</h1>
+  <p>Hawaiian creation chant &middot; preserved in print, Honolulu 1889</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">An oral treasure, not an ancient object &middot; living sacred chant &middot; creation as kinship</span>
+  <div class="rule"></div>
+  <p>The <em>Kumulipo</em> is the Hawaiian creation chant &mdash; the genealogy of a people, sung from the deep dark into the light. It is an <strong>oral</strong> work: no ancient physical object exists. Composed in the 18th century (tradition names the court poet Keaulumoku, though the dates are debated) and carried by trained court poets, it was recited by kahuna at the makahiki festival of Lono. What you see here is the chant as the Hawaiian monarchy preserved it: the 60-page pamphlet printed at <strong>Honolulu in 1889</strong> from the manuscript in King Kalākaua&rsquo;s possession, with Queen Liliʻuokalani&rsquo;s English rendering following in 1897 &mdash; written while she was held under house arrest &mdash; and Martha Beckwith&rsquo;s scholarly translation in 1951. The chant runs <strong>2,102 lines in 16 <em>wā</em></strong> (eras): the first seven under <em>pō</em>, the deep darkness, where seaweeds, corals, urchins, fishes, seabirds and land creatures are born each paired with its counterpart &mdash; &ldquo;Hanau ka pō&rdquo;, <em>Born is Night</em> &mdash; then the remaining nine under <em>ao</em>, the light, where the gods Kāne and Kanaloa come and the first humans are born, down the long genealogy of chiefs. Say this plainly: the pō-to-ao progression is <strong>not a statement of evolution</strong> &mdash; the chant&rsquo;s own logic is kinship: the chief is kin to the coral, the fish, and the stars. Translators differ on many lines; Beckwith herself flagged verses she could not satisfactorily render. This is a living sacred chant, still performed by kahuna and hula hālau &mdash; and still being read: in 2019 astronomers took the name <em>Pōwehi</em>, &ldquo;the adorned fathomless dark creation,&rdquo; from these very lines for the first imaged black hole. Presented with reverence, as a witness to the words &mdash; the pamphlet is the 1889 printing, not an ancient relic.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.16, fitW: 0.58, fitH: 0.60, fitFloor: 1.55, theta: 0.0, phi: 0.96, minD: 0.4, maxD: 3.4, exposure: 1.15 };
+
+  // ============================================================
+  // V69 — THE KUMULIPO
+  // The honest artifact: the 1889 Honolulu pamphlet — the oral
+  // chant preserved in print by the Hawaiian monarchy — open on
+  // a dark cradle against the deep pō (night) it opens from.
+  // Title page left; the chant's verified opening lines right.
+  // Reverent, documentary, never theatrical.
+  // ============================================================
+
+  const rng = makeRng(690069);
+  const PW = 768, PH = 1024;
+
+  function paperBase(g) {
+    g.fillStyle = '#d9cba8'; g.fillRect(0, 0, PW, PH);
+    for (let i = 0; i < 700; i++) {
+      g.fillStyle = 'rgba(' + (130 + rng() * 60 | 0) + ',' + (105 + rng() * 45 | 0) + ',' + (70 + rng() * 35 | 0) + ',' + (0.03 + rng() * 0.05).toFixed(3) + ')';
+      const s = 2 + rng() * 18;
+      g.fillRect(rng() * PW, rng() * PH, s, s * (0.3 + rng()));
+    }
+    const eg = g.createLinearGradient(0, 0, PW, 0);
+    eg.addColorStop(0, 'rgba(90,65,32,0.30)'); eg.addColorStop(0.05, 'rgba(90,65,32,0)');
+    eg.addColorStop(0.95, 'rgba(90,65,32,0)'); eg.addColorStop(1, 'rgba(90,65,32,0.30)');
+    g.fillStyle = eg; g.fillRect(0, 0, PW, PH);
+  }
+
+  function titlePage() {
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    const g = c.getContext('2d');
+    paperBase(g);
+    g.fillStyle = '#2a2118'; g.textAlign = 'center';
+    g.font = '600 64px Georgia, "Times New Roman", serif';
+    g.fillText('KA KUMULIPO', PW / 2, 300);
+    g.strokeStyle = '#8a6f3f'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(PW / 2 - 200, 344); g.lineTo(PW / 2 + 200, 344); g.stroke();
+    g.font = 'italic 30px Georgia, serif'; g.fillStyle = '#4a3a24';
+    g.fillText('a cosmogonic chant,', PW / 2, 420);
+    g.fillText('from the night to the light', PW / 2, 462);
+    g.font = '28px Georgia, serif';
+    g.fillText('Honolulu — 1889', PW / 2, 600);
+    g.font = 'italic 24px Georgia, serif'; g.fillStyle = '#5a4a30';
+    g.fillText('from the manuscript in the possession', PW / 2, 700);
+    g.fillText('of King Kalākaua', PW / 2, 736);
+    g.fillText('rendered in English by', PW / 2, 800);
+    g.fillText('Queen Liliʻuokalani, 1897', PW / 2, 836);
+    g.font = '22px Georgia, serif'; g.fillStyle = '#6a5a3a';
+    g.fillText('2,102 lines · 16 wā', PW / 2, 930);
+    return c;
+  }
+
+  function chantPage() {
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    const g = c.getContext('2d');
+    paperBase(g);
+    g.textAlign = 'center';
+    let y = 170;
+    function verse(hwn, eng, big) {
+      g.font = (big ? '600 40px' : '34px') + ' Georgia, "Times New Roman", serif';
+      g.fillStyle = '#241c12';
+      g.fillText(hwn, PW / 2, y); y += 52;
+      if (eng) {
+        g.font = 'italic 26px Georgia, serif'; g.fillStyle = '#5a4a30';
+        g.fillText(eng, PW / 2, y); y += 44;
+      }
+      y += 34;
+    }
+    verse('O ke au i kahuli wela ka honua', '(At the time that turned the heat of the earth)', true);
+    verse('Hanau ka pō', '(Born is Night)', true);
+    verse('Hanau Kumulipo i ka pō, he kāne', '(Kumulipo born in the night, a male)');
+    verse('Hanau Pōʻele i ka pō, he wahine', '(Pōʻele born in the night, a female)');
+    g.strokeStyle = '#8a6f3f'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(PW / 2 - 160, y); g.lineTo(PW / 2 + 160, y); g.stroke(); y += 48;
+    g.font = 'italic 24px Georgia, serif'; g.fillStyle = '#5a4a30';
+    g.fillText('the first of sixteen wā —', PW / 2, y); y += 38;
+    g.fillText('seven under pō, the deep dark,', PW / 2, y); y += 38;
+    g.fillText('nine under ao, the light', PW / 2, y);
+    return c;
+  }
+
+  const leftTex = toTex(titlePage());
+  const rightTex = toTex(chantPage());
+
+  // ---------------- geometry ----------------
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  // deep-pō backdrop: night gradient, stars, the faintest dawn at the horizon
+  const bgC = document.createElement('canvas'); bgC.width = 1024; bgC.height = 512;
+  (function () {
+    const g = bgC.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, '#04060d'); gr.addColorStop(0.62, '#0a1226');
+    gr.addColorStop(0.86, '#131c33'); gr.addColorStop(1, '#2a2019');
+    g.fillStyle = gr; g.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 420; i++) {
+      const y = rng() * 400;
+      g.fillStyle = 'rgba(230,238,255,' + (0.25 + rng() * 0.7 * (1 - y / 512)).toFixed(3) + ')';
+      const s = rng() < 0.06 ? 2.2 : 1.2;
+      g.fillRect(rng() * 1024, y, s, s);
+    }
+    // faint dawn glow at the horizon
+    const dg = g.createLinearGradient(0, 400, 0, 512);
+    dg.addColorStop(0, 'rgba(214,140,80,0)'); dg.addColorStop(1, 'rgba(214,140,80,0.28)');
+    g.fillStyle = dg; g.fillRect(0, 400, 1024, 112);
+  })();
+  const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 2.9),
+    new THREE.MeshBasicMaterial({ map: toTex(bgC), fog: false }));
+  backdrop.position.set(0, 0.78, -2.2);
+  const backdropGroup = new THREE.Group();
+  backdropGroup.add(backdrop);
+
+  // dark wood cradle + plinth
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x3a2a18, roughness: 0.85 });
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.15, 0.40),
+    new THREE.MeshStandardMaterial({ color: 0x1c1610, roughness: 0.95 }));
+  plinth.position.y = 0.075; plinth.castShadow = true; plinth.receiveShadow = true;
+  const wL = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.05, 0.36), woodMat);
+  wL.position.set(-0.105, 0.175, 0); wL.rotation.z = 0.09;
+  const wR = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.05, 0.36), woodMat);
+  wR.position.set(0.105, 0.175, 0); wR.rotation.z = -0.09;
+  wL.castShadow = wR.castShadow = true; wL.receiveShadow = wR.receiveShadow = true;
+  tilt.add(plinth, wL, wR);
+
+  // pamphlet: page block + two open pages
+  const blockMat = new THREE.MeshStandardMaterial({ color: 0xd3c49c, roughness: 0.9 });
+  const blockL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.022, 0.28), blockMat);
+  blockL.position.set(-0.101, 0.212, 0); blockL.rotation.z = 0.045;
+  const blockR = blockL.clone(); blockR.position.x = 0.101; blockR.rotation.z = -0.045;
+  blockL.castShadow = blockR.castShadow = true;
+  tilt.add(blockL, blockR);
+
+  const pageGeo = new THREE.PlaneGeometry(0.20, 0.28, 8, 8);
+  (function () {
+    const p = pageGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i);
+      p.setZ(i, Math.sin((x / 0.20 + 0.5) * Math.PI) * 0.008 + Math.cos((y / 0.28) * Math.PI) * 0.003);
+    }
+    pageGeo.computeVertexNormals();
+  })();
+  const pgL = new THREE.Mesh(pageGeo, new THREE.MeshStandardMaterial({ map: leftTex, roughness: 0.9 }));
+  pgL.rotation.order = 'YXZ'; pgL.rotation.x = -Math.PI / 2; pgL.rotation.z = 0.045;
+  pgL.position.set(-0.101, 0.226, 0);
+  const pgR = new THREE.Mesh(pageGeo, new THREE.MeshStandardMaterial({ map: rightTex, roughness: 0.9 }));
+  pgR.rotation.order = 'YXZ'; pgR.rotation.x = -Math.PI / 2; pgR.rotation.z = -0.045;
+  pgR.position.set(0.101, 0.226, 0);
+  pgL.castShadow = pgR.castShadow = true;
+  tilt.add(pgL, pgR);
+
+  // stitched spine hint
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.02, 0.27),
+    new THREE.MeshStandardMaterial({ color: 0x6a5a3a, roughness: 1 }));
+  spine.position.set(0, 0.212, 0);
+  tilt.add(spine);
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 8, 18);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.5));
+  const key = new THREE.SpotLight(0xffe2b0, 4.4, 12, 0.7, 0.7, 1.15);
+  key.position.set(1.0, 2.6, 2.4);
+  key.target.position.set(0, 0.25, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.3; key.shadow.camera.far = 10;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // frontal wash so the pages stay readable — candlelight, not floodlight
+  const faceLight = new THREE.DirectionalLight(0xfff0d0, 1.55);
+  faceLight.position.set(0.3, 1.4, 3.2); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.8);
+  rim.position.set(-2.2, 1.8, -2.2); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 7, 2.0); galleryL.position.set(-1.8, 1.0, 1.2); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 6, 2.0); galleryR.position.set(1.8, 0.9, -0.8); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+  scene.add(backdropGroup);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.34)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.11)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.0), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.02, 40);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 1.95; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

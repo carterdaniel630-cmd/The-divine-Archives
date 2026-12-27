@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Viking Runestone — Uppland, Sweden — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    background:rgba(10,6,3,0.82); padding:2px 10px; border-radius:3px;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>VIKING RUNESTONE</h1>
+  <p>Uppland, Sweden &middot; c. 1050 CE</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>Most runestones are Swedish, raised about 1000&ndash;1100 CE as memorials &mdash; &ldquo;raised this stone in memory of&rdquo; a dead kinsman &mdash; paid for by family and carved by named runemasters. The inscription coils in a serpent because the band <em>is</em> the serpent&rsquo;s body. Runes were painted bright, commonly red ochre, so the words could be read from a distance.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 3.5, 9);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var portrait = (window.innerWidth / window.innerHeight) < 0.8;
+  var camTarget = new THREE.Vector3(0, portrait ? 0.72 : 1.02, 0);
+  var DEF_YAW = 0.28, DEF_PITCH = 0.16, DEF_DIST = portrait ? 4.35 : 3.30;
+  var yaw = DEF_YAW, pitch = DEF_PITCH, camDist = DEF_DIST;
+  var camDistMin = 1.4, camDistMax = 7.5;
+  function placeCamera() {
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    camera.position.set(
+      camTarget.x + camDist * cp * Math.sin(yaw),
+      camTarget.y + camDist * sp,
+      camTarget.z + camDist * cp * Math.cos(yaw)
+    );
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 3.4; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  // ============================================================
+  // TEXTURES — granite + serpent-band inscription face
+  // Front canvas: 1024 x 1840  (stone is ~1.08 wide x 1.95 tall)
+  // ============================================================
+  var FW = 1024, FH = 1840;
+
+  // Serpent centreline in FRONT-CANVAS pixels (x right, y DOWN).
+  // Head at bottom-right; body runs up the right side, over the arched
+  // top, down the left, across the bottom, then loops inward once.
+  var SERPENT = [
+    [706, 1562], [800, 1510], [856, 1330], [862, 1040],
+    [838, 700], [752, 392], [610, 218], [452, 162],
+    [292, 196], [190, 330], [148, 560], [146, 860],
+    [166, 1160], [236, 1410], [356, 1546], [512, 1582],
+    [636, 1496], [662, 1308], [618, 1130], [520, 1032],
+    [392, 1018], [308, 1104], [312, 1266], [392, 1372]
+  ];
+
+  function smoothPoints(pts, stepsPerSeg) {
+    // Catmull-Rom through the control points -> dense polyline
+    var out = [];
+    var n = pts.length;
+    function P(i) { return pts[Math.max(0, Math.min(n - 1, i))]; }
+    for (var s = 0; s < n - 1; s++) {
+      var p0 = P(s - 1), p1 = P(s), p2 = P(s + 1), p3 = P(s + 2);
+      for (var t = 0; t < stepsPerSeg; t++) {
+        var u = t / stepsPerSeg, u2 = u * u, u3 = u2 * u;
+        var x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * u + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * u2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * u3);
+        var y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * u + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * u2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * u3);
+        out.push([x, y]);
+      }
+    }
+    out.push([pts[n - 1][0], pts[n - 1][1]]);
+    return out;
+  }
+  var serpentPath = smoothPoints(SERPENT, 22);
+
+  function tracePath(g, pts) {
+    g.beginPath();
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  }
+
+  function graniteBase(g, W, H, baseCol) {
+    var i, x, y, r, gr;
+    g.fillStyle = baseCol; g.fillRect(0, 0, W, H);
+    // large weathered mottling
+    for (i = 0; i < 320; i++) {
+      x = Math.random() * W; y = Math.random() * H; r = 18 + Math.random() * 90;
+      var dark = Math.random() < 0.6;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, dark ? 'rgba(28,28,30,0.20)' : 'rgba(178,180,182,0.12)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // mineral speckle: black / white / pink granite grains
+    for (i = 0; i < 17000; i++) {
+      x = Math.random() * W; y = Math.random() * H;
+      var t = Math.random();
+      if (t < 0.38) g.fillStyle = 'rgba(14,15,20,0.9)';         // black mica/hornblende
+      else if (t < 0.72) g.fillStyle = 'rgba(232,234,238,0.9)'; // white quartz/feldspar
+      else if (t < 0.90) g.fillStyle = 'rgba(198,148,138,0.8)';  // pink feldspar
+      else g.fillStyle = 'rgba(118,124,134,0.85)';
+      g.globalAlpha = 0.30 + Math.random() * 0.60;
+      var s = 1.2 + Math.random() * 4.0;
+      g.fillRect(x, y, s, s * (0.6 + Math.random() * 0.8));
+    }
+    g.globalAlpha = 1;
+    // pale lichen patches
+    for (i = 0; i < 46; i++) {
+      x = Math.random() * W; y = Math.random() * H; r = 8 + Math.random() * 34;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      var lich = Math.random() < 0.5 ? 'rgba(178,184,158,0.20)' : 'rgba(196,186,150,0.17)';
+      gr.addColorStop(0, lich);
+      gr.addColorStop(0.75, lich.replace(/0\.\d+\)/, '0.07)'));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+    }
+    // dark rain streaks running down
+    for (i = 0; i < 26; i++) {
+      x = Math.random() * W; y = Math.random() * H * 0.5;
+      var len = 120 + Math.random() * 480, w = 3 + Math.random() * 12;
+      var sg = g.createLinearGradient(0, y, 0, y + len);
+      sg.addColorStop(0, 'rgba(22,22,24,0.20)');
+      sg.addColorStop(1, 'rgba(22,22,24,0)');
+      g.fillStyle = sg;
+      g.fillRect(x, y, w, len);
+    }
+  }
+
+  function makeFrontTexture() {
+    var c = document.createElement('canvas'); c.width = FW; c.height = FH;
+    var g = c.getContext('2d');
+    graniteBase(g, FW, FH, '#757d8c');
+    // dressed (carved) face reads slightly lighter in the middle
+    var dg = g.createRadialGradient(FW / 2, FH * 0.46, 60, FW / 2, FH * 0.46, FH * 0.62);
+    dg.addColorStop(0, 'rgba(216,220,228,0.20)');
+    dg.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = dg; g.fillRect(0, 0, FW, FH);
+
+    g.lineCap = 'round'; g.lineJoin = 'round';
+
+    // ---- serpent band: carved borders with red ochre in the grooves ----
+    tracePath(g, serpentPath);
+    g.strokeStyle = '#191919'; g.lineWidth = 128; g.stroke();          // deep groove shadow
+    tracePath(g, serpentPath);
+    g.strokeStyle = 'rgba(146,48,26,0.60)'; g.lineWidth = 116; g.stroke(); // ochre in recess
+    tracePath(g, serpentPath);
+    g.strokeStyle = '#89909d'; g.lineWidth = 98; g.stroke();           // band body (stone)
+    // speckle back over the band so it stays granite, not flat paint
+    var i, x, y;
+    for (i = 0; i < 2600; i++) {
+      x = Math.random() * FW; y = Math.random() * FH;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(20,20,22,0.5)' : 'rgba(226,226,222,0.5)';
+      g.globalAlpha = 0.10 + Math.random() * 0.25;
+      g.fillRect(x, y, 1 + Math.random() * 2.4, 1 + Math.random() * 2.4);
+    }
+    g.globalAlpha = 1;
+    // worn highlight along band centre (paint worn off the high spots)
+    tracePath(g, serpentPath);
+    g.strokeStyle = 'rgba(230,230,226,0.10)'; g.lineWidth = 60; g.stroke();
+
+    // ---- serpent HEAD at the start of the band (profile) ----
+    (function drawHead() {
+      var hx = SERPENT[0][0], hy = SERPENT[0][1];
+      g.save();
+      g.translate(hx, hy);
+      g.rotate(-0.5);
+      // head: long profile snout extending past the band end
+      g.fillStyle = '#89909d';
+      g.strokeStyle = '#191919'; g.lineWidth = 7;
+      g.beginPath();
+      g.moveTo(-58, -44);
+      g.quadraticCurveTo(30, -52, 86, -26);   // crown to snout top
+      g.quadraticCurveTo(118, -12, 112, 4);   // rounded snout
+      g.quadraticCurveTo(104, 20, 62, 26);    // jaw
+      g.quadraticCurveTo(0, 42, -58, 40);
+      g.quadraticCurveTo(-74, 0, -58, -44);
+      g.closePath(); g.fill(); g.stroke();
+      // red ochre surviving along the head outline
+      g.strokeStyle = 'rgba(150,50,27,0.65)'; g.lineWidth = 3; g.stroke();
+      // almond eye (Urnes/Ringerike style)
+      g.save();
+      g.translate(18, -12); g.rotate(-0.15);
+      g.fillStyle = '#141210';
+      g.beginPath();
+      g.moveTo(-24, 0); g.quadraticCurveTo(0, -13, 24, 0); g.quadraticCurveTo(0, 13, -24, 0);
+      g.closePath(); g.fill();
+      g.fillStyle = 'rgba(168,54,28,0.85)';
+      g.beginPath(); g.arc(0, 0, 5.5, 0, Math.PI * 2); g.fill();
+      g.restore();
+      // curled lip / nose appendage + tongue
+      g.strokeStyle = '#191919'; g.lineWidth = 6;
+      g.beginPath(); g.arc(96, -20, 13, Math.PI * 0.9, Math.PI * 2.05); g.stroke();
+      g.strokeStyle = 'rgba(160,48,26,0.9)'; g.lineWidth = 6;
+      g.beginPath(); g.moveTo(108, 12); g.quadraticCurveTo(134, 20, 146, 8); g.stroke();
+      g.beginPath(); g.moveTo(108, 12); g.quadraticCurveTo(128, 30, 142, 30); g.stroke();
+      g.restore();
+    })();
+
+    // ---- tapering TAIL at the end of the band ----
+    (function drawTail() {
+      var tp = serpentPath[serpentPath.length - 1];
+      var pp = serpentPath[serpentPath.length - 14];
+      var ang = Math.atan2(tp[1] - pp[1], tp[0] - pp[0]);
+      g.save();
+      g.translate(tp[0], tp[1]);
+      g.rotate(ang);
+      g.fillStyle = '#89909d';
+      g.strokeStyle = '#191919'; g.lineWidth = 6;
+      g.beginPath();
+      g.moveTo(-16, -46); g.lineTo(86, 0); g.lineTo(-16, 46);
+      g.quadraticCurveTo(-30, 0, -16, -46);
+      g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(150,50,27,0.55)'; g.lineWidth = 3; g.stroke();
+      g.restore();
+    })();
+
+    // ---- small Christian cross in the centre field ----
+    (function drawCross() {
+      var cx = 505, cy = 560;
+      g.save();
+      g.translate(cx, cy);
+      function bar(w, h, ox, oy) {
+        g.fillStyle = '#191919';
+        g.fillRect(ox - w / 2 - 4, oy - h / 2 - 4, w + 8, h + 8);
+        g.fillStyle = 'rgba(150,50,27,0.55)';
+        g.fillRect(ox - w / 2 - 1, oy - h / 2 - 1, w + 2, h + 2);
+        g.fillStyle = '#838a97';
+        g.fillRect(ox - w / 2, oy - h / 2, w, h);
+      }
+      bar(34, 300, 0, 0);        // upright
+      bar(190, 34, 0, -62);      // crossbar
+      g.restore();
+    })();
+
+    // ---- RUNES inside the band — Younger Futhark memorial formula ----
+    // Transliteration (after U 1173): "ari raisþi stain aftiR hialm faþur
+    // sin · kuþ hialbi ant hans" — Ari raised the stone in memory of
+    // Hjalm, his father. May God help his spirit.
+    var inscription =
+      'ᛅᚱᛁ' + '·' + 'ᚱᛅᛁᛋᚦᛁ' + '·' + 'ᛋᛏᛅᛁᚾ' + '·' +
+      'ᛅᚠᛏᛁᛦ' + '·' + 'ᚼᛁᛅᛚᛘ' + '·' + 'ᚠᛅᚦᚢᚱ' + '·' + 'ᛋᛁᚾ' + '·' +
+      'ᚴᚢᚦ' + '·' + 'ᚼᛁᛅᛚᛒᛁ' + '·' + 'ᛅᚾᛏ' + '·' + 'ᚼᛅᚾᛋ';
+    var glyphs = inscription.split('');
+
+    // walk the dense path by arc length
+    var cum = [0];
+    for (i = 1; i < serpentPath.length; i++) {
+      cum.push(cum[i - 1] + Math.hypot(
+        serpentPath[i][0] - serpentPath[i - 1][0],
+        serpentPath[i][1] - serpentPath[i - 1][1]));
+    }
+    var total = cum[cum.length - 1];
+    function pointAt(d) {
+      var lo = 0, hi = cum.length - 1;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (cum[mid] < d) lo = mid + 1; else hi = mid; }
+      var j = Math.max(1, lo);
+      var segLen = Math.max(0.0001, cum[j] - cum[j - 1]);
+      var f = (d - cum[j - 1]) / segLen;
+      var a = serpentPath[j - 1], b = serpentPath[j];
+      return {
+        x: a[0] + (b[0] - a[0]) * f,
+        y: a[1] + (b[1] - a[1]) * f,
+        ang: Math.atan2(b[1] - a[1], b[0] - a[0])
+      };
+    }
+
+    var startD = 118;                    // clear of the head
+    var endD = total - 96;               // clear of the tail
+    var span = endD - startD;
+    var step = span / glyphs.length;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    for (i = 0; i < glyphs.length; i++) {
+      var ch = glyphs[i];
+      var p = pointAt(startD + step * (i + 0.5));
+      g.save();
+      g.translate(p.x, p.y);
+      g.rotate(p.ang);
+      if (ch === '·') {
+        g.fillStyle = 'rgba(30,24,20,0.9)';
+        g.beginPath(); g.arc(1.5, 1.5, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(160,50,27,0.85)';
+        g.beginPath(); g.arc(0, 0, 6, 0, Math.PI * 2); g.fill();
+      } else {
+        var wear = 0.55 + ((Math.sin(i * 37.7) * 0.5 + 0.5) * 0.42);
+        g.font = '700 62px "Segoe UI Symbol","Noto Sans Runic","DejaVu Sans",sans-serif';
+        // carved shadow first, then faded red ochre in the cut
+        g.fillStyle = 'rgba(12,10,9,0.92)';
+        g.fillText(ch, 3, 4);
+        g.fillStyle = 'rgba(172,52,26,' + wear.toFixed(2) + ')';
+        g.fillText(ch, 0, 0);
+        // a worn highlight fleck on some runes
+        if (i % 4 === 1) {
+          g.fillStyle = 'rgba(226,226,220,0.20)';
+          g.fillText(ch, -1.5, -2);
+        }
+      }
+      g.restore();
+    }
+
+    // final weathering pass over the whole face
+    for (i = 0; i < 60; i++) {
+      x = Math.random() * FW; y = Math.random() * FH;
+      var r2 = 6 + Math.random() * 26;
+      var gr2 = g.createRadialGradient(x, y, 0, x, y, r2);
+      gr2.addColorStop(0, 'rgba(180,186,160,0.10)');
+      gr2.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr2;
+      g.beginPath(); g.arc(x, y, r2, 0, Math.PI * 2); g.fill();
+    }
+
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+
+  function makeSideTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    graniteBase(g, 512, 512, '#6a7180');
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function makeGroundTexture() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    graniteBase(g, 512, 512, '#464a54');
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(2, 2);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  var frontTex = makeFrontTexture();
+  // ExtrudeGeometry cap UVs are raw shape coords (x in [-0.56,0.56],
+  // y in [0,1.95]). Remap them onto the full canvas.
+  frontTex.repeat.set(1 / 1.12, 1 / 1.95);
+  frontTex.offset.set(0.5, 0.0);
+  var sideTex = makeSideTexture();
+  sideTex.repeat.set(1.4, 1.4);
+
+  // ---------- materials ----------
+  var faceMat = new THREE.MeshStandardMaterial({
+    color: 0xe4ebff, map: frontTex, bumpMap: frontTex, bumpScale: 0.4,
+    metalness: 0.0, roughness: 0.94, envMapIntensity: 0.35
+  });
+  var sideMat = new THREE.MeshStandardMaterial({
+    color: 0xdde2ec, map: sideTex, bumpMap: sideTex, bumpScale: 0.18,
+    metalness: 0.0, roughness: 0.97, envMapIntensity: 0.28
+  });
+  var baseMat = new THREE.MeshStandardMaterial({
+    color: 0xcdd2dc, map: makeGroundTexture(), bumpMap: null, bumpScale: 0.1,
+    metalness: 0.0, roughness: 1.0, envMapIntensity: 0.22
+  });
+
+  // ---------- helpers ----------
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+  function roughen(geo, amp) {
+    geo.computeVertexNormals();
+    var pos = geo.attributes.position, nor = geo.attributes.normal;
+    var i, x, y, z, d;
+    for (i = 0; i < pos.count; i++) {
+      x = pos.getX(i); y = pos.getY(i); z = pos.getZ(i);
+      d = Math.sin(x * 37.1 + y * 53.3 + z * 29.7) * 0.55
+        + Math.sin(x * 91.0 + y * 17.0 - z * 43.0) * 0.30
+        + Math.sin(y * 71.0 + z * 59.0) * 0.15;
+      pos.setXYZ(i,
+        x + nor.getX(i) * d * amp,
+        y + nor.getY(i) * d * amp,
+        z + nor.getZ(i) * d * amp);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  // ============================================================
+  // BASE — low packing stones the slab is set into
+  // ============================================================
+  var BASE_TOP = 0.14;
+  (function buildBase() {
+    var base = mesh(new THREE.BoxGeometry(1.55, 0.15, 0.95), baseMat, 0, 0.075, 0, turntable);
+    roughen(base.geometry, 0.006);
+    // a few smaller packing stones around the foot
+    var rocks = [[-0.62, 0.30], [0.60, 0.28], [-0.55, -0.32], [0.58, -0.30], [0.05, 0.42]];
+    for (var i = 0; i < rocks.length; i++) {
+      var rk = mesh(new THREE.SphereGeometry(0.11 + (i % 3) * 0.02, 10, 8),
+        sideMat, rocks[i][0], 0.05, rocks[i][1], turntable);
+      rk.scale.set(1.25, 0.55, 1.0);
+      rk.rotation.y = i * 1.3;
+      roughen(rk.geometry, 0.01);
+    }
+  })();
+
+  // ============================================================
+  // THE RUNESTONE — tall granite slab, arched top, slight taper.
+  // Shape coords: x in [-0.56, 0.56], y in [0, 1.95].
+  // ============================================================
+  (function buildStone() {
+    var sh = new THREE.Shape();
+    sh.moveTo(-0.53, 0.0);
+    sh.lineTo(-0.545, 0.42);
+    sh.quadraticCurveTo(-0.53, 0.72, -0.515, 1.02);
+    sh.lineTo(-0.50, 1.38);
+    sh.quadraticCurveTo(-0.485, 1.62, -0.40, 1.78);
+    sh.quadraticCurveTo(-0.28, 1.915, -0.06, 1.945);
+    sh.quadraticCurveTo(0.10, 1.955, 0.24, 1.90);
+    sh.quadraticCurveTo(0.42, 1.80, 0.465, 1.60);
+    sh.quadraticCurveTo(0.485, 1.40, 0.475, 1.10);
+    sh.lineTo(0.495, 0.70);
+    sh.quadraticCurveTo(0.51, 0.35, 0.525, 0.0);
+    sh.quadraticCurveTo(0.0, -0.028, -0.53, 0.0);
+    var geo = new THREE.ExtrudeGeometry(sh, {
+      depth: 0.30, bevelEnabled: true, bevelThickness: 0.035,
+      bevelSize: 0.03, bevelSegments: 3, curveSegments: 18, steps: 1
+    });
+    geo.translate(0, 0, -0.15);
+    roughen(geo, 0.007);
+    // materials: [0] = carved caps (front + back), [1] = rough sides
+    var stone = new THREE.Mesh(geo, [faceMat, sideMat]);
+    stone.position.y = BASE_TOP - 0.02;
+    stone.castShadow = true; stone.receiveShadow = true;
+    turntable.add(stone);
+  })();
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction ----------
+  var pointers = {};
+  var pointerCount = 0;
+  var lastX = 0, lastY = 0, pinchDist = 0;
+  var lastInteract = -10000;
+  var lastTapTime = 0, lastTapX = 0, lastTapY = 0;
+
+  function markInteract() { lastInteract = clock.elapsedTime; }
+  function resetView() { yaw = DEF_YAW; pitch = DEF_PITCH; camDist = DEF_DIST; placeCamera(); }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    pointerCount++;
+    lastX = e.clientX; lastY = e.clientY;
+    markInteract();
+    canvas.setPointerCapture(e.pointerId);
+    var now = Date.now();
+    if (now - lastTapTime < 320 && Math.hypot(e.clientX - lastTapX, e.clientY - lastTapY) < 40) {
+      resetView();
+    }
+    lastTapTime = now; lastTapX = e.clientX; lastTapY = e.clientY;
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    markInteract();
+    if (pointerCount === 1) {
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      yaw += dx * 0.0055;
+      pitch += dy * 0.004;
+      if (pitch < -0.12) pitch = -0.12;
+      if (pitch > 1.15) pitch = 1.15;
+      placeCamera();
+    } else if (pointerCount === 2) {
+      var pts = [];
+      for (var k in pointers) { if (pointers.hasOwnProperty(k)) pts.push(pointers[k]); }
+      if (pts.length === 2) {
+        var d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        if (pinchDist > 0 && d > 0) {
+          camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+          placeCamera();
+        }
+        pinchDist = d;
+      }
+    }
+  });
+  function endPointer(e) {
+    if (pointers[e.pointerId]) { delete pointers[e.pointerId]; pointerCount--; }
+    if (pointerCount < 2) pinchDist = 0;
+    markInteract();
+  }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('dblclick', function () { resetView(); });
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    markInteract();
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (clock.elapsedTime - lastInteract > 4) {
+      yaw += dt * 0.22;
+      placeCamera();
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

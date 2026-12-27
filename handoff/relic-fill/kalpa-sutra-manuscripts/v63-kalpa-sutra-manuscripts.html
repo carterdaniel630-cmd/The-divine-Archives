@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE KALPA SUTRA MANUSCRIPTS — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0 0 12px 0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque p:last-child { margin-bottom:0; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  #plaque .caveat { color:#9c8a66; font-size:12px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE KALPA SUTRA MANUSCRIPTS</h1>
+  <p>Paper, opaque watercolor &amp; gold &middot; Western India &middot; in the 13th&ndash;16th c. manner</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Living Jain scripture &middot; Shvetambara canon</span>
+  <div class="rule"></div>
+  <p>Among the most sacred books of the Shvetambara Jains, the Kalpa Sutra &mdash; the Book of Rituals &mdash; is traditionally ascribed to Bhadrabahu (4th&ndash;3rd century BCE). It carries the lives of the twenty-four Jinas, the ford-makers, and the rules for the monks&rsquo; rainy-season retreat, and it is still recited aloud each year during the festival of Paryushana. From about the thirteenth century, workshops in Gujarat and Rajasthan copied it onto long oblong paper folios in the old palm-leaf format, painting them in ultramarine, red, and gold; giving a copy to a temple library counted as an act of religious merit. The best-loved pictures show the fourteen auspicious dreams Queen Trishala dreamed before the birth of Mahavira &mdash; the white four-tusked elephant, the bull, the lion, the goddess Shri anointed by elephants, the full moon, the sun, the full vessel, the lotus lake, and six more &mdash; each one read as a promise of the child to come. The figures wear the Jain style&rsquo;s flat jewel colors and the distinctive protruding eye, drawn full-face even on a profile head.</p>
+  <p>This is living scripture &mdash; read and recited by Jains today &mdash; and it is shown here as an object of reverence, not a curiosity. The folio is an original composition in the Kalpa Sutra manner, not a copy of any one historical leaf: its script suggests Jain Nagari letterforms rather than transcribing real Prakrit text, and the string-hole is shown marked, as on many surviving folios, rather than pierced.</p>
+  <p class="caveat">Shown: one painted folio on a mount, with a lacquered wooden cover board and cotton binding string, as such manuscripts are kept and displayed. Text traditionally ascribed to Bhadrabahu; illustrated copies date mainly to the 13th&ndash;16th centuries.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.62, fitW: 3.6, fitH: 2.75, fitFloor: 2.6, theta: 0.45, phi: 1.02, minD: 0.6, maxD: 9, exposure: 1.12 };
+
+  // ============================================================
+  // V63 — THE KALPA SUTRA MANUSCRIPTS (Western India, 13th–16th c. manner)
+  // One illuminated pothi-format folio on a museum mount: oblong paper leaf
+  // (~11 x 26 cm proportions), Prakrit-style text in Jain Nagari letterforms,
+  // red & gold marginal rules, blue border, and a painted panel of eight of
+  // Queen Trishala's fourteen auspicious dreams in the Jain flat-jewel style.
+  // Wooden lacquered cover board + cotton string alongside, as kept.
+  // ============================================================
+
+  const PAPER = '#e9d9b4', PAPER_D = '#cdb181', INK = '#241a12', REDINK = '#a8232a';
+  const ULTRA = '#2743a6', GOLD = '#c9a227', GOLD_LT = '#e8c85a', REDGROUND = '#a8242c';
+  const SKIN = '#e8b48a', WHITE = '#f4efe2', PINK = '#d4698a', GREEN = '#3f7a4e';
+
+  function paperBase(g, W, H, rng) {
+    g.fillStyle = PAPER; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1400; i++) {
+      const v = rng();
+      g.fillStyle = v < 0.5 ? 'rgba(160,128,80,' + (0.03 + rng() * 0.07).toFixed(3) + ')'
+                            : 'rgba(250,242,218,' + (0.04 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 2 + rng() * 22, 1.5 + rng() * 14, rng() * 3, 0, TAU); g.fill();
+    }
+    // darkened aged edges
+    const eg = g.createLinearGradient(0, 0, W, 0);
+    eg.addColorStop(0, 'rgba(150,112,66,0.5)'); eg.addColorStop(0.04, 'rgba(150,112,66,0)');
+    eg.addColorStop(0.96, 'rgba(150,112,66,0)'); eg.addColorStop(1, 'rgba(150,112,66,0.5)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+    const eg2 = g.createLinearGradient(0, 0, 0, H);
+    eg2.addColorStop(0, 'rgba(150,112,66,0.45)'); eg2.addColorStop(0.06, 'rgba(150,112,66,0)');
+    eg2.addColorStop(0.94, 'rgba(150,112,66,0)'); eg2.addColorStop(1, 'rgba(150,112,66,0.45)');
+    g.fillStyle = eg2; g.fillRect(0, 0, W, H);
+  }
+
+  // The Jain "fish-eye": protruding eye drawn full-face on a profile head.
+  function fishEye(g, x, y, r) {
+    g.fillStyle = '#fdfbf4';
+    g.beginPath(); g.ellipse(x, y, r, r * 0.58, -0.12, 0, TAU); g.fill();
+    g.strokeStyle = INK; g.lineWidth = Math.max(1.5, r * 0.14);
+    g.beginPath(); g.ellipse(x, y, r, r * 0.58, -0.12, 0, TAU); g.stroke();
+    g.fillStyle = INK;
+    g.beginPath(); g.arc(x + r * 0.12, y - r * 0.04, r * 0.42, 0, TAU); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.arc(x + r * 0.26, y - r * 0.18, r * 0.13, 0, TAU); g.fill();
+  }
+
+  // Pseudo-Nagari text line: shirorekha headline with hanging glyph strokes.
+  function textLine(g, x0, x1, y, ink, rng) {
+    g.strokeStyle = ink; g.lineWidth = 5; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke();
+    g.lineWidth = 4;
+    let x = x0 + 8;
+    while (x < x1 - 14) {
+      const gw = 15 + rng() * 24;
+      g.beginPath(); g.moveTo(x + gw * 0.42, y); g.lineTo(x + gw * 0.42, y + 36 + rng() * 24); g.stroke();
+      const v = rng();
+      if (v < 0.30) { g.beginPath(); g.arc(x + gw * 0.68, y + 32, 9.5, 0, TAU); g.stroke(); }
+      else if (v < 0.55) { g.beginPath(); g.moveTo(x + gw * 0.72, y); g.quadraticCurveTo(x + gw * 0.95, y + 42, x + gw * 0.55, y + 56); g.stroke(); }
+      else if (v < 0.78) { g.beginPath(); g.moveTo(x + gw * 0.78, y); g.lineTo(x + gw * 0.78, y + 48); g.stroke(); }
+      else { g.beginPath(); g.moveTo(x + gw * 0.15, y + 20); g.quadraticCurveTo(x + gw * 0.5, y + 44, x + gw * 0.85, y + 26); g.stroke(); }
+      if (rng() < 0.22) { g.fillStyle = ink; g.beginPath(); g.arc(x + gw * 0.2, y + 64, 3.6, 0, TAU); g.fill(); }
+      x += gw + 7;
+    }
+  }
+
+  // ---------------- the fourteen dreams, eight painted miniatures ----------------
+  // Each painter takes (g, x, y, w, h, rng): a framed dream cell.
+
+  function dreamElephant(g, x, y, w, h) {
+    g.fillStyle = REDGROUND; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.48, cy = y + h * 0.52;
+    // legs
+    g.fillStyle = '#e4ddcc';
+    [[-52, 26], [-18, 30], [22, 30], [56, 24]].forEach(function (p) {
+      g.fillRect(cx + p[0] - 13, cy + p[1] - 34, 26, 62);
+    });
+    // body
+    g.fillStyle = WHITE;
+    g.beginPath(); g.ellipse(cx + 4, cy, 84, 56, -0.06, 0, TAU); g.fill();
+    g.strokeStyle = '#b9ac92'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx + 4, cy, 84, 56, -0.06, 0, TAU); g.stroke();
+    // trunk (curled down)
+    g.strokeStyle = WHITE; g.lineWidth = 26; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx - 78, cy - 18);
+    g.quadraticCurveTo(cx - 104, cy + 40, cx - 82, cy + 78);
+    g.quadraticCurveTo(cx - 70, cy + 92, cx - 60, cy + 80); g.stroke();
+    g.strokeStyle = '#b9ac92'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(cx - 90, cy - 20);
+    g.quadraticCurveTo(cx - 114, cy + 42, cx - 92, cy + 78); g.stroke();
+    // head + ear
+    g.fillStyle = WHITE;
+    g.beginPath(); g.ellipse(cx - 72, cy - 30, 34, 40, 0.2, 0, TAU); g.fill();
+    g.fillStyle = '#e4ddcc';
+    g.beginPath(); g.ellipse(cx - 44, cy - 44, 30, 38, -0.35, 0, TAU); g.fill();
+    g.strokeStyle = '#b9ac92'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx - 44, cy - 44, 30, 38, -0.35, 0, TAU); g.stroke();
+    // FOUR tusks (the auspicious mark)
+    g.fillStyle = '#fbf7ea';
+    [[0, -1], [0, 1]].forEach(function (s) {
+      g.beginPath(); g.moveTo(cx - 96, cy - 2 + s[1] * 8);
+      g.quadraticCurveTo(cx - 128, cy + 6 + s[1] * 8, cx - 140, cy + 34 + s[1] * 8);
+      g.lineTo(cx - 130, cy + 38 + s[1] * 8);
+      g.quadraticCurveTo(cx - 118, cy + 12 + s[1] * 8, cx - 92, cy + 8 + s[1] * 8);
+      g.closePath(); g.fill();
+    });
+    // gold caparison cloth
+    g.fillStyle = '#b8323a';
+    g.fillRect(cx - 30, cy - 66, 92, 52);
+    g.strokeStyle = GOLD_LT; g.lineWidth = 4;
+    g.strokeRect(cx - 30, cy - 66, 92, 52);
+    g.fillStyle = GOLD_LT;
+    for (let i = 0; i < 5; i++) { g.beginPath(); g.arc(cx - 18 + i * 20, cy - 40, 5, 0, TAU); g.fill(); }
+    // tail
+    g.strokeStyle = WHITE; g.lineWidth = 10;
+    g.beginPath(); g.moveTo(cx + 86, cy - 10); g.quadraticCurveTo(cx + 108, cy + 30, cx + 100, cy + 62); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(cx + 100, cy + 66, 8, 0, TAU); g.fill();
+    fishEye(g, cx - 84, cy - 44, 11);
+    // toenails
+    g.fillStyle = '#8d8271';
+    [[-52, 26], [-18, 30], [22, 30], [56, 24]].forEach(function (p) {
+      for (let t = -1; t <= 1; t++) { g.beginPath(); g.arc(cx + p[0] + t * 8, cy + p[1] + 28, 4.5, 0, TAU); g.fill(); }
+    });
+  }
+
+  function dreamBull(g, x, y, w, h) {
+    g.fillStyle = GOLD; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.55;
+    g.fillStyle = WHITE;
+    g.fillRect(cx - 74, cy - 8, 150, 26); // legs block
+    g.beginPath(); g.ellipse(cx, cy - 34, 88, 52, 0, 0, TAU); g.fill();
+    // zebu hump
+    g.beginPath(); g.ellipse(cx - 38, cy - 76, 34, 26, -0.2, 0, TAU); g.fill();
+    g.strokeStyle = '#b9ac92'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx, cy - 34, 88, 52, 0, 0, TAU); g.stroke();
+    // head
+    g.beginPath(); g.ellipse(cx + 82, cy - 58, 30, 38, 0.25, 0, TAU); g.fill();
+    // gold lyre horns
+    g.strokeStyle = GOLD_LT; g.lineWidth = 9; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx + 70, cy - 90); g.quadraticCurveTo(cx + 52, cy - 128, cx + 76, cy - 148); g.stroke();
+    g.beginPath(); g.moveTo(cx + 94, cy - 90); g.quadraticCurveTo(cx + 112, cy - 128, cx + 88, cy - 148); g.stroke();
+    // dewlap
+    g.strokeStyle = '#d8cfba'; g.lineWidth = 8;
+    g.beginPath(); g.moveTo(cx + 66, cy - 34); g.quadraticCurveTo(cx + 74, cy + 6, cx + 58, cy + 14); g.stroke();
+    // red neck bands with bells
+    g.strokeStyle = '#a8232a'; g.lineWidth = 7;
+    g.beginPath(); g.moveTo(cx + 52, cy - 78); g.lineTo(cx + 66, cy - 30); g.stroke();
+    g.fillStyle = GOLD_LT;
+    g.beginPath(); g.arc(cx + 60, cy - 48, 7, 0, TAU); g.fill();
+    // tail
+    g.strokeStyle = WHITE; g.lineWidth = 9;
+    g.beginPath(); g.moveTo(cx - 86, cy - 50); g.quadraticCurveTo(cx - 112, cy - 6, cx - 104, cy + 30); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(cx - 104, cy + 34, 7, 0, TAU); g.fill();
+    fishEye(g, cx + 92, cy - 68, 10);
+  }
+
+  function dreamLion(g, x, y, w, h) {
+    g.fillStyle = REDGROUND; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.55;
+    // tail
+    g.strokeStyle = '#c98a2e'; g.lineWidth = 12; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx - 80, cy - 30); g.quadraticCurveTo(cx - 116, cy - 70, cx - 96, cy - 104); g.stroke();
+    g.fillStyle = '#5a3a1a'; g.beginPath(); g.arc(cx - 96, cy - 108, 11, 0, TAU); g.fill();
+    // body
+    g.fillStyle = '#c98a2e';
+    g.beginPath(); g.ellipse(cx, cy, 84, 48, 0, 0, TAU); g.fill();
+    [[-50, 20], [-16, 24], [24, 24], [58, 18]].forEach(function (p) {
+      g.fillRect(cx + p[0] - 12, cy + p[1] - 20, 24, 52);
+    });
+    // mane: dark spiky ruff
+    g.fillStyle = '#4a2c14';
+    for (let i = 0; i < 14; i++) {
+      const a = i / 14 * TAU;
+      const r1 = 44, r2 = 66 + (i % 2) * 10;
+      g.beginPath();
+      g.moveTo(cx + 62 + Math.cos(a) * r1 * 0.9, cy - 22 + Math.sin(a) * r1);
+      g.lineTo(cx + 62 + Math.cos(a + 0.22) * r2 * 0.9, cy - 22 + Math.sin(a + 0.22) * r2);
+      g.lineTo(cx + 62 + Math.cos(a + 0.44) * r1 * 0.9, cy - 22 + Math.sin(a + 0.44) * r1);
+      g.closePath(); g.fill();
+    }
+    // face in profile
+    g.fillStyle = '#c98a2e';
+    g.beginPath(); g.ellipse(cx + 68, cy - 24, 32, 30, 0.15, 0, TAU); g.fill();
+    // open jaw
+    g.fillStyle = '#7e1f1f';
+    g.beginPath(); g.moveTo(cx + 78, cy - 12);
+    g.quadraticCurveTo(cx + 104, cy - 6, cx + 100, cy + 8);
+    g.quadraticCurveTo(cx + 88, cy + 4, cx + 76, cy - 2); g.closePath(); g.fill();
+    g.fillStyle = '#fff';
+    g.beginPath(); g.moveTo(cx + 92, cy - 8); g.lineTo(cx + 98, cy - 8); g.lineTo(cx + 94, cy - 2); g.closePath(); g.fill();
+    fishEye(g, cx + 62, cy - 36, 11);
+  }
+
+  function dreamShri(g, x, y, w, h) {
+    g.fillStyle = GOLD; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.52;
+    // anointing elephants (gaja-lakshmi), small, upper corners
+    [[-1, 0], [1, 0]].forEach(function (s) {
+      const ex = cx + s[0] * (w * 0.36), ey = cy - h * 0.28;
+      g.fillStyle = WHITE;
+      g.beginPath(); g.ellipse(ex, ey, 26, 20, 0, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(ex - s[0] * 22, ey - 8, 13, 15, 0, 0, TAU); g.fill();
+      g.strokeStyle = WHITE; g.lineWidth = 10; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(ex - s[0] * 30, ey - 4);
+      g.quadraticCurveTo(ex - s[0] * 44, ey + 10, cx - s[0] * 26, cy - h * 0.18); g.stroke();
+      // poured water
+      g.strokeStyle = ULTRA; g.lineWidth = 4;
+      for (let k = 0; k < 3; k++) {
+        g.beginPath(); g.moveTo(cx - s[0] * 26 + (k - 1) * 7, cy - h * 0.18);
+        g.quadraticCurveTo(cx - s[0] * 22 + (k - 1) * 7, cy - h * 0.12, cx - s[0] * 20 + (k - 1) * 7, cy - h * 0.06);
+        g.stroke();
+      }
+      fishEye(g, ex - s[0] * 24, ey - 12, 6);
+    });
+    // goddess: pink blouse, blue sari
+    g.fillStyle = '#2743a6';
+    g.beginPath(); g.moveTo(cx - 44, cy + 10); g.lineTo(cx + 44, cy + 10);
+    g.lineTo(cx + 58, cy + h * 0.4); g.lineTo(cx - 58, cy + h * 0.4); g.closePath(); g.fill();
+    g.strokeStyle = GOLD_LT; g.lineWidth = 4;
+    g.beginPath(); g.moveTo(cx - 58, cy + h * 0.4); g.lineTo(cx + 58, cy + h * 0.4); g.stroke();
+    g.fillStyle = PINK;
+    g.fillRect(cx - 40, cy - 44, 80, 58);
+    // four arms
+    g.strokeStyle = SKIN; g.lineWidth = 13; g.lineCap = 'round';
+    // upper pair raised with lotuses
+    [[-1, 0], [1, 0]].forEach(function (s) {
+      g.beginPath(); g.moveTo(cx + s[0] * 34, cy - 30);
+      g.quadraticCurveTo(cx + s[0] * 66, cy - 66, cx + s[0] * 78, cy - 108); g.stroke();
+      // lotus in hand
+      g.strokeStyle = PINK; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(cx + s[0] * 78, cy - 108); g.lineTo(cx + s[0] * 84, cy - 128); g.stroke();
+      g.fillStyle = PINK;
+      for (let p = -2; p <= 2; p++) {
+        g.beginPath(); g.ellipse(cx + s[0] * 84 + p * 7, cy - 138 - Math.abs(p) * -4, 6, 12, p * 0.28, 0, TAU); g.fill();
+      }
+      g.strokeStyle = SKIN; g.lineWidth = 13;
+    });
+    // lower pair: blessing + resting
+    g.beginPath(); g.moveTo(cx - 34, cy - 24); g.quadraticCurveTo(cx - 62, cy + 6, cx - 58, cy + 40); g.stroke();
+    g.beginPath(); g.moveTo(cx + 34, cy - 24); g.quadraticCurveTo(cx + 58, cy + 2, cx + 52, cy + 30); g.stroke();
+    g.fillStyle = SKIN;
+    g.beginPath(); g.ellipse(cx - 58, cy + 48, 10, 14, 0, 0, TAU); g.fill(); // blessing palm
+    // head + crown
+    g.fillStyle = SKIN;
+    g.beginPath(); g.ellipse(cx, cy - 72, 24, 28, 0, 0, TAU); g.fill();
+    g.fillStyle = GOLD_LT; // mukut crown
+    g.beginPath(); g.moveTo(cx - 26, cy - 88); g.lineTo(cx, cy - 132); g.lineTo(cx + 26, cy - 88); g.closePath(); g.fill();
+    g.fillStyle = '#a8232a'; g.beginPath(); g.arc(cx, cy - 108, 6, 0, TAU); g.fill();
+    // jewelry
+    g.strokeStyle = GOLD_LT; g.lineWidth = 4;
+    g.beginPath(); g.arc(cx, cy - 44, 20, 0.3, Math.PI - 0.3); g.stroke();
+    g.beginPath(); g.arc(cx, cy - 44, 28, 0.3, Math.PI - 0.3); g.stroke();
+    fishEye(g, cx + 6, cy - 76, 9);
+  }
+
+  function dreamMoon(g, x, y, w, h) {
+    g.fillStyle = '#1e3a8f'; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.48;
+    // stars
+    g.fillStyle = '#fff';
+    const pts = [[0.2, 0.2], [0.78, 0.16], [0.15, 0.72], [0.85, 0.75], [0.68, 0.85], [0.32, 0.88]];
+    pts.forEach(function (p) {
+      const sx = x + p[0] * w, sy = y + p[1] * h;
+      g.beginPath(); g.moveTo(sx - 7, sy); g.lineTo(sx + 7, sy); g.moveTo(sx, sy - 7); g.lineTo(sx, sy + 7);
+      g.lineWidth = 2.5; g.strokeStyle = '#fff'; g.stroke();
+    });
+    // full moon with gold halo
+    g.strokeStyle = GOLD_LT; g.lineWidth = 6;
+    g.beginPath(); g.arc(cx, cy, 62, 0, TAU); g.stroke();
+    g.fillStyle = '#f6f2e4';
+    g.beginPath(); g.arc(cx, cy, 54, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(180,175,155,0.55)';
+    [[-18, -12, 9], [14, 6, 12], [-4, 24, 7], [22, -20, 6]].forEach(function (c) {
+      g.beginPath(); g.arc(cx + c[0], cy + c[1], c[2], 0, TAU); g.fill();
+    });
+  }
+
+  function dreamSun(g, x, y, w, h) {
+    g.fillStyle = REDGROUND; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.5;
+    // rays
+    for (let i = 0; i < 12; i++) {
+      const a = i / 12 * TAU;
+      g.fillStyle = i % 2 ? GOLD_LT : '#e08a2e';
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a - 0.1) * 44, cy + Math.sin(a - 0.1) * 44);
+      g.lineTo(cx + Math.cos(a) * 84, cy + Math.sin(a) * 84);
+      g.lineTo(cx + Math.cos(a + 0.1) * 44, cy + Math.sin(a + 0.1) * 44);
+      g.closePath(); g.fill();
+    }
+    g.fillStyle = GOLD_LT;
+    g.beginPath(); g.arc(cx, cy, 46, 0, TAU); g.fill();
+    g.fillStyle = '#e8952f';
+    g.beginPath(); g.arc(cx, cy, 38, 0, TAU); g.fill();
+    // a calm face on the sun
+    fishEye(g, cx - 13, cy - 8, 8);
+    fishEye(g, cx + 13, cy - 8, 8);
+    g.strokeStyle = '#7a4a12'; g.lineWidth = 3.5; g.lineCap = 'round';
+    g.beginPath(); g.arc(cx, cy + 6, 14, 0.35, Math.PI - 0.35); g.stroke();
+  }
+
+  function dreamVessel(g, x, y, w, h) {
+    g.fillStyle = GOLD; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.56;
+    // overflowing water arcs
+    g.strokeStyle = ULTRA; g.lineWidth = 6; g.lineCap = 'round';
+    [[-1, 0], [1, 0]].forEach(function (s) {
+      for (let k = 0; k < 3; k++) {
+        g.beginPath(); g.moveTo(cx + s[0] * 18, cy - 92);
+        g.quadraticCurveTo(cx + s[0] * (44 + k * 12), cy - 108, cx + s[0] * (58 + k * 12), cy - 70);
+        g.stroke();
+      }
+    });
+    g.strokeStyle = '#fff'; g.lineWidth = 2.5;
+    [[-1, 0], [1, 0]].forEach(function (s) {
+      g.beginPath(); g.moveTo(cx + s[0] * 18, cy - 92);
+      g.quadraticCurveTo(cx + s[0] * 56, cy - 108, cx + s[0] * 70, cy - 70); g.stroke();
+    });
+    // golden kumbha
+    g.fillStyle = '#d8a93c';
+    g.beginPath(); g.ellipse(cx, cy, 62, 66, 0, 0, TAU); g.fill();
+    g.fillStyle = '#b57f22';
+    g.beginPath(); g.ellipse(cx, cy - 58, 30, 18, 0, 0, TAU); g.fill();
+    g.fillStyle = '#d8a93c';
+    g.beginPath(); g.ellipse(cx, cy - 76, 44, 14, 0, 0, TAU); g.fill(); // flared mouth
+    g.strokeStyle = '#8a5f16'; g.lineWidth = 3;
+    g.beginPath(); g.ellipse(cx, cy - 76, 44, 14, 0, 0, TAU); g.stroke();
+    // sacred bands
+    g.strokeStyle = '#a8232a'; g.lineWidth = 6;
+    g.beginPath(); g.moveTo(cx - 60, cy - 20); g.quadraticCurveTo(cx, cy - 8, cx + 60, cy - 20); g.stroke();
+    g.strokeStyle = '#fff'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(cx - 58, cy - 8); g.quadraticCurveTo(cx, cy + 4, cx + 58, cy - 8); g.stroke();
+    // highlight
+    g.fillStyle = 'rgba(255,240,200,0.5)';
+    g.beginPath(); g.ellipse(cx - 28, cy - 18, 12, 30, 0.3, 0, TAU); g.fill();
+    // lotus on top
+    g.fillStyle = PINK;
+    for (let p = -2; p <= 2; p++) {
+      g.beginPath(); g.ellipse(cx + p * 11, cy - 104 - Math.abs(p) * -5, 9, 17, p * 0.3, 0, TAU); g.fill();
+    }
+    g.fillStyle = GOLD_LT; g.beginPath(); g.arc(cx, cy - 100, 8, 0, TAU); g.fill();
+  }
+
+  function dreamLotusLake(g, x, y, w, h) {
+    g.fillStyle = '#1e5f8f'; g.fillRect(x, y, w, h);
+    const cx = x + w * 0.5, cy = y + h * 0.55;
+    // water ripples
+    g.strokeStyle = 'rgba(255,255,255,0.65)'; g.lineWidth = 3;
+    for (let r = 0; r < 5; r++) {
+      const wy = y + h * (0.18 + r * 0.16);
+      g.beginPath();
+      for (let px = x + 8; px <= x + w - 8; px += 8)
+        g.lineTo(px, wy + Math.sin(px * 0.12 + r * 2) * 5);
+      g.stroke();
+    }
+    function lotus(lx, ly, s, col) {
+      g.fillStyle = GREEN;
+      g.beginPath(); g.ellipse(lx - s * 0.9, ly + s * 0.5, s * 0.8, s * 0.35, -0.4, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(lx + s * 0.9, ly + s * 0.55, s * 0.8, s * 0.35, 0.4, 0, TAU); g.fill();
+      g.strokeStyle = GREEN; g.lineWidth = s * 0.14;
+      g.beginPath(); g.moveTo(lx, ly + s * 0.4); g.lineTo(lx, ly - s * 0.5); g.stroke();
+      g.fillStyle = col;
+      for (let p = -2; p <= 2; p++) {
+        g.beginPath(); g.ellipse(lx + p * s * 0.32, ly - s * 0.75 + Math.abs(p) * s * 0.14, s * 0.3, s * 0.62, p * 0.3, 0, TAU); g.fill();
+      }
+      g.fillStyle = GOLD_LT; g.beginPath(); g.arc(lx, ly - s * 0.55, s * 0.22, 0, TAU); g.fill();
+    }
+    lotus(cx - w * 0.26, cy - 10, 26, PINK);
+    lotus(cx + w * 0.24, cy + 6, 30, '#f2e8ea');
+    lotus(cx + 4, cy - h * 0.26, 20, PINK);
+    // bud
+    g.fillStyle = PINK;
+    g.beginPath(); g.ellipse(cx - w * 0.3, cy + h * 0.2, 10, 16, 0.3, 0, TAU); g.fill();
+  }
+
+  // ---------------- the folio face ----------------
+  function folioFace() {
+    const W = 2048, H = 868, rng = makeRng(1415);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    paperBase(g, W, H, rng);
+
+    // blue border band + gold rule + black keyline (V&A: blue border decoration)
+    g.fillStyle = ULTRA; g.fillRect(0, 0, W, H);
+    g.fillStyle = PAPER; g.fillRect(46, 40, W - 92, H - 80);
+    // re-age the inner field edges a touch
+    const ib = g.createLinearGradient(46, 0, 110, 0);
+    ib.addColorStop(0, 'rgba(150,112,66,0.35)'); ib.addColorStop(1, 'rgba(150,112,66,0)');
+    g.fillStyle = ib; g.fillRect(46, 40, 64, H - 80);
+    g.strokeStyle = GOLD; g.lineWidth = 7; g.strokeRect(56, 50, W - 112, H - 100);
+    g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(70, 62, W - 140, H - 124);
+    // border ornament: gold dots along the blue band
+    g.fillStyle = GOLD_LT;
+    for (let bx = 90; bx < W - 60; bx += 64) {
+      g.beginPath(); g.arc(bx, 23, 6, 0, TAU); g.fill();
+      g.beginPath(); g.arc(bx, H - 23, 6, 0, TAU); g.fill();
+    }
+    for (let by = 100; by < H - 60; by += 64) {
+      g.beginPath(); g.arc(23, by, 6, 0, TAU); g.fill();
+      g.beginPath(); g.arc(W - 23, by, 6, 0, TAU); g.fill();
+    }
+
+    // ---- text block: seven lines between red & gold marginal rules ----
+    const tx0 = 150, tx1 = 1180, ty0 = 150, ty1 = 716;
+    g.strokeStyle = REDINK; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(tx0 - 26, ty0 - 34); g.lineTo(tx0 - 26, ty1 + 30); g.stroke();
+    g.beginPath(); g.moveTo(tx1 + 26, ty0 - 34); g.lineTo(tx1 + 26, ty1 + 30); g.stroke();
+    g.strokeStyle = GOLD; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(tx0 - 38, ty0 - 34); g.lineTo(tx0 - 38, ty1 + 30); g.stroke();
+    g.beginPath(); g.moveTo(tx1 + 38, ty0 - 34); g.lineTo(tx1 + 38, ty1 + 30); g.stroke();
+    const lineH = (ty1 - ty0) / 6;
+    for (let i = 0; i < 7; i++) {
+      textLine(g, tx0, tx1, ty0 + i * lineH, i === 2 ? REDINK : INK, makeRng(500 + i * 77));
+    }
+    // folio mark: string-hole shown marked, not pierced (as on many folios)
+    const hx = tx0 + 210, hy = (ty0 + ty1) / 2;
+    g.fillStyle = PAPER; g.beginPath(); g.arc(hx, hy, 34, 0, TAU); g.fill();
+    g.strokeStyle = REDINK; g.lineWidth = 6;
+    g.beginPath(); g.arc(hx, hy, 30, 0, TAU); g.stroke();
+    g.strokeStyle = GOLD; g.lineWidth = 3;
+    g.beginPath(); g.arc(hx, hy, 22, 0, TAU); g.stroke();
+    g.fillStyle = ULTRA; g.beginPath(); g.arc(hx, hy, 9, 0, TAU); g.fill();
+    g.fillStyle = GOLD_LT;
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU;
+      g.beginPath(); g.arc(hx + Math.cos(a) * 30, hy + Math.sin(a) * 30, 4, 0, TAU); g.fill();
+    }
+
+    // ---- painted dreams panel (right of the text, as on V&A folios) ----
+    const px0 = 1252, px1 = 1900, py0 = 112, py1 = 752;
+    g.fillStyle = '#8a1f26'; g.fillRect(px0 - 14, py0 - 14, (px1 - px0) + 28, (py1 - py0) + 28);
+    g.strokeStyle = GOLD; g.lineWidth = 8; g.strokeRect(px0 - 14, py0 - 14, (px1 - px0) + 28, (py1 - py0) + 28);
+    g.strokeStyle = INK; g.lineWidth = 3; g.strokeRect(px0 - 4, py0 - 4, (px1 - px0) + 8, (py1 - py0) + 8);
+    const cols = 4, rows = 2, gap = 10;
+    const cw = (px1 - px0 - gap * (cols - 1)) / cols;
+    const ch = (py1 - py0 - gap * (rows - 1)) / rows;
+    const dreams = [dreamElephant, dreamBull, dreamLion, dreamShri,
+                    dreamMoon, dreamSun, dreamVessel, dreamLotusLake];
+    for (let i = 0; i < 8; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const dx = px0 + col * (cw + gap), dy = py0 + row * (ch + gap);
+      dreams[i](g, dx, dy, cw, ch, makeRng(900 + i * 131));
+      g.strokeStyle = INK; g.lineWidth = 4; g.strokeRect(dx, dy, cw, ch);
+      g.strokeStyle = GOLD_LT; g.lineWidth = 2; g.strokeRect(dx + 5, dy + 5, cw - 10, ch - 10);
+    }
+    // small red cartouche above the panel: pseudo-caption marks
+    g.fillStyle = REDINK; g.fillRect(px0 + 180, py0 - 62, 288, 40);
+    g.strokeStyle = GOLD_LT; g.lineWidth = 3; g.strokeRect(px0 + 180, py0 - 62, 288, 40);
+    g.strokeStyle = GOLD_LT; g.lineWidth = 3; g.lineCap = 'round';
+    let qx = px0 + 200;
+    const qrng = makeRng(42);
+    while (qx < px0 + 440) {
+      const qw = 12 + qrng() * 18;
+      g.beginPath(); g.moveTo(qx + qw * 0.4, py0 - 52); g.lineTo(qx + qw * 0.4, py0 - 32); g.stroke();
+      if (qrng() < 0.4) { g.beginPath(); g.arc(qx + qw * 0.7, py0 - 44, 5, 0, TAU); g.stroke(); }
+      qx += qw + 6;
+    }
+    return toTex(c);
+  }
+
+  function folioEdge() {
+    const W = 512, H = 64, rng = makeRng(7);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d9c49a'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 3) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(150,118,70,0.5)' : 'rgba(240,226,190,0.6)';
+      g.fillRect(0, y, W, 1.6);
+    }
+    return toTex(c);
+  }
+
+  function patraFace() {
+    // lacquered wooden cover board: deep red, gold floral border, lotus medallion
+    const W = 1024, H = 460, rng = makeRng(63);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#7e2126'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 500; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(40,8,10,' + (0.04 + rng() * 0.08).toFixed(3) + ')'
+                                : 'rgba(200,90,80,' + (0.03 + rng() * 0.06).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 2 + rng() * 16, 1 + rng() * 8, rng() * 3, 0, TAU); g.fill();
+    }
+    // wood grain streaks
+    g.strokeStyle = 'rgba(60,14,16,0.35)'; g.lineWidth = 2;
+    for (let i = 0; i < 22; i++) {
+      const gy = rng() * H;
+      g.beginPath(); g.moveTo(0, gy);
+      for (let x = 0; x <= W; x += 64) g.lineTo(x, gy + Math.sin(x * 0.02 + i) * 6);
+      g.stroke();
+    }
+    // gold border with flower scroll
+    g.strokeStyle = GOLD_LT; g.lineWidth = 8; g.strokeRect(24, 24, W - 48, H - 48);
+    g.strokeStyle = GOLD; g.lineWidth = 3; g.strokeRect(44, 44, W - 88, H - 88);
+    g.fillStyle = GOLD_LT;
+    for (let bx = 90; bx < W - 70; bx += 56) {
+      g.beginPath(); g.arc(bx, 34, 5, 0, TAU); g.fill();
+      g.beginPath(); g.arc(bx, H - 34, 5, 0, TAU); g.fill();
+    }
+    // corner sprays
+    [[64, 64, 1, 1], [W - 64, 64, -1, 1], [64, H - 64, 1, -1], [W - 64, H - 64, -1, -1]].forEach(function (cn) {
+      g.strokeStyle = GOLD_LT; g.lineWidth = 4; g.lineCap = 'round';
+      for (let k = 0; k < 3; k++) {
+        g.beginPath(); g.moveTo(cn[0], cn[1]);
+        g.quadraticCurveTo(cn[0] + cn[2] * (60 + k * 26), cn[1], cn[0] + cn[2] * (86 + k * 26), cn[1] + cn[3] * (44 + k * 20));
+        g.stroke();
+      }
+      g.fillStyle = PINK;
+      g.beginPath(); g.arc(cn[0] + cn[2] * 96, cn[1] + cn[3] * 52, 12, 0, TAU); g.fill();
+    });
+    // central lotus medallion
+    const mx = W / 2, my = H / 2;
+    g.fillStyle = GOLD; g.beginPath(); g.ellipse(mx, my, 150, 92, 0, 0, TAU); g.fill();
+    g.fillStyle = '#7e2126'; g.beginPath(); g.ellipse(mx, my, 132, 78, 0, 0, TAU); g.fill();
+    for (let p = 0; p < 12; p++) {
+      const a = p / 12 * TAU;
+      g.fillStyle = p % 2 ? PINK : '#f2e8ea';
+      g.beginPath(); g.ellipse(mx + Math.cos(a) * 78, my + Math.sin(a) * 46, 26, 15, a, 0, TAU); g.fill();
+    }
+    g.fillStyle = GOLD_LT; g.beginPath(); g.arc(mx, my, 26, 0, TAU); g.fill();
+    g.fillStyle = '#a8232a'; g.beginPath(); g.arc(mx, my, 14, 0, TAU); g.fill();
+    // string-hole marks
+    [W * 0.2, W * 0.8].forEach(function (sx) {
+      g.strokeStyle = GOLD_LT; g.lineWidth = 5;
+      g.beginPath(); g.arc(sx, my, 20, 0, TAU); g.stroke();
+      g.fillStyle = '#3a0e10'; g.beginPath(); g.arc(sx, my, 10, 0, TAU); g.fill();
+    });
+    return toTex(c);
+  }
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.innerWidth < 560 ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 10, 22);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  const faceT = folioFace(), edgeT = folioEdge(), patraT = patraFace();
+  const paperPlain = new THREE.MeshStandardMaterial({ color: 0xdcc79b, roughness: 0.9 });
+  const edgeM = new THREE.MeshStandardMaterial({ map: edgeT, roughness: 0.9 });
+  const topM = new THREE.MeshStandardMaterial({ map: faceT, roughness: 0.72 });
+
+  // the folio: long oblong leaf (~11 x 26 cm proportions), gently curled
+  const folioGeo = new THREE.BoxGeometry(2.6, 0.045, 1.1, 48, 1, 20);
+  (function () {
+    const pos = folioGeo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const vx = pos.getX(i), vz = pos.getZ(i);
+      const lift = 0.055 * Math.pow(Math.abs(vx) / 1.3, 2) + 0.035 * Math.pow(Math.abs(vz) / 0.55, 2);
+      pos.setY(i, pos.getY(i) + lift);
+    }
+    folioGeo.computeVertexNormals();
+  })();
+  const folio = new THREE.Mesh(folioGeo, [edgeM, edgeM, topM, paperPlain, edgeM, edgeM]);
+  folio.castShadow = folio.receiveShadow = true;
+
+  // low museum mount: inclined board with a front lip
+  const mountGroup = new THREE.Group();
+  mountGroup.rotation.x = -0.30; // tilted back toward the viewer like a reading stand
+  tilt.add(mountGroup);
+  const mountMat = new THREE.MeshStandardMaterial({ color: 0x2a2018, roughness: 0.7 });
+  const board = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.06, 1.5), mountMat);
+  board.castShadow = board.receiveShadow = true;
+  mountGroup.add(board);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(3.0, 0.1, 0.05), mountMat);
+  lip.position.set(0, 0.06, 0.73);
+  lip.castShadow = true;
+  mountGroup.add(lip);
+  // small side rails
+  [-1.42, 1.42].forEach(function (sx) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.09, 1.5), mountMat);
+    rail.position.set(sx, 0.055, 0);
+    rail.castShadow = true;
+    mountGroup.add(rail);
+  });
+  folio.position.set(0.02, 0.075, -0.02);
+  folio.rotation.y = 0.025; // resting casually, not machine-aligned
+  mountGroup.add(folio);
+  mountGroup.position.set(0, 0.5, 0.12);
+
+  // lacquered wooden cover board (patra), leaning behind the mount
+  const patraFront = new THREE.MeshStandardMaterial({ map: patraT, roughness: 0.45 });
+  const patraBack = new THREE.MeshStandardMaterial({ color: 0x5e1a1e, roughness: 0.6 });
+  const patraEdge = new THREE.MeshStandardMaterial({ color: 0x4a1418, roughness: 0.7 });
+  const patra = new THREE.Mesh(new THREE.BoxGeometry(2.9, 1.28, 0.07),
+    [patraEdge, patraEdge, patraEdge, patraEdge, patraFront, patraBack]);
+  patra.position.set(-0.1, 1.02, -0.78);
+  patra.rotation.x = -0.22; // leaning back gently
+  patra.rotation.y = 0.06;
+  patra.castShadow = patra.receiveShadow = true;
+  tilt.add(patra);
+
+  // cotton binding string, coiled loosely on the plinth
+  const stringMat = new THREE.MeshStandardMaterial({ color: 0xe6dcc4, roughness: 0.95 });
+  (function () {
+    const pts = [];
+    const scx = 1.15, scy = 0.105, scz = 0.85;
+    for (let i = 0; i <= 90; i++) {
+      const t = i / 90;
+      const a = t * TAU * 2.4;
+      const r = 0.16 - t * 0.055;
+      pts.push(new THREE.Vector3(
+        scx + Math.cos(a) * r + t * 0.22,
+        scy + Math.sin(t * 9) * 0.008,
+        scz + Math.sin(a) * r * 0.8 + t * 0.1
+      ));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const coil = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.012, 8), stringMat);
+    coil.castShadow = true;
+    tilt.add(coil);
+    // two tassels at the loose ends
+    const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 10), stringMat);
+    t1.position.set(scx + 0.24, scy + 0.03, scz + 0.12);
+    t1.rotation.z = 2.6; t1.castShadow = true;
+    tilt.add(t1);
+    const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.09, 10), stringMat);
+    t2.position.set(scx - 0.14, scy + 0.03, scz - 0.1);
+    t2.rotation.z = -2.4; t2.rotation.y = 0.7; t2.castShadow = true;
+    tilt.add(t2);
+  })();
+
+  // plinth + brass label plate
+  const brass = new THREE.MeshStandardMaterial({ color: 0x8a6f3a, roughness: 0.35, metalness: 0.9 });
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(3.6, 0.09, 2.2),
+    new THREE.MeshStandardMaterial({ color: 0x141210, roughness: 0.9 }));
+  plinth.position.set(0, 0.045, 0.1);
+  plinth.castShadow = plinth.receiveShadow = true;
+  tilt.add(plinth);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.06, 0.004), brass);
+  plate.position.set(0, 0.065, 1.21);
+  plate.rotation.x = -0.15;
+  tilt.add(plate);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffe6bd, 3.4, 20, 0.5, 0.6, 1.15);
+  key.position.set(2.4, 4.6, 3.8);
+  key.target.position.set(0, 0.6, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 18;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.9);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffe9c9, 0.5);
+  fill.position.set(-1.6, 1.2, 3.2); scene.add(fill);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 9, 2.0); galleryL.position.set(-3.0, 1.4, 1.8); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 8, 2.0); galleryR.position.set(2.8, 1.1, -1.0); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 5.0), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

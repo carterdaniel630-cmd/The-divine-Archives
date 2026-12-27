@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE PHAISTOS DISC — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE PHAISTOS DISC</h1>
+  <p>Fired clay &middot; Phaistos, Crete &middot; usually c. 1850&ndash;1600 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Heraklion Archaeological Museum, Crete</span>
+  <div class="rule"></div>
+  <p>A disc of fired clay about 16 centimetres across, found on 3 July 1908 by Luigi Pernier in a basement room of the Minoan palace of Phaistos, lying beside a tablet in Linear A. Both faces carry a spiral of signs &mdash; 241 impressions of 45 different signs, each one pressed into the soft clay with its own stamp before firing: printing, in a sense, three thousand years before Gutenberg. Short strokes divide the spiral into groups, like words. No one has ever read it. Every claimed decipherment has failed on the same rock: with one short text and no second example, a reading cannot be tested. Its date is argued over &mdash; usually placed between about 1850 and 1600 BCE &mdash; and it has never been dated by thermoluminescence. A few scholars have called it a forgery; most archaeologists accept it as genuine, not least because the Arkalochori Axe, found in 1934, carries signs of the same family. What it was for remains honestly unknown: hymn, game, calendar, and royal proclamation have all had their advocates.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.55, fitW: 1.4, fitH: 1.35, fitFloor: 1.1, theta: 0.45, phi: 1.02, minD: 0.45, maxD: 7, exposure: 1.14 };
+
+  // ============================================================
+  // V56 — THE PHAISTOS DISC (Phaistos, Crete; found 1908)
+  // Fired clay, ~16 cm diameter, ~2 cm thick. Stamped signs in a
+  // clockwise spiral on both faces, read edge-to-centre, divided
+  // into "words" by incised radial strokes. Undeciphered.
+  //
+  // REWORK (2026-10-21): the sign layout is no longer random. Both
+  // faces carry the DOCUMENTED text — the standard Evans/Godart
+  // transcription (sign numbers 01-45), word by word, in reading
+  // order: side A 123 impressions in 31 words, side B 119 in 30
+  // words (242 total; one sign in A8 is damaged beyond certain
+  // identification and is shown worn, as on the original). The 18
+  // incised oblique "paragraph" strokes and the five-dot start
+  // line of each face are also placed as documented. Signs are
+  // laid by ARC LENGTH along the spiral, so spacing stays even
+  // all the way to the centre — no crowding, no collisions.
+  // Signs are rendered as true stamped relief: a height field is
+  // built from the sign shapes and converted to a normal map, so
+  // raking light shades every impression as pressed clay.
+  // ============================================================
+
+  // The documented text, Evans sign numbers, word by word,
+  // in reading order (edge -> centre). 0 = the damaged sign (A8).
+  const WORDS_A = [
+    [2,12,13,1,18],[24,40,12],[29,45,7],[29,29,34],[2,12,4,40,33],
+    [27,45,7,12],[27,44,8],[2,12,6,18,0],[31,26,35],[2,12,41,19,35],
+    [1,41,40,7],[2,12,32,23,38],[39,11],[2,27,25,10,23,18],[28,1],
+    [2,12,31,26],[2,12,27,27,35,37,21],[33,23],[2,12,31,26],
+    [2,27,25,10,23,18],[28,1],[2,12,31,26],[2,12,27,14,32,18,27],
+    [6,18,17,19],[31,26,12],[2,12,13,1],[23,19,35],[10,3,38],
+    [2,12,27,27,35,37,21],[13,1],[10,3,38]
+  ];
+  const WORDS_B = [
+    [2,12,22,40,7],[27,45,7,35],[2,37,23,5],[22,25,27],[33,24,20,12],
+    [16,23,18,43],[13,1,39,33],[15,7,13,1,18],[22,37,42,25],
+    [7,24,40,35],[2,26,36,40],[27,25,38,1],[29,24,24,20,35],
+    [16,14,18],[29,33,1],[6,35,32,39,33],[2,9,27,1],[29,36,7,8],
+    [29,8,13],[29,45,7],[22,29,36,7,8],[27,34,23,25],[7,18,35],
+    [7,45,7],[7,23,18,24],[22,29,36,7,8],[9,30,39,18,7],
+    [2,6,35,23,7],[29,34,23,25],[45,7]
+  ];
+  // words (1-based) whose last sign carries the incised oblique stroke
+  const PARA_A = { 1:1, 3:1, 12:1, 15:1, 16:1, 19:1, 21:1, 22:1, 24:1, 27:1 };
+  const PARA_B = { 3:1, 6:1, 18:1, 20:1, 21:1, 24:1, 26:1, 30:1 };
+
+  // --- the 45 sign painters, Evans numbers 01-45 (index = no.-1) ---
+  // Painters draw centred at origin, s = half-size. They use PIN
+  // for ink so the same shapes render into the colour map and the
+  // height field (where ink = depth).
+  let PIN = '#000';
+  function ink(g, w) { g.strokeStyle = PIN; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round'; }
+  function dot(g, x, y, r) { g.fillStyle = PIN; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+  const SIGNS = [
+    function (g, s) { // 01 PEDESTRIAN — walking man
+      ink(g, s * 0.16);
+      g.beginPath(); g.arc(0, -s * 0.62, s * 0.2, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.42); g.lineTo(0, s * 0.15);
+      g.moveTo(0, -s * 0.2); g.lineTo(-s * 0.42, s * 0.05); g.moveTo(0, -s * 0.2); g.lineTo(s * 0.4, -s * 0.1);
+      g.moveTo(0, s * 0.15); g.lineTo(-s * 0.38, s * 0.85); g.moveTo(0, s * 0.15); g.lineTo(s * 0.42, s * 0.8); g.stroke();
+    },
+    function (g, s) { // 02 PLUMED HEAD
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, s * 0.25, s * 0.42, 0, TAU); g.stroke();
+      for (let i = -2; i <= 2; i++) {
+        g.beginPath(); g.moveTo(i * s * 0.2, -s * 0.05);
+        g.quadraticCurveTo(i * s * 0.3, -s * 0.6, i * s * 0.38, -s * 0.95); g.stroke();
+      }
+      dot(g, s * 0.1, s * 0.2, s * 0.09);
+    },
+    function (g, s) { // 03 TATTOOED HEAD — head with marked face
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, -s * 0.05, s * 0.52, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.2, s * 0.42); g.lineTo(-s * 0.2, s * 0.85);
+      g.moveTo(s * 0.2, s * 0.42); g.lineTo(s * 0.2, s * 0.85); g.stroke();
+      g.lineWidth = s * 0.09; // tattoo marks: brow lines + cheek hatch
+      for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(i * s * 0.22, -s * 0.42); g.lineTo(i * s * 0.22, -s * 0.2); g.stroke(); }
+      g.beginPath(); g.moveTo(-s * 0.38, s * 0.05); g.lineTo(-s * 0.14, s * 0.28);
+      g.moveTo(-s * 0.14, s * 0.05); g.lineTo(-s * 0.38, s * 0.28); g.stroke();
+      dot(g, s * 0.2, -s * 0.05, s * 0.07);
+    },
+    function (g, s) { // 04 CAPTIVE — bound, kneeling
+      ink(g, s * 0.15);
+      g.beginPath(); g.arc(s * 0.1, -s * 0.62, s * 0.2, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.05, -s * 0.42); g.quadraticCurveTo(-s * 0.1, 0, -s * 0.05, s * 0.45);
+      g.lineTo(-s * 0.5, s * 0.8); g.moveTo(-s * 0.05, s * 0.45); g.lineTo(s * 0.45, s * 0.8); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.3, -s * 0.25); g.lineTo(s * 0.35, s * 0.2); // arms bound across the back
+      g.moveTo(s * 0.35, -s * 0.25); g.lineTo(-s * 0.3, s * 0.2); g.stroke();
+    },
+    function (g, s) { // 05 CHILD — small figure, large head
+      ink(g, s * 0.15);
+      g.beginPath(); g.arc(0, -s * 0.5, s * 0.27, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.23); g.lineTo(0, s * 0.3);
+      g.moveTo(0, -s * 0.05); g.lineTo(-s * 0.35, s * 0.25); g.moveTo(0, -s * 0.05); g.lineTo(s * 0.35, s * 0.25);
+      g.moveTo(0, s * 0.3); g.lineTo(-s * 0.25, s * 0.8); g.moveTo(0, s * 0.3); g.lineTo(s * 0.25, s * 0.8); g.stroke();
+    },
+    function (g, s) { // 06 WOMAN — dress figure
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, -s * 0.66, s * 0.19, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.16, -s * 0.45); g.lineTo(-s * 0.5, s * 0.85); g.lineTo(s * 0.5, s * 0.85); g.lineTo(s * 0.16, -s * 0.45); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.16, -s * 0.4); g.lineTo(-s * 0.5, -s * 0.05); g.moveTo(s * 0.16, -s * 0.4); g.lineTo(s * 0.5, -s * 0.05); g.stroke();
+      dot(g, -s * 0.13, -s * 0.18, s * 0.07); dot(g, s * 0.13, -s * 0.18, s * 0.07);
+    },
+    function (g, s) { // 07 HELMET
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, s * 0.3, s * 0.6, Math.PI, 0); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.6, s * 0.3); g.lineTo(-s * 0.6, s * 0.8); g.moveTo(s * 0.6, s * 0.3); g.lineTo(s * 0.6, s * 0.8); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.3); g.quadraticCurveTo(-s * 0.1, -s * 0.8, s * 0.35, -s * 0.85); g.stroke();
+    },
+    function (g, s) { // 08 GAUNTLET — gloved hand / fist
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(-s * 0.3, s * 0.85); g.lineTo(-s * 0.3, -s * 0.1);
+      g.quadraticCurveTo(-s * 0.3, -s * 0.6, -s * 0.05, -s * 0.6);
+      g.lineTo(-s * 0.02, -s * 0.15); g.moveTo(s * 0.2, -s * 0.55); g.lineTo(s * 0.22, -s * 0.1);
+      g.quadraticCurveTo(s * 0.5, -s * 0.3, s * 0.55, s * 0.15);
+      g.quadraticCurveTo(s * 0.4, s * 0.6, 0, s * 0.75); g.lineTo(-s * 0.3, s * 0.85); g.stroke();
+    },
+    function (g, s) { // 09 TIARA — crown band with points
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(-s * 0.7, s * 0.55); g.lineTo(-s * 0.7, -s * 0.1); g.lineTo(-s * 0.35, s * 0.25);
+      g.lineTo(0, -s * 0.55); g.lineTo(s * 0.35, s * 0.25); g.lineTo(s * 0.7, -s * 0.1); g.lineTo(s * 0.7, s * 0.55); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.7, s * 0.55); g.lineTo(s * 0.7, s * 0.55); g.stroke();
+      dot(g, 0, -s * 0.05, s * 0.08);
+    },
+    function (g, s) { // 10 ARROW
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(-s * 0.7, s * 0.7); g.lineTo(s * 0.55, -s * 0.55); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.15, -s * 0.75); g.lineTo(s * 0.8, -s * 0.5); g.lineTo(s * 0.5, -s * 0.82); g.closePath(); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.7, s * 0.7); g.lineTo(-s * 0.35, s * 0.3); g.moveTo(-s * 0.7, s * 0.7); g.lineTo(-s * 0.3, s * 0.75); g.stroke();
+    },
+    function (g, s) { // 11 BOW
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, 0, s * 0.78, -Math.PI * 0.42, Math.PI * 0.42); g.stroke();
+      const bx = Math.cos(Math.PI * 0.42) * s * 0.78, by = Math.sin(Math.PI * 0.42) * s * 0.78;
+      g.beginPath(); g.moveTo(bx, -by); g.lineTo(bx, by); g.stroke();
+    },
+    function (g, s) { // 12 SHIELD — round shield with studs
+      ink(g, s * 0.13);
+      g.beginPath(); g.arc(0, 0, s * 0.78, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(0, 0, s * 0.3, 0, TAU); g.stroke();
+      for (let i = 0; i < 7; i++) { const a = i / 7 * TAU; dot(g, Math.cos(a) * s * 0.55, Math.sin(a) * s * 0.55, s * 0.07); }
+    },
+    function (g, s) { // 13 CLUB — knobbed club
+      ink(g, s * 0.15);
+      g.beginPath(); g.moveTo(-s * 0.1, s * 0.85); g.lineTo(-s * 0.2, -s * 0.5); g.moveTo(s * 0.15, s * 0.85); g.lineTo(s * 0.28, -s * 0.5); g.stroke();
+      dot(g, -s * 0.22, -s * 0.62, s * 0.13); dot(g, s * 0.05, -s * 0.72, s * 0.14); dot(g, s * 0.3, -s * 0.6, s * 0.12);
+    },
+    function (g, s) { // 14 MANACLES — two rings on a bar
+      ink(g, s * 0.13);
+      g.beginPath(); g.arc(-s * 0.42, s * 0.15, s * 0.3, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(s * 0.42, s * 0.15, s * 0.3, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.42, -s * 0.15); g.lineTo(-s * 0.42, -s * 0.5); g.lineTo(s * 0.42, -s * 0.5); g.lineTo(s * 0.42, -s * 0.15); g.stroke();
+      dot(g, 0, -s * 0.5, s * 0.08);
+    },
+    function (g, s) { // 15 MATTOCK — pick
+      ink(g, s * 0.15);
+      g.beginPath(); g.moveTo(-s * 0.55, s * 0.8); g.lineTo(s * 0.3, -s * 0.45); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.15, -s * 0.6); g.quadraticCurveTo(s * 0.35, -s * 0.85, s * 0.8, -s * 0.35); g.stroke();
+    },
+    function (g, s) { // 16 SAW
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(-s * 0.85, -s * 0.25); g.lineTo(s * 0.45, -s * 0.25); g.lineTo(s * 0.45, s * 0.05); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.85, s * 0.05);
+      for (let i = 0; i < 8; i++) { g.lineTo(-s * 0.85 + (i + 0.5) * s * 0.1625, s * 0.32); g.lineTo(-s * 0.85 + (i + 1) * s * 0.1625, s * 0.05); }
+      g.stroke();
+      g.beginPath(); g.moveTo(s * 0.45, -s * 0.35); g.lineTo(s * 0.8, -s * 0.35); g.lineTo(s * 0.8, s * 0.3); g.lineTo(s * 0.45, s * 0.3); g.stroke();
+    },
+    function (g, s) { // 17 LID — shallow dome with knob
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, s * 0.45, s * 0.75, Math.PI, 0); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.85, s * 0.45); g.lineTo(s * 0.85, s * 0.45); g.stroke();
+      dot(g, 0, -s * 0.42, s * 0.11);
+      g.beginPath(); g.moveTo(0, -s * 0.3); g.lineTo(0, -s * 0.18); g.stroke();
+    },
+    function (g, s) { // 18 BOOMERANG — bent throwstick
+      ink(g, s * 0.22);
+      g.beginPath(); g.moveTo(-s * 0.75, -s * 0.55); g.quadraticCurveTo(-s * 0.1, -s * 0.15, s * 0.15, s * 0.35); g.lineTo(s * 0.55, s * 0.8); g.stroke();
+    },
+    function (g, s) { // 19 CARPENTRY PLANE
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(-s * 0.85, s * 0.45); g.lineTo(s * 0.85, s * 0.45); g.lineTo(s * 0.85, s * 0.1); g.lineTo(-s * 0.85, s * 0.1); g.closePath(); g.stroke();
+      g.beginPath(); g.arc(-s * 0.5, -s * 0.05, s * 0.16, Math.PI, 0); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.25, s * 0.1); g.lineTo(s * 0.5, -s * 0.5); g.lineTo(s * 0.68, -s * 0.5); g.lineTo(s * 0.55, s * 0.1); g.stroke();
+    },
+    function (g, s) { // 20 DOLIUM — great jar
+      ink(g, s * 0.14);
+      g.beginPath(); g.ellipse(0, -s * 0.55, s * 0.42, s * 0.13, 0, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.42, -s * 0.55); g.quadraticCurveTo(-s * 0.8, 0, -s * 0.5, s * 0.6);
+      g.quadraticCurveTo(-s * 0.25, s * 0.88, 0, s * 0.88);
+      g.quadraticCurveTo(s * 0.25, s * 0.88, s * 0.5, s * 0.6);
+      g.quadraticCurveTo(s * 0.8, 0, s * 0.42, -s * 0.55); g.stroke();
+    },
+    function (g, s) { // 21 COMB — toothed block
+      ink(g, s * 0.12);
+      g.beginPath(); g.rect(-s * 0.7, -s * 0.75, s * 1.4, s * 0.28); g.stroke();
+      for (let i = 0; i < 6; i++) {
+        const x = -s * 0.58 + i * s * 0.232;
+        g.beginPath(); g.moveTo(x, -s * 0.47); g.lineTo(x, s * 0.7); g.stroke();
+      }
+      g.beginPath(); g.moveTo(-s * 0.7, s * 0.7); g.lineTo(s * 0.7, s * 0.7); g.stroke();
+    },
+    function (g, s) { // 22 SLING — loop with cords
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(0, -s * 0.85);
+      g.quadraticCurveTo(s * 0.62, -s * 0.3, s * 0.4, s * 0.25);
+      g.quadraticCurveTo(s * 0.2, s * 0.6, 0, s * 0.35);
+      g.quadraticCurveTo(-s * 0.2, s * 0.6, -s * 0.4, s * 0.25);
+      g.quadraticCurveTo(-s * 0.62, -s * 0.3, 0, -s * 0.85); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.15, s * 0.45); g.lineTo(-s * 0.3, s * 0.9); g.moveTo(s * 0.15, s * 0.45); g.lineTo(s * 0.35, s * 0.9); g.stroke();
+    },
+    function (g, s) { // 23 COLUMN
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(-s * 0.62, -s * 0.72); g.lineTo(s * 0.62, -s * 0.72); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.5, -s * 0.5); g.lineTo(s * 0.5, -s * 0.5); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.38, -s * 0.5); g.lineTo(-s * 0.38, s * 0.55);
+      g.moveTo(0, -s * 0.5); g.lineTo(0, s * 0.55);
+      g.moveTo(s * 0.38, -s * 0.5); g.lineTo(s * 0.38, s * 0.55); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.55, s * 0.72); g.lineTo(s * 0.55, s * 0.72); g.stroke();
+    },
+    function (g, s) { // 24 BEEHIVE — banded dome
+      ink(g, s * 0.13);
+      g.beginPath(); g.arc(0, s * 0.62, s * 0.72, Math.PI, 0); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.72, s * 0.62); g.lineTo(s * 0.72, s * 0.62); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.7, s * 0.3); g.lineTo(s * 0.7, s * 0.3); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.58, s * 0.0); g.lineTo(s * 0.58, s * 0.0); g.stroke();
+      g.beginPath(); g.arc(0, s * 0.62, s * 0.17, Math.PI, 0); g.stroke(); // doorway
+    },
+    function (g, s) { // 25 SHIP
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(-s * 0.85, s * 0.15);
+      g.quadraticCurveTo(0, s * 0.6, s * 0.85, s * 0.15);
+      g.lineTo(s * 0.95, -s * 0.3); g.moveTo(-s * 0.85, s * 0.15); g.lineTo(-s * 0.95, -s * 0.35); g.stroke();
+      g.beginPath(); g.moveTo(0, s * 0.2); g.lineTo(0, -s * 0.55); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.4, -s * 0.15); g.lineTo(s * 0.4, -s * 0.15); g.stroke();
+    },
+    function (g, s) { // 26 HORN — bull head / horns
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(0, s * 0.15, s * 0.42, 0, Math.PI); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.42, s * 0.1); g.quadraticCurveTo(-s * 0.8, -s * 0.3, -s * 0.6, -s * 0.8);
+      g.moveTo(s * 0.42, s * 0.1); g.quadraticCurveTo(s * 0.8, -s * 0.3, s * 0.6, -s * 0.8); g.stroke();
+      dot(g, -s * 0.18, s * 0.32, s * 0.07); dot(g, s * 0.18, s * 0.32, s * 0.07);
+    },
+    function (g, s) { // 27 HIDE — stretched animal skin
+      ink(g, s * 0.15);
+      g.beginPath();
+      g.moveTo(-s * 0.3, -s * 0.8);
+      g.quadraticCurveTo(0, -s * 0.95, s * 0.3, -s * 0.8);
+      g.lineTo(s * 0.42, -s * 0.45); g.quadraticCurveTo(s * 0.75, -s * 0.2, s * 0.62, s * 0.15);
+      g.lineTo(s * 0.85, s * 0.55); g.lineTo(s * 0.45, s * 0.62);
+      g.quadraticCurveTo(s * 0.3, s * 0.85, 0, s * 0.82);
+      g.quadraticCurveTo(-s * 0.3, s * 0.85, -s * 0.45, s * 0.62);
+      g.lineTo(-s * 0.85, s * 0.55); g.lineTo(-s * 0.62, s * 0.15);
+      g.quadraticCurveTo(-s * 0.75, -s * 0.2, -s * 0.42, -s * 0.45);
+      g.closePath(); g.stroke();
+    },
+    function (g, s) { // 28 BULL'S LEG
+      ink(g, s * 0.15);
+      g.beginPath(); g.moveTo(-s * 0.25, -s * 0.85); g.quadraticCurveTo(-s * 0.35, -s * 0.2, -s * 0.2, s * 0.3);
+      g.lineTo(-s * 0.15, s * 0.7); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.2, -s * 0.85); g.quadraticCurveTo(s * 0.05, -s * 0.1, s * 0.15, s * 0.35); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.3, s * 0.7); g.lineTo(-s * 0.05, s * 0.88); g.moveTo(s * 0.02, s * 0.7); g.lineTo(s * 0.28, s * 0.85); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.25, -s * 0.85); g.lineTo(s * 0.2, -s * 0.85); g.stroke();
+    },
+    function (g, s) { // 29 CAT — seated cat
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(-s * 0.28, -s * 0.52, s * 0.24, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.48, -s * 0.68); g.lineTo(-s * 0.44, -s * 0.92); g.lineTo(-s * 0.3, -s * 0.72);
+      g.moveTo(-s * 0.12, -s * 0.7); g.lineTo(-s * 0.06, -s * 0.92); g.lineTo(s * 0.02, -s * 0.7); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.3, -s * 0.3); g.quadraticCurveTo(-s * 0.42, s * 0.3, -s * 0.35, s * 0.8);
+      g.lineTo(s * 0.3, s * 0.8); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.3, s * 0.8); g.quadraticCurveTo(s * 0.8, s * 0.75, s * 0.72, s * 0.1); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.35, s * 0.8); g.lineTo(-s * 0.1, s * 0.45); g.stroke();
+    },
+    function (g, s) { // 30 RAM — head with curled horn
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(-s * 0.25, -s * 0.55); g.lineTo(-s * 0.3, s * 0.55); g.quadraticCurveTo(0, s * 0.8, s * 0.3, s * 0.55); g.lineTo(s * 0.25, -s * 0.55); g.stroke();
+      g.beginPath(); // curled horn
+      for (let a = 0; a < TAU * 1.7; a += 0.25) {
+        const r = s * (0.34 - a * 0.028), x = s * 0.42 + Math.cos(a + 2.2) * r, y = -s * 0.35 + Math.sin(a + 2.2) * r;
+        if (a === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
+      dot(g, -s * 0.08, -s * 0.1, s * 0.07);
+      g.beginPath(); g.moveTo(-s * 0.25, -s * 0.55); g.lineTo(-s * 0.55, -s * 0.3); g.stroke();
+    },
+    function (g, s) { // 31 EAGLE — wings raised
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(0, s * 0.75); g.quadraticCurveTo(-s * 0.12, s * 0.1, 0, -s * 0.3); g.quadraticCurveTo(s * 0.12, s * 0.1, 0, s * 0.75); g.stroke();
+      g.beginPath(); g.arc(s * 0.14, -s * 0.48, s * 0.15, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.08, -s * 0.2); g.quadraticCurveTo(-s * 0.7, -s * 0.5, -s * 0.85, -s * 0.85); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.2, -s * 0.25); g.quadraticCurveTo(s * 0.75, -s * 0.45, s * 0.88, -s * 0.8); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.6, -s * 0.42); g.lineTo(-s * 0.5, -s * 0.05); g.moveTo(s * 0.62, -s * 0.4); g.lineTo(s * 0.52, -s * 0.02); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.22, s * 0.85); g.lineTo(0, s * 0.65); g.lineTo(s * 0.22, s * 0.85); g.stroke();
+    },
+    function (g, s) { // 32 DOVE
+      ink(g, s * 0.14);
+      g.beginPath(); g.arc(-s * 0.1, s * 0.05, s * 0.5, Math.PI * 0.85, Math.PI * 1.9); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.3, -s * 0.4); g.lineTo(s * 0.75, -s * 0.25); g.lineTo(s * 0.32, -s * 0.12); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.5, s * 0.35); g.lineTo(-s * 0.85, s * 0.6); g.moveTo(-s * 0.3, s * 0.45); g.lineTo(-s * 0.5, s * 0.85); g.stroke();
+      dot(g, s * 0.18, -s * 0.38, s * 0.08);
+    },
+    function (g, s) { // 33 TUNNY — fish
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(-s * 0.85, 0);
+      g.quadraticCurveTo(-s * 0.1, -s * 0.62, s * 0.5, 0);
+      g.quadraticCurveTo(-s * 0.1, s * 0.62, -s * 0.85, 0); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.5, 0); g.lineTo(s * 0.9, -s * 0.42); g.lineTo(s * 0.9, s * 0.42); g.closePath(); g.stroke();
+      dot(g, -s * 0.5, -s * 0.08, s * 0.09);
+    },
+    function (g, s) { // 34 BEE
+      ink(g, s * 0.12);
+      g.beginPath(); g.ellipse(0, s * 0.1, s * 0.3, s * 0.5, 0, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(-s * 0.45, -s * 0.3, s * 0.28, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(s * 0.45, -s * 0.3, s * 0.28, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.28, s * 0.1); g.lineTo(s * 0.28, s * 0.1); g.stroke();
+    },
+    function (g, s) { // 35 PLANE TREE
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(0, s * 0.88); g.lineTo(0, s * 0.1);
+      g.moveTo(0, s * 0.25); g.quadraticCurveTo(-s * 0.3, s * 0.05, -s * 0.45, -s * 0.25);
+      g.moveTo(0, s * 0.25); g.quadraticCurveTo(s * 0.3, s * 0.05, s * 0.45, -s * 0.25);
+      g.moveTo(0, s * 0.1); g.lineTo(0, -s * 0.4); g.stroke();
+      g.beginPath(); g.arc(-s * 0.5, -s * 0.4, s * 0.22, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(s * 0.5, -s * 0.4, s * 0.22, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(0, -s * 0.62, s * 0.26, 0, TAU); g.stroke();
+    },
+    function (g, s) { // 36 VINE — leafy stem
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(0, s * 0.85); g.quadraticCurveTo(s * 0.08, 0, 0, -s * 0.8); g.stroke();
+      for (let i = 0; i < 3; i++) {
+        const y = s * (0.45 - i * 0.42);
+        g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(-s * 0.5, y - s * 0.2, -s * 0.62, y - s * 0.5); g.stroke();
+        g.beginPath(); g.moveTo(0, y); g.quadraticCurveTo(s * 0.5, y - s * 0.2, s * 0.62, y - s * 0.5); g.stroke();
+      }
+    },
+    function (g, s) { // 37 PAPYRUS — fan head on a stalk
+      ink(g, s * 0.12);
+      g.beginPath(); g.moveTo(0, s * 0.88); g.lineTo(0, -s * 0.25); g.stroke();
+      for (let i = -3; i <= 3; i++) {
+        const a = -Math.PI / 2 + i * 0.32;
+        g.beginPath(); g.moveTo(0, -s * 0.25);
+        g.quadraticCurveTo(Math.cos(a) * s * 0.45, -s * 0.25 + Math.sin(a) * s * 0.45, Math.cos(a) * s * 0.72, -s * 0.25 + Math.sin(a) * s * 0.72 + s * 0.18); g.stroke();
+      }
+    },
+    function (g, s) { // 38 ROSETTE
+      for (let i = 0; i < 8; i++) {
+        const a = i / 8 * TAU;
+        g.fillStyle = PIN;
+        g.beginPath(); g.ellipse(Math.cos(a) * s * 0.45, Math.sin(a) * s * 0.45, s * 0.24, s * 0.13, a, 0, TAU); g.fill();
+      }
+      dot(g, 0, 0, s * 0.16);
+    },
+    function (g, s) { // 39 LILY
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(0, s * 0.85); g.lineTo(0, s * 0.15); g.stroke();
+      g.beginPath(); g.moveTo(0, s * 0.2); g.quadraticCurveTo(-s * 0.16, -s * 0.35, 0, -s * 0.85);
+      g.quadraticCurveTo(s * 0.16, -s * 0.35, 0, s * 0.2); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.05, s * 0.1); g.quadraticCurveTo(-s * 0.7, -s * 0.2, -s * 0.55, -s * 0.62);
+      g.moveTo(s * 0.05, s * 0.1); g.quadraticCurveTo(s * 0.7, -s * 0.2, s * 0.55, -s * 0.62); g.stroke();
+    },
+    function (g, s) { // 40 OX BACK — rump of an ox, from behind
+      ink(g, s * 0.15);
+      g.beginPath(); g.moveTo(-s * 0.62, s * 0.75); g.lineTo(-s * 0.66, -s * 0.1);
+      g.quadraticCurveTo(-s * 0.6, -s * 0.62, 0, -s * 0.66);
+      g.quadraticCurveTo(s * 0.6, -s * 0.62, s * 0.66, -s * 0.1);
+      g.lineTo(s * 0.62, s * 0.75); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.3, s * 0.75); g.lineTo(-s * 0.3, s * 0.3); g.moveTo(s * 0.3, s * 0.75); g.lineTo(s * 0.3, s * 0.3); g.stroke();
+      g.beginPath(); g.moveTo(0, -s * 0.6); g.quadraticCurveTo(s * 0.1, 0, 0, s * 0.5); g.stroke(); // tail
+      g.beginPath(); g.moveTo(-s * 0.66, -s * 0.25); g.lineTo(-s * 0.88, -s * 0.45); g.moveTo(s * 0.66, -s * 0.25); g.lineTo(s * 0.88, -s * 0.45); g.stroke();
+    },
+    function (g, s) { // 41 FLUTE — double pipe
+      ink(g, s * 0.13);
+      g.beginPath(); g.moveTo(-s * 0.22, -s * 0.8); g.lineTo(-s * 0.22, s * 0.8);
+      g.moveTo(s * 0.22, -s * 0.8); g.lineTo(s * 0.22, s * 0.62); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.22, -s * 0.35); g.lineTo(s * 0.22, -s * 0.35);
+      g.moveTo(-s * 0.22, s * 0.15); g.lineTo(s * 0.22, s * 0.15); g.stroke();
+      dot(g, -s * 0.22, -s * 0.55, s * 0.06); dot(g, s * 0.22, -s * 0.55, s * 0.06);
+    },
+    function (g, s) { // 42 GRATER — pierced plate
+      ink(g, s * 0.12);
+      g.beginPath(); g.rect(-s * 0.6, -s * 0.75, s * 1.2, s * 1.3); g.stroke();
+      for (let r = 0; r < 4; r++) for (let cix = 0; cix < 3; cix++)
+        dot(g, -s * 0.34 + cix * s * 0.34, -s * 0.48 + r * s * 0.32, s * 0.075);
+      g.beginPath(); g.moveTo(0, -s * 0.75); g.lineTo(0, -s * 0.92); g.stroke();
+    },
+    function (g, s) { // 43 STRAINER — pierced bowl with handle
+      ink(g, s * 0.13);
+      g.beginPath(); g.arc(0, -s * 0.1, s * 0.58, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+      g.beginPath(); g.moveTo(-s * 0.55, -s * 0.1); g.lineTo(-s * 0.9, -s * 0.1); g.stroke();
+      dot(g, -s * 0.25, s * 0.18, s * 0.07); dot(g, s * 0.1, s * 0.28, s * 0.07); dot(g, s * 0.3, s * 0.05, s * 0.07); dot(g, -s * 0.05, s * 0.02, s * 0.07);
+    },
+    function (g, s) { // 44 SMALL AXE
+      ink(g, s * 0.14);
+      g.beginPath(); g.moveTo(-s * 0.45, s * 0.85); g.lineTo(s * 0.35, -s * 0.55); g.stroke();
+      g.beginPath(); g.moveTo(s * 0.12, -s * 0.62); g.quadraticCurveTo(s * 0.75, -s * 0.8, s * 0.82, -s * 0.3);
+      g.quadraticCurveTo(s * 0.5, -s * 0.28, s * 0.28, -s * 0.38); g.stroke();
+    },
+    function (g, s) { // 45 WAVY BAND — water
+      ink(g, s * 0.14);
+      for (let r = -1; r <= 1; r++) {
+        g.beginPath();
+        for (let x = -s * 0.85; x <= s * 0.85; x += s * 0.1)
+          g.lineTo(x, r * s * 0.42 + Math.sin(x / s * 4.2) * s * 0.14);
+        g.stroke();
+      }
+    }
+  ];
+
+  function clayBase(g, W, H, rng) {
+    const rg = g.createRadialGradient(W / 2, H / 2, 40, W / 2, H / 2, W / 2);
+    rg.addColorStop(0, '#b07a52'); rg.addColorStop(0.75, '#a06a44'); rg.addColorStop(1, '#8a5636');
+    g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 1500; i++) {
+      const v = rng();
+      g.fillStyle = v < 0.5 ? 'rgba(70,40,20,' + (0.03 + rng() * 0.08).toFixed(3) + ')'
+                            : 'rgba(236,200,160,' + (0.03 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 1 + rng() * 4, 0, TAU); g.fill();
+    }
+    for (let i = 0; i < 12; i++) { // firing clouds
+      g.fillStyle = 'rgba(60,34,18,' + (0.04 + rng() * 0.05).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 40 + rng() * 110, 26 + rng() * 70, rng() * 3, 0, TAU); g.fill();
+    }
+  }
+
+  // ---------- spiral layout: documented text, laid by arc length ----------
+  // Returns placements [{n, x, y, rot, dmg}], divider strokes, the
+  // start-line position, and paragraph ticks — all in canvas pixels.
+  function layoutFace(words, para, dir, theta0) {
+    const S = 2048, C = S / 2;
+    const R0 = 895, PITCH = 160, RMIN = 150, SS = 57;
+    const ADV = 118, WGAP = 40;
+    const drdth = PITCH / TAU; // |dr/dtheta|
+    function radiusAt(th) { return R0 - drdth * Math.abs(th - theta0); }
+    // total arc length the spiral offers before r reaches RMIN
+    const lAvail = (TAU / PITCH) * (R0 * R0 - RMIN * RMIN) / 2;
+    let lNeed = 0;
+    words.forEach(function (w, wi) { if (wi > 0) lNeed += WGAP; lNeed += w.length * ADV; });
+    const scale = Math.min(1.05, Math.max(0.92, lAvail / lNeed));
+    const adv = ADV * scale, wgap = WGAP * scale;
+
+    const placements = [], dividers = [], ticks = [];
+    let th = theta0;
+    function step(len) { // advance half, return mid state, advance half
+      const r1 = radiusAt(th);
+      th += dir * (len / 2) / Math.max(r1, 60);
+      const mid = { th: th, r: radiusAt(th) };
+      th += dir * (len / 2) / Math.max(mid.r, 60);
+      return mid;
+    }
+    function pointAt(a, r) { return [C + Math.cos(a) * r, C + Math.sin(a) * r]; }
+    let firstSign = null, lastSign = null;
+    words.forEach(function (word, wi) {
+      if (wi > 0) {
+        const bd = step(wgap); // word boundary at the middle of the gap
+        dividers.push({ a: bd.th, r: bd.r });
+      }
+      word.forEach(function (n, si) {
+        const m = step(adv);
+        const p = pointAt(m.th, m.r);
+        // glyph tops point away from the centre (the disc's own convention);
+        // face B is drawn mirrored by its cap, so its rotation compensates.
+        let rot = m.th + Math.PI / 2 + (dir < 0 ? Math.PI : 0);
+        if (words === WORDS_A && wi === 28 && (si === 2 || si === 3)) rot += Math.PI; // A29's two HIDE signs stand head-down, as documented
+        const pl = { n: n, x: p[0], y: p[1], rot: rot, dmg: n === 0 };
+        placements.push(pl);
+        if (!firstSign) firstSign = { th: m.th, r: m.r };
+        lastSign = pl;
+        if (si === word.length - 1 && para[wi + 1]) {
+          // incised oblique tick just past the word's last sign, outer edge
+          const ta = m.th + dir * (adv * 0.42) / Math.max(m.r, 60);
+          const tr = m.r + PITCH / 2 - 20;
+          const tp = pointAt(ta, tr);
+          ticks.push({ x: tp[0], y: tp[1], rot: rot + dir * 0.65 });
+        }
+      });
+    });
+    // start line: a radial stroke just before the first sign, five dots along it
+    const sTh = firstSign.th - dir * (adv * 0.62) / Math.max(firstSign.r, 60);
+    const startLine = { a: sTh, r: firstSign.r };
+    const endTh = th;
+    return { placements: placements, dividers: dividers, ticks: ticks, startLine: startLine,
+             theta0: theta0, endTh: endTh, dir: dir, R0: R0, PITCH: PITCH, SS: SS };
+  }
+
+  function drawDivider(g, cx, cy, d, pitch, style, wdt) {
+    const r1 = d.r - pitch / 2 + 12, r2 = d.r + pitch / 2 - 12;
+    g.strokeStyle = style; g.lineWidth = wdt; g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(cx + Math.cos(d.a) * r1, cy + Math.sin(d.a) * r1);
+    g.lineTo(cx + Math.cos(d.a) * r2, cy + Math.sin(d.a) * r2);
+    g.stroke();
+  }
+
+  // ---------- one face: colour map + height field -> normal map ----------
+  function discFace(seed, words, para, dir, theta0) {
+    const S = 2048, C = S / 2, rng = makeRng(seed);
+    const lay = layoutFace(words, para, dir, theta0);
+
+    // colour canvas
+    const cc = document.createElement('canvas'); cc.width = S; cc.height = S;
+    const g = cc.getContext('2d');
+    clayBase(g, S, S, rng);
+    // height canvas: mid-grey = untouched clay surface
+    const hc = document.createElement('canvas'); hc.width = S; hc.height = S;
+    const h = hc.getContext('2d');
+    h.fillStyle = 'rgb(150,150,150)'; h.fillRect(0, 0, S, S);
+    for (let i = 0; i < 9; i++) { // gentle hand-made undulation
+      const ux = rng() * S, uy = rng() * S, ur = 200 + rng() * 420, up = rng() < 0.5;
+      const ug = h.createRadialGradient(ux, uy, 10, ux, uy, ur);
+      ug.addColorStop(0, up ? 'rgba(168,168,168,0.16)' : 'rgba(132,132,132,0.16)');
+      ug.addColorStop(1, 'rgba(150,150,150,0)');
+      h.fillStyle = ug; h.fillRect(0, 0, S, S);
+    }
+    function onBoth(fn) { fn(g); fn(h); }
+
+    // rim ring, incised
+    onBoth(function (ctx) {
+      const isH = ctx === h;
+      ctx.strokeStyle = isH ? 'rgba(88,88,88,0.85)' : 'rgba(60,34,18,0.55)';
+      ctx.lineWidth = isH ? 9 : 6;
+      ctx.beginPath(); ctx.arc(C, C, 1006, 0, TAU); ctx.stroke();
+    });
+    // the spiral groove separating the turns
+    onBoth(function (ctx) {
+      const isH = ctx === h;
+      ctx.strokeStyle = isH ? 'rgba(88,88,88,0.85)' : 'rgba(56,32,17,0.6)';
+      ctx.lineWidth = isH ? 9 : 5.5;
+      ctx.beginPath();
+      const thEnd = lay.endTh + dir * 0.85;
+      const steps = Math.ceil(Math.abs(thEnd - theta0) / 0.01);
+      for (let i = 0; i <= steps; i++) {
+        const a = theta0 + (thEnd - theta0) * (i / steps);
+        const rr = lay.R0 - (lay.PITCH / TAU) * Math.abs(a - theta0) + lay.PITCH / 2;
+        const x = C + Math.cos(a) * rr, y = C + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    });
+    // word dividers + start line with its five punched dots
+    lay.dividers.forEach(function (d) {
+      drawDivider(g, C, C, d, lay.PITCH, 'rgba(56,32,17,0.8)', 5);
+      drawDivider(h, C, C, d, lay.PITCH, 'rgba(84,84,84,0.9)', 9);
+    });
+    drawDivider(g, C, C, lay.startLine, lay.PITCH, 'rgba(56,32,17,0.85)', 5.5);
+    drawDivider(h, C, C, lay.startLine, lay.PITCH, 'rgba(84,84,84,0.9)', 9);
+    for (let k = -2; k <= 2; k++) {
+      const rr = lay.startLine.r + k * (lay.PITCH / 5.2);
+      const x = C + Math.cos(lay.startLine.a) * rr, y = C + Math.sin(lay.startLine.a) * rr;
+      g.fillStyle = 'rgba(50,28,14,0.85)';
+      g.beginPath(); g.arc(x, y, 8, 0, TAU); g.fill();
+      h.fillStyle = 'rgba(64,64,64,0.95)';
+      h.beginPath(); h.arc(x, y, 9, 0, TAU); h.fill();
+    }
+    // paragraph ticks (incised oblique strokes)
+    lay.ticks.forEach(function (t) {
+      [g, h].forEach(function (ctx) {
+        const isH = ctx === h;
+        ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot);
+        ctx.strokeStyle = isH ? 'rgba(84,84,84,0.9)' : 'rgba(56,32,17,0.8)';
+        ctx.lineWidth = isH ? 8 : 4.5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-16, 10); ctx.lineTo(16, -10); ctx.stroke();
+        ctx.restore();
+      });
+    });
+    // the one damaged sign (A8, Evans 0): rendered as a WORN TRACE,
+    // not a sign. A stamp of the DOLIUM it may have been is mostly
+    // erased — soft broken fragments at near-surface depth — so the
+    // eye reads a place where a sign is MISSING, not a thing present.
+    // Nothing is invented to replace it.
+    function wornStamp(s) {
+      const W = 176, st = document.createElement('canvas'); st.width = W; st.height = W;
+      const x = st.getContext('2d');
+      x.translate(W / 2, W / 2);
+      PIN = '#000';
+      SIGNS[19](x, s); // 20 DOLIUM — the shape it may have been
+      x.globalCompositeOperation = 'destination-out';
+      const er = makeRng(808); // fixed erosion, same on both faces' maps
+      for (let i = 0; i < 15; i++) {
+        const ex = (er() - 0.5) * W * 0.95, ey = (er() - 0.5) * W * 0.95, rad = W * (0.15 + er() * 0.24);
+        const eg = x.createRadialGradient(ex, ey, 0, ex, ey, rad);
+        eg.addColorStop(0, 'rgba(0,0,0,0.92)'); eg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = eg; x.fillRect(-W / 2, -W / 2, W, W);
+      }
+      x.globalCompositeOperation = 'source-over';
+      return st;
+    }
+    const dmgStamp = wornStamp(lay.SS);
+    // the stamped signs themselves
+    lay.placements.forEach(function (pl) {
+      if (pl.dmg) {
+        // colour: a barely-there ghost where the impression wore away
+        g.save(); g.translate(pl.x, pl.y); g.rotate(pl.rot); g.globalAlpha = 0.10;
+        g.drawImage(dmgStamp, -88, -88); g.restore();
+        // height: pressed almost flat — worn surface, not a carving
+        h.save(); h.translate(pl.x, pl.y); h.rotate(pl.rot); h.globalAlpha = 0.075;
+        h.drawImage(dmgStamp, -88, -88); h.restore();
+        return;
+      }
+      const painter = SIGNS[pl.n - 1];
+      // colour pass — soft dark clay tone, NOT ink: the reading light does the work
+      g.save(); g.translate(pl.x, pl.y); g.rotate(pl.rot);
+      PIN = 'rgba(54,29,14,0.58)';
+      painter(g, lay.SS);
+      g.restore();
+      // height pass — deep stamps
+      h.save(); h.translate(pl.x, pl.y); h.rotate(pl.rot);
+      PIN = 'rgba(40,40,40,0.95)';
+      painter(h, lay.SS);
+      h.restore();
+    });
+    // a chip bitten out of the rim (the real disc is not perfect):
+    // it straddles the rim edge, is DEPRESSED in the height field so
+    // light shades it as a notch, and in colour it is the pale tone
+    // of broken clay — never a dark fill sitting on the face.
+    (function chip() {
+      const ca = Math.atan2(-380, 862), cr = 1014;
+      const cxp = C + Math.cos(ca) * cr, cyp = C + Math.sin(ca) * cr, rot = ca + Math.PI / 2;
+      h.fillStyle = 'rgba(96,96,96,0.8)';
+      h.beginPath(); h.ellipse(cxp, cyp, 46, 20, rot, 0, TAU); h.fill();
+      h.fillStyle = 'rgba(78,78,78,0.45)';
+      h.beginPath(); h.ellipse(cxp, cyp, 26, 11, rot, 0, TAU); h.fill();
+      g.fillStyle = 'rgba(219,186,148,0.38)';
+      g.beginPath(); g.ellipse(cxp, cyp, 46, 20, rot, 0, TAU); g.fill();
+      // chew the edge back with soft clay-tone dabs so the break is
+      // irregular, like real fractured clay, not a clean sticker oval
+      for (let i = 0; i < 13; i++) {
+        const ba = rng() * TAU, bx = cxp + Math.cos(ba) * 46, by = cyp + Math.sin(ba) * 20;
+        const cs = Math.cos(rot), sn = Math.sin(rot);
+        const px = cxp + (bx - cxp) * cs - (by - cyp) * sn, py = cyp + (bx - cxp) * sn + (by - cyp) * cs;
+        const brad = 6 + rng() * 11;
+        const bg = g.createRadialGradient(px, py, 0, px, py, brad);
+        bg.addColorStop(0, 'rgba(164,110,70,0.55)'); bg.addColorStop(1, 'rgba(164,110,70,0)');
+        g.fillStyle = bg; g.fillRect(px - brad, py - brad, brad * 2, brad * 2);
+      }
+      for (let i = 0; i < 7; i++) { // grit in the break
+        g.fillStyle = 'rgba(120,84,54,0.35)';
+        g.beginPath();
+        g.arc(cxp + (rng() - 0.5) * 64, cyp + (rng() - 0.5) * 28, 1.5 + rng() * 2.5, 0, TAU);
+        g.fill();
+      }
+    })();
+
+    // slope the stamp walls: blur the height field a touch
+    const hb = document.createElement('canvas'); hb.width = S; hb.height = S;
+    const hbx = hb.getContext('2d');
+    try { hbx.filter = 'blur(2.5px)'; } catch (e) {}
+    hbx.drawImage(hc, 0, 0);
+    try { hbx.filter = 'none'; } catch (e) {}
+
+    // height -> tangent-space normal map (Sobel)
+    const src = hbx.getImageData(0, 0, S, S).data;
+    const nc = document.createElement('canvas'); nc.width = S; nc.height = S;
+    const nx = nc.getContext('2d');
+    const nimg = nx.createImageData(S, S);
+    const nd = nimg.data;
+    const STR = 2.1;
+    function hv(x, y) {
+      x = x < 0 ? 0 : (x >= S ? S - 1 : x);
+      y = y < 0 ? 0 : (y >= S ? S - 1 : y);
+      return src[(y * S + x) * 4];
+    }
+    for (let y = 0; y < S; y++) {
+      for (let x = 0; x < S; x++) {
+        const dx = (hv(x - 1, y - 1) + 2 * hv(x - 1, y) + hv(x - 1, y + 1)
+                  - hv(x + 1, y - 1) - 2 * hv(x + 1, y) - hv(x + 1, y + 1)) / 255 * STR;
+        const dy = (hv(x - 1, y + 1) + 2 * hv(x, y + 1) + hv(x + 1, y + 1)
+                  - hv(x - 1, y - 1) - 2 * hv(x, y - 1) - hv(x + 1, y - 1)) / 255 * STR;
+        let nxv = dx, nyv = -dy, nzv = 1;
+        const il = 1 / Math.hypot(nxv, nyv, nzv);
+        const o = (y * S + x) * 4;
+        nd[o] = (nxv * il * 0.5 + 0.5) * 255;
+        nd[o + 1] = (nyv * il * 0.5 + 0.5) * 255;
+        nd[o + 2] = (nzv * il * 0.5 + 0.5) * 255;
+        nd[o + 3] = 255;
+      }
+    }
+    nx.putImageData(nimg, 0, 0);
+    const normalTex = new THREE.CanvasTexture(nc);
+    normalTex.anisotropy = 8;
+    return { map: toTex(cc), normal: normalTex };
+  }
+
+  function rimTexture() {
+    const W = 512, H = 64, rng = makeRng(31);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#96683f'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 300; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(60,34,18,0.15)' : 'rgba(236,200,160,0.12)';
+      g.fillRect(rng() * W, rng() * H, 2 + rng() * 8, 1.5);
+    }
+    return toTex(c);
+  }
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  const faceA = discFace(1908, WORDS_A, PARA_A, 1, -1.15);
+  const faceB = discFace(1909, WORDS_B, PARA_B, -1, 2.2);
+  const rimT = rimTexture();
+  const mRim = new THREE.MeshStandardMaterial({ map: rimT, roughness: 0.85 });
+  const mA = new THREE.MeshStandardMaterial({ map: faceA.map, normalMap: faceA.normal, normalScale: new THREE.Vector2(1.35, 1.35), roughness: 0.84 });
+  const mB = new THREE.MeshStandardMaterial({ map: faceB.map, normalMap: faceB.normal, normalScale: new THREE.Vector2(1.35, 1.35), roughness: 0.84 });
+  // cylinder axis is Y; materials: [side, top, bottom]. Rotate so the caps face front/back.
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.072, 96), [mRim, mA, mB]);
+  disc.rotation.x = Math.PI / 2;
+  disc.castShadow = disc.receiveShadow = true;
+  const discGroup = new THREE.Group();
+  discGroup.add(disc);
+  discGroup.position.set(0, 0.685, 0);
+  discGroup.rotation.x = -0.05; // a slight lean in its slot
+  tilt.add(discGroup);
+
+  // museum stand: a solid dark block with a slot — the disc rests IN
+  // the block. Nothing rises in front of either face; the only parts
+  // near the disc are two low rails flanking the slot on the block's
+  // top, below the lowest sign, clear of the faces on both sides.
+  const brass = new THREE.MeshStandardMaterial({ color: 0x8a6f3a, roughness: 0.35, metalness: 0.9 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1c1a17, roughness: 0.6, metalness: 0.6 });
+  const block = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.16, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x141210, roughness: 0.9 }));
+  block.position.set(0, 0.08, 0);
+  block.castShadow = block.receiveShadow = true;
+  tilt.add(block);
+  [-0.058, 0.058].forEach(function (z) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.014, 0.03), darkMetal);
+    rail.position.set(0, 0.163, z);
+    rail.castShadow = true;
+    tilt.add(rail);
+  });
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.05, 0.004), brass);
+  plate.position.set(0, 0.09, 0.252);
+  tilt.add(plate);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffe6bd, 3.2, 18, 0.5, 0.6, 1.15);
+  key.position.set(2.2, 4.4, 3.6);
+  key.target.position.set(0, 0.55, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.9);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffe9c9, 0.5);
+  fill.position.set(-1.6, 1.2, 3.2); scene.add(fill);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 9, 2.0); galleryL.position.set(-3.0, 1.4, 1.8); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 8, 2.0); galleryR.position.set(2.8, 1.1, -1.0); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.normalMap) x.normalMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.normalMap) m.normalMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

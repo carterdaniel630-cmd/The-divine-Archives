@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE BOOK OF ENOCH — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE BOOK OF ENOCH</h1>
+  <p>Ge'ez Codex &middot; Vellum &middot; Ethiopian Church Tradition</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">The scripture only Ethiopia kept &middot; Vault V49</span>
+  <div class="rule"></div>
+  <p>1 Enoch is the scripture only Ethiopia kept. It is a composite Jewish work written between the 3rd century BCE and the 1st century CE, and it survives complete only in Ge'ez, the classical language of the Ethiopian church, where it stands as canonical scripture in the Ethiopian and Eritrean Orthodox churches &mdash; the New Testament's Letter of Jude quotes it. Its five books tell of the Watchers: angels who descended on Mount Hermon, took human wives, and taught forbidden arts &mdash; the root of all later fallen-angel lore. It was not written by the biblical Enoch; it is pseudepigraphic, written in his name. Aramaic fragments found at Qumran (4Q201&ndash;212) date to about 200 BCE; the Ge'ez copies date from the 1300s and 1400s onward, and the Scottish traveler James Bruce carried three of them back to Europe in 1773. This is a reconstruction in the manner of those vellum codices: two columns of Ge'ez-style script in black and red ink, a woven harag headpiece, wooden boards under tooled leather &mdash; shown with the reverence due to living scripture.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.20, fitW: 0.40, fitH: 0.44, fitFloor: 1.0, theta: 0.0, phi: 1.02, minD: 0.35, maxD: 7, tiltX: 0, exposure: 1.25 };
+
+  // ============================================================
+  // V49 — THE BOOK OF ENOCH (1 Enoch, Ge'ez codex)
+  // Reconstruction in the manner of the Ethiopian vellum
+  // manuscripts: two columns of stroke-drawn Ge'ez-style fidel
+  // (no fonts — loops, hooks, tall verticals), black ink with
+  // red rubric first-words, a woven red/black harag headpiece
+  // bridging both columns of the right page, wooden boards
+  // under tooled leather, open on a low dark lectern.
+  // ============================================================
+
+  // -------- stroke-drawn Ge'ez-manner fidel (no fonts) --------
+  function drawGlyph(g, x, y, h, t) {
+    g.beginPath();
+    switch (t) {
+      case 0: { // tall stem, top hook right, foot left
+        const sx = x + h * 0.32;
+        g.moveTo(sx, y); g.lineTo(sx, y + h);
+        g.moveTo(sx, y); g.quadraticCurveTo(x + h * 0.85, y + h * 0.03, x + h * 0.78, y + h * 0.30);
+        g.moveTo(sx, y + h); g.quadraticCurveTo(x + h * 0.06, y + h * 0.97, x + h * 0.10, y + h * 0.80);
+        break;
+      }
+      case 1: { // ring with vertical through
+        const cx = x + h * 0.36, cy = y + h * 0.60, r = h * 0.27;
+        g.moveTo(cx, y + h * 0.08); g.lineTo(cx, y + h);
+        g.moveTo(cx + r, cy); g.arc(cx, cy, r, 0, TAU);
+        break;
+      }
+      case 2: { // left stem with C opening right
+        g.moveTo(x + h * 0.14, y); g.lineTo(x + h * 0.14, y + h);
+        g.moveTo(x + h * 0.62, y + h * 0.18);
+        g.quadraticCurveTo(x - h * 0.02, y + h * 0.30, x + h * 0.14, y + h * 0.50);
+        g.quadraticCurveTo(x - h * 0.02, y + h * 0.70, x + h * 0.62, y + h * 0.82);
+        break;
+      }
+      case 3: { // bar with falling diagonal and foot
+        g.moveTo(x, y + h * 0.06); g.lineTo(x + h * 0.62, y + h * 0.06);
+        g.moveTo(x + h * 0.62, y + h * 0.06); g.lineTo(x + h * 0.12, y + h);
+        g.moveTo(x + h * 0.12, y + h); g.quadraticCurveTo(x + h * 0.42, y + h * 0.97, x + h * 0.55, y + h * 0.84);
+        break;
+      }
+      case 4: { // stacked double loop
+        g.moveTo(x + h * 0.30, y + h * 0.50); g.lineTo(x + h * 0.30, y + h * 0.58);
+        g.moveTo(x + h * 0.50, y + h * 0.30); g.arc(x + h * 0.30, y + h * 0.30, h * 0.20, 0, TAU);
+        g.moveTo(x + h * 0.52, y + h * 0.78); g.arc(x + h * 0.32, y + h * 0.78, h * 0.20, 0, TAU);
+        break;
+      }
+      case 5: { // stem with mid bowl to the right
+        const sx = x + h * 0.20;
+        g.moveTo(sx, y); g.lineTo(sx, y + h);
+        g.moveTo(sx, y + h * 0.55); g.lineTo(x + h * 0.34, y + h * 0.55);
+        g.moveTo(x + h * 0.78, y + h * 0.55); g.arc(x + h * 0.55, y + h * 0.55, h * 0.23, 0, TAU);
+        break;
+      }
+      case 6: { // rising horn
+        g.moveTo(x + h * 0.15, y + h);
+        g.quadraticCurveTo(x + h * 0.12, y + h * 0.30, x + h * 0.30, y + h * 0.12);
+        g.quadraticCurveTo(x + h * 0.45, y, x + h * 0.66, y + h * 0.10);
+        break;
+      }
+      case 7: { // curved cross with top tick
+        g.moveTo(x + h * 0.05, y + h * 0.10);
+        g.quadraticCurveTo(x + h * 0.35, y + h * 0.45, x + h * 0.62, y + h * 0.92);
+        g.moveTo(x + h * 0.62, y + h * 0.10);
+        g.quadraticCurveTo(x + h * 0.35, y + h * 0.45, x + h * 0.05, y + h * 0.92);
+        g.moveTo(x + h * 0.15, y + h * 0.04); g.lineTo(x + h * 0.55, y + h * 0.04);
+        break;
+      }
+      case 8: { // loop with tail
+        g.moveTo(x + h * 0.57, y + h * 0.35); g.arc(x + h * 0.33, y + h * 0.35, h * 0.24, 0, TAU);
+        g.moveTo(x + h * 0.50, y + h * 0.52);
+        g.quadraticCurveTo(x + h * 0.30, y + h * 0.80, x + h * 0.10, y + h);
+        break;
+      }
+      case 9: { // U with tall right arm
+        g.moveTo(x + h * 0.10, y + h * 0.08);
+        g.lineTo(x + h * 0.10, y + h * 0.55);
+        g.quadraticCurveTo(x + h * 0.12, y + h * 0.85, x + h * 0.38, y + h * 0.85);
+        g.quadraticCurveTo(x + h * 0.62, y + h * 0.85, x + h * 0.62, y + h * 0.50);
+        g.lineTo(x + h * 0.62, y + h * 0.18);
+        break;
+      }
+      case 10: { // S stem with serifs
+        g.moveTo(x + h * 0.10, y + h * 0.06); g.lineTo(x + h * 0.50, y + h * 0.06);
+        g.moveTo(x + h * 0.30, y + h * 0.06);
+        g.bezierCurveTo(x + h * 0.55, y + h * 0.25, x + h * 0.05, y + h * 0.40, x + h * 0.30, y + h * 0.60);
+        g.bezierCurveTo(x + h * 0.55, y + h * 0.78, x + h * 0.15, y + h * 0.85, x + h * 0.30, y + h * 0.94);
+        g.moveTo(x + h * 0.10, y + h * 0.94); g.lineTo(x + h * 0.50, y + h * 0.94);
+        break;
+      }
+      default: { // stem with top triangle loop
+        const sx = x + h * 0.16;
+        g.moveTo(sx, y + h * 0.10); g.lineTo(sx, y + h);
+        g.moveTo(sx, y + h * 0.10); g.lineTo(x + h * 0.60, y + h * 0.05);
+        g.lineTo(sx, y + h * 0.34); g.closePath();
+        break;
+      }
+    }
+    g.stroke();
+  }
+
+  function geezWord(g, rng, x, y, h, red) {
+    const n = 2 + Math.floor(rng() * 3);
+    g.strokeStyle = red ? '#8f2417' : '#0f0a05';
+    for (let i = 0; i < n; i++) {
+      drawGlyph(g, x, y, h, Math.floor(rng() * 12));
+      x += h * (0.55 + rng() * 0.35);
+    }
+    return x;
+  }
+
+  // -------- woven red/black harag headpiece band --------
+  function haragBand(g, x, y, w, h, rng) {
+    g.save();
+    g.fillStyle = '#cdbb92'; g.fillRect(x, y, w, h);
+    const cell = 38;
+    g.lineCap = 'butt';
+    let k;
+    // pass 1: black diagonals one way
+    g.strokeStyle = '#1c1410'; g.lineWidth = 9;
+    g.beginPath();
+    for (let cy = y; cy < y + h; cy += cell)
+      for (let cx = x; cx < x + w; cx += cell) {
+        g.moveTo(cx, cy); g.lineTo(Math.min(cx + cell, x + w), Math.min(cy + cell, y + h));
+      }
+    g.stroke();
+    // pass 2: red diagonals the other way, woven over
+    g.strokeStyle = '#a0301f'; g.lineWidth = 9;
+    g.beginPath();
+    for (let cy = y; cy < y + h; cy += cell)
+      for (let cx = x; cx < x + w; cx += cell) {
+        g.moveTo(Math.min(cx + cell, x + w), cy); g.lineTo(cx, Math.min(cy + cell, y + h));
+      }
+    g.stroke();
+    // cream thread highlight along the red ribbons
+    g.strokeStyle = 'rgba(240,225,190,0.45)'; g.lineWidth = 2;
+    g.beginPath();
+    for (let cy = y; cy < y + h; cy += cell)
+      for (let cx = x; cx < x + w; cx += cell) {
+        const x1 = Math.min(cx + cell, x + w) - 5, y1 = cy + 5;
+        const x2 = cx + 5, y2 = Math.min(cy + cell, y + h) - 5;
+        g.moveTo(x1, y1); g.lineTo(x2, y2);
+      }
+    g.stroke();
+    // red knots at intersections
+    g.fillStyle = '#a0301f';
+    for (let cy = y; cy <= y + h; cy += cell)
+      for (let cx = x; cx <= x + w; cx += cell) {
+        g.beginPath(); g.arc(cx, cy, 4.5, 0, TAU); g.fill();
+      }
+    // borders
+    g.strokeStyle = '#a0301f'; g.lineWidth = 6; g.strokeRect(x + 3, y + 3, w - 6, h - 6);
+    g.strokeStyle = '#1c1410'; g.lineWidth = 2; g.strokeRect(x + 12, y + 12, w - 24, h - 24);
+    // triangle rows top and bottom
+    k = 0;
+    for (let cx = x + 18; cx < x + w - 24; cx += 24, k++) {
+      g.fillStyle = (k % 2 === 0) ? '#a0301f' : '#1c1410';
+      g.beginPath(); g.moveTo(cx, y + 17); g.lineTo(cx + 12, y + 17); g.lineTo(cx + 6, y + 27); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(cx, y + h - 17); g.lineTo(cx + 12, y + h - 17); g.lineTo(cx + 6, y + h - 27); g.closePath(); g.fill();
+    }
+    void rng;
+    g.restore();
+  }
+
+  // -------- vellum page with two columns of script --------
+  function pageTexture(isRight, seed) {
+    const W = 768, H = 1024, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#dccda6'); base.addColorStop(0.5, '#d3c096'); base.addColorStop(1, '#c9b386');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++) { // age stains
+      const sx = rng() * W, sy = rng() * H, sr = 30 + rng() * 90;
+      const sg = g.createRadialGradient(sx, sy, 2, sx, sy, sr);
+      sg.addColorStop(0, 'rgba(150,115,70,' + (0.04 + rng() * 0.08).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(150,115,70,0)');
+      g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
+    }
+    const eg = g.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.72);
+    eg.addColorStop(0, 'rgba(90,60,30,0)'); eg.addColorStop(1, 'rgba(90,60,30,0.28)');
+    g.fillStyle = eg; g.fillRect(0, 0, W, H);
+
+    const mL = 58, mR = 58, gap = 46;
+    const colW = (W - mL - mR - gap) / 2, colX = [mL, mL + colW + gap];
+    const lineH = 41, glyphH = 20;
+    let startY = 100;
+    if (isRight) {
+      haragBand(g, mL, 56, W - mL - mR, 118, rng);
+      startY = 208;
+    }
+    g.lineWidth = 4; g.lineCap = 'round'; g.lineJoin = 'round';
+    let lineIdx = 0;
+    for (let col = 0; col < 2; col++) {
+      let y = startY;
+      while (y < H - 84) {
+        let x = colX[col];
+        const rubric = (lineIdx % 7 === 0); // every 7th line's first word in red
+        let first = true;
+        while (x < colX[col] + colW - 34) {
+          const red = rubric && first;
+          x = geezWord(g, rng, x, y, glyphH, red);
+          first = false;
+          g.fillStyle = red ? '#8f2417' : '#0f0a05'; // word separator :
+          g.beginPath(); g.arc(x + 3, y + glyphH * 0.36, 2.3, 0, TAU); g.fill();
+          g.beginPath(); g.arc(x + 3, y + glyphH * 0.64, 2.3, 0, TAU); g.fill();
+          x += 17;
+        }
+        if (rng() < 0.35) { // Ethiopic full stop: four dots
+          g.fillStyle = '#0f0a05';
+          const ex = colX[col] + colW - 14, ey = y + glyphH * 0.5;
+          [[0, 0], [11, 0], [5.5, -8.5], [5.5, 8.5]].forEach(function (d) {
+            g.beginPath(); g.arc(ex + d[0], ey + d[1], 2.4, 0, TAU); g.fill();
+          });
+        }
+        y += lineH; lineIdx++;
+      }
+    }
+    return toTex(c);
+  }
+
+  // -------- dark wood (boards, lectern) --------
+  function woodTexture(seed) {
+    const S = 512, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    const base = g.createLinearGradient(0, 0, S, 0);
+    base.addColorStop(0, '#2b1c0e'); base.addColorStop(0.5, '#3a2513'); base.addColorStop(1, '#2b1c0e');
+    g.fillStyle = base; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 90; i++) {
+      const y0 = rng() * S, amp = 2 + rng() * 6, dark = rng() < 0.6;
+      g.strokeStyle = dark
+        ? 'rgba(12,7,3,' + (0.12 + rng() * 0.22).toFixed(2) + ')'
+        : 'rgba(120,80,45,' + (0.08 + rng() * 0.14).toFixed(2) + ')';
+      g.lineWidth = 1 + rng() * 2.5;
+      g.beginPath(); g.moveTo(-10, y0);
+      for (let x = 0; x <= S + 10; x += 32) g.lineTo(x, y0 + Math.sin(x * 0.02 + i) * amp);
+      g.stroke();
+    }
+    for (let i = 0; i < 4; i++) {
+      const kx = rng() * S, ky = rng() * S;
+      for (let r = 12; r > 2; r -= 2.5) {
+        g.strokeStyle = 'rgba(10,6,3,' + (0.25 + rng() * 0.2).toFixed(2) + ')';
+        g.lineWidth = 1.5;
+        g.beginPath(); g.ellipse(kx, ky, r * 1.6, r, 0.3, 0, TAU); g.stroke();
+      }
+    }
+    return toTex(c);
+  }
+
+  // -------- tooled leather (spine) --------
+  function leatherTexture(seed) {
+    const S = 256, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    g.fillStyle = '#4a2c17'; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 300; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '20,10,5' : '130,80,45') + ',' + (0.05 + rng() * 0.1).toFixed(2) + ')';
+      g.beginPath(); g.arc(rng() * S, rng() * S, 1 + rng() * 4, 0, TAU); g.fill();
+    }
+    g.strokeStyle = 'rgba(20,10,5,0.85)'; g.lineWidth = 5; g.strokeRect(10, 10, S - 20, S - 20);
+    g.lineWidth = 2; g.strokeRect(24, 24, S - 48, S - 48);
+    for (let y = 52; y < S - 30; y += 46) { // stamped diamonds down the spine
+      const cx = S / 2;
+      g.strokeStyle = 'rgba(22,11,5,0.9)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(cx, y - 14); g.lineTo(cx + 14, y); g.lineTo(cx, y + 14); g.lineTo(cx - 14, y); g.closePath(); g.stroke();
+      g.fillStyle = 'rgba(22,11,5,0.9)';
+      g.beginPath(); g.arc(cx, y, 3, 0, TAU); g.fill();
+      g.beginPath(); g.arc(cx - 30, y, 5, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(cx + 30, y, 5, 0, TAU); g.stroke();
+    }
+    return toTex(c);
+  }
+
+  // -------- page-block edge (stacked leaves) --------
+  function pageEdgeTexture(seed) {
+    const W = 256, H = 64, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d6c69e'; g.fillRect(0, 0, W, H);
+    for (let y = 1; y < H; y += 3) {
+      g.fillStyle = 'rgba(120,95,60,' + (0.2 + rng() * 0.25).toFixed(2) + ')';
+      g.fillRect(0, y, W, 1);
+    }
+    return toTex(c);
+  }
+
+  // -------- wavy open page geometry --------
+  function wavyPageGeo(isLeft, seed) {
+    const pw = 0.155, ph = 0.22;
+    const geo = new THREE.PlaneGeometry(pw, ph, 24, 24);
+    const pos = geo.attributes.position;
+    const rng = makeRng(seed);
+    const p1 = rng() * TAU, p2 = rng() * TAU;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i);
+      let z = 0.0018 * Math.sin(x * 38 + p1) + 0.0016 * Math.sin(y * 30 + p2);
+      const outerT = isLeft ? (0.5 - x / pw) : (0.5 + x / pw); // 0 inner -> 1 outer
+      z += 0.013 * Math.pow(Math.max(outerT, 0), 1.6);
+      const innerT = 1 - outerT;
+      z -= 0.004 * Math.exp(-Math.pow(innerT / 0.12, 2)); // gutter dip
+      pos.setZ(i, z);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  // ---------------- the codex ----------------
+  const woodTex = woodTexture(77);
+  const wood = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.62, metalness: 0.05 });
+  const leather = new THREE.MeshStandardMaterial({ map: leatherTexture(78), roughness: 0.7, metalness: 0.0 });
+  const edgeMat = new THREE.MeshStandardMaterial({ map: pageEdgeTexture(79), roughness: 0.9, metalness: 0.0 });
+  const vellumTop = new THREE.MeshStandardMaterial({ color: 0xd3c096, roughness: 0.9, metalness: 0.0 });
+
+  const book = new THREE.Group();
+
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(0.034, 0.014, 0.238), leather);
+  spine.position.set(0, 0.012, 0); book.add(spine);
+
+  const boardGeo = new THREE.BoxGeometry(0.172, 0.012, 0.236);
+  const boardL = new THREE.Mesh(boardGeo, wood); boardL.position.set(-0.103, 0.012, 0); book.add(boardL);
+  const boardR = new THREE.Mesh(boardGeo, wood); boardR.position.set(0.103, 0.012, 0); book.add(boardR);
+
+  const blockGeo = new THREE.BoxGeometry(0.16, 0.010, 0.226);
+  const blockMats = [edgeMat, edgeMat, vellumTop, vellumTop, edgeMat, edgeMat];
+  const blockL = new THREE.Mesh(blockGeo, blockMats); blockL.position.set(-0.103, 0.023, 0); book.add(blockL);
+  const blockR = new THREE.Mesh(blockGeo, blockMats); blockR.position.set(0.103, 0.023, 0); book.add(blockR);
+
+  const pageL = new THREE.Mesh(wavyPageGeo(true, 11),
+    new THREE.MeshStandardMaterial({ map: pageTexture(false, 4901), roughness: 0.85, metalness: 0.0 }));
+  pageL.rotation.x = -Math.PI / 2; pageL.position.set(-0.103, 0.032, 0); book.add(pageL);
+  const pageR = new THREE.Mesh(wavyPageGeo(false, 12),
+    new THREE.MeshStandardMaterial({ map: pageTexture(true, 4902), roughness: 0.85, metalness: 0.0 }));
+  pageR.rotation.x = -Math.PI / 2; pageR.position.set(0.103, 0.032, 0); book.add(pageR);
+
+  // ---------------- low dark lectern ----------------
+  const lectern = new THREE.Group();
+  lectern.rotation.x = 0.26;
+  lectern.position.set(0, 0.10, 0);
+  const platform = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.04, 0.42), wood);
+  lectern.add(platform);
+  const lip = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.028, 0.024), wood);
+  lip.position.set(0, 0.034, 0.196); lectern.add(lip);
+  book.position.set(0, 0.021, 0);
+  lectern.add(book);
+  tilt.add(lectern);
+
+  const legGeoB = new THREE.BoxGeometry(0.05, 0.135, 0.05);
+  const legB1 = new THREE.Mesh(legGeoB, wood); legB1.position.set(-0.20, 0.0675, -0.18); tilt.add(legB1);
+  const legB2 = new THREE.Mesh(legGeoB, wood); legB2.position.set(0.20, 0.0675, -0.18); tilt.add(legB2);
+  const legGeoF = new THREE.BoxGeometry(0.05, 0.032, 0.05);
+  const legF1 = new THREE.Mesh(legGeoF, wood); legF1.position.set(-0.20, 0.016, 0.18); tilt.add(legF1);
+  const legF2 = new THREE.Mesh(legGeoF, wood); legF2.position.set(0.20, 0.016, 0.18); tilt.add(legF2);
+
+  tilt.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE BEHISTUN INSCRIPTION — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE BEHISTUN INSCRIPTION</h1>
+  <p>Carved limestone cliff &middot; Bisotun, Iran &middot; c. 520 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">In place: Mount Bisotun, Kermanshah, Iran &middot; UNESCO World Heritage Site</span>
+  <div class="rule"></div>
+  <p>High on a limestone cliff above the old road from Babylon to Ecbatana &mdash; some 100 metres up, where no enemy could reach it &mdash; Darius the Great set his account of how he took the Persian throne. The monument is 15 metres high and 25 wide. At its heart, a relief five and a half metres across: Darius life-size, bow in hand, his left foot on the fallen pretender Gaumata, two attendants behind him, and nine rebel kings roped together at the neck before him. The last of them, the pointed-hatted Skunkha, was carved in later, and so was the king&rsquo;s beard &mdash; a separate block of stone pinned on with iron and lead. Above floats the winged disc of Ahuramazda. Around the scene the same proclamation runs in three cuneiform scripts: Old Persian below, Elamite and Babylonian beside it. Copied at great risk by Henry Rawlinson in the 1830s and 40s, it became the Rosetta Stone of cuneiform, the key that unlocked three dead languages. It is also one king&rsquo;s version of events, carved where no one could answer back: whether Gaumata was an impostor at all is still argued.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 1.05, fitW: 3.3, fitH: 2.35, fitFloor: 1.6, theta: 0.28, phi: 1.08, minD: 0.7, maxD: 9, exposure: 1.12 };
+
+  // ============================================================
+  // V54 — THE BEHISTUN INSCRIPTION (Bisotun, c. 520 BCE)
+  // A section of the limestone cliff carrying the smoothed
+  // monument panel: relief (Darius, Gaumata underfoot, two
+  // attendants, nine bound rebels, Faravahar above) framed by
+  // the three cuneiform text blocks.
+  // ============================================================
+
+  function rockBase(g, W, H, rng, tone) {
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, tone[0]); bg.addColorStop(0.5, tone[1]); bg.addColorStop(1, tone[2]);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2600; i++) {
+      const v = rng();
+      g.fillStyle = v < 0.5 ? 'rgba(52,42,30,' + (0.04 + rng() * 0.1).toFixed(3) + ')'
+                            : 'rgba(226,214,188,' + (0.04 + rng() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 1 + rng() * 6, 0, TAU); g.fill();
+    }
+    for (let i = 0; i < 26; i++) { // sedimentary strata
+      const y = rng() * H;
+      g.fillStyle = 'rgba(60,48,34,' + (0.06 + rng() * 0.1).toFixed(3) + ')';
+      g.fillRect(0, y, W, 4 + rng() * 16);
+    }
+    for (let i = 0; i < 120; i++) { // pits and short cracks
+      const x = rng() * W, y = rng() * H, r = 1.5 + rng() * 5;
+      g.fillStyle = 'rgba(40,32,22,0.5)'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(228,218,196,0.4)'; g.lineWidth = 1.2;
+      g.beginPath(); g.arc(x, y, r, -2.6, -0.6); g.stroke();
+    }
+  }
+
+  // cuneiform field: dense wedge strokes in ruled lines
+  function cuneiform(g, x0, y0, w, h, cols, rng, ink) {
+    g.save();
+    g.beginPath(); g.rect(x0, y0, w, h); g.clip();
+    g.fillStyle = 'rgba(233,222,196,0.13)'; g.fillRect(x0, y0, w, h);
+    const colW = w / cols;
+    const lineH = 15;
+    g.strokeStyle = 'rgba(70,56,38,0.35)'; g.lineWidth = 1;
+    for (let x = x0; x <= x0 + w; x += colW) { g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + h); g.stroke(); }
+    g.fillStyle = ink;
+    for (let cx = 0; cx < cols; cx++) {
+      for (let y = y0 + 9; y < y0 + h - 6; y += lineH) {
+        let x = x0 + cx * colW + 5;
+        const end = x0 + (cx + 1) * colW - 5;
+        while (x < end - 8) {
+          const kind = Math.floor(rng() * 4);
+          const s = 3.4 + rng() * 1.6;
+          g.save(); g.translate(x, y);
+          if (kind === 0) { // horizontal wedge
+            g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 1.7, s * 0.42); g.lineTo(0, s * 0.84); g.closePath(); g.fill();
+            g.fillRect(s * 1.0, s * 0.3, s * 1.3, s * 0.24);
+          } else if (kind === 1) { // vertical wedge
+            g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 0.84, 0); g.lineTo(s * 0.42, s * 1.7); g.closePath(); g.fill();
+            g.fillRect(s * 0.3, s * 1.0, s * 0.24, s * 1.2);
+          } else if (kind === 2) { // angled wedge
+            g.rotate(0.7);
+            g.beginPath(); g.moveTo(0, 0); g.lineTo(s * 1.5, s * 0.4); g.lineTo(s * 0.3, s * 0.9); g.closePath(); g.fill();
+          } else { // small square cluster
+            g.fillRect(0, 0, s * 0.7, s * 0.7); g.fillRect(s * 0.95, s * 0.3, s * 0.7, s * 0.7);
+          }
+          g.restore();
+          x += 8 + rng() * 8;
+        }
+      }
+    }
+    g.restore();
+    g.strokeStyle = 'rgba(52,40,26,0.55)'; g.lineWidth = 2; g.strokeRect(x0, y0, w, h);
+  }
+
+  // ---- relief figures, carved style (dark incised outline, lit from upper left) ----
+  function reliefFigure(g, x, y, s, opt) {
+    // s = height in px. All figures face right unless opt.flip.
+    g.save(); g.translate(x, y); if (opt.flip) g.scale(-1, 1);
+    const u = s / 100;
+    function silhouette() {
+      g.beginPath();
+      // robe: long Achaemenid court dress, pleated skirt
+      g.moveTo(-13 * u, -88 * u);                        // shoulder back
+      g.quadraticCurveTo(0, -97 * u, 12 * u, -88 * u);   // shoulder front
+      g.lineTo(15 * u, -40 * u);                          // waist
+      g.lineTo(21 * u, 44 * u);                           // skirt flare
+      g.lineTo(22 * u, 50 * u); g.lineTo(-19 * u, 50 * u);
+      g.lineTo(-16 * u, -40 * u);
+      g.closePath();
+      // head
+      g.moveTo(2 * u, -88 * u);
+      g.arc(1 * u, -95 * u, 8.5 * u, 0.4, Math.PI * 1.55);
+      g.closePath();
+    }
+    // carved shading: offset dark then light body
+    g.save(); g.translate(2.5, 3); g.fillStyle = 'rgba(46,34,20,0.72)'; silhouette(); g.fill(); g.restore();
+    const grad = g.createLinearGradient(0, -100 * u, 0, 50 * u);
+    grad.addColorStop(0, '#e2d3ac'); grad.addColorStop(0.6, '#c9b183'); grad.addColorStop(1, '#b59d6e');
+    g.fillStyle = grad; silhouette(); g.fill();
+    g.strokeStyle = 'rgba(58,44,26,0.8)'; g.lineWidth = 1.8; silhouette(); g.stroke();
+    // a whole head disc over the partial arc, so caps and hats have something to sit on
+    g.fillStyle = grad;
+    g.beginPath(); g.arc(1 * u, -95 * u, 8.2 * u, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(58,44,26,0.7)'; g.lineWidth = 1.4;
+    g.beginPath(); g.arc(1 * u, -95 * u, 8.2 * u, 0, TAU); g.stroke();
+    // pleats of the skirt
+    g.strokeStyle = 'rgba(90,70,40,0.55)'; g.lineWidth = 1.6;
+    for (let i = -2; i <= 2; i++) {
+      g.beginPath(); g.moveTo(i * 5.5 * u, -38 * u);
+      g.quadraticCurveTo(i * 6.5 * u, 4 * u, i * 8 * u, 46 * u); g.stroke();
+    }
+    // beard (Darius's was famously a separate pinned block)
+    if (opt.beard) {
+      g.fillStyle = '#a68d5c';
+      g.beginPath();
+      g.moveTo(4 * u, -90 * u); g.lineTo(10 * u, -88 * u); g.lineTo(9 * u, -70 * u);
+      g.quadraticCurveTo(4 * u, -66 * u, 3 * u, -72 * u); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(70,54,28,0.6)'; g.lineWidth = 1;
+      for (let i = 0; i < 3; i++) { g.beginPath(); g.moveTo(4 * u, (-84 + i * 5) * u); g.lineTo(9.4 * u, (-84 + i * 5) * u); g.stroke(); }
+    }
+    // crown / hat
+    if (opt.crown) { // Darius: crenellated crown
+      g.fillStyle = '#d9c48f';
+      g.fillRect(-6 * u, -106 * u, 15 * u, 7 * u);
+      for (let i = 0; i < 4; i++) g.fillRect((-6 + i * 4) * u, -110 * u, 2.4 * u, 4.5 * u);
+      g.strokeStyle = 'rgba(58,44,26,0.7)'; g.lineWidth = 1.2; g.strokeRect(-6 * u, -106 * u, 15 * u, 7 * u);
+    } else if (opt.pointed) { // Skunkha's tall pointed hat
+      g.fillStyle = '#d9c48f';
+      g.beginPath(); g.moveTo(-6 * u, -99 * u); g.lineTo(3 * u, -126 * u); g.lineTo(10 * u, -99 * u); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(58,44,26,0.7)'; g.lineWidth = 1.2; g.stroke();
+    } else if (opt.cap) {
+      g.fillStyle = '#d9c48f';
+      g.beginPath(); g.arc(1 * u, -96 * u, 8.8 * u, Math.PI * 1.02, Math.PI * 1.98); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(58,44,26,0.6)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(-7.5 * u, -96 * u); g.lineTo(9.5 * u, -96 * u); g.stroke();
+    }
+    // bound hands for the rebels: two fists tied at the front of the waist
+    if (opt.bound) {
+      g.fillStyle = 'rgba(64,44,22,0.9)';
+      g.beginPath(); g.ellipse(13 * u, -45 * u, 3.6 * u, 2.8 * u, 0.4, 0, TAU); g.fill();
+      g.beginPath(); g.ellipse(17.5 * u, -41.5 * u, 3.3 * u, 2.6 * u, 0.4, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(40,28,14,0.85)'; g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(10 * u, -48 * u); g.lineTo(20 * u, -38 * u); g.stroke();
+    }
+    g.restore();
+  }
+
+  function drawFaravahar(g, cx, cy, s) {
+    const u = s / 100;
+    g.save(); g.translate(cx, cy);
+    // winged disc
+    g.fillStyle = '#e6d5a8';
+    g.beginPath(); g.arc(0, 0, 15 * u, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(58,44,26,0.85)'; g.lineWidth = 2; g.stroke();
+    g.beginPath(); g.arc(0, 0, 9 * u, 0, TAU); g.stroke();
+    // the robed figure rising from the disc, one hand raised
+    g.fillStyle = '#dcc794';
+    g.beginPath();
+    g.moveTo(-6 * u, 2 * u); g.lineTo(-5 * u, -14 * u); g.quadraticCurveTo(0, -18 * u, 5 * u, -14 * u);
+    g.lineTo(6 * u, 2 * u); g.closePath(); g.fill();
+    g.strokeStyle = 'rgba(58,44,26,0.7)'; g.lineWidth = 1.4; g.stroke();
+    g.beginPath(); g.arc(0, -21 * u, 4.6 * u, 0, TAU); g.fillStyle = '#e6d5a8'; g.fill();
+    g.strokeStyle = 'rgba(58,44,26,0.7)'; g.stroke();
+    g.strokeStyle = '#dcc794'; g.lineWidth = 3.4; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(5 * u, -12 * u); g.lineTo(13 * u, -19 * u); g.stroke(); // raised arm
+    // wings: rows of long feathers sweeping out
+    [-1, 1].forEach(function (sgn) {
+      for (let r = 0; r < 3; r++) {
+        g.strokeStyle = 'rgba(88,68,36,0.8)'; g.lineWidth = 2.4;
+        g.beginPath();
+        g.moveTo(sgn * 12 * u, (-2 + r * 2) * u);
+        g.quadraticCurveTo(sgn * 44 * u, (-14 - r * 5) * u, sgn * (74 - r * 7) * u, (-6 - r * 7) * u);
+        g.stroke();
+      }
+      // tail feathers below
+      for (let f = 0; f < 3; f++) {
+        g.strokeStyle = 'rgba(88,68,36,0.7)'; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(sgn * 6 * u, 12 * u);
+        g.quadraticCurveTo(sgn * (16 + f * 5) * u, 24 * u, sgn * (22 + f * 7) * u, 30 * u); g.stroke();
+      }
+    });
+    g.restore();
+  }
+
+  function monumentTexture() {
+    const W = 2048, H = 1400, rng = makeRng(520);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    rockBase(g, W, H, rng, ['#c9b48c', '#bfa87e', '#ae986e']);
+    // the smoothed, dressed panel the carvers prepared
+    g.fillStyle = 'rgba(238,226,198,0.5)';
+    g.fillRect(90, 80, W - 180, H - 160);
+    g.strokeStyle = 'rgba(70,56,36,0.6)'; g.lineWidth = 4; g.strokeRect(90, 80, W - 180, H - 160);
+
+    const ink = 'rgba(66,50,30,0.9)';
+    // Babylonian block, upper left of the relief
+    cuneiform(g, 130, 120, 430, 300, 3, rng, ink);
+    // Elamite block, right of the relief (8 columns)
+    cuneiform(g, 1470, 120, 450, 560, 4, rng, ink);
+    // Old Persian block beneath the relief: the great panel, 5 columns
+    cuneiform(g, 130, 900, 1180, 380, 5, rng, ink);
+    // small Babylonian tail block lower right
+    cuneiform(g, 1470, 900, 450, 380, 3, rng, ink);
+
+    // --- the relief scene ---
+    // a deepened ground behind the scene so the pale carving stands off the panel
+    g.fillStyle = 'rgba(112,86,50,0.20)';
+    g.fillRect(120, 130, 1330, 740);
+    g.strokeStyle = 'rgba(70,56,36,0.35)'; g.lineWidth = 2; g.strokeRect(120, 130, 1330, 740);
+    const baseY = 800; // ground line of the figures
+    // Faravahar above, between Darius and the rebels
+    drawFaravahar(g, 760, 300, 300);
+    // attendants behind Darius (bow-bearer and lance-bearer), slightly smaller
+    reliefFigure(g, 250, baseY, 205, { cap: true });
+    reliefFigure(g, 380, baseY, 212, { cap: true });
+    // Darius, life-size and tallest, bow in his forward hand
+    reliefFigure(g, 540, baseY, 245, { crown: true, beard: true });
+    (function () { // his bow, held out before him
+      g.save(); g.translate(540, baseY);
+      const u = 245 / 100;
+      g.strokeStyle = 'rgba(58,44,26,0.9)'; g.lineWidth = 4; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(30 * u, -96 * u); g.quadraticCurveTo(52 * u, -60 * u, 30 * u, -18 * u); g.stroke();
+      g.lineWidth = 1.6;
+      g.beginPath(); g.moveTo(30 * u, -96 * u); g.lineTo(30 * u, -18 * u); g.stroke();
+      // raised right arm
+      g.lineWidth = 6; g.strokeStyle = '#c9b183';
+      g.beginPath(); g.moveTo(6 * u, -84 * u); g.lineTo(-16 * u, -104 * u); g.stroke();
+      g.restore();
+    })();
+    // Gaumata prostrate beneath the king's foot
+    (function () {
+      g.save(); g.translate(610, baseY + 6);
+      const grad = g.createLinearGradient(0, -26, 0, 0);
+      grad.addColorStop(0, '#d8c491'); grad.addColorStop(1, '#b39d6b');
+      g.fillStyle = grad;
+      g.beginPath(); // supine body, robe bunched, one arm thrown up
+      g.moveTo(-95, -14); g.quadraticCurveTo(-40, -26, 20, -18);
+      g.quadraticCurveTo(70, -12, 92, -16); g.lineTo(96, -2); g.lineTo(-92, 0); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(58,44,26,0.8)'; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.arc(-102, -18, 11, 0, TAU); g.fillStyle = '#d8c491'; g.fill(); g.stroke(); // head
+      g.strokeStyle = '#c9b183'; g.lineWidth = 6; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-70, -16); g.lineTo(-92, -44); g.stroke(); // pleading arm
+      g.beginPath(); g.moveTo(40, -14); g.lineTo(74, -34); g.stroke();
+      g.restore();
+    })();
+    // the nine bound rebels in a row, necks roped together
+    const rebelX = [790, 905, 1020, 1135, 1250, 1365, 1480, 1595, 1710];
+    g.strokeStyle = 'rgba(58,44,26,0.75)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(rebelX[0] - 6, baseY - 148);
+    rebelX.forEach(function (x) { g.lineTo(x + 8, baseY - 148); });
+    g.stroke();
+    rebelX.forEach(function (x, i) {
+      reliefFigure(g, x, baseY, 168, { bound: true, cap: i !== 8, pointed: i === 8 });
+      // short caption block under each rebel, as carved
+      cuneiform(g, x - 34, baseY + 26, 76, 44, 1, rng, ink);
+    });
+    // weathering: a crack through the panel and water-stain streaks
+    g.strokeStyle = 'rgba(60,46,28,0.5)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(120, 90); g.lineTo(300, 420); g.lineTo(260, 700); g.stroke();
+    for (let i = 0; i < 12; i++) {
+      const x = 150 + rng() * (W - 300);
+      const grd = g.createLinearGradient(0, 80, 0, H - 80);
+      grd.addColorStop(0, 'rgba(80,64,40,0.14)'); grd.addColorStop(1, 'rgba(80,64,40,0)');
+      g.fillStyle = grd; g.fillRect(x, 80, 8 + rng() * 22, H - 160);
+    }
+    return toTex(c);
+  }
+
+  function cliffTexture() {
+    const W = 1024, H = 720, rng = makeRng(99);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    rockBase(g, W, H, rng, ['#b6a07a', '#a8906a', '#967e58']);
+    for (let i = 0; i < 40; i++) { // deeper fracture lines
+      const x = rng() * W, y = rng() * H;
+      g.strokeStyle = 'rgba(52,40,26,' + (0.25 + rng() * 0.3).toFixed(2) + ')';
+      g.lineWidth = 1.5 + rng() * 2;
+      g.beginPath(); g.moveTo(x, y);
+      g.lineTo(x + (rng() - 0.5) * 90, y + 30 + rng() * 90); g.stroke();
+    }
+    return toTex(c);
+  }
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 10, 22);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  const cliffT = cliffTexture();
+  const mCliff = new THREE.MeshStandardMaterial({ map: cliffT, bumpMap: cliffT, bumpScale: 0.7, roughness: 0.95, metalness: 0.0 });
+  const mCliffDark = new THREE.MeshStandardMaterial({ map: cliffT, color: 0x9a8a70, roughness: 0.97 });
+
+  // cliff section: a great slab of rock, its face gently irregular
+  const cliffGeo = new THREE.BoxGeometry(3.3, 2.35, 0.6, 24, 16, 1);
+  (function () {
+    const pos = cliffGeo.attributes.position, rng = makeRng(7);
+    for (let i = 0; i < pos.count; i++) {
+      const z = pos.getZ(i);
+      if (z > 0.29) { // front face only: push in/out for a rock face
+        const x = pos.getX(i), y = pos.getY(i);
+        const n = Math.sin(x * 5.1 + y * 3.3) * 0.010 + Math.sin(x * 11.7 - y * 7.9) * 0.006 + (rng() - 0.5) * 0.006;
+        pos.setZ(i, z + n);
+      }
+    }
+    cliffGeo.computeVertexNormals();
+  })();
+  const cliff = new THREE.Mesh(cliffGeo, [mCliffDark, mCliffDark, mCliffDark, mCliffDark, mCliff, mCliffDark]);
+  cliff.position.set(0, 1.22, -0.18);
+  cliff.castShadow = cliff.receiveShadow = true;
+  tilt.add(cliff);
+
+  // scree slope at the cliff foot
+  const scree = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 1.5, 0.5, 4, 1),
+    new THREE.MeshStandardMaterial({ map: cliffT, color: 0x8a7a5e, roughness: 1 }));
+  scree.rotation.y = Math.PI / 4;
+  scree.scale.set(1.35, 1, 0.5);
+  scree.position.set(0, 0.0, 0.3);
+  scree.castShadow = scree.receiveShadow = true;
+  tilt.add(scree);
+
+  // the monument panel, set into the face
+  const monT = monumentTexture();
+  const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.62, 1.79),
+    new THREE.MeshStandardMaterial({ map: monT, bumpMap: monT, bumpScale: 0.55, roughness: 0.9 }));
+  panel.position.set(0, 1.32, 0.178);
+  panel.receiveShadow = true;
+  tilt.add(panel);
+  // dressed stone frame lip around the panel
+  const lipMat = new THREE.MeshStandardMaterial({ map: cliffT, color: 0xd8c8a4, roughness: 0.9 });
+  [[0, 2.245, 2.74, 0.07], [0, 0.395, 2.74, 0.07], [-1.345, 1.32, 0.07, 1.92], [1.345, 1.32, 0.07, 1.92]].forEach(function (b) {
+    const lip = new THREE.Mesh(new THREE.BoxGeometry(b[2], b[3], 0.05), lipMat);
+    lip.position.set(b[0], b[1], 0.168);
+    lip.castShadow = lip.receiveShadow = true;
+    tilt.add(lip);
+  });
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa8a08c, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffeec9, 3.2, 20, 0.6, 0.65, 1.1);
+  key.position.set(-3.2, 5.2, 4.4);   // raking light, as the cliff catches morning sun
+  key.target.position.set(0, 1.0, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(0xd8c9a8, 0.7);
+  rim.position.set(3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xf2e8d5, 0.45);
+  fill.position.set(1.8, 1.2, 3.4); scene.add(fill);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.5, 9, 2.0); galleryL.position.set(-3.0, 1.4, 1.8); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 8, 2.0); galleryR.position.set(2.8, 1.1, -1.0); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.16)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 5.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.6 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.45 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

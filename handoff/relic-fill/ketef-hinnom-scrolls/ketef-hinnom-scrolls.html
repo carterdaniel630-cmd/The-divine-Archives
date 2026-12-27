@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Ketef Hinnom Silver Scrolls — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE KETEF HINNOM SCROLLS</h1>
+  <p>Ketef Hinnom &middot; 1979 &middot; Silver Amulets</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Witness &middot; Not Spectacle</span>
+  <div class="rule"></div>
+  <p>Two tiny silver amulets found in 1979 in a burial cave at Ketef Hinnom, outside Jerusalem. Unrolled, the larger is 9.7&nbsp;cm long; the smaller, 3.9&nbsp;cm &mdash; no wider than a thumbnail. Each is a thin strip of silver, incised with minute palaeo-Hebrew letters: the Priestly Blessing and the name YHWH, worded a little shorter and differently from the text known today. Most scholars date them to the late 7th or early 6th century BCE &mdash; the oldest known biblical text, some four centuries before the Dead Sea Scrolls. They were worn on a cord; unrolling them took three years. The real scrolls rest in the Israel Museum. Look gently &mdash; these carry sacred words.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.95;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 60, 130);
+
+  var camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 400);
+  var camTarget = new THREE.Vector3(0.4, 0.5, 0);
+  var theta = 0.85, phi = 1.02;
+  var camDist = 34, camDistMin = 6, camDistMax = 90;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 8.4 / tanH;
+    var needH = 4.4 / tanV;
+    return Math.max(20, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#b0824a'); grad.addColorStop(0.35, '#453218');
+    grad.addColorStop(0.55, '#8f652f'); grad.addColorStop(0.75, '#38260f'); grad.addColorStop(1.0, '#17100a');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    // broad warm softbox overhead - the big bright reflection polished metal picks up
+    var soft = g.createRadialGradient(256, 36, 8, 256, 36, 200);
+    soft.addColorStop(0, 'rgba(255,236,196,0.98)');
+    soft.addColorStop(0.5, 'rgba(255,208,142,0.5)');
+    soft.addColorStop(1, 'rgba(255,208,142,0)');
+    g.fillStyle = soft; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 78, 'rgba(255,226,172,A)', '1.0');
+    streak(395, 52, 'rgba(205,214,248,A)', '0.35');
+    streak(255, 175, 'rgba(255,198,130,A)', '0.62');
+    streak(30, 58, 'rgba(255,212,152,A)', '0.85');
+    streak(480, 58, 'rgba(255,212,152,A)', '0.85');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lighting: warm key + warm rim, chiaroscuro (scaled for cm units) ----------
+  scene.add(new THREE.HemisphereLight(0xa87f4c, 0x20150a, 1.4));
+  var key = new THREE.DirectionalLight(0xffe2b0, 6.8);
+  key.position.set(14, 26, 18);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -9; key.shadow.camera.right = 9;
+  key.shadow.camera.top = 9; key.shadow.camera.bottom = -9;
+  key.shadow.camera.near = 2; key.shadow.camera.far = 90;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.05;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xffc27d, 3.5);
+  rim.position.set(-20, 14, -18); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 1.35);
+  fill.position.set(-10, 6, 16); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 1.15);
+  front.position.set(2, 12, 32); scene.add(front);
+  // candle warmth — low warm points left/right, deep shadows elsewhere
+  var candleL = new THREE.PointLight(0xff9a3c, 280, 110, 2.0); candleL.position.set(-14, 7, 9); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 215, 100, 2.0); candleR.position.set(14, 5, -5); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 165, 130, 0.5, 0.7, 1.6); topSpot.position.set(2, 34, 4); topSpot.target.position.set(0.4, 0.4, 0); scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var relic = new THREE.Group();
+  turntable.add(relic);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || relic).add(m);
+    return m;
+  }
+
+  // ============================================================
+  // AGED SILVER — dark tarnish, patina, corrosion pits.
+  // Real KH scrolls are near-black with faint incised lines.
+  // ============================================================
+  function silverCanvases(seed, W, H, scriptLines) {
+    var rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var bc = document.createElement('canvas'); bc.width = 256; bc.height = 256;
+    var bg = bc.getContext('2d');
+    var rc = document.createElement('canvas'); rc.width = 128; rc.height = 128;
+    var rg2 = rc.getContext('2d');
+    var i, x, y;
+    function blob(ctx, xx, yy, r, col, a) {
+      var gr = ctx.createRadialGradient(xx, yy, 1, xx, yy, r);
+      gr.addColorStop(0, col.replace('A', a)); gr.addColorStop(1, col.replace('A', '0'));
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(xx, yy, r, 0, 6.2832); ctx.fill();
+    }
+    // base: aged dark silver — cool grey, darker at recesses
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#d2cec2'); base.addColorStop(0.35, '#b8b4a8');
+    base.addColorStop(0.65, '#c6c2b6'); base.addColorStop(1, '#a5a196');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // mottled tarnish clouds
+    for (i = 0; i < 120; i++) {
+      x = rng() * W; y = rng() * H;
+      blob(g, x, y, 20 + rng() * 90, rng() < 0.55 ? 'rgba(98,94,86,A)' : 'rgba(234,230,220,A)', (0.07 + rng() * 0.12).toFixed(3));
+    }
+    // near-black burial patina patches
+    for (i = 0; i < 26; i++) {
+      x = rng() * W; y = rng() * H;
+      blob(g, x, y, 12 + rng() * 44, 'rgba(54,52,48,A)', (0.10 + rng() * 0.12).toFixed(3));
+    }
+    // faint tarnish shimmer
+    for (i = 0; i < 60; i++) {
+      x = rng() * W; y = rng() * H;
+      blob(g, x, y, 6 + rng() * 26, rng() < 0.5 ? 'rgba(242,238,228,A)' : 'rgba(152,148,138,A)', (0.08 + rng() * 0.12).toFixed(3));
+    }
+    // corrosion pits — dark dot with pale rim
+    for (i = 0; i < 220; i++) {
+      x = rng() * W; y = rng() * H; var pr = 1 + rng() * 3.2;
+      g.fillStyle = 'rgba(42,38,32,' + (0.20 + rng() * 0.22).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, pr, 0, 6.2832); g.fill();
+      g.strokeStyle = 'rgba(236,229,206,' + (0.16 + rng() * 0.18).toFixed(3) + ')'; g.lineWidth = 0.8;
+      g.beginPath(); g.arc(x, y, pr + 0.9, 0, 6.2832); g.stroke();
+    }
+    // fine scratches
+    for (i = 0; i < 130; i++) {
+      x = rng() * W; y = rng() * H;
+      var len = 6 + rng() * 40, ang = rng() * 6.2832;
+      g.strokeStyle = rng() < 0.6 ? 'rgba(240,234,218,' + (0.12 + rng() * 0.16).toFixed(3) + ')' : 'rgba(62,56,48,' + (0.06 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke();
+    }
+    // -------- faint incised palaeo-Hebrew-style line marks (evocative, not real letters) --------
+    if (scriptLines > 0) {
+      var lh = H / scriptLines;
+      for (var li = 0; li < scriptLines; li++) {
+        var ly = lh * (li + 0.5);
+        // damage: some lines lose a random middle chunk (real KH1 is broken at top/bottom)
+        var gapX = rng() < 0.35 ? rng() * W : -100, gapW = 40 + rng() * 160;
+        var gx = W * 0.985;
+        while (gx > W * 0.015) {
+          if (gx > gapX - gapW / 2 && gx < gapX + gapW / 2) { gx -= 14 + rng() * 20; continue; }
+          var glyphW = 13 + rng() * 18, baseline = ly + (rng() - 0.5) * 3;
+          var strokes = 2 + ((rng() * 3) | 0);
+          for (var st = 0; st < strokes; st++) {
+            var sx = gx - st * (glyphW / 3.2) - rng() * 4;
+            var sy = baseline + (rng() - 0.5) * lh * 0.3;
+            var slen = lh * (0.34 + rng() * 0.38);
+            var sang = (rng() - 0.5) * 1.1 + (rng() < 0.5 ? 0 : Math.PI / 2 * 0.2);
+            var ex = sx + Math.cos(sang) * slen, ey = sy + Math.abs(Math.sin(sang)) * slen * (rng() < 0.7 ? 1 : -0.4);
+            // incision: dark groove + pale lifted lip beside it
+            g.strokeStyle = 'rgba(32,28,22,0.62)'; g.lineWidth = 2.6;
+            g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke();
+            g.strokeStyle = 'rgba(242,236,220,0.55)'; g.lineWidth = 1.4;
+            g.beginPath(); g.moveTo(sx - 1.4, sy - 1.4); g.lineTo(ex - 1.4, ey - 1.4); g.stroke();
+          }
+          // occasional roundish letter-form
+          if (rng() < 0.3) {
+            var ox = gx - rng() * 6, oy = baseline + (rng() - 0.5) * 4;
+            g.strokeStyle = 'rgba(42,38,32,0.45)'; g.lineWidth = 1.5;
+            g.beginPath(); g.arc(ox, oy, 2.4 + rng() * 2.4, rng() * 2, rng() * 2 + 4.2); g.stroke();
+          }
+          gx -= glyphW;
+        }
+      }
+    }
+    // edge darkening
+    var edge = g.createLinearGradient(0, 0, 0, H);
+    edge.addColorStop(0, 'rgba(30,28,24,0.22)'); edge.addColorStop(0.08, 'rgba(30,28,24,0)');
+    edge.addColorStop(0.92, 'rgba(30,28,24,0)'); edge.addColorStop(1, 'rgba(30,28,24,0.22)');
+    g.fillStyle = edge; g.fillRect(0, 0, W, H);
+    // bump: pits + incision feel
+    bg.fillStyle = '#808080'; bg.fillRect(0, 0, 256, 256);
+    for (i = 0; i < 900; i++) {
+      x = rng() * 256; y = rng() * 256;
+      var bv = 96 + ((rng() * 64) | 0);
+      bg.fillStyle = 'rgba(' + bv + ',' + bv + ',' + bv + ',0.45)'; bg.fillRect(x, y, 2, 2);
+    }
+    rg2.fillStyle = 'rgb(82,82,82)'; rg2.fillRect(0, 0, 128, 128);
+    for (i = 0; i < 120; i++) {
+      x = rng() * 128; y = rng() * 128;
+      var rr = 5 + rng() * 20, colr = rng() < 0.45 ? 'rgba(150,150,150,' : 'rgba(42,42,42,';
+      var gr2 = rg2.createRadialGradient(x, y, 1, x, y, rr);
+      gr2.addColorStop(0, colr + '0.35)'); gr2.addColorStop(1, colr + '0)');
+      rg2.fillStyle = gr2; rg2.beginPath(); rg2.arc(x, y, rr, 0, 6.2832); rg2.fill();
+    }
+    function toTex(cv, srgb) {
+      var t = new THREE.CanvasTexture(cv);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = 8; return t;
+    }
+    return { map: toTex(c, true), bump: toTex(bc, false), rough: toTex(rc, false) };
+  }
+
+  // KH1 strip texture: 9.7 x 2.7 cm, 18 faint lines
+  var stripTex = silverCanvases(19791, 2048, 512, 18);
+  // KH2 small strip: 3.9 x 1.1 cm, 12 faint lines
+  var stripTex2 = silverCanvases(19792, 1024, 288, 12);
+  // plain aged silver for the rolls' outer winding
+  var rollTex = silverCanvases(19793, 512, 512, 0);
+  var rollTex2 = silverCanvases(19794, 512, 512, 0);
+
+  var stripMat = new THREE.MeshStandardMaterial({ map: stripTex.map, bumpMap: stripTex.bump, bumpScale: 1.4, roughnessMap: stripTex.rough, roughness: 1.0, metalness: 1.0, envMapIntensity: 2.1, color: 0xffffff, side: THREE.DoubleSide });
+  var stripMat2 = new THREE.MeshStandardMaterial({ map: stripTex2.map, bumpMap: stripTex2.bump, bumpScale: 1.4, roughnessMap: stripTex2.rough, roughness: 1.0, metalness: 1.0, envMapIntensity: 2.1, color: 0xffffff, side: THREE.DoubleSide });
+  var rollMat = new THREE.MeshStandardMaterial({ map: rollTex.map, bumpMap: rollTex.bump, bumpScale: 1.6, roughnessMap: rollTex.rough, roughness: 1.0, metalness: 1.0, envMapIntensity: 1.9, color: 0xf4f1ea });
+  var rollMat2 = new THREE.MeshStandardMaterial({ map: rollTex2.map, bumpMap: rollTex2.bump, bumpScale: 1.6, roughnessMap: rollTex2.rough, roughness: 1.0, metalness: 1.0, envMapIntensity: 1.9, color: 0xf4f1ea });
+  var darkCore = new THREE.MeshStandardMaterial({ color: 0x37332c, roughness: 0.9, metalness: 0.5, envMapIntensity: 0.7 });
+  var cordMat = new THREE.MeshStandardMaterial({ color: 0x3a2c1c, roughness: 1.0, metalness: 0.0 });
+
+  // ---------- spiral end-cap texture: the wound edge of a rolled strip ----------
+  function spiralCapTexture(seed) {
+    var rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = '#7e786d'; g.fillRect(0, 0, 256, 256);
+    for (var i = 0; i < 40; i++) {
+      var x = rng() * 256, y = rng() * 256;
+      var gr = g.createRadialGradient(x, y, 1, x, y, 10 + rng() * 40);
+      gr.addColorStop(0, 'rgba(' + (rng() < 0.5 ? '72,66,58' : '192,186,172') + ',' + (0.10 + rng() * 0.16).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, 50, 0, 6.2832); g.fill();
+    }
+    // spiral winding grooves
+    g.translate(128, 128);
+    for (var t = 0; t <= 3.4 * 6.2832; t += 0.04) {
+      var r = 8 + t * 7.2;
+      var px = Math.cos(t) * r, py = Math.sin(t) * r;
+      g.fillStyle = 'rgba(56,52,46,' + (0.5 + 0.3 * Math.sin(t * 3)).toFixed(3) + ')';
+      g.fillRect(px - 2.2, py - 2.2, 4.4, 4.4);
+    }
+    var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; return tex;
+  }
+
+  // ============================================================
+  // RIBBON STRIP — flat foil curving into a wound spiral roll.
+  // KH1: 9.7 x 2.7 cm strip, partially unrolled (roll at one end).
+  // Units are centimetres.
+  // ============================================================
+  function ribbonGeometry(points, widthFn, thickness) {
+    var n = points.length;
+    var pos = [], uv = [], idx = [];
+    var cum = [0];
+    for (var i = 1; i < n; i++) {
+      var dx = points[i].x - points[i - 1].x, dy = points[i].y - points[i - 1].y;
+      cum.push(cum[i - 1] + Math.sqrt(dx * dx + dy * dy));
+    }
+    var total = cum[n - 1] || 1;
+    for (i = 0; i < n; i++) {
+      var p = points[i];
+      var pa = points[Math.max(0, i - 1)], pb = points[Math.min(n - 1, i + 1)];
+      var tx = pb.x - pa.x, ty = pb.y - pa.y;
+      var tl = Math.sqrt(tx * tx + ty * ty) || 1; tx /= tl; ty /= tl;
+      var nx = -ty, ny = tx; // in-plane normal; +n = outer face for CCW winding
+      var w = widthFn(cum[i] / total) / 2, h = thickness / 2;
+      var u = cum[i] / total;
+      // 0: outer-left  1: outer-right  2: inner-left  3: inner-right
+      pos.push(p.x + nx * h, p.y + ny * h, w,  p.x + nx * h, p.y + ny * h, -w,
+               p.x - nx * h, p.y - ny * h, w,  p.x - nx * h, p.y - ny * h, -w);
+      uv.push(u, 0, u, 1, u, 0, u, 1);
+      if (i < n - 1) {
+        var a = i * 4, b2 = (i + 1) * 4;
+        idx.push(a, b2, a + 1, a + 1, b2, b2 + 1);       // outer face
+        idx.push(a + 2, a + 3, b2 + 2, a + 3, b2 + 3, b2 + 2); // inner face
+        idx.push(a, a + 2, b2, a + 2, b2 + 2, b2);       // left edge
+        idx.push(a + 1, b2 + 1, a + 3, a + 3, b2 + 1, b2 + 3); // right edge
+      }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  // ---------- KH1: flat run, then up and around into a 3.5-turn spiral ----------
+  var kh1Pts = [];
+  var flatEnd = -6.4, flatStart = -0.45;
+  for (var fx = flatEnd; fx <= flatStart; fx += 0.14) kh1Pts.push({ x: fx, y: 0.045 });
+  // blend from the flat run into the bottom of the spiral
+  var spiralCX = 0.32, spiralCY = 0.68, outerR = 0.56, innerR = 0.13;
+  var startAng = -Math.PI / 2;
+  var blendN = 10;
+  for (var bi = 1; bi <= blendN; bi++) {
+    var bt = bi / blendN;
+    kh1Pts.push({ x: flatStart + (spiralCX - flatStart) * bt + 0.25 * Math.sin(bt * 2.4), y: 0.045 + (spiralCY - outerR - 0.045) * bt * bt });
+  }
+  var turns = 3.5, spiralN = 380;
+  for (var si = 0; si <= spiralN; si++) {
+    var st = si / spiralN;
+    var ang = startAng + st * turns * Math.PI * 2;
+    var rr = outerR + (innerR - outerR) * st;
+    kh1Pts.push({ x: spiralCX + Math.cos(ang) * rr, y: spiralCY + Math.sin(ang) * rr });
+  }
+  // torn far end: width narrows and jitters over the last of the flat run
+  var kh1Geo = ribbonGeometry(kh1Pts, function (t) {
+    var w = 2.7;
+    if (t < 0.055) { var k = 1 - t / 0.055; w = 2.7 - k * 0.55 - k * 0.18 * Math.sin(t * 900); }
+    return w;
+  }, 0.055);
+  var kh1 = new THREE.Mesh(kh1Geo, stripMat);
+  kh1.castShadow = true; kh1.receiveShadow = true;
+  relic.add(kh1);
+  // dark core where the spiral closes
+  var kh1Core = mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.55, 20), darkCore, spiralCX, spiralCY, 0);
+  kh1Core.rotation.x = Math.PI / 2;
+  // spiral end caps on the KH1 roll — show the winding at both faces
+  var kh1CapTex = spiralCapTexture(511);
+  var kh1CapMat = new THREE.MeshStandardMaterial({ map: kh1CapTex, roughness: 0.85, metalness: 0.95, envMapIntensity: 1.5 });
+  [-1, 1].forEach(function (s) {
+    var cap = new THREE.Mesh(new THREE.CircleGeometry(0.585, 40), kh1CapMat);
+    cap.position.set(spiralCX, spiralCY, s * 1.356);
+    if (s < 0) cap.rotation.y = Math.PI;
+    cap.castShadow = false; cap.receiveShadow = true;
+    relic.add(cap);
+  });
+  // outer shell of the roll — a thin cylinder skin so the ribbon's back never shows gaps
+  var kh1Shell = mesh(new THREE.CylinderGeometry(0.565, 0.565, 2.68, 40, 1, true), rollMat, spiralCX, spiralCY, 0);
+  kh1Shell.rotation.x = Math.PI / 2;
+
+  // ============================================================
+  // KH2 — the smaller amulet: still rolled, 0.5 cm diameter, ~1.15 cm long,
+  // with a short tail of strip unfurling to show faint lines.
+  // ============================================================
+  var kh2 = new THREE.Group();
+  kh2.position.set(3.1, 0.26, 1.55);
+  kh2.rotation.y = -0.35;
+  relic.add(kh2);
+  // wound body — three nested skins read as tight foil layers
+  [0.255, 0.205, 0.155].forEach(function (r, li) {
+    var skin = mesh(new THREE.CylinderGeometry(r, r, 1.12, 36, 1, true), li === 0 ? rollMat2 : rollMat, 0, 0, 0, kh2);
+    skin.rotation.x = Math.PI / 2;
+  });
+  // dark core
+  var kh2Core = mesh(new THREE.CylinderGeometry(0.10, 0.10, 1.10, 18), darkCore, 0, 0, 0, kh2);
+  kh2Core.rotation.x = Math.PI / 2;
+  // spiral end caps
+  var kh2CapTex = spiralCapTexture(777);
+  var kh2CapMat = new THREE.MeshStandardMaterial({ map: kh2CapTex, roughness: 0.85, metalness: 0.95, envMapIntensity: 1.5 });
+  [-1, 1].forEach(function (s) {
+    var cap = new THREE.Mesh(new THREE.CircleGeometry(0.26, 32), kh2CapMat);
+    cap.position.set(0, 0, s * 0.561);
+    if (s < 0) cap.rotation.y = Math.PI;
+    cap.castShadow = false; cap.receiveShadow = true;
+    kh2.add(cap);
+  });
+  // short unfurling tail — 1.4 cm of thin strip with faint lines
+  var kh2TailPts = [];
+  for (var tx2 = 0; tx2 <= 1.4; tx2 += 0.1) {
+    kh2TailPts.push({ x: 0.18 + tx2, y: -0.16 - tx2 * tx2 * 0.06 });
+  }
+  var kh2Tail = new THREE.Mesh(ribbonGeometry(kh2TailPts, function () { return 1.1; }, 0.045), stripMat2);
+  kh2Tail.castShadow = true; kh2Tail.receiveShadow = true;
+  kh2.add(kh2Tail);
+
+  // ---------- the cord — they were worn on a cord; reconstruction ----------
+  var cordPts = [];
+  var cordCX = -2.6, cordCZ = 2.6;
+  for (var ci = 0; ci <= 90; ci++) {
+    var ca = ci / 90 * Math.PI * 2;
+    var cr = 1.05 + 0.16 * Math.sin(ca * 3 + 1);
+    cordPts.push(new THREE.Vector3(cordCX + Math.cos(ca) * cr, 0.035 + 0.02 * Math.sin(ca * 2), cordCZ + Math.sin(ca) * cr * 0.72));
+  }
+  var cordCurve = new THREE.CatmullRomCurve3(cordPts, true);
+  var cord = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 120, 0.038, 8, true), cordMat);
+  cord.castShadow = true; cord.receiveShadow = true;
+  relic.add(cord);
+
+  // ---------- tiny museum label cards, like the Israel Museum mounts ----------
+  function labelCard(text, sub, x, y, z, ry) {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 300;
+    var g = c.getContext('2d');
+    g.fillStyle = '#14110c'; g.fillRect(0, 0, 512, 300);
+    g.strokeStyle = 'rgba(217,169,80,0.55)'; g.lineWidth = 6; g.strokeRect(10, 10, 492, 280);
+    g.fillStyle = '#d9a950'; g.textAlign = 'center';
+    g.font = '64px Georgia, serif'; g.fillText(text, 256, 128);
+    g.fillStyle = '#8a744f'; g.font = '34px Georgia, serif'; g.fillText(sub, 256, 200);
+    var tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    var card = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.0),
+      new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, metalness: 0.05, side: THREE.DoubleSide }));
+    card.position.set(x, y, z); card.rotation.y = ry; card.rotation.x = -0.12;
+    card.castShadow = true; card.receiveShadow = true;
+    relic.add(card);
+    return card;
+  }
+  labelCard('KH1', '9.7 cm', -4.2, 0.55, -1.7, 0.5);
+  labelCard('KH2', '3.9 cm', 4.3, 0.55, 0.4, -0.7);
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(320, 320), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.34)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.11)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.16; placeCamera(); }
+    candleL.intensity = 280 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 32;
+    candleR.intensity = 215 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 26;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

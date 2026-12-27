@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Book of Kells — The Chi Rho Page — Relic Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0b0703; color: #e8d9b0; font-family: 'Cormorant Garamond', 'Cormorant', Georgia, 'Times New Roman', serif; }
+  #page { max-width: 860px; margin: 0 auto; padding: 16px 14px 44px; }
+  h1 { font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif; font-size: 28px; font-weight: normal; letter-spacing: .06em; color: #f3d58c; text-align: center; }
+  .sub { text-align: center; color: #b98f4e; font-style: italic; margin: 6px 0 14px; font-size: 16px; }
+  #stage-wrap { position: relative; width: 100%; aspect-ratio: 10 / 11; background: #050403; border: 1px solid #3a2a12; border-radius: 8px; overflow: hidden; }
+  #stage { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage.grabbing { cursor: grabbing; }
+  #veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #050403; color: #c9a24b; font-style: italic; font-size: 17px; z-index: 2; text-align: center; padding: 0 20px; }
+  #veil.hidden { display: none; }
+  #fail { display: none; margin-top: 10px; padding: 12px; border: 1px solid #7a2a2a; color: #e8c9c9; background: #1a0808; border-radius: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 6px; }
+  .bar button { background: #1a1008; color: #f3d58c; border: 1px solid #b98f4e; border-radius: 20px; padding: 10px 18px; font-family: inherit; font-size: 15px; cursor: pointer; }
+  .bar button.active { background: #b98f4e; color: #1a1008; font-weight: bold; }
+  .bar button:active { opacity: .8; }
+  .hint { text-align: center; color: #9a8a6a; font-size: 13px; font-style: italic; margin: 4px 0 14px; }
+  .card { background: #14100a; border: 1px solid #3a2a12; border-radius: 8px; padding: 16px 18px; line-height: 1.6; margin-bottom: 12px; }
+  .card h2 { font-family: 'Cinzel', Georgia, serif; font-size: 17px; font-weight: normal; color: #f3d58c; margin-bottom: 8px; letter-spacing: .04em; }
+  .card p { font-size: 16px; margin-bottom: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  .plaque { text-align: center; font-style: italic; color: #d9c48f; }
+  .plaque .rule { color: #b98f4e; letter-spacing: .3em; margin-bottom: 8px; font-style: normal; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="page">
+  <h1>The Book of Kells</h1>
+  <div class="sub">the great Insular Gospel book &mdash; open at the Chi Rho page</div>
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="veil">Opening the great Gospel book&hellip;</div>
+  </div>
+  <div id="fail"></div>
+  <div class="bar">
+    <button id="btnChi" class="active">The Chi Rho page</button>
+    <button id="btnOpen">The open book</button>
+    <button id="btnSpine">Spine &amp; binding</button>
+  </div>
+  <div class="hint">Drag to turn &middot; pinch or scroll to zoom &middot; the book turns slowly until you touch it</div>
+  <div class="card plaque">
+    <div class="rule">&mdash; &mdash; &mdash;</div>
+    <p>Book of Kells &mdash; Insular Gospel book, c. 800 CE, probably made on Iona and finished at Kells; now kept at Trinity College Dublin. Shown open at folio 34r, the Chi Rho page of Matthew&rsquo;s Gospel, where the Greek monogram of Christ fills a whole page of interlace, spirals and gold.</p>
+  </div>
+  <div class="bar">
+    <button id="btnAbout" class="active">About this book</button>
+    <button id="btnPageInfo">The Chi Rho page</button>
+    <button id="btnMaking">Vellum &amp; pigments</button>
+  </div>
+  <div class="card" id="infoCard"></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var failBox = document.getElementById('fail');
+  function fail(msg) {
+    failBox.style.display = 'block';
+    failBox.textContent = 'This relic could not start: ' + msg;
+    var v = document.getElementById('veil'); if (v) v.classList.add('hidden');
+  }
+  try {
+    if (typeof THREE === 'undefined') throw new Error('3D library did not load.');
+    start();
+  } catch (e) { fail(e && e.message ? e.message : String(e)); }
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function start() {
+    var canvas = document.getElementById('stage');
+    var veil = document.getElementById('veil');
+    var renderer;
+    try { renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true }); }
+    catch (e) { fail('WebGL is not available on this device.'); return; }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0703);
+    scene.fog = new THREE.Fog(0x0b0703, 34, 78);
+    var camera = new THREE.PerspectiveCamera(40, 10 / 11, 0.1, 200);
+    var maxAniso = renderer.capabilities.getMaxAnisotropy();
+    function ctex(c) {
+      var t = new THREE.CanvasTexture(c);
+      if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
+      t.anisotropy = Math.min(8, maxAniso);
+      return t;
+    }
+    function mkCanvas(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+
+    // ================= palette =================
+    var GOLD = '#c9962e', GOLD_L = '#e9c766', PURPLE = '#5b2a6e', PURPLE_D = '#3c1a4e',
+        RED = '#a02318', RED_L = '#c1442e', YELLOW = '#e3b83c', LAPIS = '#27437e',
+        GREEN = '#3f6b3a', INK = '#2e1c10', DOTRED = '#b03024';
+
+    // ================= canvas helpers =================
+    function vellum(c, rnd, tone) {
+      var x = c.getContext('2d'), W = c.width, H = c.height, i;
+      // warm cream base with a large-scale tone drift — calfskin is never one flat colour
+      var baseG = x.createLinearGradient(0, 0, W, H);
+      baseG.addColorStop(0, tone || '#e7dab6'); baseG.addColorStop(0.38, '#e2d0a2');
+      baseG.addColorStop(0.62, tone || '#e7dab6'); baseG.addColorStop(1, '#dcc99c');
+      x.fillStyle = baseG; x.fillRect(0, 0, W, H);
+      // broad uneven washes — flesh side vs hair side of the skin
+      for (i = 0; i < 22; i++) {
+        var wx = rnd() * W, wy = rnd() * H, wr = 120 + rnd() * 320;
+        var wg = x.createRadialGradient(wx, wy, 0, wx, wy, wr);
+        wg.addColorStop(0, rnd() < 0.5 ? 'rgba(196,164,104,0.13)' : 'rgba(255,248,226,0.13)');
+        wg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = wg; x.fillRect(wx - wr, wy - wr, wr * 2, wr * 2);
+      }
+      for (i = 0; i < 16000; i++) { // fine grain
+        x.fillStyle = rnd() < 0.5 ? 'rgba(150,125,85,0.055)' : 'rgba(255,250,235,0.055)';
+        x.fillRect(rnd() * W, rnd() * H, 1.6, 1.6);
+      }
+      // follicle texture — tiny pore dots in loose clusters, the hair-side grain of real vellum
+      for (i = 0; i < 2600; i++) {
+        var px0 = rnd() * W, py0 = rnd() * H;
+        x.fillStyle = 'rgba(120,92,52,' + (0.10 + rnd() * 0.16) + ')';
+        x.beginPath(); x.arc(px0, py0, 0.7 + rnd() * 1.1, 0, 7); x.fill();
+        if (rnd() < 0.4) { x.beginPath(); x.arc(px0 + 3 + rnd() * 5, py0 + (rnd() - 0.5) * 5, 0.6 + rnd() * 0.9, 0, 7); x.fill(); }
+      }
+      // faint hair traces — short pale/dark strokes following the skin
+      x.lineCap = 'round';
+      for (i = 0; i < 260; i++) {
+        var hx = rnd() * W, hy = rnd() * H, ha = rnd() * Math.PI;
+        x.strokeStyle = rnd() < 0.5 ? 'rgba(110,84,46,0.10)' : 'rgba(255,252,238,0.12)';
+        x.lineWidth = 0.8;
+        x.beginPath(); x.moveTo(hx, hy); x.lineTo(hx + Math.cos(ha) * (4 + rnd() * 8), hy + Math.sin(ha) * (4 + rnd() * 8)); x.stroke();
+      }
+      for (i = 0; i < 90; i++) { // mottling
+        var gx = rnd() * W, gy = rnd() * H, gr = 30 + rnd() * 150;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        g.addColorStop(0, rnd() < 0.55 ? 'rgba(160,130,80,0.11)' : 'rgba(255,246,220,0.11)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      // cockling — gentle wavy light/shadow bands, as if the skin has rippled with age and damp
+      x.save(); x.globalAlpha = 0.55;
+      for (i = 0; i < 7; i++) {
+        var cy0 = (i / 7) * H + rnd() * 30;
+        var cg = x.createLinearGradient(0, cy0 - 26, 0, cy0 + 26);
+        cg.addColorStop(0, 'rgba(0,0,0,0)'); cg.addColorStop(0.5, rnd() < 0.5 ? 'rgba(146,116,66,0.07)' : 'rgba(255,250,230,0.08)'); cg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = cg;
+        x.beginPath(); x.moveTo(0, cy0 - 26);
+        for (var cxp = 0; cxp <= W; cxp += 64) x.lineTo(cxp, cy0 - 26 + Math.sin(cxp * 0.012 + i * 2.1) * 9);
+        for (var cxq = W; cxq >= 0; cxq -= 64) x.lineTo(cxq, cy0 + 26 + Math.sin(cxq * 0.012 + i * 2.1) * 9);
+        x.closePath(); x.fill();
+      }
+      x.restore();
+      // translucent thin spots where the skin was scraped finer
+      for (i = 0; i < 14; i++) {
+        var tx = rnd() * W, ty = rnd() * H, tr = 16 + rnd() * 52;
+        var tg = x.createRadialGradient(tx, ty, 0, tx, ty, tr);
+        tg.addColorStop(0, 'rgba(255,252,238,0.14)'); tg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = tg; x.fillRect(tx - tr, ty - tr, tr * 2, tr * 2);
+      }
+      for (i = 0; i < 42; i++) { // foxing spots, denser toward the edges
+        var nearEdge = rnd() < 0.6;
+        var fx = nearEdge ? (rnd() < 0.5 ? rnd() * W * 0.14 : W - rnd() * W * 0.14) : rnd() * W;
+        var fy = rnd() * H, fr = 1.5 + rnd() * 7;
+        x.fillStyle = 'rgba(146,96,44,' + (0.10 + rnd() * 0.18) + ')';
+        x.beginPath(); x.arc(fx, fy, fr, 0, 7); x.fill();
+        if (rnd() < 0.5) { x.fillStyle = 'rgba(146,96,44,0.10)'; x.beginPath(); x.arc(fx + (rnd() - 0.5) * 16, fy + (rnd() - 0.5) * 16, fr * 0.5, 0, 7); x.fill(); }
+      }
+      // edge darkening — handling, smoke and twelve centuries at the margins, irregular not a frame
+      var eg = x.createLinearGradient(0, 0, W, 0);
+      eg.addColorStop(0, 'rgba(92,64,32,0.42)'); eg.addColorStop(0.045, 'rgba(92,64,32,0.16)'); eg.addColorStop(0.10, 'rgba(96,70,38,0)');
+      eg.addColorStop(0.90, 'rgba(96,70,38,0)'); eg.addColorStop(0.955, 'rgba(92,64,32,0.16)'); eg.addColorStop(1, 'rgba(92,64,32,0.42)');
+      x.fillStyle = eg; x.fillRect(0, 0, W, H);
+      var eg2 = x.createLinearGradient(0, 0, 0, H);
+      eg2.addColorStop(0, 'rgba(92,64,32,0.38)'); eg2.addColorStop(0.04, 'rgba(92,64,32,0.14)'); eg2.addColorStop(0.09, 'rgba(96,70,38,0)');
+      eg2.addColorStop(0.91, 'rgba(96,70,38,0)'); eg2.addColorStop(0.96, 'rgba(92,64,32,0.14)'); eg2.addColorStop(1, 'rgba(92,64,32,0.38)');
+      x.fillStyle = eg2; x.fillRect(0, 0, W, H);
+      // darkened corners
+      [[0, 0], [W, 0], [0, H], [W, H]].forEach(function (cn) {
+        var kg = x.createRadialGradient(cn[0], cn[1], 0, cn[0], cn[1], 190);
+        kg.addColorStop(0, 'rgba(84,56,26,0.20)'); kg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = kg; x.fillRect(Math.min(cn[0], W - 190), Math.min(cn[1], H - 190), 190, 190);
+      });
+      return x;
+    }
+    function spiral(x, cx, cy, r, col, lw, turns) {
+      // main spiral with hand-painted unevenness: width swells mid-stroke, pigment pools at the end
+      var steps = 130, i, t, rr, a;
+      x.lineCap = 'round';
+      // under-shadow pass for depth
+      x.strokeStyle = 'rgba(46,28,16,0.35)'; x.lineWidth = (lw || 7) + 2.2;
+      x.beginPath();
+      for (i = 0; i <= steps; i++) {
+        t = i / steps; a = t * (turns || 2.6) * Math.PI * 2; rr = r * t;
+        var sx = cx + Math.cos(a) * rr + 1.2, sy = cy + Math.sin(a) * rr + 1.4;
+        if (i === 0) x.moveTo(sx, sy); else x.lineTo(sx, sy);
+      }
+      x.stroke();
+      x.strokeStyle = col; x.lineWidth = lw || 7;
+      x.beginPath();
+      for (i = 0; i <= steps; i++) {
+        t = i / steps; a = t * (turns || 2.6) * Math.PI * 2; rr = r * t;
+        var px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+      x.stroke();
+      // fine inner line following the spiral — the second pen pass Insular artists loved
+      x.strokeStyle = 'rgba(255,244,205,0.38)'; x.lineWidth = Math.max(1.2, (lw || 7) * 0.28);
+      x.beginPath();
+      for (i = 0; i <= steps; i++) {
+        t = i / steps; a = t * (turns || 2.6) * Math.PI * 2; rr = r * t;
+        var qx = cx + Math.cos(a) * rr - Math.sin(a) * (lw || 7) * 0.22, qy = cy + Math.sin(a) * rr + Math.cos(a) * (lw || 7) * 0.22;
+        if (i === 0) x.moveTo(qx, qy); else x.lineTo(qx, qy);
+      }
+      x.stroke();
+      // pigment pool — a darker, slightly larger blob where the brush lifted at the outer end
+      var ea = (turns || 2.6) * Math.PI * 2;
+      x.fillStyle = col; x.globalAlpha = 0.85;
+      x.beginPath(); x.arc(cx + Math.cos(ea) * r, cy + Math.sin(ea) * r, (lw || 7) * 0.72, 0, 7); x.fill();
+      x.globalAlpha = 1;
+    }
+    // hand-painted wash: fills a rect with a pigment that is visibly uneven — streaks, pools, thin spots
+    function pigmentWash(x, rx, ry, rw, rh, col, rnd, alpha) {
+      x.save();
+      x.fillStyle = col; x.globalAlpha = alpha == null ? 1 : alpha; x.fillRect(rx, ry, rw, rh);
+      x.globalCompositeOperation = 'source-atop';
+      var i;
+      for (i = 0; i < 26; i++) { // thin spots where the brush ran dry
+        x.fillStyle = 'rgba(231,217,182,' + (0.05 + rnd() * 0.10) + ')';
+        x.beginPath(); x.arc(rx + rnd() * rw, ry + rnd() * rh, 6 + rnd() * 26, 0, 7); x.fill();
+      }
+      for (i = 0; i < 20; i++) { // pooled, darker pigment
+        x.fillStyle = 'rgba(30,16,6,' + (0.05 + rnd() * 0.11) + ')';
+        x.beginPath(); x.arc(rx + rnd() * rw, ry + rnd() * rh, 4 + rnd() * 18, 0, 7); x.fill();
+      }
+      x.restore();
+    }
+    // gold-leaf flecks — tiny bright touches that catch light differently from paint
+    function goldFlecks(x, rx, ry, rw, rh, n, rnd) {
+      for (var i = 0; i < n; i++) {
+        x.fillStyle = rnd() < 0.6 ? 'rgba(255,226,140,0.75)' : 'rgba(201,150,46,0.8)';
+        x.fillRect(rx + rnd() * rw, ry + rnd() * rh, 1.5 + rnd() * 3.5, 1.2 + rnd() * 2.6);
+      }
+    }
+    function dotCircle(x, cx, cy, r, n, rad, col) {
+      x.fillStyle = col || DOTRED; var i, a;
+      for (i = 0; i < n; i++) {
+        a = (i / n) * Math.PI * 2;
+        x.beginPath(); x.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r, rad || 4.2, 0, 7); x.fill();
+      }
+    }
+    function dotLine(x, x1, y1, x2, y2, off, col) {
+      var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+      var nx = -dy / len * off, ny = dx / len * off, n = Math.floor(len / 17), i, t;
+      x.fillStyle = col || DOTRED;
+      for (i = 0; i <= n; i++) {
+        t = n ? i / n : 0;
+        x.beginPath(); x.arc(x1 + dx * t + nx, y1 + dy * t + ny, 4.2, 0, 7); x.fill();
+      }
+    }
+    function roundel(x, cx, cy, r, fill, spiralCol, rnd) {
+      // pigment ground with hand-painted unevenness
+      x.fillStyle = fill; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      if (rnd) {
+        x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
+        for (var vi = 0; vi < 12; vi++) {
+          x.fillStyle = rnd() < 0.5 ? 'rgba(255,244,205,0.10)' : 'rgba(28,16,6,0.10)';
+          x.beginPath(); x.arc(cx + (rnd() - 0.5) * r * 1.4, cy + (rnd() - 0.5) * r * 1.4, 5 + rnd() * r * 0.4, 0, 7); x.fill();
+        }
+        x.restore();
+      }
+      x.strokeStyle = INK; x.lineWidth = 5.5; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+      x.strokeStyle = GOLD_L; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, r - 8, 0, 7); x.stroke();
+      x.strokeStyle = 'rgba(46,28,16,0.6)'; x.lineWidth = 1.6; x.beginPath(); x.arc(cx, cy, r - 14, 0, 7); x.stroke();
+      // double spiral — main + a tighter counter-spiral, as on the folio's bosses
+      spiral(x, cx, cy, r - 16, spiralCol, 7, 2.8);
+      spiral(x, cx, cy, r * 0.38, GOLD_L, 3.6, 2.1);
+      x.fillStyle = GOLD_L; x.beginPath(); x.arc(cx, cy, 6, 0, 7); x.fill();
+      x.strokeStyle = INK; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 6, 0, 7); x.stroke();
+      dotCircle(x, cx, cy, r + 11, Math.max(12, Math.floor(r / 4)), 4.2);
+      if (rnd) goldFlecks(x, cx - r * 0.7, cy - r * 0.7, r * 1.4, r * 1.4, 7, rnd);
+      if (rnd && rnd() < 0.7) { x.fillStyle = 'rgba(255,240,200,0.42)'; x.beginPath(); x.arc(cx - r * 0.3, cy - r * 0.35, r * 0.16, 0, 7); x.fill(); }
+    }
+    // animal-head terminal — the Insular letter ends that bite their own tail: a small beast
+    // head in profile with ear, eye, jaw and a spiral ear, drawn at a limb's end
+    function animalTerminal(x, cx, cy, s, ang, col, rnd) {
+      x.save(); x.translate(cx, cy); x.rotate(ang); x.scale(s, s);
+      x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 3.4;
+      // head
+      x.beginPath(); x.ellipse(0, 0, 30, 19, 0, 0, 7); x.fill(); x.stroke();
+      // snout / jaw
+      x.beginPath(); x.moveTo(24, -6); x.lineTo(48, -2); x.lineTo(50, 8); x.lineTo(26, 12); x.closePath(); x.fill(); x.stroke();
+      x.strokeStyle = INK; x.lineWidth = 2.2;
+      x.beginPath(); x.moveTo(28, 6); x.lineTo(46, 6); x.stroke(); // mouth
+      x.beginPath(); x.moveTo(40, 6); x.lineTo(40, 12); x.moveTo(34, 6); x.lineTo(34, 11); x.stroke(); // teeth ticks
+      // ear swept back + spiral ear disc
+      x.beginPath(); x.moveTo(-8, -16); x.quadraticCurveTo(-26, -30, -34, -14); x.quadraticCurveTo(-20, -10, -10, -8); x.closePath();
+      x.fillStyle = GOLD_L; x.fill(); x.strokeStyle = INK; x.lineWidth = 2.6; x.stroke();
+      spiral(x, -24, -18, 9, RED, 3.6, 2.2);
+      // eye: white ring + ink pupil + gold catch
+      x.fillStyle = '#fff2cf'; x.beginPath(); x.arc(10, -5, 6.5, 0, 7); x.fill(); x.strokeStyle = INK; x.lineWidth = 2; x.stroke();
+      x.fillStyle = INK; x.beginPath(); x.arc(11, -5, 3.2, 0, 7); x.fill();
+      x.fillStyle = GOLD_L; x.beginPath(); x.arc(12.5, -6.5, 1.3, 0, 7); x.fill();
+      // cheek spiral + nostril
+      spiral(x, 2, 6, 8, GOLD_L, 3.2, 2.2);
+      x.fillStyle = INK; x.beginPath(); x.arc(44, 1, 2.4, 0, 7); x.fill();
+      x.restore();
+      dotCircle(x, cx, cy, 40 * s, 10, 3.4);
+    }
+    // woven interlace inside current clip: FINER, TIGHTER strands with a true over-under feel.
+    // Each strand is a band with dark edges + a pale centre line; at alternating crossings the
+    // under-strand is cut with a shadow gap and the over-strand is repainted on top, so the eye
+    // reads real weaving instead of a flat cross-hatch.
+    function interlace(x, W, H, cols, spacing) {
+      var s = spacing || 34, bw = Math.max(10, s * 0.36), i, j, k;
+      x.lineCap = 'square';
+      function strand(x1, y1, x2, y2, col, inner) {
+        x.strokeStyle = 'rgba(46,28,16,0.88)'; x.lineWidth = bw + 3.4;
+        x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+        x.strokeStyle = col; x.lineWidth = bw;
+        x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+        x.strokeStyle = inner || 'rgba(255,244,205,0.30)'; x.lineWidth = Math.max(1.6, bw * 0.30);
+        x.beginPath(); x.moveTo(x1, y1); x.lineTo(x2, y2); x.stroke();
+      }
+      // direction A (\)
+      for (i = -H; i < W + H; i += s) {
+        strand(i, -4, i + H + 4, H + 4, cols[Math.abs(Math.round(i / s)) % cols.length]);
+      }
+      // direction B (/) underneath — drawn, then crossings are resolved below
+      for (i = 0; i < W + H; i += s) {
+        strand(i, -4, i - H - 4, H + 4, cols[Math.abs(Math.round(i / s) + 1) % cols.length]);
+      }
+      // resolve crossings: on a checkerboard, repaint the A-strand over the B-strand with
+      // clean cut ends + a soft shadow, so A visibly passes OVER; on the other squares B stays over.
+      for (var gx = 0; gx < W + s; gx += s) for (var gy = 0; gy < H + s; gy += s) {
+        var cellIx = Math.round(gx / s), cellIy = Math.round(gy / s);
+        if ((cellIx + cellIy) % 2 !== 0) continue;
+        // crossing point of the two diagonals nearest this cell
+        var cxp = gx, cyp = gy;
+        x.save();
+        x.fillStyle = 'rgba(28,16,6,0.34)';
+        x.beginPath(); x.ellipse(cxp + 3, cyp + 4, bw * 0.72, bw * 0.52, Math.PI / 4, 0, 7); x.fill();
+        x.restore();
+        // repaint a short length of the A diagonal across the crossing
+        var colA = cols[Math.abs(Math.round((cxp - cyp) / s)) % cols.length];
+        var d = s * 0.52;
+        strand(cxp - d * 0.707, cyp - d * 0.707, cxp + d * 0.707, cyp + d * 0.707, colA);
+      }
+      // tiny pigment unevenness over the weave — dry-brush flecks
+      for (k = 0; k < 130; k++) {
+        x.fillStyle = 'rgba(28,16,6,' + (0.04 + (k % 5) * 0.012) + ')';
+        x.fillRect((k * 97) % W, (k * 173) % H, 3 + (k % 4), 1.6);
+      }
+    }
+    function limbPath(x, cx, cy, tx, ty, wc, wt) {
+      var dx = tx - cx, dy = ty - cy, len = Math.sqrt(dx * dx + dy * dy);
+      var px = -dy / len, py = dx / len;
+      x.beginPath();
+      x.moveTo(cx + px * wc, cy + py * wc);
+      x.lineTo(tx + px * wt, ty + py * wt);
+      x.lineTo(tx - px * wt, ty - py * wt);
+      x.lineTo(cx - px * wc, cy - py * wc);
+      x.closePath();
+      return { px: px, py: py };
+    }
+    function drawLimb(x, cx, cy, tx, ty, wc, wt, base, cols, rnd) {
+      var p = limbPath(x, cx, cy, tx, ty, wc, wt);
+      var dx = tx - cx, dy = ty - cy, len = Math.sqrt(dx * dx + dy * dy);
+      x.save(); x.clip();
+      // base pigment with hand-painted unevenness — orpiment / red lead / indigo never lay flat
+      x.fillStyle = base; x.fillRect(0, 0, x.canvas.width, x.canvas.height);
+      if (rnd) pigmentWash(x, Math.min(cx, tx) - wc, Math.min(cy, ty) - wc, Math.abs(dx) + wc * 2, Math.abs(dy) + wc * 2, base, rnd, 0.35);
+      interlace(x, x.canvas.width, x.canvas.height, cols, 34);
+      // central spine: SMALLER, DENSER diamonds so the limb reads richer at page scale
+      var n = Math.floor(len / 46), i, t;
+      for (i = 1; i < n; i++) {
+        t = i / n; var mx = cx + dx * t, my = cy + dy * t;
+        x.save(); x.translate(mx, my); x.rotate(Math.atan2(dy, dx) + Math.PI / 4);
+        x.fillStyle = (i % 2 ? GOLD_L : RED_L); x.fillRect(-9, -9, 18, 18);
+        x.strokeStyle = INK; x.lineWidth = 2.2; x.strokeRect(-9, -9, 18, 18);
+        x.fillStyle = (i % 2 ? RED : GOLD); x.fillRect(-3.2, -3.2, 6.4, 6.4); x.restore();
+        // pigment pool at each diamond's trailing corner — where the brush paused
+        x.fillStyle = 'rgba(30,16,6,0.20)'; x.beginPath(); x.arc(mx + 7, my + 7, 3.2, 0, 7); x.fill();
+      }
+      x.restore();
+      limbPath(x, cx, cy, tx, ty, wc, wt);
+      x.strokeStyle = INK; x.lineWidth = 9; x.stroke();
+      limbPath(x, cx, cy, tx, ty, wc - 11, wt - 9);
+      x.strokeStyle = GOLD_L; x.lineWidth = 3; x.stroke();
+      limbPath(x, cx, cy, tx, ty, wc - 19, wt - 16);
+      x.strokeStyle = 'rgba(46,28,16,0.45)'; x.lineWidth = 1.4; x.stroke();
+      // signature red-dot contouring just outside both edges — slightly irregular spacing, hand-dotted
+      dotLine(x, cx + p.px * (wc + 13), cy + p.py * (wc + 13), tx + p.px * (wt + 13), ty + p.py * (wt + 13), 0);
+      dotLine(x, cx - p.px * (wc + 13), cy - p.py * (wc + 13), tx - p.px * (wt + 13), ty - p.py * (wt + 13), 0);
+      if (rnd) { /* pigment wear, pooling and gold touches */
+        x.save(); limbPath(x, cx, cy, tx, ty, wc, wt); x.clip();
+        x.strokeStyle = 'rgba(46,28,16,0.20)'; x.lineWidth = 1.4;
+        for (var k = 0; k < 22; k++) {
+          var sx = cx + dx * rnd() + (rnd() - 0.5) * wc, sy = cy + dy * rnd() + (rnd() - 0.5) * wc;
+          x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + (rnd() - 0.5) * 54, sy + (rnd() - 0.5) * 54); x.stroke();
+        }
+        // darker pools where strokes end — at both feet of the limb
+        [[cx, cy], [tx, ty]].forEach(function (ep) {
+          var pg = x.createRadialGradient(ep[0], ep[1], 0, ep[0], ep[1], 44);
+          pg.addColorStop(0, 'rgba(30,16,6,0.22)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
+          x.fillStyle = pg; x.fillRect(ep[0] - 44, ep[1] - 44, 88, 88);
+        });
+        goldFlecks(x, Math.min(cx, tx), Math.min(cy, ty), Math.abs(dx) || 60, Math.abs(dy) || 60, 14, rnd);
+        x.restore();
+      }
+    }
+    // tiny hidden beasts / figures, drawn simply in the Insular manner
+    function beastBird(x, cx, cy, s, col) {
+      x.save(); x.translate(cx, cy); x.scale(s, s);
+      x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 3;
+      x.beginPath(); x.ellipse(0, 0, 34, 20, -0.4, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.arc(30, -18, 12, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(41, -20); x.lineTo(62, -14); x.lineTo(41, -10); x.closePath(); x.fillStyle = YELLOW; x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(-28, 6); x.quadraticCurveTo(-70, 26, -84, 62); x.quadraticCurveTo(-52, 40, -24, 20); x.closePath(); x.fillStyle = col; x.fill(); x.stroke();
+      x.beginPath(); x.arc(-4, -4, 13, 0, 7); x.fillStyle = GOLD_L; x.fill(); x.stroke();
+      x.fillStyle = INK; x.beginPath(); x.arc(33, -20, 3.4, 0, 7); x.fill();
+      spiral(x, -58, 44, 15, RED, 5, 2.2);
+      x.restore();
+    }
+    function beastCat(x, cx, cy, s, col) {
+      x.save(); x.translate(cx, cy); x.scale(s, s);
+      x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 3;
+      x.beginPath(); x.ellipse(0, 6, 36, 18, 0, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.arc(-36, -8, 14, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(-46, -18); x.lineTo(-42, -34); x.lineTo(-32, -20); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(-28, -20); x.lineTo(-22, -35); x.lineTo(-14, -19); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(32, 2); x.quadraticCurveTo(66, -8, 62, -38); x.quadraticCurveTo(50, -14, 34, -12); x.closePath(); x.fill(); x.stroke();
+      spiral(x, 58, -34, 12, GOLD_L, 5, 2.4);
+      x.fillStyle = INK; x.beginPath(); x.arc(-40, -10, 3, 0, 7); x.fill();
+      x.strokeStyle = INK; x.lineWidth = 2.4;
+      x.beginPath(); x.moveTo(-18, 20); x.lineTo(-16, 34); x.moveTo(14, 20); x.lineTo(16, 34); x.stroke();
+      x.restore();
+    }
+    function beastFish(x, cx, cy, s, col) {
+      x.save(); x.translate(cx, cy); x.scale(s, s);
+      x.fillStyle = col; x.strokeStyle = INK; x.lineWidth = 3;
+      x.beginPath(); x.moveTo(-44, 0); x.quadraticCurveTo(-8, -24, 34, -6); x.quadraticCurveTo(46, 0, 34, 6); x.quadraticCurveTo(-8, 24, -44, 0); x.closePath(); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(-40, 0); x.lineTo(-66, -18); x.lineTo(-62, 0); x.lineTo(-66, 18); x.closePath(); x.fillStyle = RED_L; x.fill(); x.stroke();
+      x.fillStyle = '#fff2cf'; x.beginPath(); x.arc(22, -3, 6, 0, 7); x.fill();
+      x.fillStyle = INK; x.beginPath(); x.arc(23, -3, 3, 0, 7); x.fill();
+      spiral(x, -2, 2, 10, GOLD_L, 4, 2.2);
+      x.restore();
+    }
+    function faceFigure(x, cx, cy, r) {
+      x.fillStyle = GOLD; x.beginPath(); x.arc(cx, cy, r + 9, 0, 7); x.fill();
+      x.strokeStyle = INK; x.lineWidth = 3; x.beginPath(); x.arc(cx, cy, r + 9, 0, 7); x.stroke();
+      x.fillStyle = '#e8c39a'; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+      x.strokeStyle = INK; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+      x.fillStyle = INK;
+      x.beginPath(); x.arc(cx - r * 0.32, cy - r * 0.1, 2.6, 0, 7); x.fill();
+      x.beginPath(); x.arc(cx + r * 0.32, cy - r * 0.1, 2.6, 0, 7); x.fill();
+      x.strokeStyle = INK; x.lineWidth = 2.4;
+      x.beginPath(); x.arc(cx, cy + r * 0.28, r * 0.34, 0.25, Math.PI - 0.25); x.stroke();
+      x.strokeStyle = '#7a4a20'; x.lineWidth = 4;
+      x.beginPath(); x.arc(cx, cy - r * 0.25, r * 0.72, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
+      dotCircle(x, cx, cy, r + 20, 12, 3.6);
+    }
+
+    // ================= THE CHI RHO PAGE (folio 34r) =================
+    function chiRhoCanvas() {
+      var c = mkCanvas(1024, 1400), rnd = mulberry32(34034);
+      var x = vellum(c, rnd, '#ead9ae');
+      var W = 1024, H = 1400;
+      // ---- outer border: purple field, gold rules, knot band ----
+      x.fillStyle = PURPLE_D; x.fillRect(26, 26, W - 52, H - 52);
+      x.fillStyle = PURPLE; x.fillRect(40, 40, W - 80, H - 80);
+      x.strokeStyle = GOLD; x.lineWidth = 6; x.strokeRect(52, 52, W - 104, H - 104);
+      x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(30, 30, W - 60, H - 60);
+      // knot band between inset 66 and 116: repeating rotated squares
+      (function knotBand() {
+        var cols = [GOLD, RED, LAPIS, YELLOW, GREEN];
+        function run(x1, y1, x2, y2) {
+          var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy), n = Math.floor(len / 42), i, t;
+          for (i = 0; i < n; i++) {
+            t = (i + 0.5) / n;
+            x.save(); x.translate(x1 + dx * t, y1 + dy * t); x.rotate(Math.PI / 4);
+            x.fillStyle = cols[i % cols.length]; x.fillRect(-13, -13, 26, 26);
+            x.strokeStyle = INK; x.lineWidth = 2.4; x.strokeRect(-13, -13, 26, 26);
+            x.fillStyle = GOLD_L; x.fillRect(-4.5, -4.5, 9, 9); x.restore();
+          }
+        }
+        run(92, 92, W - 92, 92); run(92, H - 92, W - 92, H - 92);
+        run(92, 92, 92, H - 92); run(W - 92, 92, W - 92, H - 92);
+      })();
+      x.strokeStyle = GOLD; x.lineWidth = 5; x.strokeRect(118, 118, W - 236, H - 236);
+      x.strokeStyle = INK; x.lineWidth = 2.6; x.strokeRect(128, 128, W - 256, H - 256);
+      dotCircle(x, 92, 92, 30, 10, 4); dotCircle(x, W - 92, 92, 30, 10, 4);
+      dotCircle(x, 92, H - 92, 30, 10, 4); dotCircle(x, W - 92, H - 92, 30, 10, 4);
+
+      // ---- inner field: FINER diamond lattice in the documented pigments ----
+      // red lead, orpiment yellow, indigo/woad blue, green, purple — each cell slightly uneven
+      x.save(); x.beginPath(); x.rect(134, 134, W - 268, H - 268); x.clip();
+      x.fillStyle = '#dcc488'; x.fillRect(134, 134, W - 268, H - 268);
+      var diaCols = ['rgba(91,42,110,0.52)', 'rgba(162,35,24,0.44)', 'rgba(39,67,126,0.47)', 'rgba(227,184,60,0.52)', 'rgba(63,107,58,0.44)'];
+      var ds = 44, r0, c0;
+      for (r0 = 0; r0 < H / ds + 2; r0++) for (c0 = 0; c0 < W / ds + 2; c0++) {
+        var cx0 = c0 * ds + (r0 % 2 ? ds / 2 : 0), cy0 = r0 * ds;
+        x.save(); x.translate(cx0, cy0); x.rotate(Math.PI / 4);
+        x.fillStyle = diaCols[(r0 * 7 + c0 * 3) % diaCols.length];
+        x.fillRect(-ds * 0.33, -ds * 0.33, ds * 0.66, ds * 0.66);
+        // hand-painted unevenness inside each small cell
+        x.fillStyle = rnd() < 0.5 ? 'rgba(255,244,205,0.13)' : 'rgba(30,16,6,0.12)';
+        x.fillRect(-ds * 0.33 + rnd() * 8, -ds * 0.33 + rnd() * 8, ds * 0.34, ds * 0.30);
+        x.strokeStyle = 'rgba(46,28,16,0.52)'; x.lineWidth = 1.7; x.strokeRect(-ds * 0.33, -ds * 0.33, ds * 0.66, ds * 0.66);
+        x.fillStyle = GOLD_L; x.fillRect(-3, -3, 6, 6); // tiny gold/ochre heart in alternating cells
+        x.restore();
+        x.fillStyle = 'rgba(46,28,16,0.65)'; x.beginPath(); x.arc(cx0, cy0, 2.4, 0, 7); x.fill();
+      }
+      goldFlecks(x, 134, 134, W - 268, H - 268, 90, rnd);
+      x.restore();
+
+      var CX = 500, CY = 640; // monogram centre
+      // ---- gap panels between the arms: interlace triangles ----
+      function gapPanel(pts, cols) {
+        x.save(); x.beginPath();
+        x.moveTo(pts[0][0], pts[0][1]);
+        for (var i = 1; i < pts.length; i++) x.lineTo(pts[i][0], pts[i][1]);
+        x.closePath(); x.clip();
+        x.fillStyle = '#caa14f'; x.fillRect(120, 120, W - 240, H - 240);
+        interlace(x, W, H, cols, 34);
+        x.restore();
+        x.beginPath(); x.moveTo(pts[0][0], pts[0][1]);
+        for (var j = 1; j < pts.length; j++) x.lineTo(pts[j][0], pts[j][1]);
+        x.closePath(); x.strokeStyle = INK; x.lineWidth = 6; x.stroke();
+      }
+      gapPanel([[150, 150], [430, 150], [470, 470]], [PURPLE, GOLD, RED]);
+      gapPanel([[560, 1180], [880, 1250], [880, 900]], [LAPIS, GOLD, PURPLE]);
+      gapPanel([[150, 900], [150, 1250], [420, 1180]], [RED, GOLD, GREEN]);
+      // (gap panels now use the finer 34px weave via interlace())
+
+      // ---- corner spiral roundels behind the arms ----
+      roundel(x, 208, 208, 74, LAPIS, GOLD_L, rnd);
+      roundel(x, 822, 1252, 70, PURPLE, YELLOW, rnd);
+      roundel(x, 208, 1252, 66, RED, GOLD_L, rnd);
+      roundel(x, 826, 214, 60, GREEN, GOLD_L, rnd);
+
+      // ---- THE CHI: four great woven limbs ----
+      drawLimb(x, CX, CY, 196, 196, 118, 74, GOLD, [GOLD, YELLOW, RED, PURPLE], rnd);          // top-left
+      drawLimb(x, CX, CY, 838, 238, 112, 66, PURPLE, [PURPLE, GOLD, LAPIS, YELLOW], rnd);       // top-right
+      drawLimb(x, CX, CY, 224, 1184, 122, 70, RED, [RED, GOLD, YELLOW, PURPLE], rnd);            // bottom-left (long sweep)
+      drawLimb(x, CX, CY, 806, 1130, 116, 72, LAPIS, [LAPIS, GOLD, RED, YELLOW], rnd);           // bottom-right
+      // limb-end terminals: spiral roundels PLUS animal heads biting the limb ends,
+      // the Chi Rho's letterforms famously dissolve into beasts and spirals
+      roundel(x, 196, 196, 88, PURPLE, GOLD_L, rnd);
+      roundel(x, 838, 238, 74, GOLD, RED, rnd);
+      roundel(x, 224, 1184, 84, GOLD, PURPLE, rnd);
+      roundel(x, 806, 1130, 80, RED, GOLD_L, rnd);
+      animalTerminal(x, 268, 268, 0.92, 0.75, PURPLE, rnd);
+      animalTerminal(x, 776, 300, 0.80, -2.55, GOLD, rnd);
+      animalTerminal(x, 292, 1112, 0.88, 2.35, RED, rnd);
+      animalTerminal(x, 742, 1062, 0.84, -0.65, LAPIS, rnd);
+
+      // ---- THE RHO: loop at upper centre-right, stem down to the centre ----
+      // stem first (loop drawn over its top, centre medallion over its foot)
+      drawLimb(x, 668, 430, CX + 26, CY + 60, 62, 58, PURPLE, [PURPLE, GOLD_L, RED, YELLOW], rnd);
+      (function rhoLoop() {
+        var lx = 668, ly = 330, ro = 148, ri = 62;
+        x.save();
+        x.beginPath(); x.arc(lx, ly, ro, 0, 7); x.arc(lx, ly, ri, 0, 7, true); x.clip();
+        x.fillStyle = PURPLE; x.fillRect(lx - ro, ly - ro, ro * 2, ro * 2);
+        interlace(x, W, H, [PURPLE, GOLD, RED, LAPIS], 34);
+        x.restore();
+        x.strokeStyle = INK; x.lineWidth = 9;
+        x.beginPath(); x.arc(lx, ly, ro, 0, 7); x.stroke();
+        x.beginPath(); x.arc(lx, ly, ri, 0, 7); x.stroke();
+        x.strokeStyle = GOLD_L; x.lineWidth = 3;
+        x.beginPath(); x.arc(lx, ly, ro - 13, 0, 7); x.stroke();
+        x.beginPath(); x.arc(lx, ly, ri + 12, 0, 7); x.stroke();
+        dotCircle(x, lx, ly, ro + 13, 30, 4.4);
+        dotCircle(x, lx, ly, ri - 13, 16, 3.8);
+        // bowl of the Rho: gold disc with triskele of spirals + a tiny face
+        x.fillStyle = GOLD; x.beginPath(); x.arc(lx, ly, ri - 2, 0, 7); x.fill();
+        for (var k = 0; k < 3; k++) {
+          var a = k * Math.PI * 2 / 3 - Math.PI / 2;
+          spiral(x, lx + Math.cos(a) * 26, ly + Math.sin(a) * 26, 17, k === 1 ? RED : PURPLE, 5.5, 2.4);
+        }
+        x.fillStyle = RED; x.beginPath(); x.arc(lx, ly, 6.5, 0, 7); x.fill();
+      })();
+
+      // ---- centre medallion: triskele over the crossing ----
+      (function centre() {
+        x.fillStyle = GOLD; x.beginPath(); x.arc(CX, CY, 128, 0, 7); x.fill();
+        x.strokeStyle = INK; x.lineWidth = 8; x.beginPath(); x.arc(CX, CY, 128, 0, 7); x.stroke();
+        x.fillStyle = PURPLE_D; x.beginPath(); x.arc(CX, CY, 104, 0, 7); x.fill();
+        x.strokeStyle = GOLD_L; x.lineWidth = 3; x.beginPath(); x.arc(CX, CY, 104, 0, 7); x.stroke();
+        for (var k = 0; k < 3; k++) {
+          var a = k * Math.PI * 2 / 3 - Math.PI / 2;
+          spiral(x, CX + Math.cos(a) * 46, CY + Math.sin(a) * 46, 34, k === 0 ? YELLOW : (k === 1 ? RED_L : GOLD_L), 8, 2.7);
+          x.strokeStyle = 'rgba(233,199,102,0.7)'; x.lineWidth = 5;
+          x.beginPath(); x.moveTo(CX, CY); x.lineTo(CX + Math.cos(a) * 42, CY + Math.sin(a) * 42); x.stroke();
+        }
+        x.fillStyle = GOLD_L; x.beginPath(); x.arc(CX, CY, 11, 0, 7); x.fill();
+        x.strokeStyle = INK; x.lineWidth = 3; x.beginPath(); x.arc(CX, CY, 11, 0, 7); x.stroke();
+        dotCircle(x, CX, CY, 140, 34, 4.6);
+      })();
+
+      // ---- small roundels scattered in the field, as on the page ----
+      roundel(x, 356, 356, 42, GREEN, GOLD_L, rnd);
+      roundel(x, 700, 880, 46, PURPLE, YELLOW, rnd);
+      roundel(x, 330, 900, 40, LAPIS, GOLD_L, rnd);
+      roundel(x, 640, 160, 36, RED, GOLD_L, rnd);
+      roundel(x, 872, 620, 42, GOLD, PURPLE, rnd);
+      roundel(x, 168, 640, 38, PURPLE, GOLD_L, rnd);
+
+      // ---- tiny figures and beasts hidden in the ornament ----
+      faceFigure(x, 512, 268, 34);                    // small haloed head above the crossing
+      beastBird(x, 742, 1032, 0.95, LAPIS);            // bird in the lower-right field
+      beastCat(x, 318, 1036, 0.9, GREEN);              // cat-like beast, lower left
+      beastFish(x, 700, 1216, 0.85, RED);              // fish along the foot
+      beastBird(x, 262, 520, 0.7, RED);                // small bird on the left limb's field
+
+      // ---- the words at the foot: "XPI autem generatio" ----
+      x.save();
+      x.translate(158, 1306); x.rotate(-0.045);
+      x.font = 'italic 600 47px Georgia, serif'; x.fillStyle = '#40260f';
+      x.fillText('autem generatio', 0, 0);
+      x.font = 'italic 30px Georgia, serif'; x.fillStyle = 'rgba(64,38,15,0.85)';
+      x.fillText('sic erat \u00B7 in principio', 6, 42);
+      x.restore();
+      x.save();
+      x.translate(806, 1330); x.font = '600 30px Georgia, serif'; x.fillStyle = RED;
+      x.textAlign = 'center'; x.fillText('X P I', 0, 0); x.restore();
+
+      // ---- final ageing over the painting: wear, pools, gold dust ----
+      for (var i = 0; i < 70; i++) {
+        x.fillStyle = 'rgba(146,96,44,' + (0.04 + rnd() * 0.07) + ')';
+        x.beginPath(); x.arc(rnd() * W, rnd() * H, 2 + rnd() * 8, 0, 7); x.fill();
+      }
+      // pigment flaking — tiny vellum-coloured losses, mostly on the raised gold areas
+      for (var fi = 0; fi < 90; fi++) {
+        x.fillStyle = 'rgba(234,217,174,' + (0.25 + rnd() * 0.4) + ')';
+        x.beginPath(); x.arc(140 + rnd() * (W - 280), 140 + rnd() * (H - 280), 0.8 + rnd() * 2.2, 0, 7); x.fill();
+      }
+      goldFlecks(x, 60, 60, W - 120, H - 120, 60, rnd);
+      return c;
+    }
+
+    // ================= FACING PAGE: decorated text =================
+    function facingCanvas() {
+      var c = mkCanvas(1024, 1400), rnd = mulberry32(1187);
+      var x = vellum(c, rnd, '#e9dcba');
+      var W = 1024, H = 1400;
+      x.strokeStyle = '#6b4a22'; x.lineWidth = 4; x.strokeRect(44, 44, W - 88, H - 88);
+      x.strokeStyle = GOLD; x.lineWidth = 2.4; x.strokeRect(58, 58, W - 116, H - 116);
+      dotLine(x, 66, 70, W - 66, 70, 0); dotLine(x, 66, H - 70, W - 66, H - 70, 0);
+      // heading in red (rubric)
+      x.textAlign = 'center';
+      x.font = '600 44px Georgia, serif'; x.fillStyle = RED;
+      x.fillText('EVANGELIVM  SECVNDVM  MATTHEVM', W / 2, 138);
+      x.font = 'italic 30px Georgia, serif'; x.fillStyle = '#5a3a1a';
+      x.fillText('the Gospel according to Matthew', W / 2, 182);
+      x.textAlign = 'left';
+      // decorated initial L panel
+      (function initial() {
+        var px = 92, py = 232, s = 236;
+        x.save(); x.beginPath(); x.rect(px, py, s, s); x.clip();
+        x.fillStyle = PURPLE; x.fillRect(px, py, s, s);
+        interlace(x, W, H, [PURPLE, GOLD, LAPIS, RED], 34);
+        x.restore();
+        x.strokeStyle = INK; x.lineWidth = 6; x.strokeRect(px, py, s, s);
+        x.font = '700 190px Georgia, serif'; x.fillStyle = GOLD_L;
+        x.strokeStyle = INK; x.lineWidth = 3;
+        x.fillText('L', px + 58, py + 178); x.strokeText('L', px + 58, py + 178);
+        roundel(x, px + s - 34, py + 36, 30, RED, GOLD_L, rnd);
+        spiral(x, px + 40, py + s - 40, 24, GOLD_L, 6, 2.6);
+        dotCircle(x, px + s / 2, py + s / 2, s / 2 + 8, 22, 3.8);
+      })();
+      // Insular-style text lines (Matthew's opening genealogy)
+      var lines = [
+        'iber generationis Iesu', 'Christi filii David, filii',
+        'Abraham. Abraham genuit', 'Isaac; Isaac autem genuit',
+        'Iacob; Iacob autem genuit', 'Iudam et fratres eius.',
+        'Iudas autem genuit Phares', 'et Zara de Thamar; Phares',
+        'autem genuit Esron; Esron', 'autem genuit Aram; Aram',
+        'autem genuit Aminadab;', 'Aminadab autem genuit',
+        'Naasson; Naasson autem', 'genuit Salmon; Salmon',
+        'autem genuit Booz de', 'Rahab; Booz autem genuit',
+        'Obed ex Ruth; Obed autem', 'genuit Iesse; Iesse autem',
+        'genuit David regem.', 'David autem rex genuit',
+        'Salomonem ex ea quae', 'fuit Uriae \u2026'
+      ];
+      x.font = '34px Georgia, serif'; x.fillStyle = '#33200e';
+      var ly = 292, i;
+      for (i = 0; i < lines.length; i++) {
+        var tx = (i < 5) ? 356 : 100;
+        if (i % 5 === 0) { x.fillStyle = RED_L; } else { x.fillStyle = '#33200e'; }
+        x.fillText(lines[i], tx, ly);
+        // faint red-dot flourishes at line ends, Insular fashion
+        if (i % 3 === 1) dotLine(x, tx + 330, ly - 8, tx + 380, ly - 8, 0);
+        ly += 46; if (i === 4) ly = 546;
+      }
+      // marginal spirals + a small beast in the margin
+      roundel(x, 884, 640, 40, LAPIS, GOLD_L, rnd);
+      roundel(x, 896, 1064, 36, GREEN, GOLD_L, rnd);
+      beastFish(x, 836, 1236, 0.8, PURPLE);
+      spiral(x, 880, 300, 30, RED, 6, 2.8);
+      x.font = 'italic 28px Georgia, serif'; x.fillStyle = 'rgba(70,44,18,0.8)';
+      x.fillText('incipit evangelium', 100, 1310);
+      return c;
+    }
+
+    // ================= leather, page-edge, plain vellum =================
+    function leatherCanvas() {
+      var c = mkCanvas(512, 512), rnd = mulberry32(800);
+      var x = c.getContext('2d');
+      x.fillStyle = '#4a2c17'; x.fillRect(0, 0, 512, 512);
+      for (var i = 0; i < 7000; i++) {
+        x.fillStyle = rnd() < 0.5 ? 'rgba(20,10,4,0.12)' : 'rgba(140,95,55,0.10)';
+        x.fillRect(rnd() * 512, rnd() * 512, 2.4, 2.4);
+      }
+      for (i = 0; i < 34; i++) { // cracks & wear
+        x.strokeStyle = 'rgba(18,9,3,' + (0.15 + rnd() * 0.25) + ')'; x.lineWidth = 1 + rnd() * 1.6;
+        var sx = rnd() * 512, sy = rnd() * 512;
+        x.beginPath(); x.moveTo(sx, sy);
+        x.lineTo(sx + (rnd() - 0.5) * 130, sy + (rnd() - 0.5) * 130); x.stroke();
+      }
+      for (i = 0; i < 10; i++) { // pale rubbed patches
+        var gx = rnd() * 512, gy = rnd() * 512, gr = 24 + rnd() * 70;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        g.addColorStop(0, 'rgba(190,150,100,0.13)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      // blind-tooled border lines
+      x.strokeStyle = 'rgba(22,12,5,0.65)'; x.lineWidth = 5; x.strokeRect(26, 26, 460, 460);
+      x.strokeStyle = 'rgba(210,165,90,0.35)'; x.lineWidth = 2; x.strokeRect(40, 40, 432, 432);
+      return c;
+    }
+    function edgeCanvas() {
+      var c = mkCanvas(512, 128), rnd = mulberry32(55);
+      var x = c.getContext('2d');
+      x.fillStyle = '#d9c69c'; x.fillRect(0, 0, 512, 128);
+      for (var y0 = 0; y0 < 128; y0 += 3) {
+        x.strokeStyle = 'rgba(110,85,50,' + (0.12 + rnd() * 0.22) + ')'; x.lineWidth = 1.2;
+        x.beginPath(); x.moveTo(0, y0 + rnd() * 2); x.lineTo(512, y0 + rnd() * 2); x.stroke();
+      }
+      return c;
+    }
+    function plainVellumCanvas(seed) {
+      var c = mkCanvas(512, 700); var rnd = mulberry32(seed);
+      vellum(c, rnd, '#e3d3a8'); return c;
+    }
+
+    // ================= 3D scene =================
+    var leatherTex = ctex(leatherCanvas());
+    var edgeTex = ctex(edgeCanvas());
+    var chiTex = ctex(chiRhoCanvas());
+    var facingTex = ctex(facingCanvas());
+    var plainTex1 = ctex(plainVellumCanvas(901));
+    var plainTex2 = ctex(plainVellumCanvas(902));
+
+    scene.add(new THREE.AmbientLight(0xffe6bb, 0.58));
+    var key = new THREE.DirectionalLight(0xffe9c4, 1.38);
+    key.position.set(5, 9, 6); key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -7; key.shadow.camera.right = 7;
+    key.shadow.camera.top = 7; key.shadow.camera.bottom = -7;
+    scene.add(key);
+    var spot = new THREE.SpotLight(0xffd9a0, 1.05, 60, 0.6, 0.5);
+    spot.position.set(-7, 10, 3); scene.add(spot);
+    var rim = new THREE.PointLight(0xc9962e, 0.65, 40);
+    rim.position.set(-4, 3, -6); scene.add(rim);
+    var pageGlow = new THREE.PointLight(0xffe2ae, 0.45, 22);
+    pageGlow.position.set(0, 4.5, 4.5); scene.add(pageGlow);
+
+    var book = new THREE.Group();
+    book.rotation.y = -0.28;
+    scene.add(book);
+
+    // dark support slab + floor
+    var supportMat = new THREE.MeshStandardMaterial({ color: 0x1c130b, roughness: 0.92, metalness: 0.05 });
+    var support = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.35, 6.9), supportMat);
+    support.position.y = -0.18; support.receiveShadow = true; book.add(support);
+    var floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90),
+      new THREE.MeshStandardMaterial({ color: 0x0b0703, roughness: 1 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.37; floor.receiveShadow = true;
+    scene.add(floor);
+
+    // leather cover, slightly larger than the pages, worn edges
+    var leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.82, metalness: 0.04 });
+    var cover = new THREE.Mesh(new THREE.BoxGeometry(7.5, 0.2, 5.45), leatherMat);
+    cover.position.y = 0.1; cover.castShadow = true; cover.receiveShadow = true; book.add(cover);
+    // raised spine band under the fold
+    var spine = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.74, 5.45), leatherMat);
+    spine.position.y = 0.42; spine.castShadow = true; book.add(spine);
+
+    // page blocks (the thickness of the book) with layered vellum edges
+    var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.95 });
+    var blockTopMat = new THREE.MeshStandardMaterial({ map: plainTex1, roughness: 0.95 });
+    function pageBlock(side) {
+      var mats = [edgeMat, edgeMat, blockTopMat, edgeMat, edgeMat, edgeMat];
+      var m = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.34, 5.05), mats);
+      m.position.set(side * 1.82, 0.37, 0);
+      m.castShadow = true; m.receiveShadow = true;
+      return m;
+    }
+    book.add(pageBlock(1)); book.add(pageBlock(-1));
+
+    // curved top leaves
+    function curveY(t, zn) { // t: 0 at spine -> 1 at fore-edge; zn: -1..1 across the page
+      // stays safely above the page-block top (0.54) everywhere: 0.82 at the
+      // gutter, a gentle convex bulge, 0.59 at the fore-edge
+      var y = 0.82 - 0.20 * t + 0.07 * Math.sin(t * Math.PI);
+      y += 0.05 * Math.pow(Math.abs(zn), 7);            // corners lift a touch
+      y -= 0.03 * Math.pow(Math.max(0, t - 0.86) / 0.14, 2); // fore-edge droop
+      y += 0.012 * Math.sin(zn * 5.1 + t * 7.3);        // soft unevenness
+      return y;
+    }
+    function makeLeaf(side, tex, lift, grow) {
+      var segX = 30, segZ = 30, W = 3.46 + (grow || 0), D = 5.0 + (grow || 0) * 1.4;
+      var geo = new THREE.BufferGeometry();
+      var pos = [], uv = [], idx = [], i, j;
+      for (j = 0; j <= segZ; j++) {
+        for (i = 0; i <= segX; i++) {
+          var t = i / segX;
+          var px = side * (0.07 + t * W);
+          var pz = -D / 2 + (j / segZ) * D;
+          var zn = (pz / (D / 2));
+          pos.push(px, curveY(t, zn) + (lift || 0), pz);
+          var u = side > 0 ? t : 1 - t;
+          uv.push(u, 1 - j / segZ);
+        }
+      }
+      for (j = 0; j < segZ; j++) for (i = 0; i < segX; i++) {
+        var a = j * (segX + 1) + i, b = a + 1, d = a + segX + 1, e = d + 1;
+        if (side > 0) idx.push(a, d, b, b, d, e); else idx.push(a, b, d, b, e, d);
+      }
+      geo.setIndex(idx);
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      geo.computeVertexNormals();
+      var mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.88, metalness: 0.0, side: THREE.DoubleSide });
+      var mesh = new THREE.Mesh(geo, mat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      return mesh;
+    }
+    book.add(makeLeaf(1, chiTex, 0.012));        // right: the Chi Rho page
+    book.add(makeLeaf(-1, facingTex, 0.012));    // left: decorated text
+    book.add(makeLeaf(1, plainTex2, -0.055, 0.12));  // leaf beneath, peeking at the edges
+    book.add(makeLeaf(-1, plainTex1, -0.055, 0.12));
+    book.position.y = 0.05;
+
+    // ================= simple orbit controls (hand-written) =================
+    var target = new THREE.Vector3(0, 0.25, 0);
+    var az = 0.32, pol = 0.80, dist = 10.9;
+    var azT = az, polT = pol, distT = dist;
+    var userTouched = false, autoSpin = true;
+    function applyCam() {
+      pol = Math.max(0.15, Math.min(1.45, pol));
+      dist = Math.max(5.5, Math.min(19, dist));
+      camera.position.set(
+        target.x + dist * Math.sin(pol) * Math.sin(az),
+        target.y + dist * Math.cos(pol),
+        target.z + dist * Math.sin(pol) * Math.cos(az));
+      camera.lookAt(target);
+    }
+    var pointers = {}, lastPinch = 0;
+    function ptrPos(e) {
+      var r = canvas.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+      pointers[e.pointerId] = ptrPos(e);
+      canvas.setPointerCapture(e.pointerId);
+      canvas.classList.add('grabbing');
+      userTouched = true; autoSpin = false;
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!pointers[e.pointerId]) return;
+      var p = ptrPos(e), prev = pointers[e.pointerId];
+      var ids = Object.keys(pointers);
+      if (ids.length === 1) {
+        azT -= (p.x - prev.x) * 0.0052;
+        polT -= (p.y - prev.y) * 0.0052;
+        polT = Math.max(0.15, Math.min(1.45, polT));
+      }
+      pointers[e.pointerId] = p;
+      if (ids.length === 2) {
+        var a = pointers[ids[0]], b = pointers[ids[1]];
+        var d = Math.sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
+        if (lastPinch > 0) distT = Math.max(5.5, Math.min(19, distT * (lastPinch / d)));
+        lastPinch = d;
+      }
+    });
+    function endPtr(e) {
+      delete pointers[e.pointerId];
+      if (Object.keys(pointers).length < 2) lastPinch = 0;
+      if (Object.keys(pointers).length === 0) canvas.classList.remove('grabbing');
+    }
+    canvas.addEventListener('pointerup', endPtr);
+    canvas.addEventListener('pointercancel', endPtr);
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault(); userTouched = true; autoSpin = false;
+      distT = Math.max(5.5, Math.min(19, distT * (1 + Math.sign(e.deltaY) * 0.09)));
+    }, { passive: false });
+
+    // ================= views & info =================
+    function setView(a, p, d) { azT = a; polT = p; distT = d; autoSpin = false; }
+    var viewBtns = { btnChi: [0.32, 0.72, 10.6], btnOpen: [0.85, 0.98, 12.6], btnSpine: [2.85, 1.05, 11.4] };
+    Object.keys(viewBtns).forEach(function (id) {
+      document.getElementById(id).addEventListener('click', function () {
+        Object.keys(viewBtns).forEach(function (k) { document.getElementById(k).classList.toggle('active', k === id); });
+        var v = viewBtns[id]; setView(v[0], v[1], v[2]);
+      });
+    });
+    var INFO = {
+      btnAbout: '<h2>About this book</h2>' +
+        '<p>The Book of Kells is a Gospel book &mdash; the four Gospels in Latin &mdash; made by Insular monks around 800 CE, most likely begun on the island of Iona off Scotland and finished at Kells in Ireland after Viking raids drove the community inland. Nothing else from its age is so richly painted: nearly every page carries ornament, and its great decorated pages are among the most famous images of the early Middle Ages.</p>' +
+        '<p>It has been kept at Trinity College Dublin since 1661, where its most celebrated pages are shown today under glass. The book you are turning here lies open at its single most famous page.</p>',
+      btnPageInfo: '<h2>The Chi Rho page &mdash; folio 34r</h2>' +
+        '<p>At the words of Matthew&rsquo;s Gospel telling of Christ&rsquo;s birth, the scribe set down only the first two letters of <em>Christi</em> in Greek &mdash; Chi (X) and Rho (P) &mdash; and let them swallow the entire page. The small Latin words at the foot, <em>autem generatio</em> (&ldquo;now the birth&hellip;&rdquo;), are all the text the page needs.</p>' +
+        '<p>Look closely, as generations have: the limbs of the letters are woven with interlace and spirals, edged with the Insular scribes&rsquo; signature red dots, and tiny cats, birds, fish and a small haloed head hide inside the ornament &mdash; the whole creation gathered into two letters.</p>',
+      btnMaking: '<h2>Vellum &amp; pigments</h2>' +
+        '<p>The book is written on vellum &mdash; calfskin cleaned, stretched and smoothed until it takes ink like silk. Some 150 calves are thought to have given their skins for the 340 leaves that survive. Pages were ruled faintly, written in a stately Insular majuscule, and then painted.</p>' +
+        '<p>The colours are the riches of the early medieval world: gold and yellow orpiment, red lead, woad and imported lapis blue, purple from lichens and shellfish dyes. The worn leather binding you can see at the spine and edges is far younger than the book &mdash; the original jewelled cover was lost to raiders a thousand years ago.</p>'
+    };
+    var infoCard = document.getElementById('infoCard');
+    function showInfo(id) {
+      infoCard.innerHTML = INFO[id];
+      ['btnAbout', 'btnPageInfo', 'btnMaking'].forEach(function (k) {
+        document.getElementById(k).classList.toggle('active', k === id);
+      });
+    }
+    ['btnAbout', 'btnPageInfo', 'btnMaking'].forEach(function (id) {
+      document.getElementById(id).addEventListener('click', function () { showInfo(id); });
+    });
+    showInfo('btnAbout');
+
+    // ================= resize & render =================
+    function resize() {
+      var w = canvas.clientWidth || canvas.parentElement.clientWidth;
+      var h = canvas.clientHeight || canvas.parentElement.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    var firstFrame = true;
+    function tick() {
+      requestAnimationFrame(tick);
+      if (autoSpin && !userTouched) azT += 0.0016;
+      az += (azT - az) * 0.07; pol += (polT - pol) * 0.07; dist += (distT - dist) * 0.08;
+      applyCam();
+      renderer.render(scene, camera);
+      if (firstFrame) { firstFrame = false; veil.classList.add('hidden'); }
+    }
+    tick();
+  }
+})();
+</script>
+</body>
+</html>

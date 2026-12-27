@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Codex Gigas — "the Devil's Bible" — Relic Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0a0603; color: #e8d9b0; font-family: Georgia, 'Times New Roman', serif; }
+  #page { max-width: 900px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 26px; font-weight: normal; letter-spacing: .04em; color: #f3d58c; text-align: center; }
+  .sub { text-align: center; color: #b98f4e; font-style: italic; margin: 6px 0 14px; font-size: 15px; }
+  #stage-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #050403; border: 1px solid #3a2a12; border-radius: 8px; overflow: hidden; }
+  #stage { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage.grabbing { cursor: grabbing; }
+  #veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #050403; color: #c9a24b; font-style: italic; font-size: 17px; z-index: 2; }
+  #veil.hidden { display: none; }
+  #fail { display: none; margin-top: 10px; padding: 12px; border: 1px solid #7a2a2a; color: #e8c9c9; background: #1a0808; border-radius: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 6px; }
+  .bar button { background: #1a1008; color: #f3d58c; border: 1px solid #b98f4e; border-radius: 20px; padding: 10px 18px; font-family: inherit; font-size: 15px; cursor: pointer; }
+  .bar button.active { background: #b98f4e; color: #1a1008; font-weight: bold; }
+  .bar button:active { opacity: .8; }
+  .hint { text-align: center; color: #9a8a6a; font-size: 13px; font-style: italic; margin: 4px 0 14px; }
+  .card { background: #14100a; border: 1px solid #3a2a12; border-radius: 8px; padding: 16px 18px; line-height: 1.6; margin-bottom: 12px; }
+  .card h2 { font-size: 18px; font-weight: normal; color: #f3d58c; margin-bottom: 8px; letter-spacing: .03em; }
+  .card p { font-size: 15px; margin-bottom: 8px; }
+  .card p:last-child { margin-bottom: 0; }
+  .plaque { text-align: center; font-style: italic; color: #d9c48f; }
+  .plaque .rule { color: #b98f4e; letter-spacing: .3em; margin-bottom: 8px; font-style: normal; font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="page">
+  <h1>Codex Gigas</h1>
+  <div class="sub">&ldquo;the Devil&rsquo;s Bible&rdquo; &mdash; the largest surviving medieval manuscript</div>
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="veil">Preparing the great book&hellip;</div>
+  </div>
+  <div id="fail"></div>
+  <div class="bar">
+    <button id="btnClosed" class="active">Closed volume</button>
+    <button id="btnDevil">The Devil&rsquo;s page</button>
+    <button id="btnText">A page of text</button>
+    <button id="btnSpine">Spine detail</button>
+  </div>
+  <div class="hint">Drag to turn &middot; pinch or scroll to zoom &middot; the book turns slowly until you touch it</div>
+  <div class="card plaque">
+    <div class="rule">&mdash; &mdash; &mdash;</div>
+    <p>Codex Gigas &mdash; &lsquo;the Devil&rsquo;s Bible&rsquo;. Early 13th century, Bohemia. 92 cm tall &mdash; the largest surviving medieval manuscript. The Devil portrait fills one full page; the manuscript&rsquo;s maker is unknown.</p>
+  </div>
+  <div class="bar">
+    <button id="btnAbout" class="active">About this book</button>
+    <button id="btnBinding">Binding &amp; fittings</button>
+    <button id="btnDevilInfo">The Devil&rsquo;s portrait</button>
+  </div>
+  <div class="card" id="infoCard"></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var failBox = document.getElementById('fail');
+  function fail(msg) {
+    failBox.style.display = 'block';
+    failBox.textContent = 'This relic could not start: ' + msg;
+    document.getElementById('veil').classList.add('hidden');
+  }
+  try {
+    if (typeof THREE === 'undefined') throw new Error('3D library did not load.');
+    start();
+  } catch (e) {
+    fail(e && e.message ? e.message : String(e));
+  }
+
+  // deterministic rng so every load looks the same
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function start() {
+    var canvas = document.getElementById('stage');
+    var veil = document.getElementById('veil');
+    var renderer, scene, camera;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+    } catch (e) {
+      fail('WebGL is not available on this device.');
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    if (THREE.sRGBEncoding !== undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0603);
+    scene.fog = new THREE.Fog(0x0a0603, 30, 70);
+    camera = new THREE.PerspectiveCamera(42, 4 / 3, 0.1, 200);
+
+    var maxAniso = renderer.capabilities.getMaxAnisotropy();
+    function ctex(c) {
+      var t = new THREE.CanvasTexture(c);
+      if (THREE.sRGBEncoding !== undefined) t.encoding = THREE.sRGBEncoding;
+      t.anisotropy = Math.min(8, maxAniso);
+      return t;
+    }
+    function mkCanvas(w, h) {
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      return c;
+    }
+
+    // ============ procedural textures ============
+    // ---- aged vellum base, shared by page faces ----
+    function vellumBase(c, rnd, tone) {
+      var x = c.getContext('2d'), W = c.width, H = c.height, i;
+      x.fillStyle = tone || '#b3a487';
+      x.fillRect(0, 0, W, H);
+      for (i = 0; i < 70; i++) { // mottling
+        var gx = rnd() * W, gy = rnd() * H, gr = 30 + rnd() * 130;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        var dark = rnd() < 0.55;
+        g.addColorStop(0, dark ? 'rgba(122,100,70,0.10)' : 'rgba(210,195,165,0.10)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g;
+        x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      for (i = 0; i < 6; i++) { // stains
+        var sx = rnd() * W, sy = rnd() * H, sr = 12 + rnd() * 40;
+        var sg = x.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        sg.addColorStop(0, 'rgba(96,74,48,0.16)');
+        sg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = sg;
+        x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+      }
+      // darker, handled edges
+      var eg = x.createLinearGradient(0, 0, W, 0);
+      eg.addColorStop(0, 'rgba(70,52,32,0.28)'); eg.addColorStop(0.06, 'rgba(70,52,32,0)');
+      eg.addColorStop(0.94, 'rgba(70,52,32,0)'); eg.addColorStop(1, 'rgba(70,52,32,0.28)');
+      x.fillStyle = eg; x.fillRect(0, 0, W, H);
+      var eg2 = x.createLinearGradient(0, 0, 0, H);
+      eg2.addColorStop(0, 'rgba(70,52,32,0.22)'); eg2.addColorStop(0.05, 'rgba(70,52,32,0)');
+      eg2.addColorStop(0.95, 'rgba(70,52,32,0)'); eg2.addColorStop(1, 'rgba(70,52,32,0.22)');
+      x.fillStyle = eg2; x.fillRect(0, 0, W, H);
+      return x;
+    }
+    // faint full-page ruling, as on the real leaves
+    function rulePage(x, W, H) {
+      x.strokeStyle = 'rgba(88,68,46,0.20)';
+      x.lineWidth = 1;
+      var y;
+      for (y = 60; y < H - 40; y += 15) {
+        x.beginPath(); x.moveTo(40, y); x.lineTo(W - 40, y); x.stroke();
+      }
+    }
+    function doubleFrame(x, l, t, r, b) {
+      x.strokeStyle = '#46351f'; x.lineWidth = 2.5;
+      x.strokeRect(l, t, r - l, b - t);
+      x.lineWidth = 1.2;
+      x.strokeRect(l + 14, t + 14, r - l - 28, b - t - 28);
+    }
+    function limb(x, pts, w0, w1, fill, outline) {
+      // tapered limb along a polyline: outline pass, then fill pass
+      x.lineCap = 'round'; x.lineJoin = 'round';
+      var i;
+      for (i = 0; i < pts.length - 1; i++) {
+        var w = w0 + (w1 - w0) * (i / (pts.length - 2));
+        x.strokeStyle = outline; x.lineWidth = w + 5;
+        x.beginPath();
+        x.moveTo(pts[i][0], pts[i][1]);
+        x.lineTo(pts[i + 1][0], pts[i + 1][1]);
+        x.stroke();
+      }
+      for (i = 0; i < pts.length - 1; i++) {
+        var w2 = w0 + (w1 - w0) * (i / (pts.length - 2));
+        x.strokeStyle = fill; x.lineWidth = w2;
+        x.beginPath();
+        x.moveTo(pts[i][0], pts[i][1]);
+        x.lineTo(pts[i + 1][0], pts[i + 1][1]);
+        x.stroke();
+      }
+      // joints
+      x.fillStyle = fill;
+      for (i = 0; i < pts.length; i++) {
+        var w3 = w0 + (w1 - w0) * (i / (pts.length - 1));
+        x.beginPath(); x.arc(pts[i][0], pts[i][1], w3 / 2, 0, 7); x.fill();
+      }
+    }
+    function claw(x, bx, by, ang, len, col) {
+      // curved red claw
+      var tx = bx + Math.cos(ang) * len, ty = by + Math.sin(ang) * len;
+      var cx = bx + Math.cos(ang - 0.5) * len * 0.6, cy = by + Math.sin(ang - 0.5) * len * 0.6;
+      x.fillStyle = col;
+      x.beginPath();
+      x.moveTo(bx - 5, by + 2);
+      x.quadraticCurveTo(cx, cy, tx, ty);
+      x.quadraticCurveTo(cx + 4, cy + 2, bx + 5, by - 3);
+      x.closePath(); x.fill();
+      x.strokeStyle = '#5e1d12'; x.lineWidth = 1.5; x.stroke();
+    }
+    function commaDash(x, px, py, s, col) {
+      // ermine-tail comma
+      x.strokeStyle = col; x.lineWidth = 3 * s; x.lineCap = 'round';
+      x.beginPath();
+      x.moveTo(px, py);
+      x.quadraticCurveTo(px + 8 * s, py + 2 * s, px + 10 * s, py + 12 * s);
+      x.stroke();
+      x.fillStyle = col;
+      x.beginPath(); x.arc(px, py, 2.6 * s, 0, 7); x.fill();
+    }
+
+    // ---- THE DEVIL, folio 290 recto (from the reference miniature) ----
+    function devilTexture() {
+      var c = mkCanvas(620, 1120), rnd = mulberry32(290);
+      var x = vellumBase(c, rnd);
+      var W = 620, H = 1120;
+      rulePage(x, W, H);
+      doubleFrame(x, 64, 150, 556, 966);
+      var cx = 310; // figure centre
+      var skin = '#d2c6a8', skinD = '#a08c66', ink = '#4a3a28', red = '#a83226';
+      // ---- legs: crouch, knees out ----
+      // left leg (viewer-left)
+      limb(x, [[285, 640], [228, 726], [238, 830]], 46, 30, skin, ink);   // thigh+calf
+      limb(x, [[335, 640], [392, 726], [382, 830]], 46, 30, skin, ink);   // right leg
+      // feet with 4 toes + red claws each
+      function foot(ax, ay, dir) {
+        x.fillStyle = skin; x.strokeStyle = ink; x.lineWidth = 2.2;
+        x.beginPath();
+        x.moveTo(ax - 14, ay - 26);
+        x.quadraticCurveTo(ax + dir * 46, ay - 30, ax + dir * 62, ay - 6);
+        x.quadraticCurveTo(ax + dir * 66, ay + 10, ax + dir * 40, ay + 14);
+        x.lineTo(ax - 10, ay + 12);
+        x.closePath(); x.fill(); x.stroke();
+        var i, ta;
+        for (i = 0; i < 4; i++) {
+          ta = (dir > 0 ? -0.5 : Math.PI + 0.5) + (i - 1.5) * 0.28;
+          claw(x, ax + dir * (34 + i * 8), ay + (i % 2) * 6 - 2, ta, 26, red);
+        }
+      }
+      foot(238, 838, -1); foot(382, 838, 1);
+      // ---- torso ----
+      x.fillStyle = skin; x.strokeStyle = ink; x.lineWidth = 2.5;
+      x.beginPath();
+      x.moveTo(cx - 62, 470);                       // left shoulder
+      x.quadraticCurveTo(cx - 74, 560, cx - 56, 648); // left side, slight belly
+      x.quadraticCurveTo(cx, 668, cx + 56, 648);     // hips
+      x.quadraticCurveTo(cx + 74, 560, cx + 62, 470); // right side
+      x.quadraticCurveTo(cx, 448, cx - 62, 470);
+      x.closePath(); x.fill(); x.stroke();
+      // contour hatching on torso sides
+      x.strokeStyle = 'rgba(120,95,60,0.55)'; x.lineWidth = 1.6;
+      var i, hy;
+      for (i = 0; i < 7; i++) {
+        hy = 500 + i * 20;
+        x.beginPath(); x.moveTo(cx - 58, hy); x.quadraticCurveTo(cx - 48, hy + 8, cx - 50, hy + 16); x.stroke();
+        x.beginPath(); x.moveTo(cx + 58, hy); x.quadraticCurveTo(cx + 48, hy + 8, cx + 50, hy + 16); x.stroke();
+      }
+      // chest marks + navel
+      x.fillStyle = ink;
+      x.beginPath(); x.arc(cx - 26, 520, 3, 0, 7); x.fill();
+      x.beginPath(); x.arc(cx + 26, 520, 3, 0, 7); x.fill();
+      x.beginPath(); x.arc(cx, 600, 3.4, 0, 7); x.fill();
+      // ---- loincloth: white with red ermine-tail commas ----
+      x.fillStyle = '#ded4b8'; x.strokeStyle = ink; x.lineWidth = 2.2;
+      x.beginPath();
+      x.moveTo(cx - 58, 596); x.lineTo(cx + 58, 596);
+      x.lineTo(cx + 40, 700); x.lineTo(cx - 40, 700);
+      x.closePath(); x.fill(); x.stroke();
+      for (i = 0; i < 10; i++) {
+        commaDash(x, cx - 44 + rnd() * 80, 612 + rnd() * 66, 0.9, red);
+      }
+      // ---- arms raised high, elbows bent, hands wide ----
+      limb(x, [[cx - 58, 486], [196, 430], [168, 336]], 40, 24, skin, ink); // left arm
+      limb(x, [[cx + 58, 486], [424, 430], [452, 336]], 40, 24, skin, ink); // right arm
+      function hand(hx, hy, dir) {
+        x.fillStyle = skin; x.strokeStyle = ink; x.lineWidth = 2;
+        x.beginPath(); x.arc(hx, hy, 15, 0, 7); x.fill(); x.stroke();
+        var i, fa, fx, fy;
+        for (i = 0; i < 4; i++) {
+          fa = (dir > 0 ? -1.9 : Math.PI + 1.9) + (i - 1.5) * 0.42;
+          fx = hx + Math.cos(fa) * 14; fy = hy + Math.sin(fa) * 14;
+          x.strokeStyle = ink; x.lineWidth = 7; x.lineCap = 'round';
+          x.beginPath(); x.moveTo(hx, hy);
+          x.quadraticCurveTo(fx, fy, fx + Math.cos(fa) * 30, fy + Math.sin(fa) * 30);
+          x.stroke();
+          claw(x, fx + Math.cos(fa) * 30, fy + Math.sin(fa) * 30, fa, 24, red);
+        }
+      }
+      hand(168, 330, -1); hand(452, 330, 1);
+      // ---- head: big, round, dark green ----
+      var hyc = 398;
+      x.fillStyle = '#2f5b44'; x.strokeStyle = ink; x.lineWidth = 3;
+      x.beginPath(); x.arc(cx, hyc, 80, 0, 7); x.fill(); x.stroke();
+      // dense curly hair skullcap
+      x.fillStyle = '#1d3a2c';
+      for (i = 0; i < 46; i++) {
+        var ha = rnd() * Math.PI * 2, hr = rnd() * 62;
+        var hx2 = cx + Math.cos(ha) * hr, hy2 = hyc - 8 + Math.sin(ha) * hr * 0.85;
+        if (hy2 > hyc + 34) continue; // keep face clear
+        x.beginPath(); x.arc(hx2, hy2, 5 + rnd() * 5, 0, 7); x.fill();
+      }
+      x.strokeStyle = '#152a20'; x.lineWidth = 1.4;
+      for (i = 0; i < 30; i++) {
+        var ca = rnd() * Math.PI * 2, cr = 20 + rnd() * 48;
+        var qx = cx + Math.cos(ca) * cr, qy = hyc - 10 + Math.sin(ca) * cr * 0.8;
+        if (qy > hyc + 30) continue;
+        x.beginPath(); x.arc(qx, qy, 6, rnd() * 3, rnd() * 3 + 4); x.stroke();
+      }
+      // horns: red, curving up and out
+      function horn(sx, dir) {
+        x.fillStyle = red; x.strokeStyle = '#5e1d12'; x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(sx - 13 * dir, hyc - 62);
+        x.quadraticCurveTo(sx + dir * 30, hyc - 130, sx + dir * 52, hyc - 168);
+        x.quadraticCurveTo(sx + dir * 34, hyc - 120, sx - 2 * dir, hyc - 58);
+        x.closePath(); x.fill(); x.stroke();
+      }
+      horn(cx - 44, -1); horn(cx + 44, 1);
+      // ears: pointed, red-tipped
+      function ear(exx, dir) {
+        x.fillStyle = '#2f5b44'; x.strokeStyle = ink; x.lineWidth = 2;
+        x.beginPath();
+        x.moveTo(exx, hyc - 10);
+        x.lineTo(exx + dir * 34, hyc - 34);
+        x.lineTo(exx + dir * 8, hyc + 12);
+        x.closePath(); x.fill(); x.stroke();
+        x.fillStyle = red;
+        x.beginPath();
+        x.moveTo(exx + dir * 20, hyc - 24);
+        x.lineTo(exx + dir * 34, hyc - 34);
+        x.lineTo(exx + dir * 22, hyc - 12);
+        x.closePath(); x.fill();
+      }
+      ear(cx - 76, -1); ear(cx + 76, 1);
+      // eyes: small, white, wide open, RED pupils
+      function eye(exx) {
+        x.fillStyle = '#e9e2cf'; x.strokeStyle = ink; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(exx, hyc - 2, 17, 13, 0, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = red;
+        x.beginPath(); x.arc(exx, hyc - 2, 5.5, 0, 7); x.fill();
+      }
+      eye(cx - 30); eye(cx + 30);
+      // nose
+      x.strokeStyle = ink; x.lineWidth = 2;
+      x.beginPath(); x.moveTo(cx, hyc + 18); x.lineTo(cx - 4, hyc + 32); x.stroke();
+      // mouth: open, white teeth, TWO long red tongues from the corners
+      x.fillStyle = '#241610';
+      x.beginPath(); x.ellipse(cx, hyc + 52, 20, 13, 0, 0, 7); x.fill();
+      x.strokeStyle = ink; x.lineWidth = 2; x.stroke();
+      x.fillStyle = '#e9e2cf';
+      for (i = 0; i < 5; i++) {
+        var tx2 = cx - 14 + i * 7;
+        x.beginPath();
+        x.moveTo(tx2 - 3.4, hyc + 42); x.lineTo(tx2 + 3.4, hyc + 42); x.lineTo(tx2, hyc + 50);
+        x.closePath(); x.fill();
+      }
+      function tongue(sx, dir) {
+        x.fillStyle = red; x.strokeStyle = '#5e1d12'; x.lineWidth = 1.6;
+        x.beginPath();
+        x.moveTo(sx, hyc + 56);
+        x.quadraticCurveTo(sx + dir * 26, hyc + 66, sx + dir * 40, hyc + 96);
+        x.quadraticCurveTo(sx + dir * 22, hyc + 84, sx - 6 * dir, hyc + 64);
+        x.closePath(); x.fill(); x.stroke();
+      }
+      tongue(cx - 18, -1); tongue(cx + 18, 1);
+      return ctex(c);
+    }
+
+    // ---- THE HEAVENLY CITY, folio 289 verso (faces the Devil) ----
+    function cityTexture() {
+      var c = mkCanvas(620, 1120), rnd = mulberry32(289);
+      var x = vellumBase(c, rnd);
+      var W = 620, H = 1120;
+      rulePage(x, W, H);
+      doubleFrame(x, 64, 150, 556, 966);
+      var ink = '#46351f', wall = '#b06048', wallD = '#8a4632', roof = '#3a5a8c', gold = '#c9973f';
+      var cx = 310;
+      function tower(tx, ty, tw, th, big) {
+        // body
+        x.fillStyle = wall; x.strokeStyle = ink; x.lineWidth = 2.5;
+        x.fillRect(tx - tw / 2, ty - th, tw, th);
+        x.strokeRect(tx - tw / 2, ty - th, tw, th);
+        // window slits
+        x.fillStyle = '#2a1a12';
+        var wy;
+        for (wy = ty - th + 26; wy < ty - 20; wy += 44) {
+          x.fillRect(tx - 5, wy, 10, 22);
+        }
+        // blue conical roof
+        x.fillStyle = roof; x.strokeStyle = ink; x.lineWidth = 2.5;
+        x.beginPath();
+        x.moveTo(tx - tw / 2 - 8, ty - th);
+        x.lineTo(tx, ty - th - (big ? 96 : 64));
+        x.lineTo(tx + tw / 2 + 8, ty - th);
+        x.closePath(); x.fill(); x.stroke();
+        // gold finial
+        x.fillStyle = gold;
+        x.beginPath(); x.arc(tx, ty - th - (big ? 96 : 64) - 8, 7, 0, 7); x.fill();
+        x.strokeStyle = ink; x.lineWidth = 1.6; x.stroke();
+        if (big) { // cross
+          x.strokeStyle = gold; x.lineWidth = 5;
+          x.beginPath(); x.moveTo(tx, ty - th - 118); x.lineTo(tx, ty - th - 150); x.stroke();
+          x.beginPath(); x.moveTo(tx - 12, ty - th - 138); x.lineTo(tx + 12, ty - th - 138); x.stroke();
+        }
+      }
+      // stone platform
+      x.fillStyle = '#9a8a6e'; x.strokeStyle = ink; x.lineWidth = 2.5;
+      x.beginPath();
+      x.moveTo(110, 880); x.lineTo(510, 880); x.lineTo(486, 830); x.lineTo(134, 830);
+      x.closePath(); x.fill(); x.stroke();
+      // outer wall with crenellations
+      var wl = 130, wr = 490, wt = 620, wb = 830;
+      x.fillStyle = wall; x.strokeStyle = ink; x.lineWidth = 3;
+      x.fillRect(wl, wt, wr - wl, wb - wt);
+      x.strokeRect(wl, wt, wr - wl, wb - wt);
+      var mx;
+      for (mx = wl; mx < wr; mx += 30) {
+        x.fillStyle = wall;
+        x.fillRect(mx, wt - 22, 20, 22);
+        x.strokeRect(mx, wt - 22, 20, 22);
+      }
+      // corner towers
+      tower(wl + 8, wb, 74, 250, false);
+      tower(wr - 8, wb, 74, 250, false);
+      // gate arch
+      x.fillStyle = '#241610';
+      x.beginPath();
+      x.moveTo(cx - 42, wb); x.lineTo(cx - 42, 730);
+      x.arc(cx, 730, 42, Math.PI, 0);
+      x.lineTo(cx + 42, wb); x.closePath(); x.fill();
+      x.strokeStyle = ink; x.lineWidth = 3; x.stroke();
+      x.strokeStyle = 'rgba(200,170,120,0.5)'; x.lineWidth = 2;
+      var gy;
+      for (gy = 700; gy < wb; gy += 18) {
+        x.beginPath(); x.moveTo(cx - 38, gy); x.lineTo(cx + 38, gy); x.stroke();
+      }
+      // inner towers rising behind the wall
+      tower(205, wt - 20, 58, 190, false);
+      tower(280, wt - 20, 52, 230, false);
+      tower(340, wt - 20, 52, 230, false);
+      tower(415, wt - 20, 58, 190, false);
+      tower(cx, wt - 20, 66, 300, true); // central tower with cross
+      // wall shading
+      x.fillStyle = 'rgba(60,30,20,0.18)';
+      x.fillRect(wl, wb - 60, wr - wl, 60);
+      return ctex(c);
+    }
+
+    // ---- a page of text: two columns of period script, red rubrics ----
+    function textTexture(seed, label) {
+      var c = mkCanvas(620, 1120), rnd = mulberry32(seed);
+      var x = vellumBase(c, rnd);
+      var W = 620, H = 1120;
+      x.strokeStyle = 'rgba(88,68,46,0.28)'; x.lineWidth = 1;
+      var y, col, cols = [[78, 284], [336, 542]];
+      x.fillStyle = '#3a2c1c';
+      for (col = 0; col < 2; col++) {
+        var x0 = cols[col][0], x1 = cols[col][1];
+        var first = true;
+        for (y = 130; y < 1005; y += 21) {
+          if (first) { // red Lombardic initial
+            x.fillStyle = '#a83226';
+            x.font = 'bold 44px Georgia, serif';
+            x.fillText('A', x0 - 4, y + 12);
+            x.fillStyle = '#3a2c1c';
+            var px = x0 + 44;
+          } else {
+            var px = x0;
+            if (rnd() < 0.09) { // red rubric word
+              x.fillStyle = '#a83226';
+              var rl = 24 + rnd() * 30;
+              x.fillRect(px, y - 4, rl, 7);
+              px += rl + 10;
+              x.fillStyle = '#3a2c1c';
+            }
+          }
+          first = false;
+          while (px < x1 - 12) { // word-segments like script
+            var wl = 18 + rnd() * 46;
+            if (px + wl > x1) wl = x1 - px;
+            x.lineWidth = 2.6;
+            x.beginPath();
+            x.moveTo(px, y);
+            x.quadraticCurveTo(px + wl / 2, y - 3 + rnd() * 3, px + wl, y);
+            x.stroke();
+            // ascenders / descenders
+            var k, nk = 1 + Math.floor(rnd() * 3);
+            x.lineWidth = 2;
+            for (k = 0; k < nk; k++) {
+              var axx = px + rnd() * wl;
+              if (rnd() < 0.5) { x.beginPath(); x.moveTo(axx, y); x.lineTo(axx + 1, y - 8); x.stroke(); }
+              else { x.beginPath(); x.moveTo(axx, y); x.lineTo(axx - 1, y + 6); x.stroke(); }
+            }
+            px += wl + 7 + rnd() * 9;
+          }
+        }
+      }
+      return ctex(c);
+    }
+
+    // ---- page edges: hundreds of fine WAVY vellum lines ----
+    function pageEdgeTexture() {
+      var c = mkCanvas(1024, 512), rnd = mulberry32(77);
+      var x = c.getContext('2d'), W = 1024, H = 512;
+      x.fillStyle = '#c3b494'; x.fillRect(0, 0, W, H);
+      var y = 3;
+      while (y < H) {
+        var a = 0.10 + rnd() * 0.28;
+        x.strokeStyle = 'rgba(105,86,58,' + a.toFixed(2) + ')';
+        x.lineWidth = 0.8 + rnd() * 1.2;
+        var ph = rnd() * 6.28, amp = 1 + rnd() * 2.2;
+        x.beginPath();
+        x.moveTo(0, y);
+        var xx;
+        for (xx = 0; xx <= W; xx += 32) {
+          x.lineTo(xx, y + Math.sin(xx * 0.018 + ph) * amp + (rnd() - 0.5) * 1.4);
+        }
+        x.stroke();
+        y += 1.6 + rnd() * 1.8;
+      }
+      // quire divisions: a few darker gaps
+      for (var i = 0; i < 7; i++) {
+        var qy = rnd() * H;
+        x.fillStyle = 'rgba(80,60,40,0.30)';
+        x.fillRect(0, qy, W, 2.5 + rnd() * 2);
+      }
+      // soft stains
+      for (i = 0; i < 8; i++) {
+        var sx = rnd() * W, sy = rnd() * H, sr = 20 + rnd() * 60;
+        var g = x.createRadialGradient(sx, sy, 0, sx, sy, sr);
+        g.addColorStop(0, 'rgba(96,74,48,0.12)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(sx - sr, sy - sr, sr * 2, sr * 2);
+      }
+      return ctex(c);
+    }
+
+    // ---- WHITE leather (the 1819 Sandman binding), blind-tooled ----
+    function leatherTexture() {
+      var c = mkCanvas(620, 1120), rnd = mulberry32(1819);
+      var x = c.getContext('2d'), W = 620, H = 1120, i;
+      x.fillStyle = '#e7dcc0'; x.fillRect(0, 0, W, H);
+      for (i = 0; i < 90; i++) { // age mottling
+        var gx = rnd() * W, gy = rnd() * H, gr = 24 + rnd() * 110;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        var dark = rnd() < 0.5;
+        g.addColorStop(0, dark ? 'rgba(170,150,115,0.10)' : 'rgba(250,244,228,0.12)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      for (i = 0; i < 4200; i++) { // grain
+        x.fillStyle = 'rgba(120,100,70,' + (0.03 + rnd() * 0.05).toFixed(3) + ')';
+        x.fillRect(rnd() * W, rnd() * H, 1.4, 1.4);
+      }
+      // blind-tooled double border (pressed lines + faint highlight)
+      function blindRect(inset, wdt) {
+        x.strokeStyle = 'rgba(150,128,92,0.85)'; x.lineWidth = wdt;
+        x.strokeRect(inset, inset, W - inset * 2, H - inset * 2);
+        x.strokeStyle = 'rgba(252,246,230,0.5)'; x.lineWidth = 1;
+        x.strokeRect(inset + 2.5, inset + 2.5, W - inset * 2 - 5, H - inset * 2 - 5);
+      }
+      blindRect(42, 3.5); blindRect(62, 2);
+      // blind corner fleurons: small stamped diamonds
+      function fleuron(fx, fy) {
+        x.save(); x.translate(fx, fy); x.rotate(Math.PI / 4);
+        x.strokeStyle = 'rgba(150,128,92,0.9)'; x.lineWidth = 2.5;
+        x.strokeRect(-13, -13, 26, 26);
+        x.beginPath(); x.arc(0, 0, 5, 0, 7); x.stroke();
+        x.restore();
+      }
+      fleuron(104, 104); fleuron(W - 104, 104); fleuron(104, H - 104); fleuron(W - 104, H - 104);
+      // THE CROWN: the boldest blind stamp on the real binding
+      x.save(); x.translate(W / 2, H / 2);
+      x.strokeStyle = 'rgb(138,116,80)'; x.lineWidth = 5;
+      x.beginPath();
+      x.moveTo(-52, 26); x.lineTo(-52, -12); x.lineTo(-26, 8); x.lineTo(0, -30);
+      x.lineTo(26, 8); x.lineTo(52, -12); x.lineTo(52, 26); x.closePath(); x.stroke();
+      x.beginPath(); x.moveTo(-52, 40); x.lineTo(52, 40); x.stroke();
+      x.lineWidth = 3;
+      [[-52, -12], [0, -30], [52, -12]].forEach(function (p) {
+        x.beginPath(); x.arc(p[0], p[1] - 8, 6, 0, 7); x.stroke();
+      });
+      x.restore();
+      // scuffs and handled edges
+      for (i = 0; i < 26; i++) {
+        x.strokeStyle = 'rgba(160,140,105,' + (0.12 + rnd() * 0.15).toFixed(2) + ')';
+        x.lineWidth = 1;
+        var sx = rnd() * W, sy = rnd() * H, sa = rnd() * 6.28, sl = 8 + rnd() * 40;
+        x.beginPath(); x.moveTo(sx, sy);
+        x.lineTo(sx + Math.cos(sa) * sl, sy + Math.sin(sa) * sl); x.stroke();
+      }
+      var eg = x.createLinearGradient(0, 0, W, 0);
+      eg.addColorStop(0, 'rgba(110,88,58,0.30)'); eg.addColorStop(0.08, 'rgba(110,88,58,0)');
+      eg.addColorStop(0.92, 'rgba(110,88,58,0)'); eg.addColorStop(1, 'rgba(110,88,58,0.30)');
+      x.fillStyle = eg; x.fillRect(0, 0, W, H);
+      return ctex(c);
+    }
+
+    // ---- spine leather: panels between the raised bands ----
+    function spineTexture() {
+      var c = mkCanvas(300, 1120), rnd = mulberry32(55);
+      var x = c.getContext('2d'), W = 300, H = 1120, i;
+      x.fillStyle = '#e2d5b4'; x.fillRect(0, 0, W, H);
+      for (i = 0; i < 40; i++) {
+        var gx = rnd() * W, gy = rnd() * H, gr = 20 + rnd() * 80;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        g.addColorStop(0, rnd() < 0.5 ? 'rgba(170,150,115,0.10)' : 'rgba(250,244,228,0.10)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      for (i = 0; i < 1500; i++) {
+        x.fillStyle = 'rgba(120,100,70,' + (0.03 + rnd() * 0.05).toFixed(3) + ')';
+        x.fillRect(rnd() * W, rnd() * H, 1.3, 1.3);
+      }
+      // blind horizontal rules + small stamped diamonds in each panel
+      // bands sit at y = -3.5,-1.75,0,1.75,3.5 of 9.2 -> canvas v = (4.6-y)/9.2
+      var bandV = [0.12, 0.31, 0.5, 0.69, 0.88];
+      x.strokeStyle = 'rgba(150,128,92,0.9)'; x.lineWidth = 3;
+      bandV.forEach(function (v) {
+        var py = v * H;
+        x.beginPath(); x.moveTo(14, py - 26); x.lineTo(W - 14, py - 26); x.stroke();
+        x.beginPath(); x.moveTo(14, py + 26); x.lineTo(W - 14, py + 26); x.stroke();
+      });
+      var panels = [0.06, 0.215, 0.405, 0.595, 0.785, 0.94];
+      x.lineWidth = 2.5;
+      panels.forEach(function (v) {
+        var py = v * H;
+        x.save(); x.translate(W / 2, py); x.rotate(Math.PI / 4);
+        x.strokeRect(-11, -11, 22, 22); x.restore();
+      });
+      return ctex(c);
+    }
+
+    // ---- bronze corner plate, engraved with two griffins ----
+    function griffinPlateTexture() {
+      var c = mkCanvas(256, 256), rnd = mulberry32(7);
+      var x = c.getContext('2d'), i;
+      x.fillStyle = '#5c4a2e'; x.fillRect(0, 0, 256, 256);
+      for (i = 0; i < 40; i++) {
+        var gx = rnd() * 256, gy = rnd() * 256, gr = 10 + rnd() * 50;
+        var g = x.createRadialGradient(gx, gy, 0, gx, gy, gr);
+        g.addColorStop(0, rnd() < 0.5 ? 'rgba(30,22,12,0.25)' : 'rgba(140,115,70,0.18)');
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(gx - gr, gy - gr, gr * 2, gr * 2);
+      }
+      x.strokeStyle = '#2b2113'; x.lineWidth = 2;
+      x.strokeRect(10, 10, 236, 236);
+      function griffin(dir, ox) {
+        x.save(); x.translate(ox, 128); x.scale(dir, 1);
+        x.strokeStyle = '#241a0e'; x.lineWidth = 3.5; x.lineCap = 'round';
+        // eagle head + beak
+        x.beginPath(); x.arc(28, -52, 16, 0, 7); x.stroke();
+        x.beginPath(); x.moveTo(42, -56); x.quadraticCurveTo(58, -52, 50, -38);
+        x.quadraticCurveTo(46, -44, 40, -44); x.stroke();
+        x.fillStyle = '#241a0e'; x.beginPath(); x.arc(30, -56, 3, 0, 7); x.fill();
+        // curved neck
+        x.beginPath(); x.moveTo(20, -38); x.quadraticCurveTo(6, -10, 14, 18); x.stroke();
+        // wing arcs
+        x.beginPath(); x.moveTo(6, -18); x.quadraticCurveTo(-30, -34, -44, -6); x.stroke();
+        x.beginPath(); x.moveTo(6, -8); x.quadraticCurveTo(-26, -20, -38, 6); x.stroke();
+        // lion body + legs
+        x.beginPath(); x.moveTo(14, 18); x.quadraticCurveTo(-6, 30, -34, 26); x.stroke();
+        x.beginPath(); x.moveTo(-8, 26); x.lineTo(-10, 52); x.moveTo(-10, 52); x.lineTo(-18, 52); x.stroke();
+        x.beginPath(); x.moveTo(-26, 28); x.lineTo(-28, 52); x.moveTo(-28, 52); x.lineTo(-36, 52); x.stroke();
+        // tail curl
+        x.beginPath(); x.moveTo(-34, 26); x.quadraticCurveTo(-52, 20, -48, 2); x.stroke();
+        x.restore();
+      }
+      griffin(1, 108); griffin(-1, 148);
+      // rivet dots in corners
+      x.fillStyle = '#1d1509';
+      [[30, 30], [226, 30], [30, 226], [226, 226]].forEach(function (p) {
+        x.beginPath(); x.arc(p[0], p[1], 7, 0, 7); x.fill();
+      });
+      return ctex(c);
+    }
+
+    // ---- oak for the stand ----
+    function woodTexture() {
+      var c = mkCanvas(512, 512), rnd = mulberry32(3);
+      var x = c.getContext('2d'), i;
+      x.fillStyle = '#6b4a2a'; x.fillRect(0, 0, 512, 512);
+      for (i = 0; i < 90; i++) {
+        var gx = rnd() * 512;
+        x.strokeStyle = 'rgba(58,36,18,' + (0.15 + rnd() * 0.25).toFixed(2) + ')';
+        x.lineWidth = 1 + rnd() * 2.5;
+        x.beginPath(); x.moveTo(gx, 0);
+        var yy, px = gx;
+        for (yy = 0; yy <= 512; yy += 32) {
+          px += (rnd() - 0.5) * 10;
+          x.lineTo(px, yy);
+        }
+        x.stroke();
+      }
+      for (i = 0; i < 5; i++) { // knots
+        var kx = rnd() * 512, ky = rnd() * 512;
+        x.strokeStyle = 'rgba(50,30,14,0.5)'; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(kx, ky, 8 + rnd() * 8, 5 + rnd() * 5, rnd(), 0, 7); x.stroke();
+      }
+      return ctex(c);
+    }
+
+    // ============ materials ============
+    var leatherTex = leatherTexture();
+    var spineTex = spineTexture();
+    var edgeTex = pageEdgeTexture();
+    var woodTex = woodTexture();
+    var plateTex = griffinPlateTexture();
+    var devilTex = devilTexture();
+    var cityTex = cityTexture();
+    var textTexL = textTexture(1204, 'L');
+    var textTexR = textTexture(1230, 'R');
+
+    var leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.72, metalness: 0.02 });
+    var leatherBack = leatherMat.clone();
+    var leatherPlain = new THREE.MeshStandardMaterial({ color: 0xd9c9a4, roughness: 0.8 });
+    var spineMat = new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.75, side: THREE.DoubleSide });
+    var bandMat = new THREE.MeshStandardMaterial({ color: 0xd6c6a2, roughness: 0.8 });
+    var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.92 });
+    var vellumMat = new THREE.MeshStandardMaterial({ color: 0xcabf9e, roughness: 0.9 });
+    var bronzeMat = new THREE.MeshStandardMaterial({ color: 0x77603c, roughness: 0.48, metalness: 0.88 });
+    var plateMat = new THREE.MeshStandardMaterial({ map: plateTex, roughness: 0.5, metalness: 0.85 });
+    var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.7 });
+    var woodDark = new THREE.MeshStandardMaterial({ color: 0x4a3018, roughness: 0.75 });
+    var cityPageMat = new THREE.MeshStandardMaterial({ map: cityTex, roughness: 0.88 });
+    var devilPageMat = new THREE.MeshStandardMaterial({ map: devilTex, roughness: 0.88 });
+    var textPageMatL = new THREE.MeshStandardMaterial({ map: textTexL, roughness: 0.88 });
+    var textPageMatR = new THREE.MeshStandardMaterial({ map: textTexR, roughness: 0.88 });
+
+    var disposables = [];
+    function track(g) { disposables.push(g); return g; }
+    function box(w, h, d, mats) {
+      var m = new THREE.Mesh(track(new THREE.BoxGeometry(w, h, d)), mats);
+      m.castShadow = true; m.receiveShadow = true;
+      return m;
+    }
+    function shadowed(m) { m.castShadow = true; m.receiveShadow = true; return m; }
+
+    // ============ lights ============
+    scene.add(new THREE.HemisphereLight(0x3a2a18, 0x0a0603, 0.55));
+    var key = new THREE.DirectionalLight(0xffd9a8, 1.25);
+    key.position.set(7, 14, 9);
+    key.castShadow = true;
+    key.shadow.mapSize.set(2048, 2048);
+    key.shadow.camera.left = -13; key.shadow.camera.right = 13;
+    key.shadow.camera.top = 15; key.shadow.camera.bottom = -4;
+    key.shadow.camera.near = 1; key.shadow.camera.far = 45;
+    key.shadow.bias = -0.0004;
+    scene.add(key);
+    var rim = new THREE.DirectionalLight(0x7a9ac8, 0.35);
+    rim.position.set(-9, 7, -8);
+    scene.add(rim);
+    var spineWarm = new THREE.DirectionalLight(0xffe0b0, 0.35);
+    spineWarm.position.set(-7, 4, 5);
+    scene.add(spineWarm);
+    var bounce = new THREE.PointLight(0xff9a50, 0.35, 30);
+    bounce.position.set(-4, 3.5, 7);
+    scene.add(bounce);
+
+    var ground = new THREE.Mesh(
+      track(new THREE.CircleGeometry(40, 40)),
+      new THREE.MeshStandardMaterial({ color: 0x0d0805, roughness: 1 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    // ============ CLOSED VOLUME, upright on its stand ============
+    // 1 unit = 10 cm. Boards 9.2 x 5.1, page block 8.7 x 4.8 x 1.9.
+    var closedGroup = new THREE.Group();
+    var standClosed = new THREE.Group();
+
+    var pageBlock = box(4.8, 8.7, 1.9,
+      [edgeMat, leatherPlain, edgeMat, edgeMat, vellumMat, vellumMat]);
+    closedGroup.add(pageBlock);
+
+    var frontBoard = box(5.1, 9.2, 0.28,
+      [leatherPlain, leatherPlain, leatherPlain, leatherPlain, leatherMat, leatherPlain]);
+    frontBoard.position.z = 1.09;
+    closedGroup.add(frontBoard);
+    var backBoard = box(5.1, 9.2, 0.28,
+      [leatherPlain, leatherPlain, leatherPlain, leatherPlain, leatherPlain, leatherBack]);
+    backBoard.position.z = -1.09;
+    closedGroup.add(backBoard);
+
+    // spine: rounded shell + liner + 5 raised bands
+    var spine = new THREE.Mesh(
+      track(new THREE.CylinderGeometry(1.23, 1.23, 9.2, 24, 1, true, -Math.PI, Math.PI)),
+      spineMat
+    );
+    spine.position.set(-2.55, 0, 0);
+    closedGroup.add(shadowed(spine));
+    var liner = box(0.7, 9.2, 2.2, leatherPlain);
+    liner.position.set(-2.45, 0, 0);
+    closedGroup.add(liner);
+    [-3.5, -1.75, 0, 1.75, 3.5].forEach(function (by) {
+      var band = new THREE.Mesh(
+        track(new THREE.CylinderGeometry(1.33, 1.33, 0.26, 24, 1, true, -Math.PI, Math.PI)),
+        bandMat
+      );
+      band.position.set(-2.55, by, 0);
+      closedGroup.add(shadowed(band));
+    });
+
+    // bronze fittings: griffin corner plates + centre plates, each with a raised boss;
+    // two chain staples on the back board (kb.se: the book was chained to furniture)
+    function boss(px, py, pz, flip) {
+      var g = new THREE.Group();
+      var plate = box(1.15, 1.15, 0.08, plateMat);
+      g.add(plate);
+      var footD = new THREE.Mesh(track(new THREE.CylinderGeometry(0.24, 0.26, 0.09, 16)), bronzeMat);
+      footD.rotation.x = Math.PI / 2; footD.position.z = 0.08;
+      g.add(shadowed(footD));
+      var post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.15, 0.17, 0.34, 16)), bronzeMat);
+      post.rotation.x = Math.PI / 2; post.position.z = 0.28;
+      g.add(shadowed(post));
+      var cap = new THREE.Mesh(track(new THREE.SphereGeometry(0.15, 16, 12)), bronzeMat);
+      cap.position.z = 0.45; cap.scale.z = 0.6;
+      g.add(shadowed(cap));
+      g.position.set(px, py, pz);
+      if (flip) g.rotation.y = Math.PI;
+      return g;
+    }
+    [[1.95, 4.0], [-1.95, 4.0], [1.95, -4.0], [-1.95, -4.0]].forEach(function (p) {
+      closedGroup.add(boss(p[0], p[1], 1.23, false));
+      closedGroup.add(boss(p[0], p[1], -1.23, true));
+    });
+    // centre fittings: larger plate, single boss
+    function centreBoss(pz, flip) {
+      var g = new THREE.Group();
+      var plate = box(1.5, 1.5, 0.08, plateMat);
+      g.add(plate);
+      var post = new THREE.Mesh(track(new THREE.CylinderGeometry(0.17, 0.2, 0.4, 16)), bronzeMat);
+      post.rotation.x = Math.PI / 2; post.position.z = 0.26;
+      g.add(shadowed(post));
+      var cap = new THREE.Mesh(track(new THREE.SphereGeometry(0.17, 16, 12)), bronzeMat);
+      cap.position.z = 0.46; cap.scale.z = 0.6;
+      g.add(shadowed(cap));
+      g.position.set(0, 0, pz);
+      if (flip) g.rotation.y = Math.PI;
+      return g;
+    }
+    closedGroup.add(centreBoss(1.23, false));
+    closedGroup.add(centreBoss(-1.23, true));
+    // chain staples on the back
+    [-1.3, 1.3].forEach(function (sx) {
+      var g = new THREE.Group();
+      var plate = box(0.8, 0.55, 0.08, plateMat);
+      g.add(plate);
+      var loop = new THREE.Mesh(track(new THREE.TorusGeometry(0.2, 0.06, 8, 20)), bronzeMat);
+      loop.rotation.y = Math.PI / 2;
+      loop.position.set(0, 0.1, -0.16);
+      g.add(shadowed(loop));
+      g.position.set(sx, -3.1, -1.23);
+      g.rotation.y = Math.PI;
+      closedGroup.add(g);
+    });
+
+    // stand: oak plinth, front lip, two back posts; book leans back ~8 degrees
+    var plinth = box(7.5, 0.6, 4.6, woodMat); plinth.position.y = 0.3; standClosed.add(plinth);
+    var lip = box(7.5, 0.55, 0.35, woodMat); lip.position.set(0, 0.85, 1.95); standClosed.add(lip);
+    [-2.3, 2.3].forEach(function (sx) {
+      var post = box(0.55, 10, 0.55, woodMat);
+      post.position.set(sx, 4.9, -1.7);
+      post.rotation.x = -0.14;
+      standClosed.add(post);
+    });
+    closedGroup.rotation.x = -0.14;
+    closedGroup.position.set(0, 5.16, -0.35);
+    scene.add(closedGroup); scene.add(standClosed);
+
+    // ============ OPEN VOLUME on a low oak table ============
+    var openGroup = new THREE.Group();
+    var standOpen = new THREE.Group();
+    var tableTop = box(12.4, 0.4, 10.6, woodMat); tableTop.position.y = 1.0; standOpen.add(tableTop);
+    [[-5.5, -4.6], [5.5, -4.6], [-5.5, 4.6], [5.5, 4.6]].forEach(function (p) {
+      var leg = box(0.55, 1.0, 0.55, woodMat); leg.position.set(p[0], 0.4, p[1]); standOpen.add(leg);
+    });
+    var spineStrip = box(1.7, 0.5, 9.2, leatherMat); spineStrip.position.set(0, 1.45, 0); openGroup.add(spineStrip);
+
+    function openHalf(side) { // side: -1 left, +1 right; group origin at gutter
+      var g = new THREE.Group();
+      var board = box(5.1, 0.28, 9.2,
+        side < 0
+          ? [leatherPlain, leatherPlain, leatherPlain, leatherPlain, leatherPlain, leatherBack]
+          : [leatherPlain, leatherPlain, leatherPlain, leatherPlain, leatherMat, leatherPlain]);
+      board.position.set(side * 2.55, 1.34, 0);
+      g.add(board);
+      var topMat = new THREE.MeshStandardMaterial({ roughness: 0.88 });
+      var block = new THREE.Mesh(
+        track(new THREE.BoxGeometry(4.8, 0.95, 8.7)),
+        [side < 0 ? edgeMat : vellumMat,   // +x: fore-edge on left half's -x... set below
+         side < 0 ? vellumMat : edgeMat,   // -x
+         topMat, vellumMat, edgeMat, edgeMat]
+      );
+      // fix: fore-edge faces outward
+      if (side < 0) { block.material[0] = vellumMat; block.material[1] = edgeMat; }
+      else { block.material[0] = edgeMat; block.material[1] = vellumMat; }
+      block.position.set(side * 2.55, 1.955, 0);
+      block.castShadow = true; block.receiveShadow = true;
+      g.add(block);
+      g.rotation.z = side < 0 ? -0.055 : 0.055; // gentle V
+      g.userData.topMat = topMat;
+      return g;
+    }
+    var halfL = openHalf(-1), halfR = openHalf(1);
+    openGroup.add(halfL); openGroup.add(halfR);
+    openGroup.visible = false; standOpen.visible = false;
+    scene.add(openGroup); scene.add(standOpen);
+
+    function setOpenPages(leftMat, rightMat) {
+      halfL.userData.topMat.map = leftMat.map; halfL.userData.topMat.needsUpdate = true;
+      halfR.userData.topMat.map = rightMat.map; halfR.userData.topMat.needsUpdate = true;
+    }
+    setOpenPages(cityPageMat, devilPageMat);
+
+    // ============ dust motes ============
+    var dustN = 140, dustPos = new Float32Array(dustN * 3), dustRnd = mulberry32(9);
+    var di;
+    for (di = 0; di < dustN; di++) {
+      dustPos[di * 3] = (dustRnd() - 0.5) * 20;
+      dustPos[di * 3 + 1] = dustRnd() * 13;
+      dustPos[di * 3 + 2] = (dustRnd() - 0.5) * 20;
+    }
+    var dustGeo = track(new THREE.BufferGeometry());
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
+      color: 0xd9b98a, size: 0.07, transparent: true, opacity: 0.45,
+      blending: THREE.AdditiveBlending, depthWrite: false
+    }));
+    scene.add(dust);
+
+    // ============ controls: drag rotate, wheel/pinch zoom ============
+    var target = new THREE.Vector3(0, 5.2, 0);
+    var sph = { r: 17.5, theta: 0.55, phi: 1.12 };
+    var camAnim = null;
+    function applyCam() {
+      var sp = Math.sin(sph.phi),
+          x = sph.r * sp * Math.sin(sph.theta),
+          y = sph.r * Math.cos(sph.phi),
+          z = sph.r * sp * Math.cos(sph.theta);
+      camera.position.set(target.x + x, target.y + y, target.z + z);
+      camera.lookAt(target);
+    }
+    function flyTo(t, r, theta, phi) {
+      camAnim = {
+        t0: performance.now(), dur: 1100,
+        from: { tx: target.x, ty: target.y, tz: target.z, r: sph.r, th: sph.theta, ph: sph.phi },
+        to: { tx: t[0], ty: t[1], tz: t[2], r: r, th: theta, ph: phi }
+      };
+    }
+    var dragging = false, lastX = 0, lastY = 0, lastPinch = 0, idleTimer = null, autoSpin = true;
+    function poke() {
+      autoSpin = false;
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () { autoSpin = true; }, 9000);
+    }
+    canvas.addEventListener('pointerdown', function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      canvas.classList.add('grabbing');
+      try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+      camAnim = null; poke();
+    });
+    canvas.addEventListener('pointermove', function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      sph.theta -= dx * 0.006;
+      sph.phi = Math.max(0.3, Math.min(1.5, sph.phi - dy * 0.005));
+      poke();
+    });
+    function endDrag(e) {
+      dragging = false;
+      canvas.classList.remove('grabbing');
+      try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    }
+    canvas.addEventListener('pointerup', endDrag);
+    canvas.addEventListener('pointercancel', endDrag);
+    canvas.addEventListener('wheel', function (e) {
+      e.preventDefault();
+      sph.r = Math.max(3.2, Math.min(26, sph.r * (1 + e.deltaY * 0.001)));
+      poke();
+    }, { passive: false });
+    canvas.addEventListener('touchmove', function (e) {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                           e.touches[0].clientY - e.touches[1].clientY);
+        if (lastPinch > 0) sph.r = Math.max(3.2, Math.min(26, sph.r * (lastPinch / d)));
+        lastPinch = d; poke();
+      }
+    }, { passive: false });
+    canvas.addEventListener('touchend', function () { lastPinch = 0; });
+
+    // ============ views ============
+    function showClosed() { closedGroup.visible = true; standClosed.visible = true; openGroup.visible = false; standOpen.visible = false; }
+    function showOpen() { closedGroup.visible = false; standClosed.visible = false; openGroup.visible = true; standOpen.visible = true; }
+    function setActive(id) {
+      ['btnClosed', 'btnDevil', 'btnText', 'btnSpine'].forEach(function (b) {
+        document.getElementById(b).classList.toggle('active', b === id);
+      });
+    }
+    document.getElementById('btnClosed').addEventListener('click', function () {
+      setActive('btnClosed'); showClosed();
+      flyTo([0, 5.2, 0], 17.5, 0.55, 1.12);
+    });
+    document.getElementById('btnDevil').addEventListener('click', function () {
+      setActive('btnDevil'); setOpenPages(cityPageMat, devilPageMat); showOpen();
+      flyTo([0, 2.1, 0], 13.0, 0.05, 0.92);
+    });
+    document.getElementById('btnText').addEventListener('click', function () {
+      setActive('btnText'); setOpenPages(textPageMatL, textPageMatR); showOpen();
+      flyTo([0, 2.1, 0.3], 10.5, 0.4, 0.88);
+    });
+    document.getElementById('btnSpine').addEventListener('click', function () {
+      setActive('btnSpine'); showClosed();
+      flyTo([-2.6, 5.4, 0], 6.8, -1.30, 1.18);
+    });
+
+    // ============ info cards ============
+    var card = document.getElementById('infoCard');
+    var texts = {
+      about:
+        '<h2>About this book</h2>' +
+        '<p>The Codex Gigas &mdash; &ldquo;the Giant Book&rdquo; &mdash; was written in Bohemia in the early 13th century, about 1204&ndash;1230. The handwriting never changes across 310 calfskin leaves, so it was almost certainly the work of a single scribe. Inside: the Latin Bible, histories, medical texts, charms and exorcisms.</p>' +
+        '<p>It weighs 75 kilos &mdash; two people to lift it. Taken as war booty to Sweden in 1648, it now lives in the National Library of Sweden, shown to the public behind glass.</p>',
+      binding:
+        '<h2>Binding &amp; fittings</h2>' +
+        '<p>The white leather binding dates to 1819, by Stockholm bookbinder Samuel Sandman &mdash; 78 riksdaler for materials and labour, when a cow cost 45. The thick wooden boards underneath are probably the originals from the 1200s. The leather is blind-stamped; the boldest stamp is a crown.</p>' +
+        '<p>Bronze fittings guard each board: four corner pieces worked with griffins, and a centre piece &mdash; each with a raised boss the book rests on. Two chain staples on the back once chained the giant to its furniture.</p>',
+      devil:
+        '<h2>The Devil&rsquo;s portrait</h2>' +
+        '<p>Folio 290 recto: the Devil, about 50 cm tall, crouched with his arms raised as if about to spring &mdash; green head, red horns, red claws, a double red tongue, four fingers and four toes, and a white loincloth marked with ermine tails, the mark of a sovereign. Opposite him sits the Heavenly City: good against evil, facing each other across the opening.</p>' +
+        '<p>Legend says a monk named Herman, facing punishment, promised the book in a single night and took the Devil&rsquo;s help to finish it. Scholars read that as folklore &mdash; the maker&rsquo;s name is lost.</p>'
+    };
+    function showInfo(k) {
+      card.innerHTML = texts[k];
+      ['btnAbout', 'btnBinding', 'btnDevilInfo'].forEach(function (b) {
+        document.getElementById(b).classList.remove('active');
+      });
+      document.getElementById(k === 'about' ? 'btnAbout' : k === 'binding' ? 'btnBinding' : 'btnDevilInfo').classList.add('active');
+    }
+    document.getElementById('btnAbout').addEventListener('click', function () { showInfo('about'); });
+    document.getElementById('btnBinding').addEventListener('click', function () { showInfo('binding'); });
+    document.getElementById('btnDevilInfo').addEventListener('click', function () { showInfo('devil'); });
+    showInfo('about');
+
+    // ============ resize / loop / dispose ============
+    function resize() {
+      var w = canvas.clientWidth || canvas.parentNode.clientWidth;
+      var h = canvas.clientHeight || canvas.parentNode.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener('resize', resize);
+    resize();
+    applyCam();
+    veil.classList.add('hidden');
+
+    var running = true, lastT = performance.now();
+    document.addEventListener('visibilitychange', function () {
+      running = !document.hidden;
+      if (running) lastT = performance.now();
+    });
+    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function loop(now) {
+      requestAnimationFrame(loop);
+      if (!running) return;
+      var dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+      if (camAnim) {
+        var f = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(f);
+        target.x = camAnim.from.tx + (camAnim.to.tx - camAnim.from.tx) * e;
+        target.y = camAnim.from.ty + (camAnim.to.ty - camAnim.from.ty) * e;
+        target.z = camAnim.from.tz + (camAnim.to.tz - camAnim.from.tz) * e;
+        sph.r = camAnim.from.r + (camAnim.to.r - camAnim.from.r) * e;
+        sph.theta = camAnim.from.th + (camAnim.to.th - camAnim.from.th) * e;
+        sph.phi = camAnim.from.ph + (camAnim.to.ph - camAnim.from.ph) * e;
+        if (f >= 1) camAnim = null;
+      } else if (autoSpin && !dragging) {
+        sph.theta += dt * 0.10;
+      }
+      var pa = dustGeo.attributes.position.array;
+      for (var i = 0; i < dustN; i++) {
+        pa[i * 3 + 1] += dt * 0.18;
+        pa[i * 3] += Math.sin(now * 0.0004 + i) * dt * 0.12;
+        if (pa[i * 3 + 1] > 13) pa[i * 3 + 1] = 0;
+      }
+      dustGeo.attributes.position.needsUpdate = true;
+      applyCam();
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(loop);
+
+    window.addEventListener('pagehide', function () {
+      running = false;
+      disposables.forEach(function (g) { g.dispose(); });
+      [leatherMat, leatherBack, leatherPlain, spineMat, bandMat, edgeMat, vellumMat,
+       bronzeMat, plateMat, woodMat, woodDark, cityPageMat, devilPageMat,
+       textPageMatL, textPageMatR].forEach(function (m) {
+        if (m.map) m.map.dispose(); m.dispose();
+      });
+      halfL.userData.topMat.dispose(); halfR.userData.topMat.dispose();
+      renderer.dispose();
+    });
+  }
+})();
+</script>
+</body>
+</html>

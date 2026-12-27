@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE STEĆAK OF RADIMLJA — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0 0 12px 0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque p:last-child { margin-bottom:0; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE STEĆAK OF RADIMLJA</h1>
+  <p>Gabled sarcophagus with pedestal &middot; limestone &middot; 14th&ndash;15th c.</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A grave marker, shown with respect &middot; carving meanings honestly debated</span>
+  <div class="rule"></div>
+  <p>Modeled on the great decorated <strong>gabled sarcophagi with pedestal</strong> of the <strong>Radimlja necropolis</strong>, near Stolac in Herzegovina &mdash; the single most visited stećak burial ground in the world. Radimlja holds 133 of these limestone tombstones, 63 of them carved; the gabled form with its little house-roof was reserved for the social elite, and this is the shape of the necropolis&rsquo;s finest stones. The stone is white-grey <strong>limestone from the O&scaron;anići hill quarry</strong>, worked with a hammer&rsquo;s short blade and smoothed with hard stone, weathered by six centuries of rain.</p>
+  <p>The carvings copy Radimlja&rsquo;s documented repertoire: the south face bears the necropolis&rsquo;s <strong>trademark &mdash; a man with his right hand raised high, the fist and fingers carved larger than life</strong>; the north face a <strong>horseman with sword and shield</strong>, the <strong>crescent moon</strong>, a bow and arrow; the gables a <strong>rosette sun-disc</strong> and a stylised cross; and everywhere the <strong>scrolling trefoil vine, twisted ribbon and zigzag</strong> that frame the finest stones. Five real Radimlja stones carry inscriptions naming the Miloradovi&cacute;-Stjepanovi&cacute; family; no copied inscription is rendered here.</p>
+  <p>Stećci were raised from the 12th to the 16th century &mdash; most in the 14th and 15th &mdash; across medieval Bosnia and its neighbours; some 70,000 survive at about 3,300 sites. In 2016 a serial listing of <strong>28 necropolises</strong> (20 in Bosnia and Herzegovina, 3 each in Serbia and Montenegro, 2 in Croatia) entered <strong>UNESCO&rsquo;s World Heritage List</strong> as <em>Stećci Medieval Tombstone Graveyards</em>. Say the honest thing: the raised hand, the crescent, the dancer&rsquo;s circle &mdash; scholars argue over what the motifs meant, and that argument is part of the stones&rsquo; story, not a gap in it.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.60, fitW: 2.2, fitH: 1.7, fitFloor: 2.65, theta: 0.42, phi: 1.08, minD: 1.0, maxD: 9, exposure: 1.18 };
+
+  // ============================================================
+  // V71 v2 — DETAIL PASS (Ring floor): filled raised relief under incised detail,
+  // weathered tooled limestone, raking light. Plaque text unchanged from v1.
+  // V71 — THE STEĆAK OF RADIMLJA
+  // Gabled sarcophagus with pedestal (sljemenak s postoljem),
+  // Radimlja necropolis near Stolac, Herzegovina, 14th–15th c.
+  // Limestone, weathered. South face: raised-hand man (the
+  // necropolis trademark). North face: horseman, crescent.
+  // Gables: rosette sun-disc, stylised cross. Ropeweave + zigzag.
+  // Dimensions: pedestal 2.00 x 0.28 x 1.00; body 1.90 x 0.72
+  // x 0.90; roof rise 0.38, eaves overhang 0.08. Total ~1.38 m.
+  // ============================================================
+
+  const rng = makeRng(710071);
+
+  // ---- limestone base + bump canvas ----
+  function stoneCanvases(W, H, tone) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const b = document.createElement('canvas'); b.width = W; b.height = H;
+    const g = c.getContext('2d'), u = b.getContext('2d');
+    g.fillStyle = tone; g.fillRect(0, 0, W, H);
+    u.fillStyle = '#808080'; u.fillRect(0, 0, W, H);
+    // large soft mottling
+    for (let i = 0; i < 220; i++) {
+      const r = 30 + rng() * 120;
+      const gx = rng() * W, gy = rng() * H;
+      const grad = g.createRadialGradient(gx, gy, 2, gx, gy, r);
+      const dk = rng() < 0.55;
+      grad.addColorStop(0, dk ? 'rgba(96,88,70,0.10)' : 'rgba(228,222,205,0.10)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad; g.beginPath(); g.arc(gx, gy, r, 0, TAU); g.fill();
+    }
+    // fine grain speckle
+    for (let i = 0; i < 5200; i++) {
+      const v = 150 + rng() * 90 | 0;
+      g.fillStyle = 'rgba(' + v + ',' + (v - 6) + ',' + (v - 16) + ',' + (0.05 + rng() * 0.07).toFixed(3) + ')';
+      const s = 1 + rng() * 5;
+      g.fillRect(rng() * W, rng() * H, s, s * (0.4 + rng()));
+    }
+    // pitting
+    for (let i = 0; i < 1100; i++) {
+      const px = rng() * W, py = rng() * H, pr = 1 + rng() * 5;
+      g.fillStyle = 'rgba(66,62,54,' + (0.10 + rng() * 0.16).toFixed(3) + ')';
+      g.beginPath(); g.arc(px, py, pr, 0, TAU); g.fill();
+      u.fillStyle = 'rgba(70,70,70,0.5)';
+      u.beginPath(); u.arc(px, py, pr, 0, TAU); u.fill();
+    }
+    // vertical weathering streaks
+    for (let i = 0; i < 90; i++) {
+      const sx = rng() * W, sy = rng() * H * 0.5, len = 60 + rng() * 220;
+      g.strokeStyle = 'rgba(100,96,84,' + (0.06 + rng() * 0.09).toFixed(3) + ')';
+      g.lineWidth = 2 + rng() * 9;
+      g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + (rng() - 0.5) * 14, sy + len); g.stroke();
+    }
+    // lichen colonies: pale grey-green
+    for (let i = 0; i < 70; i++) {
+      const lx = rng() * W, ly = rng() * H;
+      g.fillStyle = 'rgba(150,152,120,' + (0.10 + rng() * 0.14).toFixed(3) + ')';
+      g.beginPath(); g.arc(lx, ly, 3 + rng() * 11, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(120,122,100,' + (0.08 + rng() * 0.10).toFixed(3) + ')';
+      g.beginPath(); g.arc(lx + 3, ly + 2, 2 + rng() * 6, 0, TAU); g.fill();
+    }
+    // V2: hammer-and-short-blade tooling marks — short chisel strokes
+    for (let i = 0; i < 320; i++) {
+      const tx = rng() * W, ty = rng() * H, ta = rng() * Math.PI, tl = 8 + rng() * 26;
+      const dk2 = rng() < 0.5;
+      g.strokeStyle = dk2 ? 'rgba(88,84,70,0.28)' : 'rgba(232,226,210,0.30)';
+      g.lineWidth = 1 + rng() * 2;
+      g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx + Math.cos(ta) * tl, ty + Math.sin(ta) * tl); g.stroke();
+      u.strokeStyle = dk2 ? 'rgba(90,90,90,0.6)' : 'rgba(175,175,175,0.6)';
+      u.lineWidth = 1 + rng() * 2;
+      u.beginPath(); u.moveTo(tx, ty); u.lineTo(tx + Math.cos(ta) * tl, ty + Math.sin(ta) * tl); u.stroke();
+    }
+    // V2: rain staining — broader brown-grey wash patches
+    for (let i = 0; i < 40; i++) {
+      const sx2 = rng() * W, sy2 = rng() * H * 0.6, sr = 40 + rng() * 130;
+      const sg2 = g.createRadialGradient(sx2, sy2, 2, sx2, sy2, sr);
+      sg2.addColorStop(0, 'rgba(104,92,70,0.10)'); sg2.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg2; g.beginPath(); g.arc(sx2, sy2, sr, 0, TAU); g.fill();
+    }
+    // darker ground-soil tint near base
+    const soil = g.createLinearGradient(0, H * 0.78, 0, H);
+    soil.addColorStop(0, 'rgba(90,70,50,0)');
+    soil.addColorStop(1, 'rgba(90,70,50,0.28)');
+    g.fillStyle = soil; g.fillRect(0, H * 0.78, W, H * 0.22);
+    return { c: c, b: b, g: g, u: u };
+  }
+
+  // carve an engraved line: bump groove + colour highlight offset + dark groove
+  function carve(g, u, drawFn, lw) {
+    u.save(); u.strokeStyle = '#333333'; u.fillStyle = '#333333';
+    u.lineWidth = lw; u.lineCap = 'round'; u.lineJoin = 'round';
+    drawFn(u); u.restore();
+    g.save(); g.translate(lw * 0.28, lw * 0.34);
+    g.strokeStyle = 'rgba(238,232,216,0.52)'; g.fillStyle = 'rgba(238,232,216,0.52)';
+    g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+    drawFn(g); g.restore();
+    g.save(); g.strokeStyle = 'rgba(74,70,58,0.74)'; g.fillStyle = 'rgba(74,70,58,0.74)';
+    g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+    drawFn(g); g.restore();
+  }
+
+
+  // V2: raised forms (filled plateaus in the bump map, lighter stone in colour)
+  // and carved grooves. Draw fns build paths only; helpers do the fill/stroke.
+  function raisedStroke(g, u, drawFn, lw) {
+    u.save(); u.strokeStyle = '#d8d8d8'; u.lineWidth = lw; u.lineCap = 'round'; u.lineJoin = 'round';
+    drawFn(u); u.stroke(); u.restore();
+    g.save(); g.translate(2, 3); g.strokeStyle = 'rgba(74,70,58,0.55)'; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+    drawFn(g); g.stroke(); g.restore();
+    g.save(); g.strokeStyle = 'rgba(232,226,210,0.92)'; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+    drawFn(g); g.stroke(); g.restore();
+  }
+  function raisedFill(g, u, drawFn) {
+    u.save(); u.fillStyle = '#d8d8d8'; drawFn(u); u.fill(); u.restore();
+    g.save(); g.fillStyle = 'rgba(232,226,210,0.92)'; drawFn(g); g.fill(); g.restore();
+    g.save(); g.strokeStyle = 'rgba(74,70,58,0.6)'; g.lineWidth = 3; drawFn(g); g.stroke(); g.restore();
+  }
+
+  function ropeweave(g, u, x0, x1, y, h, lw) {
+    // twisted ribbon band: two interleaved wave strands + tick marks
+    const n = Math.floor((x1 - x0) / 46);
+    for (let i = 0; i < n; i++) {
+      const ax = x0 + i * 46, bx = ax + 46;
+      carve(g, u, function (x) {
+        x.beginPath(); x.moveTo(ax, y); x.quadraticCurveTo(ax + 23, y - h, bx, y); x.stroke();
+        x.beginPath(); x.moveTo(ax, y + h * 0.2); x.quadraticCurveTo(ax + 23, y + h * 1.2, bx, y + h * 0.2); x.stroke();
+      }, lw);
+      carve(g, u, function (x) {
+        x.beginPath(); x.moveTo(ax + 23, y - h * 0.5); x.lineTo(ax + 23, y + h * 0.7); x.stroke();
+      }, lw * 0.8);
+    }
+    carve(g, u, function (x) {
+      x.beginPath(); x.moveTo(x0, y - h * 0.55); x.lineTo(x1, y - h * 0.55); x.stroke();
+      x.beginPath(); x.moveTo(x0, y + h * 0.75); x.lineTo(x1, y + h * 0.75); x.stroke();
+    }, lw * 0.9);
+  }
+
+  function zigzag(g, u, x0, x1, y, amp, lw) {
+    carve(g, u, function (x) {
+      x.beginPath();
+      const n = Math.max(2, Math.floor((x1 - x0) / (amp * 2)));
+      for (let i = 0; i <= n; i++) {
+        const px = x0 + (x1 - x0) * i / n;
+        const py = y + (i % 2 === 0 ? -amp : amp);
+        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+      x.stroke();
+    }, lw);
+  }
+
+  function spiral(g, u, cx, cy, r, lw) {
+    carve(g, u, function (x) {
+      x.beginPath();
+      for (let a = 0; a < Math.PI * 5.2; a += 0.08) {
+        const rr = r * (1 - a / (Math.PI * 5.6));
+        const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+        if (a === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+      x.stroke();
+    }, lw);
+  }
+
+  function trefoilVine(g, u, x0, x1, y, lw) {
+    // scrolling stem with trefoil (three-lobed) leaves
+    carve(g, u, function (x) {
+      x.beginPath(); x.moveTo(x0, y);
+      x.bezierCurveTo(x0 + (x1 - x0) * 0.3, y - 60, x0 + (x1 - x0) * 0.7, y + 60, x1, y);
+      x.stroke();
+    }, lw);
+    const n = Math.max(2, Math.floor((x1 - x0) / 150));
+    for (let i = 0; i < n; i++) {
+      const lx = x0 + (x1 - x0) * (i + 0.5) / n;
+      const ly = y + (i % 2 === 0 ? -34 : 34);
+      for (let k = -1; k <= 1; k++) {
+        carve(g, u, function (x) {
+          x.beginPath();
+          x.ellipse(lx + k * 16, ly + (i % 2 === 0 ? -10 : 10), 15, 9, k * 0.5, 0, TAU);
+          x.stroke();
+        }, lw * 0.8);
+      }
+      carve(g, u, function (x) {
+        x.beginPath(); x.moveTo(lx, ly); x.lineTo(lx, y); x.stroke();
+      }, lw * 0.7);
+    }
+  }
+
+  function crescent(g, u, cx, cy, r, lw) {
+    carve(g, u, function (x) {
+      x.beginPath();
+      x.arc(cx, cy, r, Math.PI * 0.18, Math.PI * 1.82);
+      x.arc(cx + r * 0.42, cy - r * 0.12, r * 0.78, Math.PI * 1.75, Math.PI * 0.25, true);
+      x.closePath(); x.stroke();
+    }, lw);
+  }
+
+  function rosette(g, u, cx, cy, r, lw) {
+    // sun-disc: concentric rings with radial spokes
+    carve(g, u, function (x) {
+      x.beginPath(); x.arc(cx, cy, r, 0, TAU); x.stroke();
+      x.beginPath(); x.arc(cx, cy, r * 0.66, 0, TAU); x.stroke();
+      x.beginPath(); x.arc(cx, cy, r * 0.24, 0, TAU); x.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * TAU;
+        x.beginPath();
+        x.moveTo(cx + Math.cos(a) * r * 0.24, cy + Math.sin(a) * r * 0.24);
+        x.lineTo(cx + Math.cos(a) * r * 0.66, cy + Math.sin(a) * r * 0.66);
+        x.stroke();
+      }
+    }, lw);
+  }
+
+  // ---------------- SOUTH FACE: the raised-hand man ----------------
+  function southFace() {
+    const W = 1536, H = 600;
+    const s = stoneCanvases(W, H, '#c8c1ad');
+    const g = s.g, u = s.u, lw = 9;
+    ropeweave(g, u, 40, W - 40, 66, 26, lw);
+    zigzag(g, u, 40, W - 40, 116, 14, lw * 0.9);
+    zigzag(g, u, 40, W - 40, H - 44, 16, lw);
+    // V2 raised under-forms: filled carved body under the incised detail
+    raisedFill(g, u, function (x) { x.beginPath(); x.arc(560, 210, 30, 0, TAU); });
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.moveTo(560, 242); x.lineTo(560, 420);
+      x.moveTo(560, 420); x.lineTo(560 - 46, 536);
+      x.moveTo(560, 420); x.lineTo(560 + 48, 536);
+      x.moveTo(560, 292); x.lineTo(560 - 96, 372);
+      x.moveTo(560, 292); x.lineTo(560 + 78, 168);
+    }, 30);
+    raisedFill(g, u, function (x) { x.beginPath(); x.arc(560 + 92, 146, 30, 0, TAU); });
+    for (let f = 0; f < 5; f++) {
+      const a = -Math.PI * 0.78 + f * (Math.PI * 0.42 / 4);
+      raisedStroke(g, u, function (x) {
+        x.beginPath();
+        x.moveTo(560 + 92 + Math.cos(a) * 28, 146 + Math.sin(a) * 28);
+        x.lineTo(560 + 92 + Math.cos(a) * 72, 146 + Math.sin(a) * 72);
+      }, 18);
+    }
+    // the man, right hand raised high, hand larger than life
+    const mx = 560;
+    carve(g, u, function (x) { x.beginPath(); x.arc(560, 210, 30, 0, TAU); x.stroke(); }, lw); // head
+    carve(g, u, function (x) {
+      x.beginPath(); x.moveTo(560, 242); x.lineTo(560, 420); x.stroke();                    // torso
+      x.beginPath(); x.moveTo(560, 420); x.lineTo(560 - 46, 536); x.stroke();               // legs
+      x.beginPath(); x.moveTo(560, 420); x.lineTo(560 + 48, 536); x.stroke();
+      x.beginPath(); x.moveTo(560, 292); x.lineTo(560 - 96, 372); x.stroke();               // left arm
+      x.beginPath(); x.moveTo(560, 292); x.lineTo(560 + 78, 168); x.stroke();               // right arm raised
+    }, lw);
+    // the great open hand, carved larger than life
+    carve(g, u, function (x) { x.beginPath(); x.arc(560 + 92, 146, 30, 0, TAU); x.stroke(); }, lw);
+    for (let f = 0; f < 5; f++) {
+      const a = -Math.PI * 0.78 + f * (Math.PI * 0.42 / 4);
+      carve(g, u, function (x) {
+        x.beginPath();
+        x.moveTo(560 + 92 + Math.cos(a) * 28, 146 + Math.sin(a) * 28);
+        x.lineTo(560 + 92 + Math.cos(a) * 72, 146 + Math.sin(a) * 72);
+        x.stroke();
+      }, lw * 0.85);
+    }
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.moveTo(90, 470);
+      x.bezierCurveTo(90 + 330 * 0.3, 470 - 60, 90 + 330 * 0.7, 470 + 60, 420, 470);
+    }, 14);
+    for (let i = 0; i < 2; i++) {
+      const lx = 90 + 330 * (i + 0.5) / 2, ly = 470 + (i % 2 === 0 ? -34 : 34);
+      for (let k = -1; k <= 1; k++) {
+        raisedFill(g, u, function (x) { x.beginPath(); x.ellipse(lx + k * 16, ly, 15, 9, k * 0.5, 0, TAU); });
+      }
+    }
+    trefoilVine(g, u, 90, 420, 470, lw * 0.8);      // vine scroll, left
+    trefoilVine(g, u, 700, 1080, 180, lw * 0.8);    // vine scroll, upper right
+    raisedFill(g, u, function (x) {
+      x.beginPath();
+      x.arc(1290, 260, 74, Math.PI * 0.18, Math.PI * 1.82);
+      x.arc(1290 + 74 * 0.42, 260 - 74 * 0.12, 74 * 0.78, Math.PI * 1.75, Math.PI * 0.25, true);
+      x.closePath();
+    });
+    crescent(g, u, 1290, 260, 74, lw);              // crescent moon
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.arc(890, 430, 62, 0, TAU);
+      x.beginPath(); x.arc(890, 430, 62 * 0.66, 0, TAU);
+      for (let i = 0; i < 12; i++) {
+        const a = i / 12 * TAU;
+        x.beginPath();
+        x.moveTo(890 + Math.cos(a) * 62 * 0.24, 430 + Math.sin(a) * 62 * 0.24);
+        x.lineTo(890 + Math.cos(a) * 62 * 0.66, 430 + Math.sin(a) * 62 * 0.66);
+      }
+    }, 12);
+    rosette(g, u, 890, 430, 62, lw * 0.85);         // small sun rosette
+    raisedStroke(g, u, function (x) {
+      x.beginPath();
+      for (let a = 0; a < Math.PI * 5.2; a += 0.08) {
+        const rr = 44 * (1 - a / (Math.PI * 5.6));
+        const px = 1420 + Math.cos(a) * rr, py = 470 + Math.sin(a) * rr;
+        if (a === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+    }, 12);
+    spiral(g, u, 1420, 470, 44, lw * 0.8);          // spiral
+    return { map: s.c, bump: s.b };
+  }
+
+  // ---------------- NORTH FACE: horseman, shield, bow ----------------
+  function northFace() {
+    const W = 1536, H = 600;
+    const s = stoneCanvases(W, H, '#c4bda9');
+    const g = s.g, u = s.u, lw = 9;
+    ropeweave(g, u, 40, W - 40, 66, 26, lw);
+    zigzag(g, u, 40, W - 40, 116, 14, lw * 0.9);
+    zigzag(g, u, 40, W - 40, H - 44, 16, lw);
+    raisedFill(g, u, function (x) { x.beginPath(); x.ellipse(660, 400, 150, 62, 0, 0, TAU); });
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.moveTo(560, 446); x.lineTo(548, 548);
+      x.moveTo(620, 452); x.lineTo(618, 548);
+      x.moveTo(700, 452); x.lineTo(706, 548);
+      x.moveTo(760, 444); x.lineTo(776, 548);
+      x.moveTo(790, 380); x.quadraticCurveTo(860, 300, 890, 240);
+      x.moveTo(890, 240); x.lineTo(950, 268); x.lineTo(942, 296);
+    }, 24);
+    // horse: barrel body, four legs, arched neck, head
+    carve(g, u, function (x) {
+      x.beginPath(); x.ellipse(660, 400, 150, 62, 0, 0, TAU); x.stroke();
+      x.beginPath(); x.moveTo(560, 446); x.lineTo(548, 548); x.stroke();
+      x.beginPath(); x.moveTo(620, 452); x.lineTo(618, 548); x.stroke();
+      x.beginPath(); x.moveTo(700, 452); x.lineTo(706, 548); x.stroke();
+      x.beginPath(); x.moveTo(760, 444); x.lineTo(776, 548); x.stroke();
+      x.beginPath(); x.moveTo(790, 380); x.quadraticCurveTo(860, 300, 890, 240); x.stroke(); // neck
+      x.beginPath(); x.moveTo(890, 240); x.lineTo(950, 268); x.stroke();                      // head
+      x.beginPath(); x.moveTo(950, 268); x.lineTo(942, 296); x.stroke();
+    }, lw);
+    raisedFill(g, u, function (x) { x.beginPath(); x.arc(720, 268, 26, 0, TAU); });
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.moveTo(720, 296); x.lineTo(706, 396);
+      x.moveTo(706, 396); x.lineTo(640, 430);
+      x.moveTo(720, 320); x.lineTo(830, 220);
+      x.moveTo(830, 220); x.lineTo(902, 128);
+    }, 22);
+    // rider with raised sword
+    carve(g, u, function (x) {
+      x.beginPath(); x.arc(720, 268, 26, 0, TAU); x.stroke();                                 // head
+      x.beginPath(); x.moveTo(720, 296); x.lineTo(706, 396); x.stroke();                     // torso
+      x.beginPath(); x.moveTo(706, 396); x.lineTo(640, 430); x.stroke();                     // seat
+      x.beginPath(); x.moveTo(720, 320); x.lineTo(830, 220); x.stroke();                     // sword arm
+      x.beginPath(); x.moveTo(830, 220); x.lineTo(902, 128); x.stroke();                     // blade
+      x.beginPath(); x.moveTo(806, 236); x.lineTo(856, 208); x.stroke();                     // crossguard
+    }, lw);
+    raisedFill(g, u, function (x) { x.beginPath(); x.arc(560, 340, 58, 0, TAU); });
+    raisedFill(g, u, function (x) { x.beginPath(); x.arc(560, 340, 18, 0, TAU); });
+    // round shield with boss
+    carve(g, u, function (x) {
+      x.beginPath(); x.arc(560, 340, 58, 0, TAU); x.stroke();
+      x.beginPath(); x.arc(560, 340, 18, 0, TAU); x.stroke();
+    }, lw);
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.arc(1140, 380, 110, -Math.PI * 0.42, Math.PI * 0.42);
+      x.beginPath(); x.moveTo(1010, 380); x.lineTo(1260, 380);
+    }, 16);
+    // bow and arrow
+    carve(g, u, function (x) {
+      x.beginPath(); x.arc(1140, 380, 110, -Math.PI * 0.42, Math.PI * 0.42); x.stroke();
+      x.beginPath(); x.moveTo(1140, 270); x.lineTo(1140, 490); x.stroke();
+      x.beginPath(); x.moveTo(1010, 380); x.lineTo(1260, 380); x.stroke();
+      x.beginPath(); x.moveTo(1260, 380); x.lineTo(1232, 366); x.moveTo(1260, 380); x.lineTo(1232, 394); x.stroke();
+    }, lw);
+    raisedFill(g, u, function (x) {
+      x.beginPath();
+      x.arc(1360, 220, 66, Math.PI * 0.18, Math.PI * 1.82);
+      x.arc(1360 + 66 * 0.42, 220 - 66 * 0.12, 66 * 0.78, Math.PI * 1.75, Math.PI * 0.25, true);
+      x.closePath();
+    });
+    crescent(g, u, 1360, 220, 66, lw);
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.arc(300, 240, 56, 0, TAU);
+      x.beginPath(); x.arc(300, 240, 56 * 0.66, 0, TAU);
+    }, 12);
+    rosette(g, u, 300, 240, 56, lw * 0.85);
+    raisedStroke(g, u, function (x) {
+      x.beginPath();
+      for (let a = 0; a < Math.PI * 5.2; a += 0.08) {
+        const rr = 42 * (1 - a / (Math.PI * 5.6));
+        const px = 250 + Math.cos(a) * rr, py = 480 + Math.sin(a) * rr;
+        if (a === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+    }, 12);
+    spiral(g, u, 250, 480, 42, lw * 0.8);
+    trefoilVine(g, u, 1180, 1450, 500, lw * 0.8);
+    return { map: s.c, bump: s.b };
+  }
+
+  // ---------------- GABLE ENDS ----------------
+  function gableFace(kind) {
+    const W = 512, H = 300;
+    const s = stoneCanvases(W, H, '#cac2af');
+    const g = s.g, u = s.u, lw = 8;
+    if (kind === 'rosette') {
+      raisedStroke(g, u, function (x) {
+        x.beginPath(); x.arc(256, 165, 92, 0, TAU);
+        x.beginPath(); x.arc(256, 165, 92 * 0.66, 0, TAU);
+        for (let i = 0; i < 12; i++) {
+          const a = i / 12 * TAU;
+          x.beginPath();
+          x.moveTo(256 + Math.cos(a) * 92 * 0.24, 165 + Math.sin(a) * 92 * 0.24);
+          x.lineTo(256 + Math.cos(a) * 92 * 0.66, 165 + Math.sin(a) * 92 * 0.66);
+        }
+      }, 12);
+      rosette(g, u, 256, 165, 92, lw);
+    } else {
+      raisedFill(g, u, function (x) {
+        x.beginPath();
+        x.moveTo(256, 62); x.lineTo(244, 130); x.lineTo(178, 142); x.lineTo(178, 168);
+        x.lineTo(244, 168); x.lineTo(236, 248); x.lineTo(276, 248); x.lineTo(268, 168);
+        x.lineTo(334, 168); x.lineTo(334, 142); x.lineTo(268, 130); x.lineTo(256, 62);
+        x.closePath();
+      });
+      raisedStroke(g, u, function (x) { x.beginPath(); x.arc(256, 155, 104, 0, TAU); }, 12);
+      // stylised cross with flared arms, ringed
+      carve(g, u, function (x) {
+        x.beginPath(); x.arc(256, 155, 104, 0, TAU); x.stroke();
+        x.beginPath();
+        x.moveTo(256, 62); x.lineTo(244, 130); x.lineTo(178, 142); x.lineTo(178, 168);
+        x.lineTo(244, 168); x.lineTo(236, 248); x.lineTo(276, 248); x.lineTo(268, 168);
+        x.lineTo(334, 168); x.lineTo(334, 142); x.lineTo(268, 130); x.lineTo(256, 62);
+        x.closePath(); x.stroke();
+      }, lw);
+    }
+    return { map: s.c, bump: s.b };
+  }
+
+  // ---------------- BODY ENDS (short sides of the chest) ----------------
+  function bodyEnd() {
+    const W = 640, H = 600;
+    const s = stoneCanvases(W, H, '#c6bfa9');
+    const g = s.g, u = s.u, lw = 9;
+    ropeweave(g, u, 40, W - 40, 66, 26, lw);
+    zigzag(g, u, 40, W - 40, H - 44, 16, lw);
+    raisedStroke(g, u, function (x) { x.beginPath(); x.rect(70, 160, W - 140, H - 260); }, 12);
+    raisedStroke(g, u, function (x) {
+      x.beginPath(); x.arc(W / 2, H / 2 + 10, 78, 0, TAU);
+      x.beginPath(); x.arc(W / 2, H / 2 + 10, 78 * 0.66, 0, TAU);
+    }, 12);
+    // framed panel with a small rosette and spiral pair
+    carve(g, u, function (x) { x.strokeRect(70, 160, W - 140, H - 260); }, lw);
+    rosette(g, u, W / 2, H / 2 + 10, 78, lw * 0.9);
+    spiral(g, u, 150, 470, 36, lw * 0.8);
+    spiral(g, u, W - 150, 470, 36, lw * 0.8);
+    return { map: s.c, bump: s.b };
+  }
+
+  // ---------------- ROOF PANEL ----------------
+  function roofPanel() {
+    const W = 1024, H = 360;
+    const s = stoneCanvases(W, H, '#ccc4b0');
+    const g = s.g, u = s.u, lw = 9;
+    raisedStroke(g, u, function (x) {
+      x.beginPath();
+      const n = Math.max(2, Math.floor((W - 48) / 36));
+      for (let i = 0; i <= n; i++) {
+        const px = 24 + (W - 48) * i / n, py = (H - 46) + (i % 2 === 0 ? -18 : 18);
+        if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+      }
+    }, 12);
+    // zigzag carved along the eave (bottom edge of texture = eave)
+    zigzag(g, u, 24, W - 24, H - 46, 18, lw);
+    carve(g, u, function (x) {
+      x.beginPath(); x.moveTo(24, H - 90); x.lineTo(W - 24, H - 90); x.stroke();
+    }, lw * 0.9);
+    // faint ridge-side chisel dressing
+    for (let i = 0; i < 40; i++) {
+      g.strokeStyle = 'rgba(100,96,84,' + (0.08 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 2 + rng() * 3;
+      const px = rng() * W;
+      g.beginPath(); g.moveTo(px, rng() * H * 0.4); g.lineTo(px + (rng() - 0.5) * 20, rng() * H * 0.5 + 40); g.stroke();
+    }
+    return { map: s.c, bump: s.b };
+  }
+
+  // ---------------- PLAIN LIMESTONE (pedestal, ridge roll) ----------------
+  function plainStone(tone) {
+    const s = stoneCanvases(512, 512, tone);
+    return { map: s.c, bump: s.b };
+  }
+
+  const south = southFace(), north = northFace();
+  const gableR = gableFace('rosette'), gableC = gableFace('cross');
+  const bend = bodyEnd(), roof = roofPanel(), plain = plainStone('#c0b9a6');
+
+  function mat(tex, bumpScale) {
+    const m = new THREE.MeshStandardMaterial({
+      map: toTex(tex.map), bumpMap: new THREE.CanvasTexture(tex.bump),
+      bumpScale: bumpScale || 0.55, roughness: 0.94, metalness: 0.0
+    });
+    return m;
+  }
+
+  // weathered-edge helper: chip box vertices near edges
+  function weatherEdges(geo, amt) {
+    const p = geo.attributes.position;
+    geo.computeBoundingBox();
+    const bb = geo.boundingBox, sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y, sz = bb.max.z - bb.min.z;
+    for (let i = 0; i < p.count; i++) {
+      let x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+      const ex = Math.abs(x) / (sx / 2), ey = Math.abs(y) / (sy / 2), ez = Math.abs(z) / (sz / 2);
+      const edge = Math.max(ex, ey, ez);
+      if (edge > 0.82) {
+        x += (rng() - 0.5) * amt * (edge - 0.82) * 6;
+        y += (rng() - 0.5) * amt * (edge - 0.82) * 6;
+        z += (rng() - 0.5) * amt * (edge - 0.82) * 6;
+      } else {
+        x += (rng() - 0.5) * amt * 0.3; y += (rng() - 0.5) * amt * 0.3; z += (rng() - 0.5) * amt * 0.3;
+      }
+      p.setXYZ(i, x, y, z);
+    }
+    geo.computeVertexNormals();
+  }
+
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  const southMat = mat(south, 2.0), northMat = mat(north, 2.0);
+  const gableRMat = mat(gableR, 1.6), gableCMat = mat(gableC, 1.6);
+  const bendMat = mat(bend, 1.6), roofMat = mat(roof, 1.4), plainMat = mat(plain, 1.0);
+
+  // pedestal: 2.00 x 0.28 x 1.00
+  const pedGeo = new THREE.BoxGeometry(2.0, 0.28, 1.0, 5, 2, 3);
+  weatherEdges(pedGeo, 0.02);
+  const pedestal = new THREE.Mesh(pedGeo, plainMat);
+  pedestal.position.y = 0.14;
+  pedestal.castShadow = true; pedestal.receiveShadow = true;
+  tilt.add(pedestal);
+
+  // body (chest): 1.90 x 0.72 x 0.90 — long sides south(+z)/north(-z)
+  const bodyGeo = new THREE.BoxGeometry(1.9, 0.72, 0.9, 8, 4, 4);
+  weatherEdges(bodyGeo, 0.018);
+  const body = new THREE.Mesh(bodyGeo,
+    [bendMat, bendMat, plainMat, plainMat, southMat, northMat]); // +x -x +y -y +z -z
+  body.position.y = 0.28 + 0.36;
+  body.castShadow = true; body.receiveShadow = true;
+  tilt.add(body);
+
+  // gabled roof: two sloped panels, eaves overhang 0.08, rise 0.38
+  const roofW = 1.06, rise = 0.38, roofL = 1.98;
+  const slopeLen = Math.sqrt((roofW / 2) * (roofW / 2) + rise * rise);
+  const ang = Math.atan2(rise, roofW / 2);
+  const panelGeo = new THREE.PlaneGeometry(roofL, slopeLen, 24, 4);
+  (function () { // gentle sag + weathering on the panels
+    const p = panelGeo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      p.setZ(i, p.getZ(i) + (rng() - 0.5) * 0.012);
+    }
+    panelGeo.computeVertexNormals();
+  })();
+  const roofMatD = roofMat.clone(); roofMatD.side = THREE.DoubleSide;
+  const eaveY = 1.0, ridgeY = eaveY + rise;
+  const southPanel = new THREE.Mesh(panelGeo, roofMatD);
+  southPanel.rotation.x = -(Math.PI / 2 - ang);
+  southPanel.position.set(0, (eaveY + ridgeY) / 2, roofW / 4);
+  southPanel.castShadow = true; southPanel.receiveShadow = true;
+  tilt.add(southPanel);
+  const northPanel = new THREE.Mesh(panelGeo, roofMatD);
+  northPanel.rotation.x = (Math.PI / 2 - ang);
+  northPanel.position.set(0, (eaveY + ridgeY) / 2, -roofW / 4);
+  northPanel.castShadow = true; northPanel.receiveShadow = true;
+  tilt.add(northPanel);
+  // ridge roll
+  const ridgeGeo = new THREE.CylinderGeometry(0.05, 0.055, roofL, 10, 6);
+  weatherEdges(ridgeGeo, 0.008);
+  ridgeGeo.rotateZ(Math.PI / 2);
+  const ridge = new THREE.Mesh(ridgeGeo, plainMat);
+  ridge.position.set(0, ridgeY + 0.015, 0);
+  ridge.castShadow = true; ridge.receiveShadow = true;
+  tilt.add(ridge);
+
+  // gable-end triangles with rosette (west) and cross (east)
+  function gableTri(m, xPos, rotY) {
+    const shape = new THREE.Shape();
+    shape.moveTo(-0.45, 0); shape.lineTo(0.45, 0); shape.lineTo(0, rise); shape.closePath();
+    const gg = new THREE.ShapeGeometry(shape);
+    const mm = new THREE.Mesh(gg, m);
+    mm.material = m.clone(); mm.material.side = THREE.DoubleSide;
+    mm.rotation.y = rotY; mm.position.set(xPos, eaveY, 0);
+    mm.castShadow = true; mm.receiveShadow = true;
+    tilt.add(mm);
+  }
+  gableTri(gableRMat, -0.95, -Math.PI / 2);  // west gable: rosette
+  gableTri(gableCMat, 0.95, Math.PI / 2);    // east gable: cross
+
+  // earthy museum mound
+  const moundC = document.createElement('canvas'); moundC.width = 256; moundC.height = 256;
+  (function () {
+    const g = moundC.getContext('2d');
+    g.fillStyle = '#40301d'; g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 1100; i++) {
+      g.fillStyle = 'rgba(' + (48 + rng() * 58 | 0) + ',' + (34 + rng() * 40 | 0) + ',' + (19 + rng() * 26 | 0) + ',' + (0.16 + rng() * 0.22).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * 256, rng() * 256, 1 + rng() * 7, 0, TAU); g.fill();
+    }
+    for (let i = 0; i < 170; i++) { // dry grass tufts
+      g.strokeStyle = 'rgba(' + (96 + rng() * 60 | 0) + ',' + (110 + rng() * 55 | 0) + ',52,' + (0.35 + rng() * 0.4).toFixed(3) + ')';
+      g.lineWidth = 1.6;
+      const gx = rng() * 256, gy = rng() * 256;
+      g.beginPath(); g.moveTo(gx, gy); g.lineTo(gx + (rng() - 0.5) * 12, gy - 7 - rng() * 12); g.stroke();
+    }
+    for (let i = 0; i < 26; i++) { // small stones
+      g.fillStyle = 'rgba(' + (110 + rng() * 40 | 0) + ',' + (104 + rng() * 36 | 0) + ',' + (90 + rng() * 30 | 0) + ',0.85)';
+      g.beginPath(); g.arc(rng() * 256, rng() * 256, 2 + rng() * 4, 0, TAU); g.fill();
+    }
+  })();
+  const mound = new THREE.Mesh(new THREE.SphereGeometry(1.7, 40, 20, 0, TAU, 0, Math.PI / 2.4),
+    new THREE.MeshStandardMaterial({ map: toTex(moundC), roughness: 1 }));
+  mound.scale.y = 0.16; mound.position.y = -0.25;
+  mound.receiveShadow = true; mound.castShadow = true;
+  tilt.add(mound);
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 10, 22);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.35));
+  const key = new THREE.SpotLight(0xffe2b0, 3.0, 18, 0.62, 0.7, 1.15);
+  key.position.set(1.8, 4.2, 3.8);
+  key.target.position.set(0, 0.6, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 18;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // raking light so the engraved reliefs read — candlelight, not floodlight
+  const faceLight = new THREE.DirectionalLight(0xffe8c8, 1.5);
+  faceLight.position.set(3.6, 0.9, 1.4); // V2: low raking side light so relief reads scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.8);
+  rim.position.set(-2.8, 2.2, -2.8); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 10, 2.0); galleryL.position.set(-2.6, 1.4, 1.6); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 9, 2.0); galleryR.position.set(2.6, 1.1, -1.0); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(20, 20), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.02, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 3.6; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 3.1, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

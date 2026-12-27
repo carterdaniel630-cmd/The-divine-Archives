@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The James Ossuary — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE JAMES OSSUARY</h1>
+  <p>Limestone Bone Box &middot; Aramaic Inscription &middot; Authenticity Disputed</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Authenticity Disputed &middot; Reconstruction</span>
+  <div class="rule"></div>
+  <p>A limestone bone box &mdash; 50.5 cm long at the base, widening to 56 cm at the top, 25 cm wide, 30.5 cm tall &mdash; of the kind Jews in and around Jerusalem used for secondary burial in the first century. Along one long side runs a short Aramaic inscription, read right to left: <i>Ya'akov bar Yosef akhui di Yeshua</i> &mdash; &ldquo;James, son of Joseph, brother of Jesus.&rdquo; The box itself is the right type and age; the inscription is the fight. Supporters, including the Sorbonne epigrapher Andr&eacute; Lemaire, date the lettering to the first century. The Israel Antiquities Authority has declared it a modern forgery, and a criminal trial of the owner (2004&ndash;2012) ended in acquittal without settling the question. Scholars remain divided. This is a reconstruction of the artifact at the center of that debate &mdash; the lettering here is drawn in its spirit, not a copy of the original hand &mdash; not a verdict on it.</p>
+</div>
+<script>window.__warnKeep=console.warn;console.warn=function(){};</script>
+<script src="three.min.js"></script>
+<script>console.warn=window.__warnKeep;delete window.__warnKeep;</script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // SEEDED RNG
+  // ============================================================
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  // ============================================================
+  // WEATHERED CHALK LIMESTONE — colour and bump painted together,
+  // so every pit and crack has real relief under raking light.
+  // Chalky and matte, never butter-yellow: pale desaturated base,
+  // orange-brown patina blotches, grime settling toward the base,
+  // pitting, root marks, chisel bands, hairline cracks.
+  // Returns { color: canvas, bump: canvas }.
+  // ============================================================
+  function limestoneCanvases(W, H, seed, tone, extra, opts) {
+    opts = opts || {};
+    var rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    var bg = bc.getContext('2d');
+    bg.fillStyle = '#8a8a8a'; bg.fillRect(0, 0, W, H);
+
+    // chalky base — pale, desaturated; buried stone is never butter-yellow
+    var grad = g.createLinearGradient(0, 0, W * 0.25, H);
+    if (tone) {
+      grad.addColorStop(0, '#bdae87'); grad.addColorStop(0.5, '#b09a72'); grad.addColorStop(1, '#9d8662');
+    } else {
+      grad.addColorStop(0, '#c9ba98'); grad.addColorStop(0.5, '#bcae8c'); grad.addColorStop(1, '#a8946f');
+    }
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+
+    var i, x, y, r;
+    // broad tonal mottling — the uneven weathering of buried stone
+    for (i = 0; i < 90; i++) {
+      x = rng() * W; y = rng() * H; r = 30 + rng() * 130;
+      var dark = rng() < 0.62;
+      var gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, dark ? 'rgba(100,82,54,' + (0.08 + rng() * 0.17).toFixed(3) + ')' : 'rgba(238,226,196,' + (0.05 + rng() * 0.10).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    // gray bloom patches — the beige-to-gray patina seen on the real box
+    for (i = 0; i < 26; i++) {
+      x = rng() * W; y = rng() * H; r = 20 + rng() * 70;
+      var pg = g.createRadialGradient(x, y, 2, x, y, r);
+      pg.addColorStop(0, 'rgba(118,114,100,' + (0.09 + rng() * 0.13).toFixed(3) + ')');
+      pg.addColorStop(1, 'rgba(120,116,102,0)');
+      g.fillStyle = pg; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    // ORANGE-BROWN PATINA — the aged skin of the real artifact,
+    // blotched across the walls and heavier toward the base
+    for (i = 0; i < 30; i++) {
+      x = rng() * W; y = H * 0.22 + rng() * H * 0.78; r = 26 + rng() * 115;
+      var pa = 0.10 + rng() * 0.20;
+      var og = g.createRadialGradient(x, y, 2, x, y, r);
+      og.addColorStop(0, 'rgba(150,94,42,' + pa.toFixed(3) + ')');
+      og.addColorStop(0.65, 'rgba(140,92,48,' + (pa * 0.45).toFixed(3) + ')');
+      og.addColorStop(1, 'rgba(140,92,48,0)');
+      g.fillStyle = og; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    // patina, second skin — smaller, denser, faintly streaked
+    // blotches layered over the broad ones, so the age reads as
+    // built up in passes rather than sponged on in one
+    for (i = 0; i < 26; i++) {
+      x = rng() * W; y = H * 0.15 + rng() * H * 0.85; r = 9 + rng() * 40;
+      var pa2 = 0.08 + rng() * 0.15;
+      g.save(); g.translate(x, y); g.scale(1, 0.55 + rng() * 0.5); g.rotate((rng() - 0.5) * 0.7);
+      var og2 = g.createRadialGradient(0, 0, 1, 0, 0, r);
+      og2.addColorStop(0, (rng() < 0.5 ? 'rgba(146,90,40,' : 'rgba(118,72,34,') + pa2.toFixed(3) + ')');
+      og2.addColorStop(1, 'rgba(130,84,42,0)');
+      g.fillStyle = og2; g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fill();
+      g.restore();
+    }
+    // grime settling toward the base of the wall
+    var baseG = g.createLinearGradient(0, H * 0.52, 0, H);
+    baseG.addColorStop(0, 'rgba(94,64,34,0)');
+    baseG.addColorStop(1, 'rgba(94,64,34,0.44)');
+    g.fillStyle = baseG; g.fillRect(0, H * 0.52, W, H * 0.48);
+    var baseB = bg.createLinearGradient(0, H * 0.6, 0, H);
+    baseB.addColorStop(0, 'rgba(0,0,0,0)');
+    baseB.addColorStop(1, 'rgba(0,0,0,0.10)');
+    bg.fillStyle = baseB; bg.fillRect(0, H * 0.6, W, H * 0.4);
+    // faint water streaks running down the walls
+    for (i = 0; i < 7; i++) {
+      x = rng() * W; var sw = 12 + rng() * 34, sl = H * (0.25 + rng() * 0.4), sy = rng() * H * 0.3;
+      var sg = g.createLinearGradient(0, sy, 0, sy + sl);
+      sg.addColorStop(0, 'rgba(105,80,50,0)');
+      sg.addColorStop(0.25, 'rgba(105,80,50,' + (0.05 + rng() * 0.05).toFixed(3) + ')');
+      sg.addColorStop(1, 'rgba(105,80,50,0)');
+      g.fillStyle = sg; g.fillRect(x - sw / 2, sy, sw, sl);
+    }
+
+    // fine grain — colour speckle and bump noise together
+    for (i = 0; i < 3800; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(88,70,44,' + (0.05 + rng() * 0.11).toFixed(3) + ')' : 'rgba(240,228,198,' + (0.05 + rng() * 0.11).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    for (i = 0; i < 6400; i++) {
+      x = rng() * W; y = rng() * H;
+      var gv = 96 + (rng() * 96 | 0);
+      bg.fillStyle = 'rgba(' + gv + ',' + gv + ',' + gv + ',0.55)';
+      bg.fillRect(x, y, 1 + rng() * 2, 1 + rng() * 1.5);
+    }
+    // mid grain — tiny calcite granules and short grain dashes, so
+    // the chalk reads granular at viewing distance, not only zoomed
+    for (i = 0; i < 1500; i++) {
+      x = rng() * W; y = rng() * H;
+      var gl = 1 + rng() * 2.6, ga = rng() * 3.1416;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(96,76,48,' + (0.07 + rng() * 0.1).toFixed(3) + ')' : 'rgba(242,230,200,' + (0.06 + rng() * 0.09).toFixed(3) + ')';
+      g.lineWidth = 0.8;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(ga) * gl, y + Math.sin(ga) * gl); g.stroke();
+      var gv2 = 104 + (rng() * 88 | 0);
+      bg.strokeStyle = 'rgba(' + gv2 + ',' + gv2 + ',' + gv2 + ',0.5)';
+      bg.lineWidth = 0.8;
+      bg.beginPath(); bg.moveTo(x, y); bg.lineTo(x + Math.cos(ga) * gl, y + Math.sin(ga) * gl); bg.stroke();
+    }
+
+    // PITTING — many small holes: dark heart, a lit lip where the
+    // surface broke away, and a true depression in the bump map
+    for (i = 0; i < 250; i++) {
+      x = rng() * W; y = rng() * H; r = 0.8 + rng() * rng() * 5.4;
+      var pita = 0.15 + rng() * 0.27;
+      g.fillStyle = 'rgba(72,52,30,' + pita.toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+      g.strokeStyle = 'rgba(242,230,200,' + (pita * 0.55).toFixed(3) + ')';
+      g.lineWidth = Math.max(0.7, r * 0.32);
+      g.beginPath(); g.arc(x, y, r * 0.85, 0.35, Math.PI - 0.35); g.stroke();
+      bg.fillStyle = 'rgba(26,26,26,' + Math.min(0.92, pita * 2.1).toFixed(3) + ')';
+      bg.beginPath(); bg.arc(x, y, r, 0, 6.2832); bg.fill();
+      bg.fillStyle = 'rgba(225,225,225,' + (pita * 0.5).toFixed(3) + ')';
+      bg.beginPath(); bg.arc(x, y + r * 0.9, r * 0.55, 0, 6.2832); bg.fill();
+    }
+    // pit colonies — tight clusters where the surface honeycombed
+    for (i = 0; i < 3; i++) {
+      var pcx = rng() * W, pcy = rng() * H, pcr = 16 + rng() * 30;
+      for (var pj = 0; pj < 26; pj++) {
+        var pja = rng() * 6.2832, pjr = Math.sqrt(rng()) * pcr;
+        var px2 = pcx + Math.cos(pja) * pjr, py2 = pcy + Math.sin(pja) * pjr;
+        var pr2 = 0.7 + rng() * rng() * 2.6, pa3 = 0.18 + rng() * 0.3;
+        g.fillStyle = 'rgba(70,50,29,' + pa3.toFixed(3) + ')';
+        g.beginPath(); g.arc(px2, py2, pr2, 0, 6.2832); g.fill();
+        bg.fillStyle = 'rgba(24,24,24,' + Math.min(0.92, pa3 * 2.2).toFixed(3) + ')';
+        bg.beginPath(); bg.arc(px2, py2, pr2, 0, 6.2832); bg.fill();
+      }
+    }
+    // a few larger spalls — shallow flakes lost from the surface
+    for (i = 0; i < 13; i++) {
+      x = rng() * W; y = rng() * H; r = 5 + rng() * 11;
+      // the shadow the missing flake's edge throws across its floor
+      g.fillStyle = 'rgba(52,38,22,' + (0.16 + rng() * 0.12).toFixed(3) + ')';
+      g.beginPath(); g.arc(x + r * 0.3, y + r * 0.34, r * 0.92, 0, 6.2832); g.fill();
+      g.fillStyle = 'rgba(84,64,40,' + (0.12 + rng() * 0.10).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+      g.fillStyle = 'rgba(238,226,196,' + (0.10 + rng() * 0.09).toFixed(3) + ')';
+      g.beginPath(); g.arc(x - r * 0.2, y + r * 0.55, r * 0.8, 0, 6.2832); g.fill();
+      // bump: a stepped depression — dark floor, darker lip on the
+      // shadow side, bright broken rim where the flake tore away
+      bg.fillStyle = 'rgba(50,50,50,0.55)';
+      bg.beginPath(); bg.arc(x, y, r, 0, 6.2832); bg.fill();
+      bg.fillStyle = 'rgba(22,22,22,0.5)';
+      bg.beginPath(); bg.arc(x + r * 0.3, y + r * 0.34, r * 0.8, 0, 6.2832); bg.fill();
+      bg.strokeStyle = 'rgba(228,228,228,0.4)'; bg.lineWidth = 1.4;
+      bg.beginPath(); bg.arc(x, y, r * 0.96, Math.PI * 0.9, Math.PI * 1.7); bg.stroke();
+    }
+
+    // ROOT MARKS — thin wandering dark trails where roots etched
+    // the stone in the burial cave, sometimes branching
+    function rootTrail(sx, sy, ang, steps, wdt) {
+      var px = sx, py = sy, a = ang;
+      g.strokeStyle = 'rgba(94,68,38,0.26)'; g.lineWidth = wdt; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(px, py);
+      bg.strokeStyle = 'rgba(46,46,46,0.4)'; bg.lineWidth = wdt + 0.5;
+      bg.beginPath(); bg.moveTo(px, py);
+      for (var st = 0; st < steps; st++) {
+        a += (rng() - 0.5) * 0.85;
+        px += Math.cos(a) * (5 + rng() * 8); py += Math.sin(a) * (5 + rng() * 8);
+        g.lineTo(px, py); bg.lineTo(px, py);
+      }
+      g.stroke(); bg.stroke();
+      return [px, py, a];
+    }
+    for (i = 0; i < 15; i++) {
+      var end = rootTrail(rng() * W, rng() * H, rng() * 6.2832, 9 + (rng() * 14 | 0), 0.8 + rng() * 0.7);
+      if (rng() < 0.45) rootTrail(end[0], end[1], end[2] + (rng() < 0.5 ? 0.8 : -0.8), 5 + (rng() * 7 | 0), 0.7);
+    }
+
+    // CHISEL / TOOLING — bands of parallel diagonal strokes,
+    // crisper than a whisper: this stone was worked by hand
+    for (i = 0; i < 5; i++) {
+      var bx = rng() * W * 0.7, by = rng() * H * 0.7, bw = 90 + rng() * 150, bh = 50 + rng() * 80;
+      var bang = 0.5 + rng() * 0.5;
+      g.save(); bg.save();
+      g.beginPath(); g.rect(bx, by, bw, bh); g.clip();
+      bg.beginPath(); bg.rect(bx, by, bw, bh); bg.clip();
+      for (var ln = -bh; ln < bw + bh; ln += 6 + rng() * 3.5) {
+        g.strokeStyle = 'rgba(70,54,34,' + (0.05 + rng() * 0.05).toFixed(3) + ')';
+        g.lineWidth = 1.4 + rng() * 0.8;
+        g.beginPath(); g.moveTo(bx + ln, by); g.lineTo(bx + ln + Math.tan(bang) * bh, by + bh); g.stroke();
+        bg.strokeStyle = 'rgba(52,52,52,' + (0.17 + rng() * 0.12).toFixed(3) + ')';
+        bg.lineWidth = 1.3;
+        bg.beginPath(); bg.moveTo(bx + ln, by); bg.lineTo(bx + ln + Math.tan(bang) * bh, by + bh); bg.stroke();
+      }
+      g.restore(); bg.restore();
+    }
+
+    // hairline cracks — colour and bump together
+    g.lineCap = 'round'; bg.lineCap = 'round';
+    for (i = 0; i < 6; i++) {
+      var cx = rng() * W, cy = rng() * H, segs = 6 + (rng() * 6 | 0);
+      var ca = 0.20 + rng() * 0.20, cw = 0.8 + rng() * 0.9;
+      g.strokeStyle = 'rgba(66,50,32,' + ca.toFixed(3) + ')'; g.lineWidth = cw;
+      bg.strokeStyle = 'rgba(30,30,30,0.55)'; bg.lineWidth = cw + 0.6;
+      g.beginPath(); g.moveTo(cx, cy);
+      bg.beginPath(); bg.moveTo(cx, cy);
+      var ang2 = rng() * 6.2832;
+      for (var sgi = 0; sgi < segs; sgi++) {
+        ang2 += (rng() - 0.5) * 0.9;
+        cx += Math.cos(ang2) * (14 + rng() * 26); cy += Math.sin(ang2) * (14 + rng() * 26);
+        g.lineTo(cx, cy); bg.lineTo(cx, cy);
+      }
+      g.stroke(); bg.stroke();
+    }
+
+    // REAL FRACTURES — branching networks that wander and taper
+    // the way chalk limestone breaks, patina settled into every
+    // opening. Faces that place their own cracks by hand (the
+    // inscription front, the lid) opt out of these wild ones.
+    if (!opts.noWildFractures) {
+      var nf = 2 + (rng() * 2 | 0);
+      for (i = 0; i < nf; i++) {
+        growFracture(g, bg, rng, W * (0.15 + rng() * 0.7), H * (0.1 + rng() * 0.7),
+          rng() * 6.2832, 150 + rng() * 280, 1.9 + rng() * 0.9, { pull: 0.03, strength: 0.95 });
+      }
+    }
+    // CRAZING — fine crackle where two thousand years bite
+    // hardest: the lower corners and along the base
+    crackleField(g, bg, rng, W * (0.05 + rng() * 0.09), H * (0.88 + rng() * 0.09), 54, 44, 1);
+    crackleField(g, bg, rng, W * (0.88 + rng() * 0.09), H * (0.87 + rng() * 0.1), 50, 38, 1);
+    crackleField(g, bg, rng, W * (0.3 + rng() * 0.4), H * (0.94 + rng() * 0.04), 64, 30, 0.85);
+    // WORN LOSSES — small angular bites along edges and corners
+    edgeChips(g, bg, rng, W, H, 16);
+
+    // soft grime darkening at the edges of the face
+    function edgeGrime(ctx2, style) {
+      var eg;
+      eg = ctx2.createLinearGradient(0, 0, 0, H * 0.07);
+      eg.addColorStop(0, style); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx2.fillStyle = eg; ctx2.fillRect(0, 0, W, H * 0.07);
+      eg = ctx2.createLinearGradient(0, H, 0, H * 0.93);
+      eg.addColorStop(0, style); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx2.fillStyle = eg; ctx2.fillRect(0, H * 0.93, W, H * 0.07);
+      eg = ctx2.createLinearGradient(0, 0, W * 0.05, 0);
+      eg.addColorStop(0, style); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx2.fillStyle = eg; ctx2.fillRect(0, 0, W * 0.05, H);
+      eg = ctx2.createLinearGradient(W, 0, W * 0.95, 0);
+      eg.addColorStop(0, style); eg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx2.fillStyle = eg; ctx2.fillRect(W * 0.95, 0, W * 0.05, H);
+    }
+    edgeGrime(g, 'rgba(62,46,28,0.15)');
+
+    if (extra) extra(g, bg, W, H, rng);
+    return { color: c, bump: bc };
+  }
+
+  // ---- incised stroke: dark groove + light catching the cut edge.
+  // alpha scales the whole cut (a worn letter is a shallow letter);
+  // mode 'bump' draws the groove as a depression only. ----
+  function incise(g, pts, w, rng, alpha, mode) {
+    alpha = (alpha == null ? 1 : alpha);
+    var j, jp = [];
+    for (j = 0; j < pts.length; j++) {
+      jp.push([pts[j][0] + (rng() - 0.5) * 1.6, pts[j][1] + (rng() - 0.5) * 1.6]);
+    }
+    function pass(dx, dy, style, lw) {
+      g.strokeStyle = style; g.lineWidth = lw; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(jp[0][0] + dx, jp[0][1] + dy);
+      for (var k = 1; k < jp.length; k++) g.lineTo(jp[k][0] + dx, jp[k][1] + dy);
+      g.stroke();
+    }
+    if (mode === 'bump') { pass(0, 0, 'rgba(8,8,8,' + (0.88 * alpha).toFixed(3) + ')', w + 1.3); return; }
+    pass(1.6, 1.8, 'rgba(244,232,200,' + (0.48 * alpha).toFixed(3) + ')', w + 2.0); // light on the cut edge
+    pass(0, 0, 'rgba(43,32,20,' + (0.90 * alpha).toFixed(3) + ')', w);              // the groove itself
+    pass(-0.4, -0.4, 'rgba(18,12,6,' + (0.72 * alpha).toFixed(3) + ')', w * 0.45);   // inner shadow
+  }
+
+  // ---- incised circle, for the compass-drawn rosette ----
+  function inciseCircle(g, cx, cy, r, w, alpha, mode) {
+    alpha = (alpha == null ? 1 : alpha);
+    g.lineCap = 'round';
+    if (mode === 'bump') {
+      g.strokeStyle = 'rgba(8,8,8,' + (0.85 * alpha).toFixed(3) + ')'; g.lineWidth = w + 1.2;
+      g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
+      return;
+    }
+    g.strokeStyle = 'rgba(244,232,200,' + (0.42 * alpha).toFixed(3) + ')'; g.lineWidth = w + 2.0;
+    g.beginPath(); g.arc(cx + 1.5, cy + 1.7, r, 0, 6.2832); g.stroke();
+    g.strokeStyle = 'rgba(43,32,20,' + (0.88 * alpha).toFixed(3) + ')'; g.lineWidth = w;
+    g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke();
+  }
+
+  // ---- one crack, drawn as a tapered polyline on colour and bump
+  // together: a soft patina wash settled INTO the fracture, a
+  // shadowed halo of depth, one lit lip where the raking light
+  // catches the broken edge (same side as the incised letters),
+  // and a dark hollow core. On the bump: a true groove with a
+  // raised lip, so the raking light models it in 3D. ----
+  function crackPath(g, bg, pts, w0, w1, strength) {
+    strength = (strength == null ? 1 : strength);
+    var i, t, w;
+    function seg(ctx2, dx, dy, style, wMul, wAdd) {
+      ctx2.lineCap = 'round'; ctx2.lineJoin = 'round'; ctx2.strokeStyle = style;
+      for (i = 0; i < pts.length - 1; i++) {
+        t = (pts.length > 2) ? i / (pts.length - 2) : 0;
+        w = (w0 + (w1 - w0) * t) * wMul + (wAdd || 0);
+        ctx2.lineWidth = Math.max(0.35, w);
+        ctx2.beginPath();
+        ctx2.moveTo(pts[i][0] + dx, pts[i][1] + dy);
+        ctx2.lineTo(pts[i + 1][0] + dx, pts[i + 1][1] + dy);
+        ctx2.stroke();
+      }
+    }
+    // patina and grime settle into the opening — wide and soft
+    seg(g, 0, 0, 'rgba(116,78,38,' + (0.19 * strength).toFixed(3) + ')', 1, 6.5);
+    // shadowed depth around the mouth of the crack
+    seg(g, 0, 0, 'rgba(50,36,20,' + (0.3 * strength).toFixed(3) + ')', 1, 4.2);
+    // the lit lip, drawn first so the core covers its middle
+    seg(g, 1.15, 1.35, 'rgba(246,234,204,' + (0.55 * strength).toFixed(3) + ')', 1, 1.3);
+    // the hollow core
+    seg(g, 0, 0, 'rgba(25,16,8,' + (0.9 * strength).toFixed(3) + ')', 1, 0);
+    // bump: groove, then the raised lip on the lit side
+    seg(bg, 0, 0, 'rgba(5,5,5,' + (0.94 * strength).toFixed(3) + ')', 1, 1.2);
+    seg(bg, 1.15, 1.35, 'rgba(235,235,235,' + (0.5 * strength).toFixed(3) + ')', 0.8, 0.4);
+  }
+
+  // ---- grow a fracture the way chalk limestone actually breaks:
+  // a wandering main line that tapers as it runs, throwing thinner
+  // branches at angles, each tapering faster. opt.heading/opt.pull
+  // steer it; opt.branch = 0 stops grandchildren. ----
+  function growFracture(g, bg, rng, x, y, ang, len, w0, opt) {
+    opt = opt || {};
+    var heading = (opt.heading != null ? opt.heading : ang);
+    var pull = (opt.pull != null ? opt.pull : 0.08);
+    var strength = (opt.strength != null ? opt.strength : 1);
+    var pts = [[x, y]], px = x, py = y, a = ang, travelled = 0;
+    var step = 11 + rng() * 9, branches = [], sl;
+    while (travelled < len) {
+      a += (rng() - 0.5) * 0.62 + (heading - a) * pull;
+      sl = step * (0.75 + rng() * 0.6);
+      px += Math.cos(a) * sl; py += Math.sin(a) * sl;
+      travelled += sl;
+      pts.push([px, py]);
+      if (opt.branch !== 0 && rng() < 0.17 && travelled > len * 0.12 && travelled < len * 0.85) {
+        branches.push([px, py, a + (rng() < 0.5 ? 1 : -1) * (0.5 + rng() * 0.65), len * (0.22 + rng() * 0.3)]);
+      }
+    }
+    crackPath(g, bg, pts, w0, Math.max(0.35, w0 * 0.2), strength);
+    for (var b = 0; b < branches.length; b++) {
+      growFracture(g, bg, rng, branches[b][0], branches[b][1], branches[b][2], branches[b][3], w0 * 0.55,
+        { heading: branches[b][2], pull: 0.05, branch: 0, strength: strength * 0.85 });
+    }
+    return pts;
+  }
+
+  // ---- crazing: a field of fine interlocking micro-cracks ----
+  function crackleField(g, bg, rng, cx, cy, R, n, strength) {
+    strength = (strength == null ? 1 : strength);
+    for (var i = 0; i < n; i++) {
+      var a0 = rng() * 6.2832, rr = Math.sqrt(rng()) * R;
+      var x = cx + Math.cos(a0) * rr, y = cy + Math.sin(a0) * rr;
+      var ang = rng() * 6.2832, pts = [[x, y]], segs = 2 + (rng() * 3 | 0);
+      for (var s2 = 0; s2 < segs; s2++) {
+        ang += (rng() - 0.5) * 1.15;
+        x += Math.cos(ang) * (5 + rng() * 9); y += Math.sin(ang) * (5 + rng() * 9);
+        pts.push([x, y]);
+      }
+      crackPath(g, bg, pts, 0.62, 0.28, 0.55 * strength);
+    }
+  }
+
+  // ---- worn losses along the borders: small angular bites with a
+  // shadowed floor and one bright broken facet, thickest at corners ----
+  function edgeChips(g, bg, rng, W, H, count) {
+    for (var i = 0; i < count; i++) {
+      var side = (rng() * 4) | 0, t = rng();
+      if (rng() < 0.45) t = (rng() < 0.5) ? rng() * 0.16 : 1 - rng() * 0.16; // corners suffer most
+      var x, y, inw;
+      if (side === 0) { x = t * W; y = 0; inw = [0, 1]; }
+      else if (side === 1) { x = t * W; y = H; inw = [0, -1]; }
+      else if (side === 2) { x = 0; y = t * H; inw = [1, 0]; }
+      else { x = W; y = t * H; inw = [-1, 0]; }
+      var s = 3 + rng() * 6.5, depth = s * (0.5 + rng() * 0.55);
+      var tx = inw[1], ty = inw[0];
+      var p = [], steps = 4 + (rng() * 3 | 0), k, tt, along, dpt;
+      for (k = 0; k <= steps; k++) {
+        tt = k / steps; along = (tt - 0.5) * s * 2;
+        dpt = Math.sin(tt * Math.PI) * depth * (0.7 + rng() * 0.5);
+        p.push([x + tx * along + inw[0] * dpt, y + ty * along + inw[1] * dpt]);
+      }
+      g.beginPath(); bg.beginPath();
+      g.moveTo(x - tx * s, y - ty * s); bg.moveTo(x - tx * s, y - ty * s);
+      for (k = 0; k < p.length; k++) { g.lineTo(p[k][0], p[k][1]); bg.lineTo(p[k][0], p[k][1]); }
+      g.lineTo(x + tx * s, y + ty * s); bg.lineTo(x + tx * s, y + ty * s);
+      g.closePath(); bg.closePath();
+      g.fillStyle = 'rgba(66,50,32,0.5)'; g.fill();
+      bg.fillStyle = 'rgba(18,18,18,0.62)'; bg.fill();
+      g.strokeStyle = 'rgba(244,232,200,0.42)'; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(p[0][0], p[0][1]);
+      for (k = 1; k < p.length; k++) g.lineTo(p[k][0], p[k][1]);
+      g.stroke();
+      bg.strokeStyle = 'rgba(218,218,218,0.45)'; bg.lineWidth = 1.2;
+      bg.beginPath(); bg.moveTo(p[0][0], p[0][1]);
+      for (k = 1; k < p.length; k++) bg.lineTo(p[k][0], p[k][1]);
+      bg.stroke();
+    }
+  }
+
+  // ---- six-petal rosette, drawn the way the carver drew it: a ring,
+  // then the compass set on six points of the ring, each arc swung
+  // through the centre — the petals appear where the arcs cross ----
+  function drawRosette(g, cx, cy, R, mode) {
+    var alpha = mode === 'bump' ? 1 : 0.62; // badly weathered — faint traces
+    var w = 4.4;
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R * 1.03, 0, 6.2832); g.clip();
+    for (var k = 0; k < 6; k++) {
+      var a = k / 6 * 6.2832 - Math.PI / 2;
+      inciseCircle(g, cx + Math.cos(a) * R, cy + Math.sin(a) * R, R, w * 0.8, alpha, mode);
+    }
+    g.restore();
+    inciseCircle(g, cx, cy, R, w, alpha, mode);
+    inciseCircle(g, cx, cy, R * 0.15, w * 0.7, alpha, mode);
+  }
+
+  // ---- one Aramaic-style letter, drawn inside a cell at (x,y), height s ----
+  // Letters follow the documented order right to left:
+  // yod ayin qof vav bet | bet resh | yod vav samekh final-pe | alef het vav yod | dalet yod shin vav ayin
+  function drawLetter(g, ch, x, y, s, rng, alpha, mode) {
+    function P(list) {
+      return list.map(function (p) { return [x + p[0] * s, y + p[1] * s]; });
+    }
+    var w = Math.max(2, s * 0.085);
+    function S(list) { incise(g, P(list), w, rng, alpha, mode); }
+    switch (ch) {
+      case 'yod': S([[0.32, 0.08], [0.36, 0.5], [0.33, 0.92]]); break;
+      case 'ayin': S([[0.18, 0.06], [0.42, 0.55], [0.46, 0.94]]); S([[0.82, 0.06], [0.58, 0.55], [0.46, 0.94]]); break;
+      case 'qof': S([[0.12, 0.10], [0.88, 0.10]]); S([[0.82, 0.10], [0.80, 0.72]]); S([[0.34, 0.10], [0.30, 1.06]]); break;
+      case 'vav': S([[0.30, 0.10], [0.82, 0.10]]); S([[0.74, 0.10], [0.72, 0.94]]); break;
+      case 'bet': S([[0.12, 0.10], [0.86, 0.10]]); S([[0.86, 0.10], [0.84, 0.94]]); S([[0.84, 0.94], [0.34, 0.94]]); break;
+      case 'resh': S([[0.12, 0.10], [0.86, 0.10]]); S([[0.86, 0.10], [0.84, 0.94]]); break;
+      case 'samekh': S([[0.14, 0.10], [0.70, 0.08], [0.86, 0.24], [0.86, 0.72], [0.68, 0.92], [0.18, 0.92], [0.06, 0.72], [0.06, 0.28], [0.14, 0.10]]); break;
+      case 'pef': S([[0.12, 0.10], [0.86, 0.10]]); S([[0.86, 0.10], [0.78, 1.06]]); break;
+      case 'alef': S([[0.26, 0.88], [0.72, 0.12]]); S([[0.72, 0.12], [0.94, 0.30], [0.88, 0.48]]); S([[0.26, 0.88], [0.08, 0.70], [0.04, 0.58]]); break;
+      case 'het': S([[0.18, 0.08], [0.16, 0.94]]); S([[0.82, 0.08], [0.84, 0.94]]); S([[0.18, 0.08], [0.82, 0.08]]); break;
+      case 'dalet': S([[0.10, 0.10], [0.90, 0.10]]); S([[0.90, 0.10], [0.88, 0.94]]); break;
+      case 'shin':
+        S([[0.12, 0.06], [0.16, 0.55], [0.30, 0.72]]);
+        S([[0.48, 0.06], [0.48, 0.60], [0.48, 0.74]]);
+        S([[0.84, 0.06], [0.80, 0.55], [0.66, 0.72]]);
+        S([[0.16, 0.72], [0.48, 0.80], [0.80, 0.70]]);
+        break;
+    }
+  }
+
+  // ---- FRONT: inscription side, 20 letters right to left ----
+  function frontTexture() {
+    return limestoneCanvases(1024, 512, 63063, 0, function (g, bg, W, H, rng) {
+      // the area around the inscription was cleaned in photographs — a faintly lighter halo
+      var halo = g.createRadialGradient(512, 256, 60, 512, 256, 520);
+      halo.addColorStop(0, 'rgba(236,224,190,0.07)');
+      halo.addColorStop(0.7, 'rgba(236,224,190,0.035)');
+      halo.addColorStop(1, 'rgba(236,224,190,0)');
+      g.save(); g.translate(512, 256); g.scale(1, 0.42); g.translate(-512, -256);
+      g.fillStyle = halo; g.fillRect(0, -340, W, 1190); g.restore();
+      var letters = ['yod', 'ayin', 'qof', 'vav', 'bet',
+                     'bet', 'resh',
+                     'yod', 'vav', 'samekh', 'pef',
+                     'alef', 'het', 'vav', 'yod',
+                     'dalet', 'yod', 'shin', 'vav', 'ayin'];
+      var s = 36, cell = 44, x = 952, y = 206;
+      for (var i = 0; i < letters.length; i++) {
+        // the documented hand: the last words — "akhui di Yeshua" —
+        // are cut shallower than the first, and weather has taken more
+        var wearRng = makeRng(7700 + i * 131);
+        var wear = (i >= 11 ? 0.52 : 0.92) * (0.85 + wearRng() * 0.3);
+        // same seed for colour and bump so the grooves align exactly
+        drawLetter(g, letters[i], x - s * 0.75, y, s, makeRng(5000 + i * 17), wear, 'color');
+        drawLetter(bg, letters[i], x - s * 0.75, y, s, makeRng(5000 + i * 17), wear, 'bump');
+        x -= cell;
+      }
+      // weathering eats back at the lettering — stone speckle over the line
+      for (var e = 0; e < 460; e++) {
+        var ex = 40 + rng() * 944, ey = 190 + rng() * 140;
+        g.fillStyle = rng() < 0.6 ? 'rgba(194,173,132,' + (0.10 + rng() * 0.24).toFixed(3) + ')' : 'rgba(140,120,88,' + (0.08 + rng() * 0.15).toFixed(3) + ')';
+        g.fillRect(ex, ey, 1 + rng() * 2.4, 1 + rng() * 1.6);
+      }
+      // and dust settles back into the grooves themselves
+      for (var d = 0; d < 200; d++) {
+        var dx = 40 + rng() * 944, dy = 190 + rng() * 140;
+        bg.fillStyle = 'rgba(190,190,190,' + (0.10 + rng() * 0.20).toFixed(3) + ')';
+        bg.fillRect(dx, dy, 1 + rng() * 2, 1 + rng() * 1.4);
+      }
+      // THE FRONT'S TWO GREAT CRACKS, placed by hand the way stone
+      // actually breaks around a carved field: one falls from the
+      // top edge and dies, tapering, just above the lettering; one
+      // enters at the left edge and crosses the whole lower body
+      // beneath the inscription, edge to edge, throwing branches
+      var frng = makeRng(20240);
+      growFracture(g, bg, frng, 300, -4, 1.5, 172, 2.6, { heading: 1.55, pull: 0.16, strength: 1.05 });
+      growFracture(g, bg, frng, -4, 388, 0.1, 1120, 2.9, { heading: 0.18, pull: 0.06, strength: 1.1 });
+      // and fine crazing in the lower corners of the face
+      crackleField(g, bg, makeRng(551), 82, 458, 58, 40, 1);
+      crackleField(g, bg, makeRng(552), 940, 466, 54, 36, 1);
+    }, { noWildFractures: true });
+  }
+
+  // ---- BACK: plain weathered stone, heavier patina ----
+  function backTexture() {
+    return limestoneCanvases(1024, 512, 1902, 1, null);
+  }
+
+  // ---- short ends; one carries the carved rosette ----
+  function endTexture(seed, tone, rosette) {
+    return limestoneCanvases(512, 512, seed, tone, rosette ? function (g, bg, W, H) {
+      drawRosette(g, W / 2, H / 2, 118, 'color');
+      drawRosette(bg, W / 2, H / 2, 118, 'bump');
+      // time erases: stone-coloured speckle drifts over the carving
+      var erng = makeRng(seed * 7 + 3);
+      for (var e = 0; e < 420; e++) {
+        var ex = W / 2 + (erng() - 0.5) * 290, ey = H / 2 + (erng() - 0.5) * 290;
+        g.fillStyle = 'rgba(198,177,136,' + (0.10 + erng() * 0.24).toFixed(3) + ')';
+        g.fillRect(ex, ey, 1 + erng() * 3, 1 + erng() * 2);
+      }
+    } : null);
+  }
+
+  // ---- lid top ----
+  function lidTexture() {
+    return limestoneCanvases(1024, 440, 777, 0, function (g, bg, W, H) {
+      // darker grime settles along the lid's edges
+      var eg = g.createLinearGradient(0, 0, 0, H);
+      eg.addColorStop(0, 'rgba(80,62,38,0.30)'); eg.addColorStop(0.12, 'rgba(80,62,38,0)');
+      eg.addColorStop(0.88, 'rgba(80,62,38,0)'); eg.addColorStop(1, 'rgba(80,62,38,0.30)');
+      g.fillStyle = eg; g.fillRect(0, 0, W, H);
+      var eg2 = g.createLinearGradient(0, 0, W, 0);
+      eg2.addColorStop(0, 'rgba(80,62,38,0.30)'); eg2.addColorStop(0.08, 'rgba(80,62,38,0)');
+      eg2.addColorStop(0.92, 'rgba(80,62,38,0)'); eg2.addColorStop(1, 'rgba(80,62,38,0.30)');
+      g.fillStyle = eg2; g.fillRect(0, 0, W, H);
+      // one long fracture wanders the length of the lid, edge to
+      // edge, with crazing gathered at two corners
+      var lrng = makeRng(9182);
+      growFracture(g, bg, lrng, -4, 148, 0.06, 1060, 2.3, { heading: 0.16, pull: 0.05, strength: 1 });
+      crackleField(g, bg, makeRng(733), 72, 62, 48, 30, 0.9);
+      crackleField(g, bg, makeRng(734), 950, 378, 52, 30, 0.9);
+    }, { noWildFractures: true });
+  }
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe, tuned brighter for phones
+  // ============================================================
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  var isMobile = window.innerWidth < 560;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 18, 42);
+
+  var camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 80);
+  var camTarget = new THREE.Vector3(0, 1.5, 0);
+  var theta = 0.42, phi = 1.06; // opens on the inscription side, three-quarter view
+  var camDist = 10, camDistMin = 4.5, camDistMax = 20;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 3.5 / tanH;    // half-length 2.86 (lid) + margin
+    var needH = 2.05 / tanV;   // half-height 1.55 + margin
+    return Math.max(needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.5));
+  // key light swung lower and wider — raking light, so the pitted
+  // surface and the shallow lettering cast their own tiny shadows
+  var key = new THREE.DirectionalLight(0xffe2b0, 3.8);
+  key.position.set(5.5, 4.2, 4.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -4.5; key.shadow.camera.right = 4.5;
+  key.shadow.camera.top = 4.5; key.shadow.camera.bottom = -1.0;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 26;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.02;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.5);
+  rim.position.set(-5.5, 3.5, -5.0); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.65);
+  fill.position.set(-2.5, 1.5, 4.0); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 0.38);
+  front.position.set(0.8, 3.0, 8.0); scene.add(front);
+  // targeted spot so the inscription side reads — brighter than looks right
+  var inscSpot = new THREE.SpotLight(0xffe0a8, 2.5, 20, 0.5, 0.7, 1.2);
+  inscSpot.position.set(2.2, 4.6, 7.2);
+  inscSpot.target.position.set(0.2, 1.5, 0.4);
+  scene.add(inscSpot); scene.add(inscSpot.target);
+  var candleL = new THREE.PointLight(0xff9a3c, 2.4, 10, 2.0); candleL.position.set(-4.2, 1.6, 2.4); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.8, 9, 2.0); candleR.position.set(3.8, 1.3, -1.2); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 1.0, 16, 0.55, 0.65, 1.2); topSpot.position.set(0.6, 8.0, 0.8); topSpot.target.position.set(0, 1.2, 0); scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var ossuary = new THREE.Group();
+  turntable.add(ossuary);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || ossuary).add(m);
+    return m;
+  }
+  function toTex(cv, srgb) {
+    var t = new THREE.CanvasTexture(cv);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // ============================================================
+  // DIMENSIONS — 1 unit = 10 cm. Real box: 50.5 long at base,
+  // widening to 56 at the top, 25 wide, 30.5 tall. Walls 2.5 thick.
+  // ============================================================
+  var LEN_B = 5.05, LEN_T = 5.60, WID_B = 2.50, WID_T = 2.70;
+  var H = 3.05, WALL = 0.25, BODY_H = 2.62; // rim runs 2.62 -> 3.05
+  function taperAt(y) { return y / H; } // 0 at base, 1 at rim top
+  function lenAt(y) { return LEN_B + (LEN_T - LEN_B) * taperAt(y); }
+  function widAt(y) { return WID_B + (WID_T - WID_B) * taperAt(y); }
+
+  // tapered box helper: bottom/top lengths and depths
+  function taperedBox(wB, wT, h, dB, dT) {
+    var geo = new THREE.BoxGeometry(1, 1, 1);
+    var pos = geo.attributes.position;
+    var rng = makeRng(4242);
+    for (var i = 0; i < pos.count; i++) {
+      var t = pos.getY(i) + 0.5; // 0 bottom, 1 top
+      var w = wB + (wT - wB) * t, d = dB + (dT - dB) * t;
+      pos.setX(i, pos.getX(i) * w + (rng() - 0.5) * 0.016); // hand-hewn irregularity
+      pos.setZ(i, pos.getZ(i) * d + (rng() - 0.5) * 0.016);
+      pos.setY(i, pos.getY(i) * h);
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  var frontPair = frontTexture();
+  var backPair = backTexture();
+  var endPairA = endTexture(31, 0, true);   // rosette end
+  var endPairB = endTexture(32, 1, false);
+  var wallPair = endTexture(999, 0, false);
+  var lidPair = lidTexture();
+
+  function stoneMat(pair) {
+    return new THREE.MeshStandardMaterial({
+      map: toTex(pair.color, true),
+      bumpMap: toTex(pair.bump, false),
+      bumpScale: 1.85,
+      roughness: 0.97, metalness: 0.0, envMapIntensity: 0.3
+    });
+  }
+  var frontMat = stoneMat(frontPair);
+  var backMat = stoneMat(backPair);
+  var endMatA = stoneMat(endPairA);
+  var endMatB = stoneMat(endPairB);
+  var wallMat = stoneMat(wallPair);
+  var lidTopMat = stoneMat(lidPair);
+  var lidSideMat = stoneMat(wallPair);
+  var darkMat = new THREE.MeshStandardMaterial({ color: 0x14100a, roughness: 1.0, metalness: 0.0 });
+
+  // ---- chest body: solid tapered block 0 -> 2.62 ----
+  // material order: +x (rosette end), -x, +y, -y, +z (inscription), -z (back)
+  var bodyGeo = taperedBox(lenAt(0), lenAt(BODY_H), BODY_H, widAt(0), widAt(BODY_H));
+  var bodyMats = [endMatA, endMatB, wallMat, darkMat, frontMat, backMat];
+  var body = new THREE.Mesh(bodyGeo, bodyMats);
+  body.position.set(0, BODY_H / 2, 0);
+  body.castShadow = true; body.receiveShadow = true;
+  ossuary.add(body);
+
+  // ---- rim: four walls 2.62 -> 3.05, thickness 0.25 ----
+  var RIM_H = H - BODY_H;
+  var lMid = (lenAt(BODY_H) + LEN_T) / 2, wMid = (widAt(BODY_H) + WID_T) / 2;
+  var rimY = BODY_H + RIM_H / 2;
+  [[0, 1], [0, -1]].forEach(function (s) { // long walls, front (+z) and back (-z)
+    var wgeo = taperedBox(lenAt(BODY_H), LEN_T, RIM_H, WALL, WALL);
+    mesh(wgeo, wallMat, 0, rimY, s[1] * (wMid / 2 - WALL / 2));
+  });
+  [[1], [-1]].forEach(function (s) { // short end walls — thin in x, spanning the width
+    var wgeo = taperedBox(WALL, WALL, RIM_H, wMid - 2 * WALL, wMid - 2 * WALL);
+    mesh(wgeo, wallMat, s[0] * (lMid / 2 - WALL / 2), rimY, 0);
+  });
+
+  // ---- inner ledge the lid rests on ----
+  var ledgeY = 2.66;
+  var ledgeIn = 0.07;
+  var liL = lenAt(ledgeY) - 2 * WALL, liW = widAt(ledgeY) - 2 * WALL;
+  mesh(new THREE.BoxGeometry(liL, 0.05, ledgeIn), wallMat, 0, ledgeY, liW / 2 - ledgeIn / 2);
+  mesh(new THREE.BoxGeometry(liL, 0.05, ledgeIn), wallMat, 0, ledgeY, -(liW / 2 - ledgeIn / 2));
+  mesh(new THREE.BoxGeometry(ledgeIn, 0.05, liW), wallMat, liL / 2 - ledgeIn / 2, ledgeY, 0);
+  mesh(new THREE.BoxGeometry(ledgeIn, 0.05, liW), wallMat, -(liL / 2 - ledgeIn / 2), ledgeY, 0);
+  // dark cavity floor under the lid — reads as the seam shadow
+  var cav = new THREE.Mesh(new THREE.PlaneGeometry(liL, liW), darkMat);
+  cav.rotation.x = -Math.PI / 2; cav.position.y = 2.64; cav.receiveShadow = true;
+  ossuary.add(cav);
+
+  // ---- the seam: a thin dark ring where the lid meets the body ----
+  var seam = new THREE.Mesh(new THREE.BoxGeometry(LEN_T + 0.03, 0.05, WID_T + 0.03), darkMat);
+  seam.position.set(0, 2.83, 0);
+  seam.castShadow = true; seam.receiveShadow = true;
+  ossuary.add(seam);
+
+  // ---- lid: flat slab resting ON the box, its edges slightly proud,
+  // top a touch above the rim line, slid a fraction off-square the
+  // way lids are found — the overhang throws the shadow line ----
+  var LID_T = 0.26, lidTopY = H + 0.05; // top at 3.10
+  var lidGeo = taperedBox(LEN_T + 0.08, LEN_T + 0.12, LID_T, WID_T + 0.08, WID_T + 0.12);
+  var lid = new THREE.Mesh(lidGeo, [lidSideMat, lidSideMat, lidTopMat, darkMat, lidSideMat, lidSideMat]);
+  lid.position.set(0.05, lidTopY - LID_T / 2, -0.035);
+  lid.castShadow = true; lid.receiveShadow = true;
+  ossuary.add(lid);
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(8.5, 6.5), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.14; placeCamera(); }
+    candleL.intensity = 2.4 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.32;
+    candleR.intensity = 1.8 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.26;
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // ---------- dispose lifecycles ----------
+  window.addEventListener('pagehide', function () {
+    scene.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) {
+          if (m.map) m.map.dispose();
+          if (m.bumpMap) m.bumpMap.dispose();
+          m.dispose();
+        });
+      }
+    });
+    renderer.dispose();
+  });
+})();
+</script>
+</body>
+</html>

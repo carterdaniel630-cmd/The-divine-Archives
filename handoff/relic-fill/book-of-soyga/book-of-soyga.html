@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Book of Soyga — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE BOOK OF SOYGA</h1>
+  <p>Dee's Lost Grimoire &middot; 36 Letter Tables &middot; Latin Angel Magic</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Lost for Centuries &middot; Found 1994</span>
+  <div class="rule"></div>
+  <p>The lost grimoire of John Dee. The Elizabethan scholar prized this 16th-century Latin treatise on angel magic above all his books, yet its 36 great tables of letters defeated him &mdash; in 1583 he even questioned the angel Uriel about the book through his scryer Edward Kelley. After Dee's death the book vanished, and scholars hunted it for centuries. In 1994 the historian Deborah Harkness found two copies hiding in plain sight under the title <i>Aldaraia sive Soyga vocor</i> &mdash; &ldquo;Aldaraia, or I am called Soyga&rdquo;: Bodley MS 908 in Oxford's Bodleian Library and Sloane MS 8 in the British Library, the latter very likely Dee's own copy. In 2006 the cryptographer Jim Reeds worked out how the tables were made: each 36-by-36 grid grows from a short seed word by a fixed rule, so any table can be reproduced from its seed &mdash; which explains their making but reveals no hidden message, since the grids were never coded sentences. The letter table and Latin script shown here are drawn in the manuscript's spirit, not transcriptions.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // SEEDED RNG
+  // ============================================================
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  // ============================================================
+  // AGED PARCHMENT — 16th-century leaf: warm tone, foxing, stains,
+  // darkened edges. Works for any W x H.
+  // ============================================================
+  function agedPaperBase(g, W, H, rng) {
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#e6d3a8'); base.addColorStop(0.45, '#dfc795');
+    base.addColorStop(0.8, '#d6ba83'); base.addColorStop(1, '#cda972');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    var i, x, y, r;
+    for (i = 0; i < 60; i++) {
+      x = rng() * W; y = rng() * H; r = 20 + rng() * 90;
+      var gr = g.createRadialGradient(x, y, 2, x, y, r);
+      var dark = rng() < 0.6;
+      gr.addColorStop(0, dark ? 'rgba(150,108,58,' + (0.04 + rng() * 0.08).toFixed(3) + ')' : 'rgba(255,240,205,' + (0.04 + rng() * 0.07).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    for (i = 0; i < 380; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(122,82,38,' + (0.08 + rng() * 0.16).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, 0.5 + rng() * 1.8, 0, 6.2832); g.fill();
+    }
+    // darkened edges
+    var edgeL = g.createLinearGradient(0, 0, W * 0.09, 0);
+    edgeL.addColorStop(0, 'rgba(96,62,26,0.30)'); edgeL.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = edgeL; g.fillRect(0, 0, W * 0.09, H);
+    var edgeR = g.createLinearGradient(W, 0, W - W * 0.09, 0);
+    edgeR.addColorStop(0, 'rgba(96,62,26,0.30)'); edgeR.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = edgeR; g.fillRect(W - W * 0.09, 0, W * 0.09, H);
+    var top = g.createLinearGradient(0, 0, 0, H * 0.07);
+    top.addColorStop(0, 'rgba(96,62,26,0.22)'); top.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = top; g.fillRect(0, 0, W, H * 0.07);
+    var bot = g.createLinearGradient(0, H, 0, H - H * 0.07);
+    bot.addColorStop(0, 'rgba(96,62,26,0.22)'); bot.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = bot; g.fillRect(0, H - H * 0.07, W, H * 0.07);
+    // stains
+    for (i = 0; i < 3; i++) {
+      x = rng() * W; y = rng() * H; r = 40 + rng() * 70;
+      var sg = g.createRadialGradient(x, y, 4, x, y, r);
+      sg.addColorStop(0, 'rgba(120,88,46,0.10)'); sg.addColorStop(0.8, 'rgba(120,88,46,0.05)'); sg.addColorStop(1, 'rgba(120,88,46,0)');
+      g.fillStyle = sg; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+      g.strokeStyle = 'rgba(110,78,40,0.16)'; g.lineWidth = 2;
+      g.beginPath(); g.arc(x, y, r * 0.8, 0, 6.2832); g.stroke();
+    }
+    // fibre flecks
+    for (i = 0; i < 480; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(190,155,100,' + (0.10 + rng() * 0.12).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.5, 0.8);
+    }
+  }
+
+  var INK = '#3d2c1a';
+  var RUBRIC = '#9c2f1c';
+  var SEPIA = '#5a3d22';
+
+  // ---- LEFT PAGE: Latin angel-magic text + small magic-circle diagram ----
+  function leftPageTexture() {
+    var W = 768, H = 1075, rng = makeRng(31415);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    agedPaperBase(g, W, H, rng);
+    // gutter shading on spine side (right edge of the left page)
+    var gut = g.createLinearGradient(W, 0, W - W * 0.16, 0);
+    gut.addColorStop(0, 'rgba(70,45,20,0.45)'); gut.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = gut; g.fillRect(W - W * 0.16, 0, W * 0.16, H);
+
+    // rubric title
+    g.fillStyle = RUBRIC;
+    g.font = 'italic 600 36px Georgia, "Times New Roman", serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText('Aldaraia siue Soyga uocor', W / 2, 88);
+    g.strokeStyle = RUBRIC; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W * 0.2, 122); g.lineTo(W * 0.8, 122); g.stroke();
+
+    // Latin text, period-flavoured, in the book's spirit
+    var lines = [
+      'In nomine Dei et sanctorum',
+      'angelorum eius incipimus',
+      'tractatum hunc de uirtutibus',
+      'nominum caelestium \u00B7 et primum',
+      'Michael princeps militiae',
+      'caelestis \u00B7 Gabriel nuncius',
+      'Raphael medicina Dei \u00B7',
+      'Vriel lux firmamenti \u00B7',
+      'Zadkiel iustitia \u00B7 Samael',
+      'fortitudo \u00B7 Haniel gratia',
+      'Dei \u00B7 quorum nomina in',
+      'tabulis radiorum conscripta',
+      'sunt literis transuectis \u00B7'
+    ];
+    g.fillStyle = INK;
+    g.font = 'italic 30px Georgia, "Times New Roman", serif';
+    var y = 190;
+    for (var li = 0; li < lines.length; li++) {
+      g.fillText(lines[li], W / 2 + (rng() - 0.5) * 10, y + (rng() - 0.5) * 4);
+      y += 46;
+    }
+
+    // ---- magic-circle diagram in sepia ink ----
+    var cx = W / 2, cy = 858, rO = 118, rM = 94, rI = 68;
+    g.strokeStyle = SEPIA; g.fillStyle = SEPIA; g.lineCap = 'round';
+    g.lineWidth = 3;
+    [rO, rM, rI].forEach(function (r) { g.beginPath(); g.arc(cx, cy, r, 0, 6.2832); g.stroke(); });
+    for (var s = 0; s < 12; s++) {
+      var a = s / 12 * 6.2832;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.moveTo(cx + Math.cos(a) * rI, cy + Math.sin(a) * rI);
+      g.lineTo(cx + Math.cos(a) * rO, cy + Math.sin(a) * rO);
+      g.stroke();
+    }
+    // angel initials around the outer ring
+    var initials = ['M', 'G', 'R', 'V', 'Z', 'S', 'H', 'A', 'C', 'I', 'O', 'P'];
+    g.font = '600 17px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (var k = 0; k < 12; k++) {
+      var a2 = k / 12 * 6.2832 - Math.PI / 2;
+      g.fillText(initials[k], cx + Math.cos(a2) * ((rO + rM) / 2), cy + Math.sin(a2) * ((rO + rM) / 2));
+    }
+    // centre: small cross in a circle
+    g.lineWidth = 2.4;
+    g.beginPath(); g.arc(cx, cy, 22, 0, 6.2832); g.stroke();
+    g.beginPath(); g.moveTo(cx - 13, cy); g.lineTo(cx + 13, cy); g.stroke();
+    g.beginPath(); g.moveTo(cx, cy - 13); g.lineTo(cx, cy + 13); g.stroke();
+    // dots between rings
+    for (var d = 0; d < 24; d++) {
+      var a3 = d / 24 * 6.2832;
+      g.beginPath(); g.arc(cx + Math.cos(a3) * ((rM + rI) / 2), cy + Math.sin(a3) * ((rM + rI) / 2), 1.6, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+
+  // ---- RIGHT PAGE: one of the 36 Liber Radiorum letter tables ----
+  // T1 "Aries", seed word NISRAM in the left column (codeword + reversed,
+  // repeated — the tables' documented construction), each row expanding
+  // outward and settling into a repeated tail, as the real tables do.
+  // Illustrative, in the manuscript's spirit — not a transcription.
+  var ALPHA23 = 'ABCDEFGHILMNOPQRSTUVXYZ'; // 23-letter period alphabet
+  function tableLetters() {
+    var code = 'NISRAM';
+    var cyc = code + code.split('').reverse().join(''); // 12 letters
+    var rows = [];
+    for (var r = 0; r < 36; r++) {
+      var rng = makeRng(7000 + r * 131);
+      var row = [cyc[r % 12]];
+      var idx = ALPHA23.indexOf(cyc[r % 12]);
+      var cut = 8 + ((rng() * 10) | 0);
+      var tailA = (idx + 3 + ((rng() * 9) | 0)) % 23;
+      var tailB = (tailA + 1 + ((rng() * 4) | 0)) % 23;
+      for (var j = 1; j < 36; j++) {
+        if (j < cut) {
+          idx = (idx + 1 + ((rng() * 7) | 0)) % 23;
+          row.push(ALPHA23[idx]);
+        } else {
+          row.push(ALPHA23[(j % 2 === 0) ? tailA : tailB]);
+        }
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function rightPageTexture() {
+    var W = 768, H = 1075, rng = makeRng(27182);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    agedPaperBase(g, W, H, rng);
+    // gutter shading on spine side (left edge of the right page)
+    var gut = g.createLinearGradient(0, 0, W * 0.16, 0);
+    gut.addColorStop(0, 'rgba(70,45,20,0.45)'); gut.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = gut; g.fillRect(0, 0, W * 0.16, H);
+
+    // rubric heading: number + label, as the real tables carry
+    g.fillStyle = RUBRIC; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 34px Georgia, "Times New Roman", serif';
+    g.fillText('TABVLA  PRIMA', W / 2, 66);
+    g.font = 'italic 600 26px Georgia, "Times New Roman", serif';
+    g.fillText('Aries  \u00B7  NISRAM', W / 2, 108);
+    g.strokeStyle = RUBRIC; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(W * 0.2, 138); g.lineTo(W * 0.8, 138); g.stroke();
+
+    // the 36 x 36 letter grid
+    var N = 36, cell = 19, gw = N * cell;
+    var x0 = (W - gw) / 2, y0 = 172;
+    // faint ruled squares
+    g.strokeStyle = 'rgba(90,61,34,0.20)'; g.lineWidth = 1;
+    g.beginPath();
+    for (var li = 0; li <= N; li++) {
+      g.moveTo(x0 + li * cell, y0); g.lineTo(x0 + li * cell, y0 + gw);
+      g.moveTo(x0, y0 + li * cell); g.lineTo(x0 + gw, y0 + li * cell);
+    }
+    g.stroke();
+    // letters
+    var rows = tableLetters();
+    g.fillStyle = INK;
+    g.font = '600 13px Georgia, "Times New Roman", serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (var r = 0; r < N; r++) {
+      for (var q = 0; q < N; q++) {
+        g.fillText(rows[r][q], x0 + q * cell + cell / 2, y0 + r * cell + cell / 2 + 0.5);
+      }
+    }
+    // closing rubric beneath the table
+    g.fillStyle = RUBRIC;
+    g.font = 'italic 600 24px Georgia, "Times New Roman", serif';
+    g.fillText('\u00B7  LAVS  DEO  \u00B7', W / 2, y0 + gw + 62);
+    return c;
+  }
+
+  // ---- page-block edges: ~200 thin leaf lines (197 leaves) ----
+  function pageEdgeTexture(seed, vertical, count) {
+    var W = 512, H = 128, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#d9c491'; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < count; i++) {
+      var y = (i / count) * H + (rng() - 0.5) * 1.2;
+      g.strokeStyle = 'rgba(105,80,45,' + (0.25 + rng() * 0.45).toFixed(3) + ')';
+      g.lineWidth = 0.5 + rng() * 0.7;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rng() - 0.5) * 2); g.stroke();
+    }
+    for (var bi = 0; bi < 6; bi++) {
+      var by = rng() * H;
+      var gr = g.createLinearGradient(0, by - 8, 0, by + 8);
+      gr.addColorStop(0, 'rgba(110,80,40,0)'); gr.addColorStop(0.5, 'rgba(110,80,40,0.25)'); gr.addColorStop(1, 'rgba(110,80,40,0)');
+      g.fillStyle = gr; g.fillRect(0, by - 8, W, 16);
+    }
+    if (vertical) {
+      var rc = document.createElement('canvas'); rc.width = H; rc.height = W;
+      var rg = rc.getContext('2d'); rg.translate(H / 2, W / 2); rg.rotate(Math.PI / 2); rg.drawImage(c, -W / 2, -H / 2);
+      return rc;
+    }
+    return c;
+  }
+
+  // ---- dark leather for the 16th-century binding ----
+  function leatherTexture(seed) {
+    var W = 256, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#2e1d10'); base.addColorStop(0.5, '#241608'); base.addColorStop(1, '#1c1108');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 2400; i++) {
+      var x = rng() * W, y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(90,60,32,' + (0.05 + rng() * 0.10).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.06 + rng() * 0.12).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    for (var e = 0; e < 120; e++) {
+      var ex = rng() < 0.5 ? rng() * 14 : W - rng() * 14, ey = rng() * H;
+      g.fillStyle = 'rgba(150,105,58,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.arc(ex, ey, 2 + rng() * 5, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+
+  // ---- dark walnut for the reading cradle ----
+  function woodTexture(seed) {
+    var W = 256, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, 0, H);
+    base.addColorStop(0, '#3a2516'); base.addColorStop(0.5, '#2c1c10'); base.addColorStop(1, '#221408');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 80; i++) {
+      var y = rng() * H;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(0,0,0,' + (0.08 + rng() * 0.14).toFixed(3) + ')' : 'rgba(160,110,60,' + (0.05 + rng() * 0.09).toFixed(3) + ')';
+      g.lineWidth = 0.8 + rng() * 2.2;
+      g.beginPath();
+      g.moveTo(0, y);
+      for (var x = 0; x <= W; x += 32) { g.lineTo(x, y + Math.sin(x * 0.05 + i) * 3 + (rng() - 0.5) * 3); }
+      g.stroke();
+    }
+    for (var k = 0; k < 3; k++) {
+      var kx = rng() * W, ky = rng() * H;
+      g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2;
+      g.beginPath(); g.ellipse(kx, ky, 6 + rng() * 8, 3 + rng() * 4, 0, 0, 6.2832); g.stroke();
+    }
+    return c;
+  }
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe, brightened for phones
+  // ============================================================
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  var coarsePointer = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarsePointer ? 1.0 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 18, 40);
+
+  var camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 80);
+  var camTarget = new THREE.Vector3(0, 0.42, 0);
+  var theta = 0.55, phi = 1.02;
+  var camDist = 6, camDistMin = 2.2, camDistMax = 20;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 2.55 / tanH;
+    var needH = 1.75 / tanV;
+    return Math.max(4.2, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.5));
+  var key = new THREE.DirectionalLight(0xffe2b0, 2.8);
+  key.position.set(3.0, 5.2, 3.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.4; key.shadow.camera.right = 3.4;
+  key.shadow.camera.top = 4.2; key.shadow.camera.bottom = -1.0;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 20;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.6, 2.6, -3.4); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.6);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 0.45);
+  front.position.set(0.5, 2.2, 5.5); scene.add(front);
+  var candleL = new THREE.PointLight(0xff9a3c, 2.0, 9, 2.0); candleL.position.set(-3.0, 1.3, 1.8); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.5, 8, 2.0); candleR.position.set(2.8, 1.0, -1.0); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 1.5, 14, 0.6, 0.6, 1.2);
+  topSpot.position.set(0.4, 6.4, 0.6); topSpot.target.position.set(0, 0.4, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var book = new THREE.Group();
+  turntable.add(book);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || book).add(m);
+    return m;
+  }
+  function toTex(cv, srgb) {
+    var t = new THREE.CanvasTexture(cv);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // ============================================================
+  // DIMENSIONS — 1 unit = 10 cm. Folio codex, each leaf ~20 x 28 cm;
+  // open spread ~40 x 28 cm. 197 leaves split across two blocks.
+  // ============================================================
+  var PAGE_W = 2.0, PAGE_D = 2.8;
+  var BOARD_W = 2.12, BOARD_D = 2.92, BOARD_H = 0.06;
+  var BLK_L_H = 0.17, BLK_R_H = 0.15;
+  var SUP_H = 0.34;               // cradle support height
+  var BIND_Y = SUP_H + BOARD_H;    // page blocks sit on the boards
+
+  var leftPageTex = toTex(leftPageTexture(), true);
+  var rightPageTex = toTex(rightPageTexture(), true);
+  var edgeTexH = toTex(pageEdgeTexture(77, false, 200), true);
+  var edgeTexV = toTex(pageEdgeTexture(78, true, 200), true);
+  var leatherTex = toTex(leatherTexture(99), true);
+  leatherTex.wrapS = leatherTex.wrapT = THREE.RepeatWrapping;
+  var woodTex = toTex(woodTexture(7), true);
+  woodTex.wrapS = woodTex.wrapT = THREE.RepeatWrapping;
+
+  var pageLMat = new THREE.MeshStandardMaterial({ map: leftPageTex, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.25 });
+  var pageRMat = new THREE.MeshStandardMaterial({ map: rightPageTex, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.25 });
+  var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTexH, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.2 });
+  var edgeMatV = new THREE.MeshStandardMaterial({ map: edgeTexV, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.2 });
+  var leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.72, metalness: 0.05, envMapIntensity: 0.5 });
+  var leatherDark = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.8, metalness: 0.0, envMapIntensity: 0.3, color: 0x8a6a48 });
+  var underPageMat = new THREE.MeshStandardMaterial({ color: 0xcdb380, roughness: 0.9, metalness: 0.0 });
+  var woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.8, metalness: 0.0, envMapIntensity: 0.3 });
+
+  function pageBlock(w, h, d, topMat) {
+    return [edgeMatV, edgeMatV, topMat, underPageMat, edgeMat, edgeMat];
+  }
+
+  // ---- reading cradle: base plank, support wedges, fore-edge lip ----
+  var plank = mesh(new THREE.BoxGeometry(4.9, 0.12, 3.5), woodMat, 0, -0.06, 0);
+  plank.castShadow = true; plank.receiveShadow = true;
+  [-1, 1].forEach(function (s) {
+    var wedge = mesh(new THREE.BoxGeometry(0.8, SUP_H, 2.9), woodMat, s * 1.35, SUP_H / 2, 0);
+    wedge.rotation.z = s * -0.018;
+  });
+  var lip = mesh(new THREE.BoxGeometry(4.9, 0.16, 0.14), woodMat, 0, 0.08, 1.56);
+
+  // ---- binding boards (dark leather), slightly larger than the leaves ----
+  [-1, 1].forEach(function (s) {
+    var b = mesh(new THREE.BoxGeometry(BOARD_W, BOARD_H, BOARD_D), leatherMat, s * 0.97, SUP_H + BOARD_H / 2, 0);
+    b.rotation.z = s * -0.018;
+  });
+  // spine leather with raised bands — the 16th-century binding
+  var spine = mesh(new THREE.CylinderGeometry(0.085, 0.085, BOARD_D - 0.02, 20), leatherMat, 0, SUP_H + 0.03, 0);
+  spine.rotation.x = Math.PI / 2;
+  [-1.15, -0.58, 0, 0.58, 1.15].forEach(function (z) {
+    var band = mesh(new THREE.CylinderGeometry(0.102, 0.102, 0.055, 20), leatherDark, 0, SUP_H + 0.03, z);
+    band.rotation.x = Math.PI / 2;
+  });
+  var gutterBed = mesh(new THREE.BoxGeometry(0.42, 0.04, BOARD_D), leatherDark, 0, BIND_Y + 0.005, 0);
+
+  // ---- page blocks ----
+  var blkL = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, BLK_L_H, PAGE_D), pageBlock(PAGE_W, BLK_L_H, PAGE_D, pageLMat));
+  blkL.position.set(-0.97, BIND_Y + BLK_L_H / 2, 0);
+  blkL.rotation.z = 0.025;
+  blkL.castShadow = true; blkL.receiveShadow = true; book.add(blkL);
+  var blkR = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, BLK_R_H, PAGE_D), pageBlock(PAGE_W, BLK_R_H, PAGE_D, pageRMat));
+  blkR.position.set(0.97, BIND_Y + BLK_R_H / 2, 0);
+  blkR.rotation.z = -0.025;
+  blkR.castShadow = true; blkR.receiveShadow = true; book.add(blkR);
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(22, 22), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.121; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 5.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = -0.118; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.16; placeCamera(); }
+    candleL.intensity = 2.0 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.5 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

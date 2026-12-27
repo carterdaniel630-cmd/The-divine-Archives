@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE ALEPPO CODEX — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE ALEPPO CODEX</h1>
+  <p>The Crown of Aleppo &middot; Pointed by Aaron ben Asher &middot; c. 930 CE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">The Israel Museum, Jerusalem &middot; Shrine of the Book</span>
+  <div class="rule"></div>
+  <p>A parchment Bible written about 930 CE in Tiberias, then the centre of Hebrew scholarship: the consonants copied by the scribe Shlomo ben Buya'a, and the vowel signs, the chant accents and the Masorah &mdash; thousands of tiny notes in the margins that count words and letters to guard the text against copyists' errors &mdash; added by Aaron ben Asher, the master of the Masoretes. Two centuries later Maimonides, in Egypt, took a Bible corrected by Ben Asher, which he said everyone relied on, as the model for how the text should be set out; that book is generally identified with this one, and the identification made it the standard of the Hebrew Bible. It travelled from Tiberias to Jerusalem, was ransomed after the Crusader capture of 1099, passed to Cairo, and by the late fourteen-hundreds rested in Aleppo, whose Jewish community kept it in an iron chest in the Central Synagogue for some six centuries and called it the Keter, the Crown. In December 1947, in riots after the United Nations partition vote, the synagogue was burned. The Crown survived, but scattered and damaged; hidden for ten years, it was brought to Jerusalem in 1958. Of its roughly 480 leaves, about 295 survive &mdash; almost all of the Torah, the very part Maimonides saw, is gone, and where the missing leaves went is still disputed. It is shown here whole, as it was; the letters are drawn in the character of its three-column Tiberian page, not transcribed.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  // per-piece camera/framing config — the object code may override
+  const CFG = { camY: 0.72, fitW: 1.16, fitH: 1.0, theta: 0.15, phi: 0.88, minD: 1.4, maxD: 10, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V38 — THE ALEPPO CODEX (Tiberias, c. 930 CE)
+  // The 'Crown of Aleppo': parchment codex in three columns,
+  // the consonants copied by Shlomo ben Buya'a, the vowel signs,
+  // accents and the Masorah — the tiny counting-notes that guard
+  // the text — added by Aaron ben Asher. Maimonides took it as
+  // his model. It is shown whole, as it was; the loss of some
+  // 40% of its leaves in and after 1947 is carried by the plaque.
+  // The letters are drawn in the character of the Tiberian
+  // square hand; they evoke the page, they do not transcribe it.
+  // ============================================================
+  CFG.camY = 0.62; CFG.fitW = 1.32; CFG.fitH = 1.04; CFG.theta = 0.10; CFG.phi = 0.92; CFG.exposure = 1.52;
+
+  // one square letter: top bar, right stem, and the strokes that
+  // make the family of Hebrew letterforms, drawn as one glyph
+  function squareGlyph(g, rng, x, by, s, ink) {
+    g.strokeStyle = ink; g.lineCap = 'square'; g.lineWidth = s * 0.21;
+    const top = by - s, bot = by;
+    const kind = rng();
+    g.beginPath(); g.moveTo(x, top + s * 0.1); g.lineTo(x + s * 0.92, top + s * 0.1); g.stroke();        // top bar
+    g.beginPath(); g.moveTo(x + s * 0.88, top); g.lineTo(x + s * 0.88, bot); g.stroke();                 // right stem
+    if (kind < 0.22) {                                                                                  // closed base (mem/bet-like)
+      g.beginPath(); g.moveTo(x + s * 0.88, bot - s * 0.08); g.lineTo(x + s * 0.08, bot - s * 0.08); g.stroke();
+      g.beginPath(); g.moveTo(x + s * 0.1, bot - s * 0.08); g.lineTo(x + s * 0.1, top + s * 0.42); g.stroke();
+    } else if (kind < 0.44) {                                                                           // open base, inner tick (he/resh-like)
+      if (rng() < 0.6) { g.beginPath(); g.moveTo(x + s * 0.12, top + s * 0.1); g.lineTo(x + s * 0.12, bot - s * 0.3); g.stroke(); }
+    } else if (kind < 0.62) {                                                                           // descender (final form)
+      g.beginPath(); g.moveTo(x + s * 0.45, top); g.lineTo(x + s * 0.45, bot + s * 0.5); g.stroke();
+    } else if (kind < 0.8) {                                                                            // double stem (shin-like)
+      g.beginPath(); g.moveTo(x + s * 0.15, top + s * 0.1); g.lineTo(x + s * 0.15, bot - s * 0.1); g.stroke();
+      g.beginPath(); g.moveTo(x + s * 0.15, bot - s * 0.1); g.lineTo(x + s * 0.55, top + s * 0.35); g.stroke();
+    } else {                                                                                            // crownlet strokes (sha'atnez getz)
+      for (let t = 0; t < 3; t++) { g.beginPath(); g.moveTo(x + s * (0.2 + t * 0.26), top - s * 0.22); g.lineTo(x + s * (0.2 + t * 0.26), top + s * 0.05); g.stroke(); }
+    }
+    if (rng() < 0.4) {                                                                                   // a vowel point below
+      g.fillStyle = ink;
+      g.beginPath(); g.arc(x + s * (0.3 + rng() * 0.4), bot + s * 0.3, s * 0.07, 0, TAU); g.fill();
+      if (rng() < 0.4) { g.beginPath(); g.arc(x + s * 0.55, bot + s * 0.3, s * 0.07, 0, TAU); g.fill(); }
+    }
+    return x + s * 1.18;
+  }
+
+  function squareLine(g, rng, x0, x1, by, s, ink, bumpG, bumpInk) {
+    let x = x0;
+    while (x < x1 - s * 2) {
+      const words = 2 + (rng() * 3 | 0);
+      for (let w = 0; w < words && x < x1 - s * 1.4; w++) {
+        // draw the same glyph to colour + bump: re-seed per glyph so both passes agree
+        const gs = (rng() * 1e9) | 0;
+        x = squareGlyph(g, makeRng(gs), x, by, s, ink);
+        squareGlyph(bumpG, makeRng(gs), x - s * 1.18, by, s, bumpInk);
+      }
+      x += s * 0.9;
+      if (rng() < 0.06) break;   // a short line-end, as sections close
+    }
+  }
+
+  // the Masorah: micro-notes in margins — strokes at a third of letter size,
+  // with the small circule marks the masoretes set over rare words
+  function masoraLine(g, rng, x0, x1, by, ink) {
+    g.strokeStyle = ink; g.lineWidth = 1.1; g.lineCap = 'round';
+    let x = x0;
+    while (x < x1 - 6) {
+      const n = 2 + (rng() * 4 | 0);
+      g.beginPath();
+      for (let i = 0; i < n; i++) {
+        const px = x + i * 3.4;
+        g.moveTo(px, by); g.lineTo(px + (rng() - 0.5) * 1.6, by - 2.6 - rng() * 2.4);
+      }
+      g.stroke();
+      x += n * 3.4 + 3 + rng() * 4;
+      if (rng() < 0.1) { g.beginPath(); g.arc(x + 2, by - 3, 2.2, 0, TAU); g.stroke(); x += 7; }
+    }
+  }
+
+  function aleppoPage(seed, isLeft) {
+    const W = 660, H = 900, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const bc = document.createElement('canvas'); bc.width = W; bc.height = H;
+    const b = bc.getContext('2d');
+    b.fillStyle = '#8a8a8a'; b.fillRect(0, 0, W, H);
+    // parchment: paler and more even than a European leaf
+    const grad = g.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, '#e9dcba'); grad.addColorStop(0.5, '#e2d2a8'); grad.addColorStop(1, '#d9c491');
+    g.fillStyle = grad; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 4200; i++) {
+      g.fillStyle = rng() < 0.55 ? 'rgba(150,116,64,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(96,70,32,' + (0.02 + rng() * 0.04).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1);
+    }
+    for (let i = 0; i < 12; i++) {   // light foxing
+      const x = rng() * W, y = rng() * H, r = 3 + rng() * 10;
+      const rg = g.createRadialGradient(x, y, 0, x, y, r);
+      rg.addColorStop(0, 'rgba(150,96,40,0.16)'); rg.addColorStop(1, 'rgba(150,96,40,0)');
+      g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    const eg = g.createLinearGradient(isLeft ? 0 : W, 0, isLeft ? 40 : W - 40, 0);
+    eg.addColorStop(0, 'rgba(96,66,28,0.24)'); eg.addColorStop(1, 'rgba(96,66,28,0)');
+    g.fillStyle = eg; g.fillRect(isLeft ? 0 : W - 40, 0, 40, H);
+    const gg = g.createLinearGradient(isLeft ? W : 0, 0, isLeft ? W - 54 : 54, 0);
+    gg.addColorStop(0, 'rgba(80,54,22,0.28)'); gg.addColorStop(1, 'rgba(80,54,22,0)');
+    g.fillStyle = gg; g.fillRect(isLeft ? W - 54 : 0, 0, 54, H);
+
+    const INK = 'rgba(52,36,20,0.94)', BINK = 'rgba(34,34,34,0.6)', MINK = 'rgba(70,50,26,0.8)';
+    // three columns, the Tiberian study format
+    const cols = [[58, 226], [248, 416], [438, 606]];
+    const top = 96, lineH = 25.4, lines = 29, s = 10.6;
+    for (let i = 0; i < lines; i++) {
+      const by = top + i * lineH;
+      if (rng() < 0.05) continue;    // a section break
+      for (const col of cols) squareLine(g, rng, col[0], col[1], by, s, INK, b, BINK);
+    }
+    // Masorah magna above and below, Masorah parva in the gutters
+    for (let i = 0; i < 3; i++) {
+      masoraLine(g, rng, 58, 606, 52 + i * 13, MINK);
+      masoraLine(g, rng, 58, 606, H - 58 + i * 13, MINK);
+    }
+    for (let i = 0; i < lines; i++) {
+      const by = top + i * lineH;
+      if (rng() < 0.5) masoraLine(g, rng, 230, 244, by - 4, MINK);
+      if (rng() < 0.5) masoraLine(g, rng, 420, 434, by - 4, MINK);
+    }
+    return { color: c, bump: bc };
+  }
+
+  function pageGeo(w, h, dir) {
+    const geo = new THREE.PlaneGeometry(w, h, 26, 6);
+    const pos = geo.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i);
+      const t = (x / w + 0.5);
+      const s = Math.min(1, Math.max(0, dir > 0 ? t : 1 - t));
+      pos.setZ(i, 0.115 * Math.pow(s, 1.7) - 0.028 * Math.sin(s * Math.PI));
+    }
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const piece = new THREE.Group();
+
+  // ---- binding: plain dark leather, a working scholar's binding ----
+  const leatherTex = toTex((function () {
+    const W = 512, H = 512, rng = makeRng(930);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#3a2412'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(0,0,0,' + (0.05 + rng() * 0.1).toFixed(3) + ')' : 'rgba(168,116,60,' + (0.03 + rng() * 0.06).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1 + rng() * 2);
+    }
+    return c;
+  })());
+  const leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.74, metalness: 0.02, envMapIntensity: 0.35 });
+  // page-block edges: fine leaf lines
+  const blockTex = toTex((function () {
+    const W = 256, H = 256, rng = makeRng(77);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d3bd8a'; g.fillRect(0, 0, W, H);
+    for (let y = 0; y < H; y += 2) {
+      g.fillStyle = 'rgba(110,84,44,' + (0.1 + rng() * 0.16).toFixed(3) + ')';
+      g.fillRect(0, y, W, 1);
+    }
+    return c;
+  })());
+  const blockMat = new THREE.MeshStandardMaterial({ map: blockTex, roughness: 0.95, envMapIntensity: 0.15 });
+
+  const PW = 1.06, PH = 1.46, book = new THREE.Group();
+  for (const dir of [-1, 1]) {
+    const cover = new THREE.Mesh(new THREE.BoxGeometry(PW + 0.045, 0.03, PH + 0.05), leatherMat);
+    cover.position.set(dir * (PW / 2 + 0.012), 0.015, 0);
+    cover.castShadow = true; cover.receiveShadow = true;
+    book.add(cover);
+    const block = new THREE.Mesh(new THREE.BoxGeometry(PW, 0.135, PH), blockMat);
+    block.position.set(dir * (PW / 2 + 0.006), 0.095, 0);
+    block.castShadow = true; block.receiveShadow = true;
+    book.add(block);
+  }
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, PH + 0.05, 20, 1, false, 0, Math.PI), leatherMat);
+  spine.rotation.z = Math.PI / 2; spine.rotation.y = Math.PI / 2;
+  spine.position.set(0, 0.08, 0);
+  spine.castShadow = true;
+  book.add(spine);
+
+  const pgL = aleppoPage(2811, true), pgR = aleppoPage(2902, false);
+  function addPage(pages, dir) {
+    const tex = toTex(pages.color); const bmp = new THREE.CanvasTexture(pages.bump);
+    const mat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: bmp, bumpScale: 0.5, roughness: 0.92, metalness: 0, envMapIntensity: 0.25, side: THREE.DoubleSide });
+    const m = new THREE.Mesh(pageGeo(PW, PH, dir), mat);
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(dir * PW / 2, 0.168, 0);
+    m.castShadow = true; m.receiveShadow = true;
+    book.add(m);
+  }
+  addPage(pgL, -1); addPage(pgR, 1);
+  book.position.y = 0.14;
+  piece.add(book);
+
+  // ---- low flat stand + archival mount card ----
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x2a1a0c, roughness: 0.85, envMapIntensity: 0.2 });
+  for (const sx of [-0.72, 0.72]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 1.7), woodMat);
+    rail.position.set(sx, 0.05, 0);
+    rail.castShadow = true; rail.receiveShadow = true;
+    piece.add(rail);
+  }
+  const cardTex = toTex((function () {
+    const W = 512, H = 384, rng = makeRng(90930);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 2400; i++) {
+      g.fillStyle = rng() < 0.5 ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, W - 36, H - 36);
+    return c;
+  })());
+  const card = new THREE.Mesh(new THREE.BoxGeometry(3.1, 0.05, 2.3),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, envMapIntensity: 0.2 }));
+  card.position.y = 0.025;
+  card.castShadow = true; card.receiveShadow = true;
+  piece.add(card);
+
+  const tilt = new THREE.Group(); tilt.add(piece);
+  const spin = new THREE.Group(); spin.add(tilt);
+
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: drag to turn, pinch/scroll to zoom ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

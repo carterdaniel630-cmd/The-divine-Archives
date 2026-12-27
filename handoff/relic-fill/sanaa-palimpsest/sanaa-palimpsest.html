@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Sana'a Palimpsest — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE SANA'A PALIMPSEST</h1>
+  <p>DAM 01-27.1 &middot; Parchment &middot; Hijazi Script &middot; Sana'a, Yemen</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn &mdash; watch the erased writing surface in the light<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Two Qur'ans on One Leaf &middot; House of Manuscripts, Sana'a</span>
+  <div class="rule"></div>
+  <p>Found in 1972, when restoration of the Great Mosque of Sana'a uncovered thousands of early manuscript fragments stored in its ceiling. This leaf &mdash; DAM 01-27.1 &mdash; is a palimpsest: an early Qur'an written in Hijazi script was scraped and washed from the parchment, and a later Qur'an was written over it, yet the erased writing still shows through and can be read today with ultraviolet light and digital imaging. Turn the leaf and watch the undertext strengthen and fade as the light rakes across it, the way it does on the real parchment. Radiocarbon dating of the parchment places it between 578 and 669 CE, so the lower writing is among the earliest Qur'ans known. That undertext differs from the standard text in small ways &mdash; spelling conventions, word divisions, some verse divisions and the arrangement of passages &mdash; evidence of the text's early written transmission. The upper writing, by contrast, conforms to the standard text and its order. Its surviving folios are held mainly at the House of Manuscripts (Dar al-Makhtutat) in Sana'a. The letterforms here evoke the Hijazi hand of both layers rather than transcribe a specific page.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+
+  // ============================================================
+  // HIJAZI-STYLE LETTERFORMS — evocative stroke drawings in the
+  // manner of the early, right-sloping Hijazi hand: tall vertical
+  // ascenders, long ligature baselines stretched along the line,
+  // small pointed teeth, open bowls and sweeping descenders, few
+  // diacritical dots. Calligraphy only — these forms evoke the
+  // script of both layers; they do NOT transcribe any verse.
+  // A "word" is drawn right-to-left from (xr, yb) over len px.
+  // opts.broken: skip strokes at random (erased / scraped away).
+  // ============================================================
+  function hijaziWord(g, xr, yb, len, rng, o) {
+    const asc = o.asc;                 // ascender height
+    const skip = function () { return o.broken && rng() < 0.22; };
+    // ligature baseline, very slightly bowed
+    if (!skip()) {
+      g.beginPath();
+      g.moveTo(xr, yb);
+      g.quadraticCurveTo(xr - len * 0.5, yb + (rng() - 0.5) * 3.4, xr - len, yb + (rng() - 0.5) * 2.4);
+      g.stroke();
+    }
+    let pos = 3 + rng() * 4;
+    while (pos < len - 5) {
+      const x = xr - pos;
+      const kind = rng();
+      if (skip()) { pos += 6 + rng() * 9; continue; }
+      if (kind < 0.30) {
+        // tall ascender, leaning slightly in the Hijazi manner
+        const h = asc * (0.85 + rng() * 0.3), lean = 2 + rng() * 3;
+        g.beginPath(); g.moveTo(x, yb); g.lineTo(x - lean, yb - h); g.stroke();
+        pos += 6 + rng() * 6;
+      } else if (kind < 0.52) {
+        // teeth: 2-3 short pointed strokes along the baseline
+        const n = 2 + ((rng() * 2) | 0), th = asc * 0.34;
+        for (let t = 0; t < n; t++) {
+          const tx = x - t * 6.5;
+          g.beginPath(); g.moveTo(tx, yb); g.lineTo(tx - 1, yb - th); g.lineTo(tx - 4.5, yb - 1); g.stroke();
+        }
+        pos += n * 6.5 + 4 + rng() * 5;
+      } else if (kind < 0.70) {
+        // open bowl riding on the line
+        const r = 6 + rng() * 4.5;
+        g.beginPath(); g.arc(x - r, yb - r * 0.55, r, Math.PI * 0.95, Math.PI * 2.05); g.stroke();
+        pos += r * 2 + 4 + rng() * 5;
+      } else if (kind < 0.86) {
+        // sweeping descender: down below the line, tailing left
+        const d = asc * (0.5 + rng() * 0.25);
+        g.beginPath();
+        g.moveTo(x, yb - 1);
+        g.bezierCurveTo(x - 1, yb + d * 0.8, x - 9 - rng() * 7, yb + d, x - 16 - rng() * 9, yb + d * 0.35);
+        g.stroke();
+        pos += 17 + rng() * 9;
+      } else {
+        // plain connector with a single sparse dot (early hands dot rarely)
+        if (rng() < 0.5) {
+          g.beginPath(); g.arc(x - 2, yb - asc * 0.52, 1.7, 0, TAU); g.fill();
+        }
+        pos += 7 + rng() * 8;
+      }
+    }
+    // final flick at the word's left end
+    if (!skip() && rng() < 0.6) {
+      g.beginPath();
+      g.moveTo(xr - len, yb);
+      g.quadraticCurveTo(xr - len - 4, yb - asc * 0.22, xr - len - 7, yb - asc * 0.1);
+      g.stroke();
+    }
+  }
+
+  // one full line of script, right margin to left margin
+  function scriptLine(g, yb, xRight, xLeft, rng, o) {
+    g.strokeStyle = o.color; g.fillStyle = o.color;
+    g.lineWidth = o.lw; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.globalAlpha = o.alpha;
+    let x = xRight;
+    while (x > xLeft + 34) {
+      const len = Math.min(38 + rng() * 74, x - xLeft - 6);
+      hijaziWord(g, x, yb + (rng() - 0.5) * 2, len, rng, o);
+      x -= len + 9 + rng() * 10;
+      // early verse marker: a small ring of dots, now and then
+      if (o.markers && rng() < 0.16 && x > xLeft + 30) {
+        g.save(); g.globalAlpha = o.alpha * 0.85;
+        for (let d = 0; d < 6; d++) {
+          const a = (d / 6) * TAU;
+          g.beginPath(); g.arc(x - 4 + Math.cos(a) * 4.6, yb - o.asc * 0.3 + Math.sin(a) * 4.6, 1.6, 0, TAU); g.fill();
+        }
+        g.restore();
+        x -= 16;
+      }
+    }
+    g.globalAlpha = 1;
+  }
+
+  // ============================================================
+  // THE TWO SCRIPT LAYERS
+  // overtext : strong dark brown, 25 lines, on its ruling
+  // undertext : paler, larger-spaced 21 lines, tilted a touch,
+  //             broken by the scraping — drawn identically into
+  //             the face (faint) and into its own transparent
+  //             canvas, whose material opacity is driven by the
+  //             viewing angle in the render loop (raking light).
+  // ============================================================
+  const FW = 880, FH = 1162; // folio 37 x 28 cm, vertical format
+  function drawUndertext(g, strong) {
+    const rng = makeRng(2701); // DAM 01-27.1
+    g.save();
+    g.translate(FW / 2, FH / 2);
+    g.rotate(-0.019); // the lower hand sits at a slight angle to the upper
+    g.translate(-FW / 2, -FH / 2 + 14);
+    const topY = 66, botY = FH - 58, lines = 21;
+    const lineH = (botY - topY) / lines;
+    for (let li = 0; li < lines; li++) {
+      const yb = topY + lineH * (li + 0.72);
+      const lr = makeRng(4100 + li * 97);
+      scriptLine(g, yb, FW - 52 - lr() * 26, 44 + lr() * 20, lr, {
+        color: strong ? 'rgba(96,74,44,1)' : 'rgba(112,90,58,1)',
+        alpha: strong ? 0.85 : 0.38,
+        lw: strong ? 3.1 : 2.9,
+        asc: lineH * 0.62,
+        broken: true,
+        markers: false
+      });
+    }
+    g.restore();
+  }
+
+  function parchmentBase(g, rng, forBump) {
+    if (forBump) {
+      g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, FW, FH);
+    } else {
+      const grad = g.createLinearGradient(0, 0, FW * 0.35, FH);
+      grad.addColorStop(0, '#e9dab2'); grad.addColorStop(0.5, '#e2d0a2'); grad.addColorStop(1, '#d6bf8f');
+      g.fillStyle = grad; g.fillRect(0, 0, FW, FH);
+    }
+    // cockling: broad soft undulations of old skin
+    for (let i = 0; i < 12; i++) {
+      const x = rng() * FW, y = rng() * FH, r = 90 + rng() * 190;
+      const gr = g.createRadialGradient(x, y, 4, x, y, r);
+      const dark = rng() < 0.55;
+      gr.addColorStop(0, forBump
+        ? (dark ? 'rgba(70,70,70,0.20)' : 'rgba(170,170,170,0.18)')
+        : (dark ? 'rgba(146,116,70,0.10)' : 'rgba(250,240,210,0.10)'));
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // follicle speckle
+    for (let i = 0; i < (forBump ? 5000 : 11000); i++) {
+      const x = rng() * FW, y = rng() * FH, v = rng();
+      g.fillStyle = forBump
+        ? 'rgba(60,60,60,' + (0.03 + rng() * 0.06).toFixed(3) + ')'
+        : (v < 0.5 ? 'rgba(120,92,52,' + (0.04 + rng() * 0.07).toFixed(3) + ')'
+                   : 'rgba(255,248,224,' + (0.04 + rng() * 0.06).toFixed(3) + ')');
+      g.fillRect(x, y, 1 + rng() * 2, 1 + rng() * 1.4);
+    }
+    // age stains
+    if (!forBump) {
+      for (let i = 0; i < 9; i++) {
+        const x = rng() * FW, y = rng() * FH, r = 26 + rng() * 95;
+        const gr = g.createRadialGradient(x, y, 2, x, y, r);
+        gr.addColorStop(0, 'rgba(150,108,58,' + (0.05 + rng() * 0.08).toFixed(3) + ')');
+        gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      }
+    }
+  }
+
+  function scrapeMarks(g, rng, forBump) {
+    // the scraping that erased the first Qur'an: pale abraded
+    // bands and short horizontal strokes of the scraper
+    for (let i = 0; i < 7; i++) {
+      const y = 60 + rng() * (FH - 130), h = 26 + rng() * 80;
+      const gr = g.createLinearGradient(0, y, 0, y + h);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(0.5, forBump ? 'rgba(178,178,178,0.16)' : 'rgba(252,244,218,0.15)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.fillRect(30, y, FW - 60, h);
+    }
+    g.lineCap = 'round';
+    for (let i = 0; i < 210; i++) {
+      const x = 34 + rng() * (FW - 90), y = 40 + rng() * (FH - 80), l = 14 + rng() * 42;
+      g.strokeStyle = forBump ? 'rgba(190,190,190,0.14)' : 'rgba(250,242,216,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 1.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (rng() - 0.5) * 3); g.stroke();
+    }
+  }
+
+  function faceCanvases() {
+    const rng = makeRng(1972); // the year of the find
+    const c = document.createElement('canvas'); c.width = FW; c.height = FH;
+    const g = c.getContext('2d');
+    const b = document.createElement('canvas'); b.width = FW; b.height = FH;
+    const bg = b.getContext('2d');
+    const u = document.createElement('canvas'); u.width = FW; u.height = FH;
+    const ug = u.getContext('2d');
+
+    parchmentBase(g, rng, false);
+    parchmentBase(bg, makeRng(1973), true);
+    scrapeMarks(g, makeRng(881), false);
+    scrapeMarks(bg, makeRng(882), true);
+
+    // --- the ghost: undertext, faint in the face itself ---
+    drawUndertext(g, false);
+    drawUndertext(bg, false);
+    // --- the same undertext, strong, on its own clear sheet ---
+    ug.clearRect(0, 0, FW, FH);
+    drawUndertext(ug, true);
+
+    // faint blind ruling for the upper hand
+    const topY = 62, botY = FH - 54, lines = 25;
+    const lineH = (botY - topY) / lines;
+    g.strokeStyle = 'rgba(120,90,50,0.13)'; g.lineWidth = 1;
+    for (let li = 0; li < lines; li++) {
+      const y = topY + lineH * (li + 0.86);
+      g.beginPath(); g.moveTo(46, y); g.lineTo(FW - 46, y); g.stroke();
+    }
+    // a plain surah band part-way down: a ruled, hatched strip
+    const bandY = topY + lineH * 8.06;
+    g.fillStyle = 'rgba(166,124,58,0.20)'; g.fillRect(52, bandY, FW - 104, lineH * 0.6);
+    g.strokeStyle = 'rgba(122,84,38,0.5)'; g.lineWidth = 1.4;
+    g.strokeRect(52, bandY, FW - 104, lineH * 0.6);
+    g.strokeStyle = 'rgba(122,84,38,0.28)'; g.lineWidth = 1;
+    for (let hx = 60; hx < FW - 60; hx += 13) {
+      g.beginPath(); g.moveTo(hx, bandY + lineH * 0.52); g.lineTo(hx + 8, bandY + 3); g.stroke();
+    }
+
+    // --- the overtext: the standard text, written over the ghost ---
+    for (let li = 0; li < lines; li++) {
+      if (li === 8) continue; // the surah band takes this line
+      const yb = topY + lineH * (li + 0.68);
+      const lr = makeRng(7300 + li * 173);
+      scriptLine(g, yb, FW - 50 - lr() * 18, 48 + lr() * 16, lr, {
+        color: 'rgba(46,29,13,1)', alpha: 0.94, lw: 3.3,
+        asc: lineH * 0.66, broken: false, markers: true
+      });
+      // the same strokes pressed into the bump map
+      const br = makeRng(7300 + li * 173);
+      scriptLine(bg, yb, FW - 50 - br() * 18, 48 + br() * 16, br, {
+        color: 'rgba(52,52,52,1)', alpha: 0.85, lw: 3.6,
+        asc: lineH * 0.66, broken: false, markers: true
+      });
+    }
+
+    // darkened, worn edges + a few pinholes
+    const ev = g.createLinearGradient(0, 0, 0, FH);
+    ev.addColorStop(0, 'rgba(110,80,40,0.20)'); ev.addColorStop(0.06, 'rgba(0,0,0,0)');
+    ev.addColorStop(0.94, 'rgba(0,0,0,0)'); ev.addColorStop(1, 'rgba(110,80,40,0.24)');
+    g.fillStyle = ev; g.fillRect(0, 0, FW, FH);
+    const eh = g.createLinearGradient(0, 0, FW, 0);
+    eh.addColorStop(0, 'rgba(110,80,40,0.20)'); eh.addColorStop(0.05, 'rgba(0,0,0,0)');
+    eh.addColorStop(0.95, 'rgba(0,0,0,0)'); eh.addColorStop(1, 'rgba(110,80,40,0.20)');
+    g.fillStyle = eh; g.fillRect(0, 0, FW, FH);
+    const hr = makeRng(64);
+    for (let i = 0; i < 7; i++) {
+      const x = 20 + hr() * (FW - 40), y = 20 + hr() * (FH - 40);
+      g.fillStyle = 'rgba(40,26,12,0.55)';
+      g.beginPath(); g.arc(x, y, 1.6 + hr() * 2.4, 0, TAU); g.fill();
+    }
+    return { color: c, bump: b, under: u };
+  }
+
+  function backCanvas() {
+    const rng = makeRng(1981); // identified as a palimpsest in 1981
+    const c = document.createElement('canvas'); c.width = FW; c.height = FH;
+    const g = c.getContext('2d');
+    parchmentBase(g, rng, false);
+    scrapeMarks(g, makeRng(883), false);
+    // show-through: the writing of the other side, faint and soft
+    g.save();
+    g.translate(FW, 0); g.scale(-1, 1);
+    g.globalAlpha = 0.10;
+    const topY = 62, botY = FH - 54, lines = 25, lineH = (botY - topY) / lines;
+    for (let li = 0; li < lines; li++) {
+      if (li === 8) continue;
+      const lr = makeRng(7300 + li * 173);
+      scriptLine(g, topY + lineH * (li + 0.68), FW - 50 - lr() * 18, 48 + lr() * 16, lr, {
+        color: 'rgba(60,42,20,1)', alpha: 0.9, lw: 3.3, asc: lineH * 0.66, broken: false, markers: false
+      });
+    }
+    g.restore();
+    g.globalAlpha = 1;
+    return c;
+  }
+
+  function edgeCanvas() {
+    const W = 256, H = 256, rng = makeRng(311);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#c9ae7c'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 900; i++) {
+      const y = rng() * H;
+      g.strokeStyle = rng() < 0.5
+        ? 'rgba(120,90,50,' + (0.05 + rng() * 0.10).toFixed(3) + ')'
+        : 'rgba(240,228,192,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.lineWidth = 0.8 + rng() * 1.4;
+      const x = rng() * W;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 + rng() * 60, y + (rng() - 0.5) * 3); g.stroke();
+    }
+    return c;
+  }
+
+  // ============================================================
+  // THE FOLIO — 37 x 28 cm, a breath thick, its edges irregular
+  // from age and the scraper. 1 unit = 25 cm: 1.48 wide, 1.96 tall.
+  // ============================================================
+  const PW = 1.48, PH = 1.96, PD = 0.028;
+  function folioShape() {
+    const rng = makeRng(271);
+    const pts = [];
+    const hw = PW / 2, hh = PH / 2, step = 0.16;
+    // walk the perimeter, jittering every point a little
+    for (let x = -hw; x < hw; x += step) pts.push([x + (rng() - 0.5) * 0.012, hh + (rng() - 0.5) * 0.016]);
+    for (let y = hh; y > -hh; y -= step) pts.push([hw + (rng() - 0.5) * 0.016, y + (rng() - 0.5) * 0.012]);
+    for (let x = hw; x > -hw; x -= step) pts.push([x + (rng() - 0.5) * 0.012, -hh + (rng() - 0.5) * 0.016]);
+    for (let y = -hh; y < hh; y += step) pts.push([-hw + (rng() - 0.5) * 0.016, y + (rng() - 0.5) * 0.012]);
+    // a small nick out of the lower-left corner
+    const s = new THREE.Shape();
+    s.moveTo(pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) s.lineTo(pts[i][0], pts[i][1]);
+    s.closePath();
+    return s;
+  }
+  function toTex(cv) {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  const face = faceCanvases();
+  const faceTex = toTex(face.color);
+  const bumpTex = new THREE.CanvasTexture(face.bump);
+  bumpTex.anisotropy = 8;
+  const underTex = toTex(face.under);
+  const backTex = toTex(backCanvas());
+  const edgeTex = toTex(edgeCanvas());
+  edgeTex.wrapS = edgeTex.wrapT = THREE.RepeatWrapping;
+
+  const folio = new THREE.Group();
+  const shape = folioShape();
+  const body = new THREE.Mesh(
+    new THREE.ExtrudeGeometry(shape, { depth: PD, bevelEnabled: true, bevelThickness: 0.005, bevelSize: 0.005, bevelSegments: 1, curveSegments: 8 }),
+    new THREE.MeshStandardMaterial({ map: edgeTex, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.25 })
+  );
+  body.position.z = -PD / 2;
+  folio.add(body);
+
+  function skinGeo() {
+    const geo = new THREE.ShapeGeometry(shape, 8);
+    const pos = geo.attributes.position, uv = geo.attributes.uv;
+    for (let i = 0; i < pos.count; i++) {
+      uv.setXY(i, (pos.getX(i) + PW / 2) / PW, (pos.getY(i) + PH / 2) / PH);
+    }
+    uv.needsUpdate = true;
+    return geo;
+  }
+  const faceMesh = new THREE.Mesh(skinGeo(), new THREE.MeshStandardMaterial({
+    map: faceTex, bumpMap: bumpTex, bumpScale: 0.7,
+    roughness: 0.88, metalness: 0.0, envMapIntensity: 0.3
+  }));
+  faceMesh.position.z = PD / 2 + 0.0055;
+  folio.add(faceMesh);
+
+  // the ghost layer, on its own sheet just above the face; its
+  // opacity is driven by the viewing angle in the render loop
+  const underMat = new THREE.MeshStandardMaterial({
+    map: underTex, transparent: true, opacity: 0.16,
+    roughness: 0.95, metalness: 0.0, envMapIntensity: 0.15, depthWrite: false
+  });
+  const underMesh = new THREE.Mesh(skinGeo(), underMat);
+  underMesh.position.z = PD / 2 + 0.0085;
+  folio.add(underMesh);
+
+  const backMesh = new THREE.Mesh(skinGeo(), new THREE.MeshStandardMaterial({
+    map: backTex, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.25
+  }));
+  backMesh.rotation.y = Math.PI;
+  backMesh.position.z = -PD / 2 - 0.0055;
+  folio.add(backMesh);
+  folio.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+  underMesh.castShadow = false;
+
+  // plinth — low and dark, the folio standing on it with two
+  // small clips at its foot and a lean-to strut behind
+  const plinthMat = new THREE.MeshStandardMaterial({ color: 0x191512, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.25 });
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.86, 0.1, 0.92), plinthMat);
+  plinth.castShadow = true; plinth.receiveShadow = true;
+  const clipMat = new THREE.MeshStandardMaterial({ color: 0x6d5626, roughness: 0.45, metalness: 0.65, envMapIntensity: 0.7 });
+  const clipL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.1, 0.05), clipMat);
+  const clipR = clipL.clone();
+
+  const piece = new THREE.Group();
+  folio.position.y = PH / 2 + 0.1;
+  folio.rotation.x = -0.045; // a slight lean back, as on a reading stand
+  piece.add(folio);
+  plinth.position.y = 0.05;
+  piece.add(plinth);
+  clipL.position.set(-0.46, 0.14, 0.055); clipR.position.set(0.46, 0.14, 0.055);
+  clipL.castShadow = clipR.castShadow = true;
+  piece.add(clipL); piece.add(clipR);
+  const tilt = new THREE.Group();
+  tilt.add(piece);
+  const spin = new THREE.Group();
+  spin.add(tilt);
+  spin.position.set(0, 0.05, 0);
+  spin.rotation.y = 0.4;
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.3; // pushed: phones render dark
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.55));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.6; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.6);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.05, 14, 0.5, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.8);
+  topSpot.target.position.set(0, 1.1, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  // ---------- archival mount card ----------
+  const cardTex = (function () {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+    const g = c.getContext('2d');
+    const rng = makeRng(818);
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, 512, 384);
+    for (let i = 0; i < 2400; i++) {
+      const x = rng() * 512, y = rng() * 384;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, 512 - 36, 384 - 36);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(2.6, 0.05, 2.0),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 })
+  );
+  card.position.set(0, 0.025, 0);
+  card.castShadow = true; card.receiveShadow = true;
+  turntable.add(card);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, 1.12, 0);
+  const theta = 0.5, phi = 1.03;
+  let camDist = 4.2, camDistMin = 1.4, camDistMax = 10;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(3.1, 1.0 / tanH, 1.5 / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: the leaf turns in the hand ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  // ---------- raking light: the ghost answers the angle ----------
+  const _n = new THREE.Vector3(), _v = new THREE.Vector3(), _p = new THREE.Vector3();
+  function updateUndertext() {
+    faceMesh.getWorldDirection(_n);            // the leaf's facing
+    faceMesh.getWorldPosition(_p);
+    _v.copy(camera.position).sub(_p).normalize();
+    const d = Math.max(0, _n.dot(_v));         // 1 = square-on, 0 = edge-on
+    const grazing = Math.sqrt(Math.max(0, 1 - d * d));
+    // strongest at an oblique, raking angle; quiet square-on; gone edge-on
+    const rake = Math.pow(grazing, 1.15) * Math.pow(Math.max(d, 0.0001), 0.3);
+    underMat.opacity = 0.07 + 0.44 * rake;
+  }
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    updateUndertext();
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Mawangdui Silk Texts — Relic Preview</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #0a0603; color: #e8d9b0; font-family: Georgia, 'Times New Roman', serif; }
+  #page { max-width: 900px; margin: 0 auto; padding: 16px 14px 40px; }
+  h1 { font-size: 26px; font-weight: normal; letter-spacing: .04em; color: #f3d58c; text-align: center; }
+  .sub { text-align: center; color: #b98f4e; font-style: italic; margin: 6px 0 14px; font-size: 15px; }
+  #stage-wrap { position: relative; width: 100%; aspect-ratio: 4 / 3; background: #050403; border: 1px solid #3a2a12; border-radius: 8px; overflow: hidden; }
+  #stage { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  #stage.grabbing { cursor: grabbing; }
+  #veil { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #050403; color: #c9a24b; font-style: italic; font-size: 17px; z-index: 2; }
+  #veil.hidden { display: none; }
+  #fail { display: none; margin-top: 10px; padding: 12px; border: 1px solid #7a2a2a; color: #e8c9c9; background: #1a0808; border-radius: 6px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 14px 0 6px; }
+  .bar button { background: #1a1008; color: #f3d58c; border: 1px solid #b98f4e; border-radius: 20px; padding: 10px 18px; font-family: inherit; font-size: 15px; cursor: pointer; }
+  .bar button.active { background: #b98f4e; color: #1a1008; font-weight: bold; }
+  .bar button:active { opacity: .8; }
+  .hint { text-align: center; color: #9a8a6a; font-size: 13px; font-style: italic; margin: 4px 0 14px; }
+  .card { background: #14100a; border: 1px solid #3a2a12; border-radius: 8px; padding: 16px 18px; line-height: 1.6; margin-bottom: 12px; }
+  .card h2 { font-size: 19px; font-weight: normal; color: #f3d58c; margin-bottom: 6px; }
+  .card p { font-size: 15px; color: #e8d9b0; margin-bottom: 8px; }
+  .card .label { color: #b98f4e; font-style: italic; font-size: 14px; }
+  .honesty { border-left: 3px solid #c9a24b; padding: 10px 14px; background: #171106; border-radius: 0 8px 8px 0; font-style: italic; color: #e6c27a; font-size: 15px; line-height: 1.6; margin-bottom: 12px; }
+  .plaque { background: #100b05; border: 2px solid #8a6a34; border-radius: 8px; padding: 18px 20px; margin-bottom: 12px; text-align: center; }
+  .plaque .p-title { color: #b98f4e; font-size: 12px; letter-spacing: .28em; text-transform: uppercase; margin-bottom: 10px; }
+  .plaque p { font-size: 17px; line-height: 1.7; color: #f0dfb2; }
+</style>
+</head>
+<body>
+<div id="page">
+  <h1>The Mawangdui Silk Texts</h1>
+  <p class="sub">After the Laozi silk manuscripts, Tomb 3, Mawangdui &middot; a modelled display reconstruction, not a replica</p>
+  <div id="stage-wrap">
+    <canvas id="stage"></canvas>
+    <div id="veil">Unrolling the silk&hellip;</div>
+  </div>
+  <div class="bar" id="viewBar">
+    <button id="btnFull" class="active">Full view</button>
+    <button id="btnRead">Read the silk</button>
+    <button id="btnPackets">Folded packets</button>
+    <button id="btnReset">Reset view</button>
+  </div>
+  <p class="hint">Drag to turn it &middot; scroll or pinch to zoom</p>
+  <div class="honesty">&ldquo;A modelled museum-style display after the Mawangdui silk manuscripts. The wording on the silk is the genuine Laozi B text &mdash; but the silk, the folds and the setting are a modern reconstruction, not the excavated originals.&rdquo;</div>
+  <div class="plaque">
+    <div class="p-title">Museum plaque</div>
+    <p>Silk manuscripts from Tomb 3, Mawangdui. Buried in 168 BCE; excavated 1973. Kept at the Hunan Museum, Changsha. Among them: the oldest known copies of the Laozi.</p>
+  </div>
+  <div class="bar" id="infoBar">
+    <button id="btnAbout">About this piece</button>
+    <button id="btnText">The writing on the silk</button>
+    <button id="btnTomb">Tomb 3 and the lacquer box</button>
+  </div>
+  <div class="card" id="infoCard"></div>
+  <div id="fail"></div>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var veil = document.getElementById('veil');
+  var fail = document.getElementById('fail');
+  function showFail(msg) {
+    fail.style.display = 'block';
+    fail.textContent = msg;
+    veil.classList.add('hidden');
+  }
+  if (typeof THREE === 'undefined') { showFail('The 3D engine did not load. Reload the page to try again.'); return; }
+
+  var canvas = document.getElementById('stage');
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false });
+  } catch (err) { showFail('WebGL is not available on this device.'); return; }
+  var isPhone = Math.min(window.screen.width || 999, window.screen.height || 999) < 700;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isPhone ? 1.0 : 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.65;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 7.5, 16);
+
+  var camera = new THREE.PerspectiveCamera(40, 1, 0.1, 60);
+
+  // ================= lights: warm museum spots =================
+  scene.add(new THREE.AmbientLight(0x4a3018, 1.4));
+  var key = new THREE.DirectionalLight(0xffd9a0, 2.1);
+  key.position.set(0.5, 5.0, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -4; key.shadow.camera.right = 4;
+  key.shadow.camera.top = 4; key.shadow.camera.bottom = -4;
+  key.shadow.camera.near = 1; key.shadow.camera.far = 14;
+  key.shadow.bias = -0.0005;
+  scene.add(key);
+  var warmL = new THREE.PointLight(0xff9a3c, 1.9, 12); warmL.position.set(-3, 1.6, 2.4); scene.add(warmL);
+  var warmR = new THREE.PointLight(0xffb060, 1.2, 12); warmR.position.set(3, 1.4, -1.2); scene.add(warmR);
+  var rim = new THREE.DirectionalLight(0xd8b48a, 0.55); rim.position.set(-2.5, 2.5, -4); scene.add(rim);
+  var readSpot = new THREE.SpotLight(0xffe2b0, 4.2, 12, 0.55, 0.7, 1.2);
+  readSpot.position.set(-0.9, 2.6, 1.4);
+  readSpot.target.position.set(-0.9, 0.1, 0);
+  scene.add(readSpot); scene.add(readSpot.target);
+  var dingGlow = new THREE.PointLight(0xffb060, 1.3, 10); dingGlow.position.set(-3.0, 1.6, -2.4); scene.add(dingGlow);
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // ================= silk textures (procedural, from reference photos) =================
+  // The excavated silk has aged to a medium caramel brown, with thin red
+  // column rules and black clerical-script columns running top to bottom,
+  // right to left. Edges are frayed; staining darkens toward the margins.
+  var CJK = '"Noto Serif CJK SC","Noto Serif CJK TC","Noto Sans CJK SC",serif';
+
+  function weavePattern() {
+    var p = document.createElement('canvas'); p.width = 8; p.height = 8;
+    var g = p.getContext('2d');
+    g.clearRect(0, 0, 8, 8);
+    g.fillStyle = 'rgba(40,22,8,0.55)'; g.fillRect(0, 0, 8, 1); g.fillRect(0, 0, 1, 8);
+    g.fillStyle = 'rgba(255,230,180,0.30)'; g.fillRect(0, 4, 8, 1); g.fillRect(4, 0, 1, 8);
+    return p;
+  }
+  var WEAVE = weavePattern();
+
+  function paintSilkBase(ctx, W, H, base, rnd) {
+    ctx.fillStyle = base; ctx.fillRect(0, 0, W, H);
+    // mottled age variation
+    var tones = ['#7a4c22', '#9a6832', '#6e441e', '#a3763a', '#5f3c1c'];
+    var i, x, y, r;
+    for (i = 0; i < 380; i++) {
+      x = rnd() * W; y = rnd() * H; r = 12 + rnd() * 70;
+      var gr = ctx.createRadialGradient(x, y, 0, x, y, r);
+      var c = tones[(rnd() * tones.length) | 0];
+      gr.addColorStop(0, c); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.05 + rnd() * 0.09;
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // plain weave
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = ctx.createPattern(WEAVE, 'repeat');
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+    // staining darkening toward the long edges
+    var eg = ctx.createLinearGradient(0, 0, 0, H);
+    eg.addColorStop(0, 'rgba(46,24,8,0.42)'); eg.addColorStop(0.12, 'rgba(46,24,8,0)');
+    eg.addColorStop(0.88, 'rgba(46,24,8,0)'); eg.addColorStop(1, 'rgba(46,24,8,0.42)');
+    ctx.fillStyle = eg; ctx.fillRect(0, 0, W, H);
+    // blotches near edges
+    for (i = 0; i < 26; i++) {
+      x = rnd() * W; y = (rnd() < 0.5 ? rnd() * H * 0.10 : H - rnd() * H * 0.10);
+      r = 8 + rnd() * 34;
+      var b = ctx.createRadialGradient(x, y, 0, x, y, r);
+      b.addColorStop(0, 'rgba(52,28,10,0.5)'); b.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = b; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    // faint creases
+    ctx.strokeStyle = 'rgba(255,225,170,0.10)'; ctx.lineWidth = 2;
+    for (i = 0; i < 5; i++) {
+      ctx.beginPath();
+      var cx0 = rnd() * W;
+      ctx.moveTo(cx0, 0); ctx.quadraticCurveTo(cx0 + (rnd() - 0.5) * 160, H / 2, cx0 + (rnd() - 0.5) * 90, H);
+      ctx.stroke();
+    }
+  }
+
+  function frayEdges(ctx, W, H, rnd) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-out';
+    var x, d;
+    for (x = 0; x < W; x += 7) {
+      d = 2 + rnd() * 10;
+      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + 7, 0); ctx.lineTo(x + 3.5, d); ctx.closePath(); ctx.fill();
+      d = 2 + rnd() * 10;
+      ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + 7, H); ctx.lineTo(x + 3.5, H - d); ctx.closePath(); ctx.fill();
+    }
+    var y;
+    for (y = 0; y < H; y += 9) {
+      d = 2 + rnd() * 14;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(0, y + 9); ctx.lineTo(d, y + 4.5); ctx.closePath(); ctx.fill();
+      d = 2 + rnd() * 14;
+      ctx.beginPath(); ctx.moveTo(W, y); ctx.lineTo(W, y + 9); ctx.lineTo(W - d, y + 4.5); ctx.closePath(); ctx.fill();
+    }
+    // one small age-hole near a corner
+    ctx.beginPath(); ctx.arc(64, H - 52, 7, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(W - 120, 60, 5, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  // Genuine Mawangdui Laozi B wording. The Mawangdui copies put the De
+  // chapters before the Dao chapters, so the De opening comes first
+  // (rightmost columns). 恆 is written where later copies have 常 —
+  // the Han scribes avoided the personal name of Emperor Wen (Liu Heng).
+  var DE_OPEN = '上德不德是以有德下德不失德是以無德上德無為而無以為也上仁為之而無以為也上義為之而有以為也';
+  var DAO_OPEN = '道可道也非恆道也名可名也非恆名也無名萬物之始也有名萬物之母也故恆無欲也以觀其眇恆有欲也以觀其所徼兩者同出異名同謂玄之又玄眾眇之門';
+
+  function makeTextSilk() {
+    var W = 2048, H = 768;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var rnd = mulberry32(20261019);
+    paintSilkBase(ctx, W, H, '#8a5a2c', rnd);
+
+    var COLS = 12, pitch = W / COLS;
+    // red column rules (vermillion), full height, at every column boundary
+    ctx.strokeStyle = 'rgba(158,58,32,0.85)'; ctx.lineWidth = 3;
+    var i, rx;
+    for (i = 0; i <= COLS; i++) {
+      rx = Math.round(i * pitch) + 0.5;
+      ctx.beginPath(); ctx.moveTo(rx, 8); ctx.lineTo(rx, H - 8); ctx.stroke();
+    }
+    // characters: columns run top to bottom, ordered right to left
+    ctx.fillStyle = '#17120d';
+    ctx.font = '58px ' + CJK;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    function drawColumn(col, text) {
+      var cx = W - (col + 0.5) * pitch;
+      for (var k = 0; k < text.length; k++) {
+        var cy = 78 + k * 68;
+        if (cy > H - 40) break;
+        ctx.save();
+        ctx.translate(cx + (rnd() - 0.5) * 3, cy + (rnd() - 0.5) * 3);
+        ctx.rotate((rnd() - 0.5) * 0.04);
+        ctx.globalAlpha = 0.84 + rnd() * 0.12; // brush variation
+        ctx.fillText(text[k], 0, 0);
+        // Laozi B's sporadic comma-like strokes after 也
+        if (text[k] === '也') {
+          ctx.globalAlpha = 0.7;
+          ctx.fillRect(16, 14, 5, 16);
+        }
+        ctx.restore();
+      }
+    }
+    for (i = 0; i < 5; i++) drawColumn(i, DE_OPEN.slice(i * 10, i * 10 + 10));
+    for (i = 0; i < 7; i++) drawColumn(5 + i, DAO_OPEN.slice(i * 10, i * 10 + 10));
+    frayEdges(ctx, W, H, rnd);
+    return cv;
+  }
+
+  function makePlainSilk() {
+    var S = 512;
+    var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+    var ctx = cv.getContext('2d');
+    paintSilkBase(ctx, S, S, '#7c5026', mulberry32(77));
+    return cv;
+  }
+
+  function makeTitleSlip() {
+    var W = 128, H = 256;
+    var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    var ctx = cv.getContext('2d');
+    var rnd = mulberry32(9);
+    paintSilkBase(ctx, W, H, '#9a6c34', rnd);
+    ctx.strokeStyle = 'rgba(60,32,10,0.8)'; ctx.lineWidth = 4;
+    ctx.strokeRect(8, 8, W - 16, H - 16);
+    ctx.fillStyle = '#1c130b';
+    ctx.font = '44px ' + CJK;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var t = '老子乙本';
+    for (var k = 0; k < 4; k++) {
+      ctx.save();
+      ctx.translate(W / 2 + (rnd() - 0.5) * 2, 52 + k * 52);
+      ctx.rotate((rnd() - 0.5) * 0.05);
+      ctx.globalAlpha = 0.9;
+      ctx.fillText(t[k], 0, 0);
+      ctx.restore();
+    }
+    return cv;
+  }
+
+  function silkTexture(cv, srgb) {
+    var t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    return t;
+  }
+
+  var textSilkTex = silkTexture(makeTextSilk());
+  var plainSilkTex = silkTexture(makePlainSilk());
+  var slipTex = silkTexture(makeTitleSlip());
+
+  var silkMat = new THREE.MeshPhysicalMaterial({
+    map: textSilkTex,
+    color: 0xffffff,
+    roughness: 0.72,
+    metalness: 0.0,
+    sheen: 1.0,
+    sheenColor: new THREE.Color(0xffe0b0),
+    sheenRoughness: 0.55,
+    side: THREE.DoubleSide,
+    transparent: true,
+    alphaTest: 0.4
+  });
+  var silkUnderMat = new THREE.MeshPhysicalMaterial({
+    map: plainSilkTex,
+    color: 0xcfb48a,
+    roughness: 0.8,
+    metalness: 0.0,
+    sheen: 0.8,
+    sheenColor: new THREE.Color(0xffe0b0),
+    sheenRoughness: 0.6,
+    side: THREE.DoubleSide
+  });
+  var packetSilkMat = new THREE.MeshPhysicalMaterial({
+    map: plainSilkTex,
+    color: 0xffffff,
+    roughness: 0.75,
+    metalness: 0.0,
+    sheen: 0.9,
+    sheenColor: new THREE.Color(0xffe0b0),
+    sheenRoughness: 0.55
+  });
+
+  // ================= the partially unrolled manuscript =================
+  // Cross-section: flat reading surface, then an Archimedean spiral roll
+  // (2.35 turns) at one end — tangent-continuous like a real scroll.
+  var relic = new THREE.Group();
+  scene.add(relic);
+
+  function buildRibbon() {
+    var WIDTH = 1.06;          // silk breadth (~24 cm)
+    var FLAT_X0 = -2.35, JX = 0; // flat section x range
+    var YS = 0.145;            // sheet height above tray
+    var R0 = 0.30, TURNS = 2.35, PITCH = 0.052;
+    var CX = JX, CY = YS + R0; // spiral center
+    var rnd = mulberry32(4242);
+
+    // dense cross-section polyline
+    var raw = [], i, th, r, px, py;
+    var NF = 90, NS = 560;
+    for (i = 0; i <= NF; i++) {
+      px = FLAT_X0 + (JX - FLAT_X0) * (i / NF);
+      raw.push([px, YS, i / NF * (JX - FLAT_X0)]);
+    }
+    var thMax = TURNS * Math.PI * 2;
+    var prevX = JX, prevY = YS, acc = (JX - FLAT_X0);
+    for (i = 1; i <= NS; i++) {
+      th = -Math.PI / 2 + thMax * (i / NS);
+      r = R0 - PITCH * (th + Math.PI / 2) / (Math.PI * 2);
+      px = CX + r * Math.cos(th); py = CY + r * Math.sin(th);
+      acc += Math.hypot(px - prevX, py - prevY);
+      raw.push([px, py, acc]);
+      prevX = px; prevY = py;
+    }
+    var total = acc, flatArc = JX - FLAT_X0;
+
+    var N = 260, M = 26;
+    var pos = [], uv = [], idx = [];
+    function sectionAt(s) { // interpolate polyline by arc length
+      var lo = 0, hi = raw.length - 1;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (raw[mid][2] < s) lo = mid + 1; else hi = mid; }
+      var b = Math.max(1, lo), a = b - 1;
+      var seg = raw[b][2] - raw[a][2] || 1, f = (s - raw[a][2]) / seg;
+      return [raw[a][0] + (raw[b][0] - raw[a][0]) * f, raw[a][1] + (raw[b][1] - raw[a][1]) * f];
+    }
+    for (i = 0; i <= N; i++) {
+      var s = (i / N) * total;
+      var sec = sectionAt(s), sx = sec[0], sy = sec[1];
+      var fade = 0;
+      if (s < flatArc) {
+        var e0 = Math.min(1, s / 0.35), e1 = Math.min(1, (flatArc - s) / 0.35);
+        fade = Math.min(e0, e1);
+      }
+      for (var j = 0; j <= M; j++) {
+        var vn = j / M;
+        var ripple = (0.012 * Math.sin(s * 6.0 + 1.3) + 0.008 * Math.sin(s * 13.7)) * fade
+                   + 0.005 * Math.sin(vn * Math.PI * 2 + s * 3.0) * fade;
+        var ex = 0, ey = 0;
+        var edge = Math.abs(vn - 0.5) * 2;
+        if (edge > 0.85) { var w = (edge - 0.85) / 0.15; ex = w * 0.012 * (rnd() - 0.5); ey = w * 0.01 * (rnd() - 0.5); }
+        pos.push(sx + ex, sy + ripple + ey, (vn - 0.5) * WIDTH);
+        uv.push(s / total, vn);
+      }
+    }
+    for (i = 0; i < N; i++) {
+      for (var j = 0; j < M; j++) {
+        var a0 = i * (M + 1) + j, b0 = a0 + M + 1;
+        idx.push(a0, b0, a0 + 1, b0, b0 + 1, a0 + 1);
+      }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  }
+
+  var ribbonGeo = buildRibbon();
+  var ribbon = new THREE.Mesh(ribbonGeo, silkMat);
+  ribbon.castShadow = true; ribbon.receiveShadow = true;
+  relic.add(ribbon);
+  // underside: plain silk, slightly below, so no mirrored text shows through
+  var ribbonUnder = new THREE.Mesh(ribbonGeo, silkUnderMat);
+  ribbonUnder.position.y = -0.006;
+  ribbonUnder.receiveShadow = true;
+  relic.add(ribbonUnder);
+
+  // ================= folded silk packets =================
+  function roundedRect(shape, x, y, w, h, rr) {
+    shape.moveTo(x + rr, y);
+    shape.lineTo(x + w - rr, y); shape.quadraticCurveTo(x + w, y, x + w, y + rr);
+    shape.lineTo(x + w, y + h - rr); shape.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    shape.lineTo(x + rr, y + h); shape.quadraticCurveTo(x, y + h, x, y + rr);
+    shape.lineTo(x, y + rr); shape.quadraticCurveTo(x, y, x + rr, y);
+    return shape;
+  }
+  var cordMat = new THREE.MeshStandardMaterial({ color: 0x571f14, roughness: 0.85 });
+  var rndP = mulberry32(31337);
+
+  function makePacket() {
+    var grp = new THREE.Group();
+    var shape = roundedRect(new THREE.Shape(), -0.5, -0.26, 1.0, 0.52, 0.07);
+    for (var k = 0; k < 5; k++) {
+      var eg = new THREE.ExtrudeGeometry(shape, {
+        depth: 0.030, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.007, bevelSegments: 1, curveSegments: 10
+      });
+      eg.rotateX(-Math.PI / 2);
+      eg.computeBoundingBox();
+      var bb = eg.boundingBox;
+      eg.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+      var slab = new THREE.Mesh(eg, packetSilkMat);
+      slab.position.set((rndP() - 0.5) * 0.02, k * 0.033, (rndP() - 0.5) * 0.02);
+      slab.rotation.y = (rndP() - 0.5) * 0.07;
+      slab.castShadow = true; slab.receiveShadow = true;
+      grp.add(slab);
+    }
+    // binding cord around the packet
+    var pts = [], a, seg = 40;
+    var hw = 0.53, hh = 0.29, cr = 0.09;
+    function rrPoint(t) { // rounded-rect loop in XZ
+      var per = 2 * (hw * 2 + hh * 2), d = (t % 1) * per, x, z;
+      if (d < hw * 2) { x = -hw + d; z = -hh; }
+      else if (d < hw * 2 + hh * 2) { x = hw; z = -hh + (d - hw * 2); }
+      else if (d < hw * 4 + hh * 2) { x = hw - (d - hw * 2 - hh * 2); z = hh; }
+      else { x = -hw; z = hh - (d - hw * 4 - hh * 2); }
+      return new THREE.Vector3(x, 0, z);
+    }
+    for (a = 0; a < seg; a++) pts.push(rrPoint(a / seg));
+    var cordCurve = new THREE.CatmullRomCurve3(pts, true);
+    var cord = new THREE.Mesh(new THREE.TubeGeometry(cordCurve, 72, 0.013, 8, true), cordMat);
+    cord.position.y = 0.085;
+    cord.castShadow = true;
+    grp.add(cord);
+    var knot = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), cordMat);
+    knot.position.set(0.30, 0.085, 0.29); knot.castShadow = true;
+    grp.add(knot);
+    return grp;
+  }
+
+  var packetDefs = [
+    { x: -1.55, z: 1.02, ry: 0.28 },
+    { x: -1.50, z: 1.00, ry: -0.14 },
+    { x: -1.60, z: 1.06, ry: 0.45 }
+  ];
+  var topPacketTop = 0;
+  packetDefs.forEach(function (d, pi) {
+    var p = makePacket();
+    p.position.set(d.x, 0.12 + pi * 0.185, d.z);
+    p.rotation.y = d.ry;
+    relic.add(p);
+    if (pi === 2) topPacketTop = 0.12 + pi * 0.185 + 5 * 0.033 + 0.02;
+  });
+  // title slip on the top packet
+  var slip = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.17, 0.34),
+    new THREE.MeshStandardMaterial({ map: slipTex, roughness: 0.8 })
+  );
+  slip.rotation.x = -Math.PI / 2; slip.rotation.z = 0.45;
+  slip.position.set(-1.52, topPacketTop + 0.004, 1.02);
+  slip.castShadow = true; slip.receiveShadow = true;
+  relic.add(slip);
+
+  // ================= dark lacquer tray (after the oblong lacquer box) =================
+  var lacquerMat = new THREE.MeshPhysicalMaterial({
+    color: 0x140a06, roughness: 0.42, metalness: 0.0,
+    clearcoat: 1.0, clearcoatRoughness: 0.28
+  });
+  var tray = new THREE.Group();
+  var trayBase = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.14, 3.3), lacquerMat);
+  trayBase.position.y = 0.05;
+  tray.add(trayBase);
+  var rimL = new THREE.Mesh(new THREE.BoxGeometry(4.9, 0.24, 0.10), lacquerMat);
+  rimL.position.set(0, 0.12, 1.60); tray.add(rimL);
+  var rimL2 = rimL.clone(); rimL2.position.z = -1.60; tray.add(rimL2);
+  var rimS = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.24, 3.10), lacquerMat);
+  rimS.position.set(2.40, 0.12, 0); tray.add(rimS);
+  var rimS2 = rimS.clone(); rimS2.position.x = -2.40; tray.add(rimS2);
+  tray.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  relic.add(tray);
+
+  // ================= bronze ding, dim behind (tomb-context hint) =================
+  var bronzeMat = new THREE.MeshStandardMaterial({ color: 0x241a10, metalness: 0.9, roughness: 0.5 });
+  var ding = new THREE.Group();
+  var prof = [
+    [0.001, 0.32], [0.30, 0.32], [0.46, 0.42], [0.55, 0.60],
+    [0.56, 0.78], [0.50, 0.95], [0.44, 1.02], [0.46, 1.07]
+  ].map(function (p) { return new THREE.Vector2(p[0], p[1]); });
+  var dingBody = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), bronzeMat);
+  ding.add(dingBody);
+  for (var li = 0; li < 3; li++) {
+    var ang = (li / 3) * Math.PI * 2 + 0.5;
+    var leg = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.065, 0.36, 10), bronzeMat);
+    leg.position.set(Math.cos(ang) * 0.30, 0.16, Math.sin(ang) * 0.30);
+    ding.add(leg);
+  }
+  for (var hi = 0; hi < 2; hi++) {
+    var handle = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.024, 8, 20, Math.PI), bronzeMat);
+    handle.position.set(hi === 0 ? -0.40 : 0.40, 1.07, 0);
+    handle.rotation.z = 0; handle.rotation.y = Math.PI / 2;
+    ding.add(handle);
+  }
+  ding.position.set(-3.15, 0, -1.55);
+  ding.rotation.y = 0.6;
+  ding.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(ding);
+
+  // ================= ground =================
+  var ground = new THREE.Mesh(
+    new THREE.CircleGeometry(24, 40),
+    new THREE.MeshStandardMaterial({ color: 0x0b0704, roughness: 1.0 })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = -0.021;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ================= controls: drag rotate, wheel/pinch zoom =================
+  var target = new THREE.Vector3(0, 0.35, 0.1);
+  var sph = { r: 4.9, theta: 0.38, phi: 1.13 };
+  var camAnim = null;
+  function applyCam() {
+    var sp = Math.sin(sph.phi), x = sph.r * sp * Math.sin(sph.theta),
+        y = sph.r * Math.cos(sph.phi), z = sph.r * sp * Math.cos(sph.theta);
+    camera.position.set(target.x + x, target.y + y, target.z + z);
+    camera.lookAt(target);
+  }
+  function flyTo(t, r, theta, phi) {
+    camAnim = {
+      t0: performance.now(), dur: 900,
+      from: { tx: target.x, ty: target.y, tz: target.z, r: sph.r, th: sph.theta, ph: sph.phi },
+      to: { tx: t[0], ty: t[1], tz: t[2], r: r, th: theta, ph: phi }
+    };
+  }
+  var dragging = false, lastX = 0, lastY = 0, lastPinch = 0;
+  var autoSpin = true; // rotates slowly until the first touch
+  function firstTouch() { autoSpin = false; }
+  canvas.addEventListener('pointerdown', function (e) {
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.classList.add('grabbing');
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    camAnim = null; firstTouch();
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    sph.theta -= dx * 0.006;
+    sph.phi = Math.max(0.35, Math.min(1.50, sph.phi - dy * 0.005));
+  });
+  function endDrag(e) {
+    dragging = false;
+    canvas.classList.remove('grabbing');
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+  }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    sph.r = Math.max(1.2, Math.min(9, sph.r * (1 + e.deltaY * 0.001)));
+    firstTouch();
+  }, { passive: false });
+  canvas.addEventListener('touchstart', firstTouch, { passive: true });
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault();
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (lastPinch > 0) sph.r = Math.max(1.2, Math.min(9, sph.r * (lastPinch / d)));
+      lastPinch = d; firstTouch();
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { lastPinch = 0; });
+
+  function setActive(id) {
+    ['btnFull', 'btnRead', 'btnPackets'].forEach(function (b) {
+      document.getElementById(b).classList.toggle('active', b === id);
+    });
+  }
+  document.getElementById('btnFull').addEventListener('click', function () {
+    setActive('btnFull'); flyTo([0, 0.35, 0.1], 4.9, 0.38, 1.13);
+  });
+  document.getElementById('btnRead').addEventListener('click', function () {
+    setActive('btnRead'); flyTo([-1.0, 0.2, 0], 1.6, 0.10, 1.08);
+  });
+  document.getElementById('btnPackets').addEventListener('click', function () {
+    setActive('btnPackets'); flyTo([-1.52, 0.35, 1.0], 2.1, 0.55, 1.18);
+  });
+  document.getElementById('btnReset').addEventListener('click', function () {
+    setActive('btnFull'); flyTo([0, 0.35, 0.1], 4.9, 0.38, 1.13);
+  });
+
+  // ================= info cards =================
+  var card = document.getElementById('infoCard');
+  var texts = {
+    about:
+      '<h2>About this piece</h2>' +
+      '<p>What you are turning is a display reconstruction of the silk books found in Tomb 3 at Mawangdui. The real manuscripts are silk strips about 24 cm broad; the Laozi B cloth runs some 165 cm long. Everything here follows the excavated originals: the silk aged to a deep brown, the thin red rules between the columns, the black-ink columns running top to bottom and right to left.</p>' +
+      '<p>The wording is the genuine Laozi B text &mdash; including <span class="label">恆</span> written where later copies have <span class="label">常</span>, the way the Han scribes wrote it to avoid the personal name of Emperor Wen.</p>',
+    text:
+      '<h2>The writing on the silk</h2>' +
+      '<p>The silk carries the opening of the <span class="label">De</span> section first &mdash; <span class="label">上德不德，是以有德&hellip;</span> &mdash; because in the Mawangdui copies the De chapters (38&ndash;81) come <em>before</em> the Dao chapters (1&ndash;37), the reverse of the version most people know. After it comes the famous opening of the Dao section: <span class="label">道可道也，非恆道也&hellip;</span></p>' +
+      '<p>Laozi B is written in the neat clerical script of the early Han. The small comma-like strokes scattered through the columns are the scribe&rsquo;s own punctuation &mdash; the B copy uses them only here and there.</p>',
+    tomb:
+      '<h2>Tomb 3 and the lacquer box</h2>' +
+      '<p>Tomb 3 belonged to a son of the Marquis of Dai and was sealed in 168 BCE. The silk books were found folded into packets in the lower layer of an oblong lacquer box in the tomb&rsquo;s eastern compartment &mdash; some twenty-eight books, around 120,000 words, on philosophy, medicine, astronomy, divination and war.</p>' +
+      '<p class="label">Kept at the Hunan Museum, Changsha. The two Laozi copies were the oldest then known &mdash; by five centuries.</p>'
+  };
+  function showInfo(k) {
+    card.innerHTML = texts[k];
+    ['btnAbout', 'btnText', 'btnTomb'].forEach(function (b) {
+      document.getElementById(b).classList.remove('active');
+    });
+    document.getElementById(k === 'about' ? 'btnAbout' : k === 'text' ? 'btnText' : 'btnTomb').classList.add('active');
+  }
+  document.getElementById('btnAbout').addEventListener('click', function () { showInfo('about'); });
+  document.getElementById('btnText').addEventListener('click', function () { showInfo('text'); });
+  document.getElementById('btnTomb').addEventListener('click', function () { showInfo('tomb'); });
+  showInfo('about');
+
+  // ================= resize / loop / dispose =================
+  function resize() {
+    var w = canvas.clientWidth || canvas.parentNode.clientWidth;
+    var h = canvas.clientHeight || canvas.parentNode.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  applyCam();
+  veil.classList.add('hidden');
+
+  var running = true, lastT = performance.now();
+  document.addEventListener('visibilitychange', function () {
+    running = !document.hidden;
+    if (running) lastT = performance.now();
+  });
+  function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (!running) return;
+    var dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    if (camAnim) {
+      var f = Math.min(1, (now - camAnim.t0) / camAnim.dur), e = ease(f);
+      target.x = camAnim.from.tx + (camAnim.to.tx - camAnim.from.tx) * e;
+      target.y = camAnim.from.ty + (camAnim.to.ty - camAnim.from.ty) * e;
+      target.z = camAnim.from.tz + (camAnim.to.tz - camAnim.from.tz) * e;
+      sph.r = camAnim.from.r + (camAnim.to.r - camAnim.from.r) * e;
+      sph.theta = camAnim.from.th + (camAnim.to.th - camAnim.from.th) * e;
+      sph.phi = camAnim.from.ph + (camAnim.to.ph - camAnim.from.ph) * e;
+      if (f >= 1) camAnim = null;
+    } else if (autoSpin && !dragging) {
+      sph.theta += dt * 0.10;
+    }
+    applyCam();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(loop);
+
+  window.addEventListener('pagehide', function () {
+    running = false;
+    relic.traverse(function (o) {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(function (m) { m.dispose(); });
+      }
+    });
+    renderer.dispose();
+  });
+})();
+</script>
+</body>
+</html>

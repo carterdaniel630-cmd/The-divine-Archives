@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Dresden Codex — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE DRESDEN CODEX</h1>
+  <p>Maya Screenfold Book &middot; c. 1200&ndash;1250 CE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">SLUB Dresden &middot; Mscr. Dresd. R 310 &middot; One of Four Surviving Maya Books</span>
+  <div class="rule"></div>
+  <p>The oldest surviving book of the Americas: a Maya screenfold of fig-bark paper (amate) coated in lime gesso, 39 leaves folded accordion-style &mdash; about three and a half metres fully opened, each page just 20 by 9 centimetres &mdash; painted in black and red around 1200&ndash;1250 CE. It is one of only four Maya codices to survive the destruction of the colonial era. Bought in Vienna in 1739 for the Dresden library, it holds calendrical and astronomical almanacs, eclipse tables, New Year pages, and rain almanacs crowded with gods &mdash; long-nosed Chaac, aged Itzamna, the bony death god. Its famous Venus table tracks the planet&rsquo;s 584-day cycle &mdash; 236, 90, 250 and 8 days at a time, written here in bar-and-dot numbers, a bar for five and a dot for one &mdash; with corrections precise enough to hold the calendar true over centuries. In February 1945, after the bombing of Dresden, water flooded the cellar where it was kept and badly damaged the book; the last panel of this copy is left washed out and bled in plain sight of that loss. The figures and glyph blocks are drawn in the codex&rsquo;s own flat outline style; they follow its manner rather than tracing its pages.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  const INK = '#211a13', RED = '#a02c1e', BLUE = '#4f7d6f', OCHRE = '#c08a2e', SKIN = '#e2c99b';
+
+  // ============================================================
+  // MAYA GLYPH BLOCKS — square cartouches in the codex manner:
+  // a main sign with smaller signs pressed around it. Stylised-
+  // faithful inventions in the originals' style, not tracings.
+  // Cell: x, y = top-left, s = side.
+  // ============================================================
+  function glyphBlock(g, x, y, s, kind, rng) {
+    g.save();
+    g.fillStyle = 'rgba(243,235,210,0.92)';
+    g.strokeStyle = INK; g.lineWidth = Math.max(2.4, s * 0.045); g.lineJoin = 'round'; g.lineCap = 'round';
+    // rounded-square cartouche
+    const r = s * 0.16;
+    g.beginPath();
+    g.moveTo(x + r, y); g.lineTo(x + s - r, y); g.quadraticCurveTo(x + s, y, x + s, y + r);
+    g.lineTo(x + s, y + s - r); g.quadraticCurveTo(x + s, y + s, x + s - r, y + s);
+    g.lineTo(x + r, y + s); g.quadraticCurveTo(x, y + s, x, y + s - r);
+    g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath();
+    g.fill(); g.stroke();
+    const cx = x + s / 2, cy = y + s / 2, u = s / 100;
+    g.lineWidth = Math.max(2, s * 0.04);
+    const k = ((kind % 12) + 12) % 12;
+    if (k === 0) { // ajaw-like: banded oval over dots
+      g.beginPath(); g.ellipse(cx, cy - 6 * u, 30 * u, 24 * u, 0, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(cx - 30 * u, cy - 14 * u); g.lineTo(cx + 30 * u, cy - 14 * u); g.stroke();
+      g.fillStyle = INK;
+      [-16, 0, 16].forEach(function (d) { g.beginPath(); g.arc(cx + d * u, cy + 22 * u, 5.5 * u, 0, TAU); g.fill(); });
+      g.fillStyle = RED; g.beginPath(); g.arc(cx, cy - 6 * u, 6 * u, 0, TAU); g.fill();
+    } else if (k === 1) { // kan cross
+      g.strokeStyle = INK;
+      g.beginPath(); g.moveTo(cx - 26 * u, cy - 26 * u); g.lineTo(cx + 26 * u, cy + 26 * u); g.stroke();
+      g.beginPath(); g.moveTo(cx + 26 * u, cy - 26 * u); g.lineTo(cx - 26 * u, cy + 26 * u); g.stroke();
+      g.beginPath(); g.arc(cx, cy, 13 * u, 0, TAU); g.stroke();
+      g.fillStyle = OCHRE; g.beginPath(); g.arc(cx, cy, 6 * u, 0, TAU); g.fill();
+    } else if (k === 2) { // spiral breath / wind
+      g.beginPath();
+      for (let i = 0; i <= 40; i++) { const a = i * 0.32, rr = 3 * u + i * 0.75 * u; const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+      g.stroke();
+      g.fillStyle = INK; g.beginPath(); g.arc(cx - 32 * u, cy - 32 * u, 5 * u, 0, TAU); g.fill();
+    } else if (k === 3) { // profile face
+      g.beginPath(); g.arc(cx + 4 * u, cy, 28 * u, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(cx - 20 * u, cy + 2 * u); g.quadraticCurveTo(cx - 34 * u, cy + 8 * u, cx - 20 * u, cy + 14 * u); g.stroke(); // nose
+      g.fillStyle = INK; g.beginPath(); g.ellipse(cx - 2 * u, cy - 8 * u, 6 * u, 4 * u, 0, 0, TAU); g.fill(); // eye
+      g.beginPath(); g.moveTo(cx - 6 * u, cy + 18 * u); g.lineTo(cx + 14 * u, cy + 18 * u); g.stroke(); // mouth
+      g.strokeStyle = RED; g.beginPath(); g.arc(cx + 22 * u, cy - 20 * u, 8 * u, 0, TAU); g.stroke(); // earflare
+    } else if (k === 4) { // stepped fret (xicalcoliuhqui)
+      g.beginPath();
+      let px = cx - 30 * u, py = cy + 26 * u;
+      g.moveTo(px, py);
+      const steps = [[0, -20], [18, 0], [0, -18], [20, 0], [0, 14], [-14, 0], [0, 12], [16, 0]];
+      for (const st of steps) { px += st[0] * u; py += st[1] * u; g.lineTo(px, py); }
+      g.stroke();
+      g.fillStyle = BLUE; g.fillRect(cx - 6 * u, cy - 34 * u, 12 * u, 12 * u);
+    } else if (k === 5) { // moon crescent and dots
+      g.beginPath(); g.arc(cx + 4 * u, cy, 27 * u, 0.6, TAU - 0.6); g.stroke();
+      g.beginPath(); g.arc(cx + 16 * u, cy, 21 * u, TAU - 0.9, 0.9); g.stroke();
+      g.fillStyle = INK;
+      [-24, -8].forEach(function (d) { g.beginPath(); g.arc(cx + d * u, cy + 28 * u, 4.5 * u, 0, TAU); g.fill(); });
+    } else if (k === 6) { // Venus star sign
+      g.beginPath(); g.arc(cx, cy, 29 * u, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(cx, cy, 15 * u, 0, TAU); g.stroke();
+      g.fillStyle = RED; g.beginPath(); g.arc(cx, cy, 6.5 * u, 0, TAU); g.fill();
+      g.strokeStyle = INK;
+      for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + 0.4; g.beginPath(); g.moveTo(cx + Math.cos(a) * 15 * u, cy + Math.sin(a) * 15 * u); g.lineTo(cx + Math.cos(a) * 29 * u, cy + Math.sin(a) * 29 * u); g.stroke(); }
+    } else if (k === 7) { // maize cob
+      g.beginPath(); g.ellipse(cx, cy - 4 * u, 14 * u, 28 * u, 0, 0, TAU); g.stroke();
+      g.strokeStyle = OCHRE;
+      for (let rI = -2; rI <= 2; rI++) { g.beginPath(); g.moveTo(cx - 13 * u, cy - 4 * u + rI * 10 * u); g.lineTo(cx + 13 * u, cy - 4 * u + rI * 10 * u); g.stroke(); }
+      g.strokeStyle = BLUE;
+      g.beginPath(); g.moveTo(cx - 10 * u, cy + 22 * u); g.quadraticCurveTo(cx - 30 * u, cy + 36 * u, cx - 34 * u, cy + 18 * u); g.stroke();
+      g.beginPath(); g.moveTo(cx + 10 * u, cy + 22 * u); g.quadraticCurveTo(cx + 30 * u, cy + 36 * u, cx + 34 * u, cy + 18 * u); g.stroke();
+    } else if (k === 8) { // skull / death sign
+      g.beginPath(); g.arc(cx, cy - 8 * u, 24 * u, Math.PI, 0); g.stroke();
+      g.beginPath(); g.moveTo(cx - 24 * u, cy - 8 * u); g.lineTo(cx - 18 * u, cy + 26 * u); g.lineTo(cx + 18 * u, cy + 26 * u); g.lineTo(cx + 24 * u, cy - 8 * u); g.stroke();
+      g.fillStyle = INK; g.beginPath(); g.arc(cx - 10 * u, cy - 10 * u, 6 * u, 0, TAU); g.fill();
+      g.beginPath(); g.arc(cx + 10 * u, cy - 10 * u, 6 * u, 0, TAU); g.fill();
+      g.strokeStyle = INK;
+      [-12, 0, 12].forEach(function (d) { g.beginPath(); g.moveTo(cx + d * u, cy + 10 * u); g.lineTo(cx + d * u, cy + 26 * u); g.stroke(); });
+    } else if (k === 9) { // water: wavy bands
+      g.strokeStyle = BLUE; g.lineWidth = Math.max(2.4, s * 0.05);
+      for (let rI = 0; rI < 3; rI++) {
+        g.beginPath();
+        for (let i = 0; i <= 16; i++) { const px = cx - 30 * u + i * 3.75 * u, py = cy - 18 * u + rI * 18 * u + Math.sin(i * 1.1 + rI) * 5 * u; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+        g.stroke();
+      }
+      g.fillStyle = INK; g.beginPath(); g.arc(cx + 26 * u, cy - 30 * u, 5 * u, 0, TAU); g.fill();
+    } else if (k === 10) { // sun disc with rays
+      g.fillStyle = OCHRE; g.beginPath(); g.arc(cx, cy, 17 * u, 0, TAU); g.fill();
+      g.strokeStyle = INK; g.beginPath(); g.arc(cx, cy, 17 * u, 0, TAU); g.stroke();
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8; g.beginPath(); g.moveTo(cx + Math.cos(a) * 21 * u, cy + Math.sin(a) * 21 * u); g.lineTo(cx + Math.cos(a) * 32 * u, cy + Math.sin(a) * 32 * u); g.stroke(); }
+      g.fillStyle = INK; g.beginPath(); g.arc(cx, cy, 4 * u, 0, TAU); g.fill();
+    } else { // serpent coil
+      g.beginPath();
+      for (let i = 0; i <= 24; i++) { const px = cx - 32 * u + i * 2.7 * u, py = cy + Math.sin(i * 0.85) * 16 * u; if (i === 0) g.moveTo(px, py); else g.lineTo(px, py); }
+      g.stroke();
+      g.beginPath(); g.moveTo(cx + 32 * u, cy - 12 * u); g.lineTo(cx + 44 * u, cy); g.lineTo(cx + 32 * u, cy + 10 * u); g.closePath(); g.stroke();
+      g.fillStyle = RED; g.beginPath(); g.arc(cx + 34 * u, cy - 2 * u, 3.5 * u, 0, TAU); g.fill();
+    }
+    // a small attached prefix sign, top-left, as the blocks carry them
+    if (rng() < 0.75) {
+      g.strokeStyle = INK; g.lineWidth = Math.max(1.8, s * 0.035);
+      g.beginPath(); g.arc(x + s * 0.14, y + s * 0.14, s * 0.10, 0, TAU); g.stroke();
+      g.fillStyle = rng() < 0.5 ? RED : INK;
+      g.beginPath(); g.arc(x + s * 0.14, y + s * 0.14, s * 0.04, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+  function glyphGrid(g, x, y, cols, rows, s, gap, seed) {
+    const rng = makeRng(seed);
+    for (let rI = 0; rI < rows; rI++) for (let cI = 0; cI < cols; cI++) {
+      glyphBlock(g, x + cI * (s + gap), y + rI * (s + gap), s, (seed + rI * 7 + cI * 3) % 12 + ((rng() * 3) | 0), rng);
+    }
+  }
+
+  // ---------- bar-and-dot numerals: bars = 5, dots = 1 ----------
+  function barDot(g, cx, cy, w, value, color) {
+    const v = Math.max(0, Math.min(19, value | 0));
+    const dots = v % 5, bars = Math.floor(v / 5);
+    g.save(); g.fillStyle = color; g.strokeStyle = color;
+    const dr = w * 0.085, gap = w * 0.24;
+    const totalDotW = dots > 0 ? (dots - 1) * gap : 0;
+    if (v === 0) { // shell zero sign
+      g.lineWidth = Math.max(2, w * 0.05);
+      g.beginPath(); g.ellipse(cx, cy, w * 0.30, w * 0.20, 0, 0, TAU); g.stroke();
+      g.beginPath(); g.moveTo(cx - w * 0.30, cy); g.lineTo(cx + w * 0.30, cy); g.stroke();
+    }
+    for (let i = 0; i < dots; i++) { g.beginPath(); g.arc(cx - totalDotW / 2 + i * gap, cy, dr, 0, TAU); g.fill(); }
+    const barH = w * 0.15, barW = w * 0.92;
+    for (let bI = 0; bI < bars; bI++) {
+      const by = cy + w * 0.20 + bI * (barH + w * 0.09);
+      g.beginPath();
+      if (g.roundRect) g.roundRect(cx - barW / 2, by, barW, barH, barH / 2); else g.rect(cx - barW / 2, by, barW, barH);
+      g.fill();
+    }
+    g.restore();
+    return w * 0.20 + bars * (w * 0.24) + w * 0.16; // approx height used
+  }
+  function numberRow(g, x, y, w, values, colors, seed, skipGlyph) {
+    const rng = makeRng(seed);
+    const slot = w / values.length;
+    for (let i = 0; i < values.length; i++) {
+      barDot(g, x + slot * (i + 0.5), y, Math.min(64, slot * 0.72), values[i], colors[i % colors.length]);
+      if (!skipGlyph && rng() < 0.6) glyphBlock(g, x + slot * i + slot * 0.22, y + 92, slot * 0.56, (seed + i * 5) % 12, rng);
+    }
+  }
+
+  // ============================================================
+  // DEITY FIGURES — flat outline style of the codex: profile
+  // heads, one visible eye, coloured headdress and ornaments.
+  // Box: x, y top-left, w, h. Figures face left unless noted.
+  // ============================================================
+  function figSetup(g, x, y, w, h) {
+    return { X: function (u) { return x + u * w; }, Y: function (v) { return y + v * h; } };
+  }
+  function figStroke(g, lw) { g.strokeStyle = INK; g.lineWidth = lw || 5; g.lineJoin = 'round'; g.lineCap = 'round'; }
+
+  function drawItzamna(g, x, y, w, h) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5.5);
+    // the Crocodile of Heaven across the top, jaws open
+    g.fillStyle = '#8a9a72';
+    g.beginPath(); g.moveTo(X(0.02), Y(0.10)); g.lineTo(X(0.86), Y(0.04)); g.lineTo(X(0.94), Y(0.10)); g.lineTo(X(0.84), Y(0.15)); g.lineTo(X(0.10), Y(0.19)); g.lineTo(X(0.02), Y(0.16)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#f3ecd6'; // teeth
+    for (let i = 0; i < 7; i++) { const tx = 0.14 + i * 0.10; g.beginPath(); g.moveTo(X(tx), Y(0.155)); g.lineTo(X(tx + 0.035), Y(0.155)); g.lineTo(X(tx + 0.017), Y(0.215)); g.closePath(); g.fill(); g.stroke(); }
+    g.fillStyle = INK; g.beginPath(); g.arc(X(0.20), Y(0.10), w * 0.022, 0, TAU); g.fill(); // crocodile eye
+    // aged head emerging below the jaws: hooked eagle beak, sunken toothless mouth
+    g.fillStyle = SKIN;
+    g.beginPath();
+    g.moveTo(X(0.42), Y(0.20)); g.quadraticCurveTo(X(0.62), Y(0.17), X(0.66), Y(0.30)); // crown
+    g.quadraticCurveTo(X(0.60), Y(0.36), X(0.50), Y(0.385)); // beak upper
+    g.quadraticCurveTo(X(0.40), Y(0.42), X(0.47), Y(0.45)); // hooked beak tip turns down
+    g.quadraticCurveTo(X(0.55), Y(0.47), X(0.56), Y(0.50)); // sunken mouth
+    g.quadraticCurveTo(X(0.50), Y(0.56), X(0.55), Y(0.60)); // chin / jaw
+    g.quadraticCurveTo(X(0.44), Y(0.64), X(0.40), Y(0.56));
+    g.quadraticCurveTo(X(0.34), Y(0.38), X(0.42), Y(0.20)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(X(0.52), Y(0.33), w * 0.028, w * 0.018, 0, 0, TAU); g.fill(); // eye
+    g.strokeStyle = 'rgba(33,26,19,0.65)'; g.lineWidth = 2.4; // age wrinkles
+    g.beginPath(); g.moveTo(X(0.44), Y(0.28)); g.quadraticCurveTo(X(0.52), Y(0.25), X(0.60), Y(0.28)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.47), Y(0.52)); g.quadraticCurveTo(X(0.51), Y(0.54), X(0.55), Y(0.52)); g.stroke();
+    figStroke(g, 5);
+    g.fillStyle = OCHRE; g.beginPath(); g.arc(X(0.40), Y(0.47), w * 0.045, 0, TAU); g.fill(); g.stroke(); // great earflare
+    g.fillStyle = BLUE; g.beginPath(); g.arc(X(0.40), Y(0.47), w * 0.018, 0, TAU); g.fill();
+    // headdress: knotted band with a glyph medallion
+    g.fillStyle = RED; g.beginPath(); g.moveTo(X(0.40), Y(0.22)); g.quadraticCurveTo(X(0.52), Y(0.13), X(0.66), Y(0.20)); g.lineTo(X(0.64), Y(0.27)); g.quadraticCurveTo(X(0.52), Y(0.20), X(0.42), Y(0.29)); g.closePath(); g.fill(); g.stroke();
+    // seated torso, one arm raised holding a small glyph offering
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.42), Y(0.60)); g.quadraticCurveTo(X(0.62), Y(0.58), X(0.70), Y(0.72)); g.lineTo(X(0.76), Y(0.90)); g.lineTo(X(0.30), Y(0.90)); g.lineTo(X(0.32), Y(0.72)); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(X(0.66), Y(0.66)); g.quadraticCurveTo(X(0.84), Y(0.58), X(0.88), Y(0.44)); g.stroke(); // raised arm
+    g.beginPath(); g.moveTo(X(0.36), Y(0.70)); g.quadraticCurveTo(X(0.20), Y(0.76), X(0.16), Y(0.86)); g.stroke(); // lowered arm
+    g.fillStyle = RED; g.fillRect(X(0.32), Y(0.84), X(0.44) - X(0.32), Y(0.90) - Y(0.84)); g.strokeRect(X(0.32), Y(0.84), X(0.44) - X(0.32), Y(0.90) - Y(0.84)); // loincloth
+    glyphBlock(g, X(0.82), Y(0.30), w * 0.15, 6, makeRng(77));
+  }
+
+  function drawChaac(g, x, y, w, h, pour) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5.5);
+    // headdress with knots and blue discs
+    g.fillStyle = BLUE;
+    g.beginPath(); g.moveTo(X(0.40), Y(0.16)); g.quadraticCurveTo(X(0.55), Y(0.05), X(0.72), Y(0.13)); g.lineTo(X(0.70), Y(0.22)); g.quadraticCurveTo(X(0.55), Y(0.15), X(0.42), Y(0.24)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = OCHRE; g.beginPath(); g.arc(X(0.58), Y(0.13), w * 0.028, 0, TAU); g.fill(); g.stroke();
+    // head in profile
+    g.fillStyle = SKIN;
+    g.beginPath();
+    g.moveTo(X(0.46), Y(0.18)); g.quadraticCurveTo(X(0.66), Y(0.16), X(0.68), Y(0.30));
+    g.quadraticCurveTo(X(0.66), Y(0.38), X(0.58), Y(0.40));
+    g.lineTo(X(0.50), Y(0.40)); g.quadraticCurveTo(X(0.44), Y(0.30), X(0.46), Y(0.18)); g.closePath(); g.fill(); g.stroke();
+    // THE TRUNK NOSE: down from the face, curling up at the end
+    g.fillStyle = '#b9c4a8';
+    g.beginPath();
+    g.moveTo(X(0.50), Y(0.30));
+    g.quadraticCurveTo(X(0.34), Y(0.34), X(0.30), Y(0.48));
+    g.quadraticCurveTo(X(0.27), Y(0.60), X(0.36), Y(0.63));
+    g.quadraticCurveTo(X(0.44), Y(0.65), X(0.43), Y(0.57));
+    g.quadraticCurveTo(X(0.40), Y(0.60), X(0.37), Y(0.57));
+    g.quadraticCurveTo(X(0.35), Y(0.46), X(0.44), Y(0.40));
+    g.quadraticCurveTo(X(0.50), Y(0.37), X(0.52), Y(0.33)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(X(0.56), Y(0.28), w * 0.026, w * 0.017, 0, 0, TAU); g.fill(); // eye
+    g.beginPath(); g.moveTo(X(0.52), Y(0.375)); g.lineTo(X(0.62), Y(0.385)); g.stroke(); // mouth
+    g.fillStyle = OCHRE; g.beginPath(); g.arc(X(0.47), Y(0.36), w * 0.04, 0, TAU); g.fill(); g.stroke(); // earflare
+    // torso, standing
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.46), Y(0.42)); g.lineTo(X(0.68), Y(0.42)); g.lineTo(X(0.72), Y(0.68)); g.lineTo(X(0.44), Y(0.68)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = BLUE; g.fillRect(X(0.44), Y(0.62), X(0.72) - X(0.44), Y(0.69) - Y(0.62)); g.strokeRect(X(0.44), Y(0.62), X(0.72) - X(0.44), Y(0.69) - Y(0.62));
+    // legs and sandals
+    figStroke(g, 5.5);
+    g.beginPath(); g.moveTo(X(0.50), Y(0.69)); g.lineTo(X(0.47), Y(0.90)); g.lineTo(X(0.40), Y(0.90)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.64), Y(0.69)); g.lineTo(X(0.68), Y(0.90)); g.lineTo(X(0.75), Y(0.90)); g.stroke();
+    // arm up with the pouring jar
+    g.beginPath(); g.moveTo(X(0.66), Y(0.47)); g.quadraticCurveTo(X(0.82), Y(0.38), X(0.85), Y(0.26)); g.stroke();
+    // arm across with a stone axe
+    g.beginPath(); g.moveTo(X(0.48), Y(0.50)); g.quadraticCurveTo(X(0.32), Y(0.56), X(0.24), Y(0.66)); g.stroke();
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 6; g.beginPath(); g.moveTo(X(0.24), Y(0.62)); g.lineTo(X(0.16), Y(0.80)); g.stroke();
+    g.fillStyle = '#7d7468'; g.beginPath(); g.moveTo(X(0.10), Y(0.74)); g.lineTo(X(0.22), Y(0.78)); g.lineTo(X(0.16), Y(0.88)); g.lineTo(X(0.08), Y(0.82)); g.closePath(); g.fill(); figStroke(g, 3.5); g.stroke();
+    if (pour) {
+      // tilted jar at the raised hand, water streaming down
+      g.save(); g.translate(X(0.87), Y(0.20)); g.rotate(0.7);
+      g.fillStyle = '#b98a4e'; g.beginPath(); g.ellipse(0, 0, w * 0.075, w * 0.10, 0, 0, TAU); g.fill(); figStroke(g, 4); g.stroke();
+      g.beginPath(); g.ellipse(0, -w * 0.09, w * 0.045, w * 0.02, 0, 0, TAU); g.stroke(); g.restore();
+      g.strokeStyle = 'rgba(70,120,160,0.85)'; g.lineWidth = 4; g.lineCap = 'round';
+      for (let sI = 0; sI < 4; sI++) {
+        g.beginPath();
+        const sx = X(0.90 + sI * 0.022);
+        g.moveTo(sx, Y(0.30));
+        g.quadraticCurveTo(sx - w * 0.02, Y(0.55), sx + (sI - 1.5) * w * 0.015, Y(0.86));
+        g.stroke();
+      }
+      g.strokeStyle = BLUE; g.lineWidth = 3; // sprouting plants drinking the rain
+      for (let pI = 0; pI < 3; pI++) { const bx = X(0.86 + pI * 0.05); g.beginPath(); g.moveTo(bx, Y(0.92)); g.quadraticCurveTo(bx - 6, Y(0.84), bx - 10, Y(0.80)); g.stroke(); g.beginPath(); g.moveTo(bx, Y(0.92)); g.quadraticCurveTo(bx + 6, Y(0.84), bx + 10, Y(0.80)); g.stroke(); }
+    }
+  }
+
+  function drawDeath(g, x, y, w, h) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5.5);
+    // bony skull head
+    g.fillStyle = '#efe8d2';
+    g.beginPath(); g.arc(X(0.52), Y(0.26), w * 0.17, Math.PI * 0.85, Math.PI * 2.05); g.stroke();
+    g.beginPath(); g.moveTo(X(0.37), Y(0.30)); g.lineTo(X(0.40), Y(0.44)); g.lineTo(X(0.62), Y(0.44)); g.lineTo(X(0.66), Y(0.28)); g.stroke();
+    g.fillStyle = '#efe8d2'; g.fillRect(X(0.395), Y(0.29), X(0.625) - X(0.395), Y(0.44) - Y(0.29));
+    g.fillStyle = INK; g.beginPath(); g.arc(X(0.47), Y(0.27), w * 0.038, 0, TAU); g.fill(); // eye socket
+    g.beginPath(); g.moveTo(X(0.55), Y(0.24)); g.lineTo(X(0.60), Y(0.33)); g.lineTo(X(0.53), Y(0.33)); g.closePath(); g.fill(); // nose hole
+    figStroke(g, 3.5); // teeth
+    [0.44, 0.50, 0.56].forEach(function (u) { g.beginPath(); g.moveTo(X(u), Y(0.375)); g.lineTo(X(u), Y(0.44)); g.stroke(); });
+    g.beginPath(); g.moveTo(X(0.40), Y(0.375)); g.lineTo(X(0.62), Y(0.375)); g.stroke();
+    // thin body with ribs and decomposition spots
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.44), Y(0.46)); g.lineTo(X(0.62), Y(0.46)); g.lineTo(X(0.64), Y(0.70)); g.lineTo(X(0.42), Y(0.70)); g.closePath(); g.fill(); figStroke(g, 5); g.stroke();
+    g.strokeStyle = 'rgba(33,26,19,0.8)'; g.lineWidth = 3;
+    [0.52, 0.58, 0.64].forEach(function (v) { g.beginPath(); g.moveTo(X(0.45), Y(v)); g.quadraticCurveTo(X(0.53), Y(v + 0.035), X(0.61), Y(v)); g.stroke(); }); // ribs
+    g.fillStyle = 'rgba(90,60,40,0.75)'; // spots of decay
+    [[0.48, 0.50], [0.58, 0.55], [0.50, 0.66], [0.47, 0.80], [0.60, 0.84]].forEach(function (p) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), w * 0.020, 0, TAU); g.fill(); });
+    figStroke(g, 5);
+    g.beginPath(); g.moveTo(X(0.44), Y(0.50)); g.quadraticCurveTo(X(0.26), Y(0.44), X(0.20), Y(0.32)); g.stroke(); // raised arm
+    g.beginPath(); g.moveTo(X(0.62), Y(0.52)); g.quadraticCurveTo(X(0.76), Y(0.60), X(0.78), Y(0.72)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.48), Y(0.70)); g.lineTo(X(0.45), Y(0.90)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.58), Y(0.70)); g.lineTo(X(0.63), Y(0.90)); g.stroke();
+    // bells on wrists and ankles — Kimi's sign in the codex
+    g.fillStyle = OCHRE;
+    [[0.20, 0.35], [0.78, 0.74], [0.45, 0.91], [0.63, 0.91]].forEach(function (p) { g.beginPath(); g.arc(X(p[0]), Y(p[1]), w * 0.026, 0, TAU); g.fill(); figStroke(g, 3); g.stroke(); });
+  }
+
+  function drawWarrior(g, x, y, w, h) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5.5);
+    // fan headdress
+    g.fillStyle = RED;
+    for (let i = 0; i < 5; i++) { const a = -0.4 + i * 0.28; g.beginPath(); g.moveTo(X(0.55), Y(0.20)); g.lineTo(X(0.55 + Math.sin(a) * 0.22), Y(0.20 - Math.cos(a) * 0.16)); g.lineTo(X(0.60 + Math.sin(a) * 0.20), Y(0.22 - Math.cos(a) * 0.13)); g.closePath(); g.fill(); g.stroke(); }
+    // head
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.48), Y(0.18)); g.quadraticCurveTo(X(0.64), Y(0.16), X(0.65), Y(0.29)); g.quadraticCurveTo(X(0.60), Y(0.37), X(0.50), Y(0.38)); g.quadraticCurveTo(X(0.43), Y(0.30), X(0.48), Y(0.18)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(X(0.53), Y(0.27), w * 0.024, w * 0.015, 0, 0, TAU); g.fill();
+    g.fillStyle = OCHRE; g.beginPath(); g.arc(X(0.475), Y(0.34), w * 0.035, 0, TAU); g.fill(); g.stroke();
+    // torso in stride
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.46), Y(0.40)); g.lineTo(X(0.66), Y(0.40)); g.lineTo(X(0.70), Y(0.64)); g.lineTo(X(0.44), Y(0.64)); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = RED; g.lineWidth = 4; g.beginPath(); g.moveTo(X(0.45), Y(0.52)); g.lineTo(X(0.69), Y(0.52)); g.stroke(); figStroke(g, 5);
+    // round shield on the left arm
+    g.fillStyle = BLUE; g.beginPath(); g.arc(X(0.28), Y(0.52), w * 0.13, 0, TAU); g.fill(); g.stroke();
+    g.fillStyle = OCHRE; g.beginPath(); g.arc(X(0.28), Y(0.52), w * 0.05, 0, TAU); g.fill(); g.stroke();
+    // two drawn spears in the right hand, points up
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(X(0.68), Y(0.66)); g.lineTo(X(0.86), Y(0.22)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.72), Y(0.68)); g.lineTo(X(0.94), Y(0.30)); g.stroke();
+    g.fillStyle = '#7d7468';
+    [[0.86, 0.22], [0.94, 0.30]].forEach(function (p) { g.beginPath(); g.moveTo(X(p[0]), Y(p[1] - 0.055)); g.lineTo(X(p[0] + 0.035), Y(p[1] + 0.01)); g.lineTo(X(p[0] - 0.03), Y(p[1] + 0.015)); g.closePath(); g.fill(); figStroke(g, 3); g.stroke(); });
+    figStroke(g, 5.5); // legs striding
+    g.beginPath(); g.moveTo(X(0.50), Y(0.64)); g.lineTo(X(0.36), Y(0.86)); g.lineTo(X(0.28), Y(0.86)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.62), Y(0.64)); g.lineTo(X(0.76), Y(0.84)); g.lineTo(X(0.84), Y(0.84)); g.stroke();
+  }
+
+  function drawVictim(g, x, y, w, h) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5);
+    // a figure lying struck, as under the Venus tables
+    g.fillStyle = SKIN;
+    g.beginPath(); g.ellipse(X(0.50), Y(0.52), w * 0.34, h * 0.20, 0, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.arc(X(0.13), Y(0.50), w * 0.075, 0, TAU); g.fill(); g.stroke(); // head
+    g.fillStyle = INK; g.beginPath(); g.arc(X(0.11), Y(0.48), w * 0.014, 0, TAU); g.fill(); // closed eye dot
+    g.beginPath(); g.moveTo(X(0.09), Y(0.56)); g.lineTo(X(0.16), Y(0.56)); g.lineWidth = 3; g.stroke(); // mouth
+    figStroke(g, 4.5);
+    g.beginPath(); g.moveTo(X(0.72), Y(0.42)); g.quadraticCurveTo(X(0.88), Y(0.30), X(0.94), Y(0.34)); g.stroke(); // flung arm
+    g.beginPath(); g.moveTo(X(0.78), Y(0.60)); g.quadraticCurveTo(X(0.90), Y(0.72), X(0.96), Y(0.68)); g.stroke(); // leg
+    g.strokeStyle = RED; g.lineWidth = 4; // the spear wound
+    g.beginPath(); g.moveTo(X(0.50), Y(0.36)); g.lineTo(X(0.52), Y(0.52)); g.stroke();
+    g.fillStyle = RED; g.beginPath(); g.arc(X(0.52), Y(0.55), w * 0.016, 0, TAU); g.fill();
+  }
+
+  function drawMoonGoddess(g, x, y, w, h) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5.5);
+    // hair with the curl hanging down her back
+    g.fillStyle = '#3a2c1e';
+    g.beginPath(); g.moveTo(X(0.50), Y(0.14)); g.quadraticCurveTo(X(0.68), Y(0.16), X(0.66), Y(0.32)); g.quadraticCurveTo(X(0.72), Y(0.52), X(0.62), Y(0.66)); g.quadraticCurveTo(X(0.56), Y(0.56), X(0.58), Y(0.44)); g.quadraticCurveTo(X(0.52), Y(0.30), X(0.50), Y(0.14)); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(X(0.60), Y(0.70), w * 0.045, 0, TAU); g.stroke(); // the curl
+    // face in profile
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.48), Y(0.17)); g.quadraticCurveTo(X(0.58), Y(0.16), X(0.57), Y(0.27)); g.quadraticCurveTo(X(0.50), Y(0.34), X(0.44), Y(0.32)); g.quadraticCurveTo(X(0.40), Y(0.24), X(0.48), Y(0.17)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.ellipse(X(0.485), Y(0.245), w * 0.02, w * 0.013, 0, 0, TAU); g.fill();
+    // torso with the goddess's breast, skirt below
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.42), Y(0.36)); g.lineTo(X(0.58), Y(0.36)); g.quadraticCurveTo(X(0.60), Y(0.52), X(0.56), Y(0.60)); g.lineTo(X(0.42), Y(0.60)); g.closePath(); g.fill(); g.stroke();
+    g.beginPath(); g.arc(X(0.435), Y(0.47), w * 0.045, -1.1, 1.1); g.stroke(); // breast in profile
+    g.fillStyle = BLUE; g.beginPath(); g.moveTo(X(0.40), Y(0.60)); g.lineTo(X(0.58), Y(0.60)); g.lineTo(X(0.62), Y(0.88)); g.lineTo(X(0.36), Y(0.88)); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(243,236,214,0.8)'; g.lineWidth = 3;
+    g.beginPath(); g.moveTo(X(0.39), Y(0.72)); g.lineTo(X(0.60), Y(0.72)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.38), Y(0.80)); g.lineTo(X(0.61), Y(0.80)); g.stroke();
+    figStroke(g, 5);
+    // the burden on her back, held by a tumpline — sickness carried, says SLUB
+    g.beginPath(); g.moveTo(X(0.50), Y(0.20)); g.quadraticCurveTo(X(0.68), Y(0.30), X(0.74), Y(0.44)); g.stroke();
+    glyphBlock(g, X(0.68), Y(0.40), w * 0.24, 8, makeRng(41));
+    g.beginPath(); g.moveTo(X(0.44), Y(0.44)); g.quadraticCurveTo(X(0.28), Y(0.52), X(0.24), Y(0.64)); g.stroke(); // free arm
+    // a small disease bird at her neck
+    g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(X(0.30), Y(0.34), w * 0.05, w * 0.03, -0.4, 0, TAU); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(X(0.26), Y(0.32)); g.lineTo(X(0.20), Y(0.35)); g.lineTo(X(0.26), Y(0.37)); g.closePath(); g.fill();
+  }
+
+  function drawCarrier(g, x, y, w, h) {
+    const F = figSetup(g, x, y, w, h), X = F.X, Y = F.Y;
+    figStroke(g, 5.5);
+    // New Year bearer, bent under the patron god carried on his back
+    g.fillStyle = SKIN;
+    g.beginPath(); g.moveTo(X(0.30), Y(0.34)); g.quadraticCurveTo(X(0.44), Y(0.28), X(0.52), Y(0.38)); g.lineTo(X(0.56), Y(0.62)); g.lineTo(X(0.36), Y(0.66)); g.lineTo(X(0.28), Y(0.48)); g.closePath(); g.fill(); g.stroke(); // bent torso
+    g.beginPath(); g.arc(X(0.24), Y(0.30), w * 0.085, 0, TAU); g.fill(); g.stroke(); // head bowed, possum-mask snout below
+    g.beginPath(); g.moveTo(X(0.17), Y(0.34)); g.lineTo(X(0.11), Y(0.42)); g.lineTo(X(0.20), Y(0.42)); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = INK; g.beginPath(); g.arc(X(0.235), Y(0.29), w * 0.014, 0, TAU); g.fill();
+    g.beginPath(); g.moveTo(X(0.235), Y(0.21)); g.quadraticCurveTo(X(0.42), Y(0.16), X(0.56), Y(0.24)); g.lineWidth = 4; g.stroke(); // tumpline over the brow
+    figStroke(g, 5.5);
+    // the small god enthroned on the bundle behind him
+    glyphBlock(g, X(0.52), Y(0.10), w * 0.30, 0, makeRng(19));
+    g.fillStyle = RED; g.fillRect(X(0.50), Y(0.40), X(0.84) - X(0.50), Y(0.47) - Y(0.40)); g.strokeRect(X(0.50), Y(0.40), X(0.84) - X(0.50), Y(0.47) - Y(0.40)); // bundle cloth
+    // walking legs and a staff
+    g.beginPath(); g.moveTo(X(0.40), Y(0.66)); g.lineTo(X(0.30), Y(0.90)); g.lineTo(X(0.22), Y(0.90)); g.stroke();
+    g.beginPath(); g.moveTo(X(0.50), Y(0.64)); g.lineTo(X(0.62), Y(0.86)); g.lineTo(X(0.70), Y(0.86)); g.stroke();
+    g.strokeStyle = '#6b4a2a'; g.lineWidth = 5; g.beginPath(); g.moveTo(X(0.80), Y(0.30)); g.lineTo(X(0.84), Y(0.90)); g.stroke();
+    figStroke(g, 4); g.beginPath(); g.moveTo(X(0.50), Y(0.56)); g.quadraticCurveTo(X(0.68), Y(0.52), X(0.81), Y(0.44)); g.stroke(); // arm to staff
+  }
+
+  // ============================================================
+  // THE PAGE — amate under lime gesso, red frame lines, registers
+  // divided in red, as the codex pages are (sections a, b, c).
+  // ============================================================
+  const PW = 512, PH = 1152;
+  function basePage(g, seed) {
+    const rng = makeRng(seed);
+    const grad = g.createLinearGradient(0, 0, PW * 0.4, PH);
+    grad.addColorStop(0, '#eee3c6'); grad.addColorStop(0.5, '#e6d8b4'); grad.addColorStop(1, '#dccda2');
+    g.fillStyle = grad; g.fillRect(0, 0, PW, PH);
+    // amate fibre: long faint streaks through the gesso
+    for (let i = 0; i < 260; i++) {
+      const y = rng() * PH, x = rng() * PW, len = 30 + rng() * 120;
+      g.strokeStyle = rng() < 0.5 ? 'rgba(150,125,80,' + (0.04 + rng() * 0.06).toFixed(3) + ')' : 'rgba(255,252,240,' + (0.05 + rng() * 0.07).toFixed(3) + ')';
+      g.lineWidth = 1 + rng() * 1.6;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(x + len, y + (rng() - 0.5) * 6); g.stroke();
+    }
+    for (let i = 0; i < 2600; i++) {
+      const x = rng() * PW, y = rng() * PH;
+      g.fillStyle = rng() < 0.5 ? 'rgba(120,95,55,' + (0.03 + rng() * 0.06).toFixed(3) + ')' : 'rgba(255,255,248,' + (0.04 + rng() * 0.06).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.2, 1 + rng() * 1.6);
+    }
+    // age stains
+    for (let i = 0; i < 6; i++) {
+      const x = rng() * PW, y = rng() * PH, r = 40 + rng() * 110;
+      const gr = g.createRadialGradient(x, y, 2, x, y, r);
+      gr.addColorStop(0, 'rgba(150,110,60,' + (0.04 + rng() * 0.05).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(150,110,60,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // hinge shading at both edges — the fold lives here
+    const eg = g.createLinearGradient(0, 0, PW, 0);
+    eg.addColorStop(0, 'rgba(90,70,40,0.28)'); eg.addColorStop(0.06, 'rgba(90,70,40,0)');
+    eg.addColorStop(0.94, 'rgba(90,70,40,0)'); eg.addColorStop(1, 'rgba(90,70,40,0.28)');
+    g.fillStyle = eg; g.fillRect(0, 0, PW, PH);
+  }
+  function redFrame(g, broken) {
+    g.save();
+    g.strokeStyle = RED; g.globalAlpha = broken ? 0.55 : 0.92;
+    g.lineWidth = 6;
+    if (broken) { g.setLineDash([180, 26, 90, 40, 240, 30]); }
+    g.strokeRect(22, 22, PW - 44, PH - 44);
+    g.setLineDash([]); g.lineWidth = 2; g.globalAlpha = broken ? 0.4 : 0.8;
+    g.strokeRect(36, 36, PW - 72, PH - 72);
+    g.restore();
+  }
+  function regLine(g, y) {
+    g.save(); g.strokeStyle = RED; g.globalAlpha = 0.85; g.lineWidth = 3.5;
+    g.beginPath(); g.moveTo(30, y); g.lineTo(PW - 30, y); g.stroke(); g.restore();
+  }
+
+  // ---------- water damage: the honest wound of February 1945 ----------
+  function waterDamage(g, seed, heavy) {
+    const rng = makeRng(seed);
+    const a = heavy ? 1 : 0.45;
+    // broad washed-out fields where the gesso and paint lifted away
+    for (let i = 0; i < (heavy ? 9 : 4); i++) {
+      const x = rng() * PW, y = PH * 0.25 + rng() * PH * 0.75, r = 90 + rng() * 210;
+      const gr = g.createRadialGradient(x, y, 4, x, y, r);
+      gr.addColorStop(0, 'rgba(238,230,205,' + (0.42 * a).toFixed(3) + ')');
+      gr.addColorStop(0.7, 'rgba(232,222,192,' + (0.26 * a).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(232,222,192,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    }
+    // pigment bled DOWNWARD in streaks — red, black and blue runs
+    const cols = ['160,44,30', '33,26,19', '79,125,111', '140,105,60'];
+    for (let i = 0; i < (heavy ? 46 : 14); i++) {
+      const x = rng() * PW, y = rng() * PH * 0.7, len = 60 + rng() * (heavy ? 320 : 140), wdt = 3 + rng() * 13;
+      const col = cols[(rng() * cols.length) | 0];
+      const lg = g.createLinearGradient(0, y, 0, y + len);
+      lg.addColorStop(0, 'rgba(' + col + ',' + (0.30 * a).toFixed(3) + ')');
+      lg.addColorStop(1, 'rgba(' + col + ',0)');
+      g.fillStyle = lg;
+      g.fillRect(x - wdt / 2 + (rng() - 0.5) * 4, y, wdt, len);
+    }
+    // smeared horizontal ghosting, as if the paint slid while wet
+    for (let i = 0; i < (heavy ? 26 : 8); i++) {
+      const y = rng() * PH, x = rng() * PW * 0.6, len = 50 + rng() * 150;
+      g.fillStyle = 'rgba(120,100,70,' + (0.05 + rng() * 0.07 * a).toFixed(3) + ')';
+      g.fillRect(x, y, len, 3 + rng() * 9);
+    }
+    // tide lines: the brown rims floodwater leaves behind
+    g.strokeStyle = 'rgba(120,88,48,' + (0.55 * a).toFixed(3) + ')'; g.lineWidth = 2.2;
+    for (let i = 0; i < (heavy ? 5 : 2); i++) {
+      const cx0 = rng() * PW, cy0 = PH * 0.3 + rng() * PH * 0.65, r = 60 + rng() * 170;
+      g.beginPath();
+      for (let sI = 0; sI <= 26; sI++) {
+        const ang = sI / 26 * TAU, rr = r * (0.75 + rng() * 0.4);
+        const px = cx0 + Math.cos(ang) * rr, py = cy0 + Math.sin(ang) * rr * 0.72;
+        if (sI === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.closePath(); g.stroke();
+    }
+    // dark mould speckle in the wettest corner
+    for (let i = 0; i < (heavy ? 700 : 150); i++) {
+      const x = PW * 0.35 + rng() * PW * 0.65, y = PH * 0.45 + rng() * PH * 0.55;
+      g.fillStyle = 'rgba(70,58,38,' + (0.05 + rng() * 0.12 * a).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.6, 1 + rng() * 2);
+    }
+    if (heavy) { // a flood line across the lower leaf, and the ghost-fade below it
+      g.strokeStyle = 'rgba(110,80,44,0.65)'; g.lineWidth = 3.2;
+      g.beginPath();
+      for (let sI = 0; sI <= 24; sI++) {
+        const px = 18 + sI * (PW - 36) / 24, py = PH * 0.74 + Math.sin(sI * 1.3) * 7 + (rng() - 0.5) * 5;
+        if (sI === 0) g.moveTo(px, py); else g.lineTo(px, py);
+      }
+      g.stroke();
+      const bg2 = g.createLinearGradient(0, PH * 0.74, 0, PH);
+      bg2.addColorStop(0, 'rgba(214,198,160,0)'); bg2.addColorStop(1, 'rgba(214,198,160,0.30)');
+      g.fillStyle = bg2; g.fillRect(0, PH * 0.74, PW, PH * 0.26);
+      const vg = g.createLinearGradient(0, PH * 0.3, 0, PH);
+      vg.addColorStop(0, 'rgba(236,228,200,0)'); vg.addColorStop(1, 'rgba(236,228,200,0.38)');
+      g.fillStyle = vg; g.fillRect(0, 0, PW, PH);
+    }
+  }
+
+  // ---------- Venus table register: columns of glyphs over ----------
+  // ---------- black cumulative numbers over red phase numbers ----
+  function venusTable(g, y0, y1, seed) {
+    const rng = makeRng(seed);
+    const cols = 4, x0 = 44, x1 = PW - 44, cw = (x1 - x0) / cols;
+    g.save(); g.strokeStyle = RED; g.globalAlpha = 0.8; g.lineWidth = 3;
+    for (let i = 1; i < cols; i++) { g.beginPath(); g.moveTo(x0 + cw * i, y0 + 8); g.lineTo(x0 + cw * i, y1 - 8); g.stroke(); }
+    g.restore();
+    // the codex's own phase lengths: 236, 90, 250, 8 — held as
+    // black cumulative counts above, red phase counts below
+    const blackVals = [8, 13, 18, 3], redVals = [11, 10, 10, 8];
+    for (let cI = 0; cI < cols; cI++) {
+      const cxm = x0 + cw * (cI + 0.5);
+      glyphBlock(g, cxm - 40, y0 + 14, 80, (seed + cI * 4) % 12, rng);
+      glyphBlock(g, cxm - 40, y0 + 104, 80, (seed + 6 + cI * 5) % 12, rng);
+      barDot(g, cxm, y0 + 214, 74, blackVals[cI], INK);       // black, cumulative
+      barDot(g, cxm, y0 + 330, 74, redVals[cI], RED);          // red, the phase itself
+      if (cI === 3) { // a Venus star sign crowns the closing column
+        g.save(); g.strokeStyle = INK; g.lineWidth = 3.5;
+        g.beginPath(); g.arc(cxm, y1 - 44, 24, 0, TAU); g.stroke();
+        g.beginPath(); g.arc(cxm, y1 - 44, 11, 0, TAU); g.stroke();
+        g.fillStyle = RED; g.beginPath(); g.arc(cxm, y1 - 44, 5, 0, TAU); g.fill(); g.restore();
+      }
+    }
+  }
+
+  function drawPanel(spec) {
+    const c = document.createElement('canvas'); c.width = PW; c.height = PH;
+    const g = c.getContext('2d');
+    const seed = spec.seed;
+    basePage(g, seed);
+    redFrame(g, spec.type === 'damaged');
+    const rng = makeRng(seed + 5);
+    if (spec.type === 'itzamna') {
+      glyphGrid(g, 52, 54, 4, 2, 92, 14, seed + 11);
+      regLine(g, 268);
+      drawItzamna(g, 66, 292, 380, 500);
+      regLine(g, 822);
+      numberRow(g, 52, 852, PW - 104, [13, 7, 19, 4], [INK, RED], seed + 21);
+    } else if (spec.type === 'chaac') {
+      glyphGrid(g, 52, 54, 4, 2, 92, 14, seed + 31);
+      regLine(g, 268);
+      drawChaac(g, 56, 288, 400, 520, true);
+      regLine(g, 838);
+      numberRow(g, 52, 868, PW - 104, [9, 14, 6, 17], [RED, INK], seed + 41);
+    } else if (spec.type === 'venus1') {
+      venusTable(g, 48, 520, seed + 51);
+      regLine(g, 536);
+      // upper picture of the Venus plates: the reigning deity pours a vessel
+      drawChaac(g, 96, 556, 320, 330, true);
+      regLine(g, 902);
+      glyphGrid(g, 52, 922, 4, 1, 92, 14, seed + 61);
+      numberRow(g, 52, 1046, PW - 104, [18, 8, 13, 3], [INK, RED], seed + 71, true);
+    } else if (spec.type === 'venus2') {
+      venusTable(g, 48, 520, seed + 81);
+      regLine(g, 536);
+      drawWarrior(g, 86, 552, 340, 300); // the war deity with drawn spears
+      regLine(g, 868);
+      drawVictim(g, 76, 892, 360, 150);  // below, the hit victim
+      numberRow(g, 52, 1062, PW - 104, [5, 16, 10, 19], [RED, INK], seed + 91, true);
+    } else if (spec.type === 'eclipse') {
+      // sky band: eclipse signs hanging under a dark band of sky
+      g.save(); g.fillStyle = '#2c2118'; g.fillRect(40, 48, PW - 80, 92); g.restore();
+      for (let i = 0; i < 5; i++) {
+        const sx = 78 + i * 92;
+        g.save(); g.strokeStyle = '#e8d5a8'; g.lineWidth = 3;
+        g.beginPath(); g.arc(sx, 94, 17, 0, TAU); g.stroke();
+        g.fillStyle = '#e8d5a8'; g.beginPath(); g.arc(sx, 94, 5, 0, TAU); g.fill(); g.restore();
+        g.save(); g.strokeStyle = RED; g.lineWidth = 3; g.beginPath(); g.moveTo(sx, 140); g.lineTo(sx, 168); g.stroke(); g.restore();
+        glyphBlock(g, sx - 34, 172, 68, (seed + i * 3) % 12, rng);
+      }
+      regLine(g, 268);
+      // the eclipse itself: a bright disc eaten by a dark one
+      g.save();
+      g.fillStyle = OCHRE; g.beginPath(); g.arc(196, 430, 92, 0, TAU); g.fill();
+      figStroke(g, 5); g.beginPath(); g.arc(196, 430, 92, 0, TAU); g.stroke();
+      g.fillStyle = '#241c12'; g.beginPath(); g.arc(248, 408, 84, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = '#f3ecd6'; g.beginPath(); g.arc(330, 430, 70, 0, TAU); g.fill(); g.stroke();
+      g.fillStyle = '#241c12'; g.beginPath(); g.arc(306, 430, 62, 0, TAU); g.fill();
+      g.restore();
+      glyphGrid(g, 52, 556, 4, 1, 92, 14, seed + 101);
+      regLine(g, 676);
+      drawCarrier(g, 76, 692, 360, 300); // a New Year page below the eclipse signs
+      numberRow(g, 52, 1022, PW - 104, [6, 11, 15, 2], [INK, RED], seed + 111, true);
+    } else if (spec.type === 'moon') {
+      glyphGrid(g, 52, 54, 4, 2, 92, 14, seed + 121);
+      regLine(g, 268);
+      drawMoonGoddess(g, 86, 292, 340, 510);
+      regLine(g, 832);
+      numberRow(g, 52, 862, PW - 104, [12, 4, 18, 9], [RED, INK], seed + 131);
+    } else if (spec.type === 'death') {
+      glyphGrid(g, 52, 54, 4, 2, 92, 14, seed + 141);
+      regLine(g, 268);
+      drawDeath(g, 86, 292, 340, 510);
+      regLine(g, 832);
+      numberRow(g, 52, 862, PW - 104, [10, 19, 5, 15], [INK, RED], seed + 151);
+    } else if (spec.type === 'damaged') {
+      // a death-god almanac page, drawn whole — then the water took it
+      g.save(); g.globalAlpha = 0.62;
+      glyphGrid(g, 52, 54, 4, 2, 92, 14, seed + 161);
+      regLine(g, 268);
+      drawDeath(g, 86, 292, 340, 510);
+      regLine(g, 832);
+      numberRow(g, 52, 862, PW - 104, [10, 19, 5, 15], [INK, RED], seed + 171);
+      g.restore();
+      waterDamage(g, seed + 181, true);
+    } else if (spec.type === 'blank') {
+      // one of the codex's four blank pages: gesso, a ghost of a frame
+      g.save(); g.strokeStyle = RED; g.globalAlpha = 0.16; g.lineWidth = 5;
+      g.strokeRect(22, 22, PW - 44, PH - 44); g.restore();
+      waterDamage(g, seed + 191, false);
+    } else { // generic almanac back-page
+      glyphGrid(g, 52, 54, 4, 3, 92, 14, seed + 201);
+      regLine(g, 376);
+      if (spec.fig === 'chaac') drawChaac(g, 96, 396, 320, 420, false);
+      else if (spec.fig === 'death') drawDeath(g, 96, 396, 320, 420);
+      else if (spec.fig === 'moon') drawMoonGoddess(g, 96, 396, 320, 420);
+      else drawWarrior(g, 96, 396, 320, 420);
+      regLine(g, 846);
+      numberRow(g, 52, 876, PW - 104, [7, 12, 3, 16], [INK, RED], seed + 211);
+    }
+    return c;
+  }
+
+  // ============================================================
+  // THE SCREENFOLD — six panels of the 39, standing opened in a
+  // zigzag run on a low dark stand, as the codex is displayed.
+  // Real page: 20.5 x 9.1 cm. Here: 1.49 tall, 0.66 wide a leaf.
+  // ============================================================
+  function toTex(cv) {
+    const t = new THREE.CanvasTexture(cv);
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+  const FRONT = [
+    { type: 'itzamna', seed: 310 }, { type: 'chaac', seed: 347 },
+    { type: 'venus1', seed: 384 }, { type: 'venus2', seed: 421 },
+    { type: 'eclipse', seed: 458 }, { type: 'damaged', seed: 495 }
+  ];
+  const BACK = [
+    { type: 'moon', seed: 532 }, { type: 'almanac', fig: 'warrior', seed: 569 },
+    { type: 'almanac', fig: 'chaac', seed: 606 }, { type: 'death', seed: 643 },
+    { type: 'almanac', fig: 'moon', seed: 680 }, { type: 'blank', seed: 717 }
+  ];
+  const LEAF_W = 0.66, LEAF_H = 1.49, FOLD_A = 0.72;
+  const fold = new THREE.Group();
+  const amateMat = new THREE.MeshStandardMaterial({ color: 0xc9b98f, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.25 });
+  (function buildFold() {
+    let px = 0, pz = 0;
+    const centres = [];
+    for (let i = 0; i < FRONT.length; i++) {
+      const a = (i % 2 === 0 ? FOLD_A : -FOLD_A);
+      const dx = Math.cos(a), dz = Math.sin(a);
+      centres.push({ x: px + dx * LEAF_W / 2, z: pz + dz * LEAF_W / 2, ry: -a });
+      px += dx * LEAF_W; pz += dz * LEAF_W;
+    }
+    const offX = -px / 2, offZ = -pz / 2 - 0.11; // recentre; zigzag depth sits mid-plinth
+    for (let i = 0; i < FRONT.length; i++) {
+      const panel = new THREE.Group();
+      panel.position.set(centres[i].x + offX, LEAF_H / 2 + 0.10, centres[i].z + offZ);
+      panel.rotation.y = centres[i].ry;
+      if (i === FRONT.length - 1) { panel.rotation.z = 0.012; panel.rotation.y += 0.05; } // the water-warped leaf leans a touch
+      const core = new THREE.Mesh(new THREE.BoxGeometry(LEAF_W, LEAF_H, 0.028), amateMat);
+      panel.add(core);
+      const fTex = toTex(drawPanel(FRONT[i]));
+      const front = new THREE.Mesh(
+        new THREE.PlaneGeometry(LEAF_W, LEAF_H),
+        new THREE.MeshStandardMaterial({ map: fTex, bumpMap: fTex, bumpScale: 0.25, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.3 }));
+      front.position.z = 0.016;
+      panel.add(front);
+      const bTex = toTex(drawPanel(BACK[i]));
+      const back = new THREE.Mesh(
+        new THREE.PlaneGeometry(LEAF_W, LEAF_H),
+        new THREE.MeshStandardMaterial({ map: bTex, bumpMap: bTex, bumpScale: 0.25, roughness: 0.92, metalness: 0.0, envMapIntensity: 0.3 }));
+      back.position.z = -0.016; back.rotation.y = Math.PI;
+      panel.add(back);
+      panel.traverse(function (m) { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
+      fold.add(panel);
+    }
+  })();
+
+  // low dark stand / plinth the fold rests in
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 0.1, 1.12),
+    new THREE.MeshStandardMaterial({ color: 0x191512, roughness: 0.85, metalness: 0.05, envMapIntensity: 0.25 })
+  );
+  plinth.castShadow = true; plinth.receiveShadow = true;
+  plinth.position.y = 0.05;
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x2a2015, roughness: 0.8, metalness: 0.08, envMapIntensity: 0.3 });
+  [-1.68, 1.68].forEach(function (sx) {
+    const stop = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.16, 0.5), standMat);
+    stop.position.set(sx, 0.16, 0); stop.castShadow = true; stop.receiveShadow = true;
+    fold.add(stop);
+  });
+
+  const piece = new THREE.Group();
+  piece.add(fold);
+  piece.add(plinth);
+  const tilt = new THREE.Group();
+  tilt.add(piece);
+  const spin = new THREE.Group();
+  spin.add(tilt);
+  spin.position.set(0, 0.05, 0);
+  spin.rotation.y = -0.18;
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  const canvas = document.getElementById('scene');
+  const stage = document.getElementById('stage');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.35; // pushed up: the keeper's phone renders dark
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 14, 30);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.55));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.9);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.6; key.shadow.camera.right = 2.6;
+  key.shadow.camera.top = 3.6; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.6);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.65);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.1, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.8);
+  topSpot.target.position.set(0, 1.0, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  // ---------- archival mount card ----------
+  const cardTex = (function () {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 384;
+    const g = c.getContext('2d');
+    const rng = makeRng(310);
+    g.fillStyle = '#16120c'; g.fillRect(0, 0, 512, 384);
+    for (let i = 0; i < 2400; i++) {
+      const x = rng() * 512, y = rng() * 384;
+      g.fillStyle = rng() < 0.5
+        ? 'rgba(120,95,60,' + (0.03 + rng() * 0.05).toFixed(3) + ')'
+        : 'rgba(0,0,0,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    g.strokeStyle = 'rgba(217,169,80,0.32)'; g.lineWidth = 2;
+    g.strokeRect(18, 18, 512 - 36, 384 - 36);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  })();
+  const card = new THREE.Mesh(
+    new THREE.BoxGeometry(5.4, 0.05, 3.1),
+    new THREE.MeshStandardMaterial({ map: cardTex, roughness: 0.88, metalness: 0.0, envMapIntensity: 0.2 })
+  );
+  card.position.set(0, 0.025, 0);
+  card.castShadow = true; card.receiveShadow = true;
+  turntable.add(card);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------- camera (fixed) ----------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, 0.92, 0);
+  const theta = 0.42, phi = 1.02;
+  let camDist = 4.6, camDistMin = 1.6, camDistMax = 11;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(3.3, 1.80 / tanH, 1.10 / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  // ---------- interaction: the book turns in the hand ----------
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap && m.bumpMap !== m.map) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

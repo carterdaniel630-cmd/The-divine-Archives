@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VÈVÈ OF ERZULIE FREDA — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#060402; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#060402; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>V&Egrave;V&Egrave; OF ERZULIE FREDA</h1>
+  <p>flour tracing on the peristyle floor &middot; lwa of love &amp; beauty &middot; Haitian Vodou, a living religion</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">A respectful witness rendition &middot; drawn from documented v&egrave;v&egrave; designs &middot; Vodou is a living religion</span>
+  <div class="rule"></div>
+  <p>A <strong>v&egrave;v&egrave;</strong> is a ritual symbol traced on the temple floor &mdash; in white flour, cornmeal, or ash &mdash; to call a <strong>lwa</strong>, a spirit. Drawing one is itself a sacred act, done by a houngan or manbo with focus and precision; the finished symbol becomes the focal point of the ceremony and is honored with offerings. This is the v&egrave;v&egrave; of <strong>ERZULIE FREDA</strong>, the lwa of love, beauty, and femininity: a large ornate heart, whole and unpierced &mdash; her sister Erzulie Dantor&rsquo;s heart is shown pierced by a knife &mdash; ringed with flowing scrolls, mirror-circles, and small satellite hearts, a cross above the heart and a star marking her high esteem. The granular, slightly uneven white lines are the flour itself, laid by hand on packed earth; real v&egrave;v&egrave;s vary between lineages and families. The candles, rose petals, and perfume are her customary offerings; her colors are pink, light blue, and gold. Haitian Vodou is a living religion practiced today &mdash; this piece stands you at the edge of the peristyle floor, a witness to the art of the tracing, not a ritual object.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var i;
+
+  /* ============ FLOUR VÈVÈ TEXTURE (hand-drawn on packed earth) ============ */
+  var S = 2048, CX = 1024;
+
+  function makeFloorTexture() {
+    var c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var g = c.getContext('2d');
+
+    /* packed earth base */
+    g.fillStyle = '#241a10';
+    g.fillRect(0, 0, S, S);
+    var i, x, y, r, gr;
+    for (i = 0; i < 340; i++) {
+      x = Math.random() * S; y = Math.random() * S; r = 60 + Math.random() * 220;
+      gr = g.createRadialGradient(x, y, 0, x, y, r);
+      var warm = Math.random() < 0.55;
+      gr.addColorStop(0, warm ? 'rgba(74,55,34,0.10)' : 'rgba(10,7,4,0.12)');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr;
+      g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    /* broom-sweep arcs */
+    g.lineCap = 'round';
+    for (i = 0; i < 16; i++) {
+      g.strokeStyle = 'rgba(0,0,0,0.055)';
+      g.lineWidth = 40 + Math.random() * 60;
+      g.beginPath();
+      var sx = Math.random() * S, sy = Math.random() * S;
+      g.arc(sx, sy, 300 + Math.random() * 700, Math.random() * 6.28, Math.random() * 6.28 + 0.7);
+      g.stroke();
+    }
+    /* fine grain */
+    for (i = 0; i < 9000; i++) {
+      x = Math.random() * S; y = Math.random() * S;
+      g.fillStyle = Math.random() < 0.5 ? 'rgba(0,0,0,0.06)' : 'rgba(255,244,220,0.045)';
+      g.fillRect(x, y, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+
+    /* ---- flour stroke helpers ---- */
+    function strokePass(pts, w, style, close) {
+      g.strokeStyle = style;
+      g.lineWidth = w;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(pts[0].x, pts[0].y);
+      for (var k = 1; k < pts.length; k++) g.lineTo(pts[k].x, pts[k].y);
+      if (close) g.closePath();
+      g.stroke();
+    }
+    function jittered(pts, amt) {
+      var out = [];
+      for (var k = 0; k < pts.length; k++) {
+        out.push({ x: pts[k].x + (Math.random() * 2 - 1) * amt, y: pts[k].y + (Math.random() * 2 - 1) * amt });
+      }
+      return out;
+    }
+    function flourStroke(pts, width, close) {
+      strokePass(pts, width * 2.9, 'rgba(238,232,216,0.065)', close);          /* powder bloom */
+      for (var k = 0; k < 6; k++) {                                              /* hand-laid core */
+        strokePass(jittered(pts, 3.4), width * (0.8 + Math.random() * 0.55), 'rgba(246,241,230,0.30)', close);
+      }
+      for (var m = 0; m < pts.length; m += 2) {                                  /* granules */
+        if (Math.random() < 0.62) {
+          var p = pts[m];
+          g.fillStyle = 'rgba(248,244,234,' + (0.22 + Math.random() * 0.45).toFixed(2) + ')';
+          g.beginPath();
+          g.arc(p.x + (Math.random() * 10 - 5), p.y + (Math.random() * 10 - 5), 1 + Math.random() * 2.6, 0, 7);
+          g.fill();
+        }
+      }
+    }
+    function flourDot(x, y, r) {
+      strokePass([{ x: x, y: y }], 1, 'rgba(0,0,0,0)', false);
+      g.fillStyle = 'rgba(246,241,230,0.75)';
+      g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      g.fillStyle = 'rgba(238,232,216,0.15)';
+      g.beginPath(); g.arc(x, y, r * 2.2, 0, 7); g.fill();
+    }
+    function dotPath(pts, step, r) {
+      for (var k = 0; k < pts.length; k += step) flourDot(pts[k].x, pts[k].y, r * (0.8 + Math.random() * 0.5));
+    }
+    function mirrorX(pts) {
+      return pts.map(function (p) { return { x: 2 * CX - p.x, y: p.y }; });
+    }
+
+    /* ---- the vèvè of Erzulie Freda ---- */
+    function heartPts(cx, cy, s, n) {
+      var pts = [];
+      for (var k = 0; k <= n; k++) {
+        var t = (k / n) * Math.PI * 2;
+        var hx = 16 * Math.pow(Math.sin(t), 3);
+        var hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+        pts.push({ x: cx + hx * s, y: cy - hy * s });
+      }
+      return pts;
+    }
+    function starPts(cx, cy, R, r) {
+      var pts = [];
+      for (var k = 0; k <= 10; k++) {
+        var a = -Math.PI / 2 + k * Math.PI / 5;
+        var rad = (k % 2 === 0) ? R : r;
+        pts.push({ x: cx + Math.cos(a) * rad, y: cy + Math.sin(a) * rad });
+      }
+      return pts;
+    }
+    function spiralPts(cx, cy, turns, r0, r1, n) {
+      var pts = [];
+      for (var k = 0; k <= n; k++) {
+        var t = k / n;
+        var a = 0.6 + t * turns * Math.PI * 2;
+        var rr = r0 + (r1 - r0) * t;
+        pts.push({ x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr });
+      }
+      return pts;
+    }
+    function circlePts(cx, cy, r, n) {
+      var pts = [];
+      for (var k = 0; k <= n; k++) {
+        var a = (k / n) * Math.PI * 2;
+        pts.push({ x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r });
+      }
+      return pts;
+    }
+
+    var HEART_CY = 1120;
+
+    /* large ornate heart, whole and unpierced — the center of Freda's vèvè */
+    var heart = heartPts(CX, HEART_CY, 21, 220);
+    flourStroke(heart, 15, true);
+    dotPath(heart, 14, 5);
+    /* inner lace outline */
+    flourStroke(heartPts(CX, HEART_CY, 18.2, 200), 9, true);
+
+    /* small cross atop the heart (Mater Dolorosa syncretism) */
+    flourStroke([{ x: CX, y: 712 }, { x: CX, y: 872 }], 14, false);
+    flourStroke([{ x: CX - 54, y: 756 }, { x: CX + 54, y: 756 }], 14, false);
+
+    /* five-pointed star above — her high esteem, celestial Venus */
+    var star = starPts(CX, 548, 118, 47);
+    flourStroke(star, 12, true);
+    dotPath(star, 4, 4.5);
+
+    /* mermaid curls / filigree scrolls flanking the heart */
+    var scrollL = spiralPts(606, 1180, 1.7, 12, 132, 130);
+    flourStroke(scrollL, 12, false);
+    flourStroke(mirrorX(scrollL), 12, false);
+
+    /* mirror-circles at the sides — her vanity, mirrors, perfumed smoke */
+    var circL1 = circlePts(392, 946, 128, 120), circL2 = circlePts(392, 946, 98, 110);
+    flourStroke(circL1, 11, true);
+    flourStroke(circL2, 8, true);
+    flourDot(392, 946, 12);
+    flourStroke(mirrorX(circL1), 11, true);
+    flourStroke(mirrorX(circL2), 8, true);
+    flourDot(2 * CX - 392, 946, 12);
+
+    /* two small satellite hearts, low at the sides */
+    var shL = heartPts(486, 1440, 7.4, 90);
+    flourStroke(shL, 10, true);
+    flourStroke(mirrorX(shL), 10, true);
+
+    /* triple-pointed floral flourish below the heart's point */
+    flourStroke([{ x: CX, y: 1560 }, { x: CX, y: 1480 }], 13, false);
+    flourStroke([{ x: CX - 44, y: 1576 }, { x: CX - 96, y: 1528 }], 13, false);
+    flourStroke([{ x: CX + 44, y: 1576 }, { x: CX + 96, y: 1528 }], 13, false);
+    flourDot(CX, 1472, 7); flourDot(CX - 104, 1522, 7); flourDot(CX + 104, 1522, 7);
+
+    /* scattered flour dust where the hand lifted */
+    for (i = 0; i < 420; i++) {
+      var a2 = Math.random() * Math.PI * 2, rr2 = 480 + Math.random() * 380;
+      x = CX + Math.cos(a2) * rr2; y = 1120 + Math.sin(a2) * rr2 * 0.9;
+      g.fillStyle = 'rgba(244,238,224,' + (0.05 + Math.random() * 0.12).toFixed(2) + ')';
+      g.fillRect(x, y, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+
+    /* vignette into the dark temple */
+    gr = g.createRadialGradient(CX, 1024, 500, CX, 1024, 1450);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, 'rgba(4,2,1,0.55)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, S, S);
+
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  /* ============ SCENE ============ */
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x060402);
+  scene.fog = new THREE.Fog(0x060402, 34, 80);
+
+  var tilt = new THREE.Group(); scene.add(tilt);
+  var spin = new THREE.Group(); tilt.add(spin);
+
+  var CFG = { camY: 1.4, fitW: 13.5, fitH: 11.5, fitFloor: 15, theta: -0.42, phi: 1.06, minD: 5, maxD: 42, exposure: 1.15 };
+
+  /* lights — a quiet night peristyle, warm candle glow */
+  scene.add(new THREE.HemisphereLight(0x8a7a66, 0x0d0a06, 0.55));
+  var key = new THREE.SpotLight(0xffd9a8, 60, 70, 0.62, 0.75, 1.2);
+  key.position.set(6, 15, 8);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.bias = -0.0004;
+  spin.add(key); spin.add(key.target);
+  var fill = new THREE.DirectionalLight(0xffd9a8, 0.32);
+  fill.position.set(-8, 6, -4); spin.add(fill);
+  var cool = new THREE.DirectionalLight(0x4a5a78, 0.22);
+  cool.position.set(7, 4, -9); spin.add(cool);
+
+  /* the floor with the vèvè */
+  var floorTex = makeFloorTexture();
+  floorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  var floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(18, 18),
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.97, metalness: 0 })
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  spin.add(floor);
+
+  /* ---- offerings: candles around the vèvè ---- */
+  var candleLights = [];
+  var flameMats = [];
+  function addCandle(x, z, h, waxColor) {
+    var grp = new THREE.Group();
+    grp.position.set(x, 0, z);
+    var wax = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.16, 0.185, h, 20),
+      new THREE.MeshStandardMaterial({ color: waxColor, roughness: 0.55 })
+    );
+    wax.position.y = h / 2; wax.castShadow = true; grp.add(wax);
+    var pool = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.155, 0.155, 0.02, 20),
+      new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xffb35c, emissiveIntensity: 0.9, roughness: 0.3 })
+    );
+    pool.position.y = h + 0.005; grp.add(pool);
+    var wick = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 0.09, 6),
+      new THREE.MeshStandardMaterial({ color: 0x14100a })
+    );
+    wick.position.y = h + 0.04; grp.add(wick);
+    var flameOuter = new THREE.Mesh(
+      new THREE.SphereGeometry(0.085, 12, 12),
+      new THREE.MeshBasicMaterial({ color: 0xff9a3c })
+    );
+    flameOuter.scale.set(1, 1.9, 1);
+    flameOuter.position.y = h + 0.17; grp.add(flameOuter);
+    var flameInner = new THREE.Mesh(
+      new THREE.SphereGeometry(0.042, 10, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfff3c0 })
+    );
+    flameInner.scale.set(1, 1.7, 1);
+    flameInner.position.y = h + 0.15; grp.add(flameInner);
+    var li = new THREE.PointLight(0xffb35c, 5.5, 13, 2.0);
+    li.position.set(0, h + 0.35, 0); grp.add(li);
+    candleLights.push({ light: li, seed: Math.random() * 10, base: 5.5 });
+    flameMats.push({ outer: flameOuter, inner: flameInner, seed: Math.random() * 10 });
+    spin.add(grp);
+  }
+  addCandle(-5.3, 2.6, 0.85, 0xf3e9d6);
+  addCandle(5.5, 2.3, 0.62, 0xeec3cb);
+  addCandle(-4.3, -4.7, 0.5, 0xf3e9d6);
+  addCandle(4.6, -4.4, 0.95, 0xeec3cb);
+  addCandle(0.6, 5.9, 0.42, 0xf3e9d6);
+
+  /* ---- rose petals scattered near the heart — her colors, her offerings ---- */
+  var petalTex = (function () {
+    var pc = document.createElement('canvas'); pc.width = 64; pc.height = 64;
+    var pg = pc.getContext('2d');
+    var g2 = pg.createRadialGradient(32, 32, 4, 32, 32, 30);
+    g2.addColorStop(0, 'rgba(226,150,168,0.98)');
+    g2.addColorStop(0.7, 'rgba(205,120,142,0.9)');
+    g2.addColorStop(1, 'rgba(160,80,100,0.55)');
+    pg.fillStyle = g2;
+    pg.beginPath(); pg.ellipse(32, 32, 26, 20, 0.5, 0, 7); pg.fill();
+    var pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; return pt;
+  })();
+  var petalGeo = new THREE.PlaneGeometry(0.3, 0.22);
+  for (i = 0; i < 26; i++) {
+    var pm = new THREE.Mesh(petalGeo, new THREE.MeshStandardMaterial({
+      map: petalTex, transparent: true, side: THREE.DoubleSide, roughness: 0.8
+    }));
+    var pa = Math.random() * Math.PI * 2, pr = 2.1 + Math.random() * 2.3;
+    pm.position.set(Math.cos(pa) * pr, 0.015 + Math.random() * 0.01, Math.sin(pa) * pr);
+    pm.rotation.set(-Math.PI / 2 + (Math.random() - 0.5) * 0.5, 0, Math.random() * Math.PI * 2);
+    spin.add(pm);
+  }
+
+  /* ---- a small perfume bottle among the offerings ---- */
+  var bottle = new THREE.Group();
+  bottle.position.set(3.5, 0, 4.7);
+  var bbody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.33, 0.55, 24),
+    new THREE.MeshStandardMaterial({ color: 0xd98aa0, transparent: true, opacity: 0.55, roughness: 0.15 })
+  );
+  bbody.position.y = 0.275; bbody.castShadow = true; bottle.add(bbody);
+  var bneck = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, 0.22, 16),
+    new THREE.MeshStandardMaterial({ color: 0xd98aa0, transparent: true, opacity: 0.55, roughness: 0.15 })
+  );
+  bneck.position.y = 0.65; bottle.add(bneck);
+  var bcap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.12, 0.12, 0.16, 16),
+    new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.85, roughness: 0.3 })
+  );
+  bcap.position.y = 0.83; bcap.castShadow = true; bottle.add(bcap);
+  bottle.rotation.y = 0.7;
+  spin.add(bottle);
+
+  /* ---- peristyle posts, dark at the edge of the lamplight ---- */
+  var postGeo = new THREE.CylinderGeometry(0.24, 0.3, 8, 12);
+  var postMat = new THREE.MeshStandardMaterial({ color: 0x1c130b, roughness: 1 });
+  for (i = 0; i < 8; i++) {
+    var pa2 = (i / 8) * Math.PI * 2 + 0.2;
+    var post = new THREE.Mesh(postGeo, postMat);
+    post.position.set(Math.cos(pa2) * 8.6, 4, Math.sin(pa2) * 8.6);
+    spin.add(post);
+  }
+
+  /* ============ CAMERA + CONTROLS ============ */
+  var camera = new THREE.PerspectiveCamera(42, stage.clientWidth / stage.clientHeight, 0.05, 140);
+  var camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  var theta = CFG.theta, phi = CFG.phi;
+  var camDist = 15, camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 13, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        var m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    var t = clock.elapsedTime;
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.12; }
+    var k;
+    for (k = 0; k < candleLights.length; k++) {
+      var cl = candleLights[k];
+      cl.light.intensity = cl.base + Math.sin(t * 7.3 + cl.seed) * 0.7 + Math.sin(t * 13.7 + cl.seed * 2.1) * 0.35;
+    }
+    for (k = 0; k < flameMats.length; k++) {
+      var fm = flameMats[k];
+      var s = 1 + Math.sin(t * 9.1 + fm.seed) * 0.08;
+      fm.outer.scale.set(1, 1.9 * s, 1);
+      fm.inner.scale.set(1, 1.7 * s, 1);
+    }
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

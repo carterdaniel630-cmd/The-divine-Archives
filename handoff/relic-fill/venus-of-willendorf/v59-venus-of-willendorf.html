@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>VENUS OF WILLENDORF — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>VENUS OF WILLENDORF</h1>
+  <p>Oolitic limestone &middot; Willendorf, Austria &middot; c. 30,000&ndash;25,000 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Natural History Museum, Vienna</span>
+  <div class="rule"></div>
+  <p>She is 11.1 centimetres tall &mdash; palm-sized &mdash; and her name is barely a century old. &ldquo;Venus&rdquo; was the discoverers&rsquo; fancy, not a proven goddess, and no one knows what she meant to the hands that made her. What is certain is the stone: oolitic limestone &mdash; stone-eggs &mdash; of a kind that does not occur near Willendorf. A 2022 sourcing study matched her rock most closely to stone from northern Italy, near Lake Garda, south of the Alps &mdash; so the stone itself had travelled far before it was ever carved. Traces of red ochre still cling to her; she was once painted red all over. Josef Szombathy lifted her from the loess at Willendorf II, Austria, in 1908, from a Gravettian layer laid down some 30,000 to 25,000 years ago. Her bowed head carries no face, only seven concentric bands of braided knots running down to the nape of her neck. Her thin arms rest on top of heavy breasts; her wrists carry bracelets. The belly swells over a small navel and a marked pubic triangle, and her short legs end with no feet at all. Handle her with the carver&rsquo;s own plain honesty: no face, no feet, no name we can prove &mdash; only the work.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.62, fitW: 0.85, fitH: 1.5, fitFloor: 1.2, theta: 0.5, phi: 1.02, minD: 0.4, maxD: 7, exposure: 1.12 };
+
+  // ============================================================
+  // V59 — VENUS OF WILLENDORF (c. 30,000–25,000 BCE, Gravettian)
+  // Oolitic limestone, 11.1 cm: faceless bowed head with seven
+  // concentric braided bands; thin arms resting on heavy breasts;
+  // bracelet on each wrist; great belly with navel; pubic triangle;
+  // short legs with no feet. Red-ochre traces. NHM Vienna.
+  // Figure is built in centimetres inside `fig`, then scaled 0.1.
+  // ============================================================
+
+  function limestoneTexture(seed) {
+    const W = 512, H = 512, rng = makeRng(seed);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const bg = g.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#d9cda9'); bg.addColorStop(0.5, '#cfc09a'); bg.addColorStop(1, '#bfa87e');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // mottled red-ochre traces, worn back to patches
+    const ochres = ['154,74,38', '176,98,53', '140,62,32'];
+    for (let i = 0; i < 60; i++) {
+      const col = ochres[(rng() * ochres.length) | 0];
+      g.fillStyle = 'rgba(' + col + ',' + (0.08 + rng() * 0.20).toFixed(3) + ')';
+      g.beginPath();
+      g.ellipse(rng() * W, rng() * H, 8 + rng() * 52, 6 + rng() * 40, rng() * Math.PI, 0, TAU);
+      g.fill();
+    }
+    // oolitic pocks: the tiny pits where stone-eggs fell out
+    for (let i = 0; i < 280; i++) {
+      const r = 1 + rng() * 3;
+      g.fillStyle = 'rgba(88,64,38,' + (0.18 + rng() * 0.28).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, r, 0, TAU); g.fill();
+      g.fillStyle = 'rgba(240,228,196,0.25)';
+      g.beginPath(); g.arc(rng() * W, rng() * H, r * 0.5, 0, TAU); g.fill();
+    }
+    // faint flint-tool scratches
+    for (let i = 0; i < 46; i++) {
+      const x = rng() * W, y = rng() * H, len = 20 + rng() * 70;
+      g.strokeStyle = 'rgba(118,94,58,' + (0.06 + rng() * 0.10).toFixed(3) + ')';
+      g.lineWidth = 0.8 + rng() * 1.2;
+      g.beginPath(); g.moveTo(x, y);
+      g.quadraticCurveTo(x + len * 0.5, y + (rng() - 0.5) * 18, x + len, y + (rng() - 0.5) * 10);
+      g.stroke();
+    }
+    return toTex(c);
+  }
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  const stoneT = limestoneTexture(1908);
+  const mStone = new THREE.MeshStandardMaterial({ map: stoneT, bumpMap: stoneT, bumpScale: 0.12, roughness: 0.62, metalness: 0.0 });
+  const mBraid = new THREE.MeshStandardMaterial({ map: stoneT, bumpMap: stoneT, bumpScale: 0.2, roughness: 0.68, metalness: 0.0, color: 0xe4d5b0 });
+  const mDark = new THREE.MeshStandardMaterial({ color: 0x5a3420, roughness: 0.9 });
+
+  const fig = new THREE.Group(); // centimetres in here
+  const SPH = new THREE.SphereGeometry(1, 36, 24);
+  function part(geo, mat, x, y, z, sx, sy, sz, rx, ry, rz) {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    if (sx !== undefined) m.scale.set(sx, sy, sz);
+    if (rx !== undefined) m.rotation.set(rx || 0, ry || 0, rz || 0);
+    m.castShadow = m.receiveShadow = true;
+    fig.add(m);
+    return m;
+  }
+  function limb(p1, p2, r1, r2, mat) {
+    const a = new THREE.Vector3(p1[0], p1[1], p1[2]);
+    const b = new THREE.Vector3(p2[0], p2[1], p2[2]);
+    const dir = b.clone().sub(a), len = dir.length();
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, len, 16), mat || mStone);
+    m.position.copy(a).addScaledVector(dir, 0.5);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+    m.castShadow = m.receiveShadow = true;
+    fig.add(m);
+    return m;
+  }
+  function ringOnAxis(p, axis, r, tube, mat) {
+    const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 10, 28), mat || mStone);
+    m.position.set(p[0], p[1], p[2]);
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(axis[0], axis[1], axis[2]).normalize());
+    m.castShadow = m.receiveShadow = true;
+    fig.add(m);
+    return m;
+  }
+
+  // ---- legs: short, tapering, NO feet (the stumps are rounded off)
+  [-1, 1].forEach(function (s) {
+    limb([s * 0.55, 2.7, 0.05], [s * 0.52, 0.7, 0.05], 0.62, 0.40);
+    part(SPH, mStone, s * 0.52, 0.60, 0.06, 0.42, 0.36, 0.44); // rounded stump
+    part(SPH, mStone, s * 0.85, 3.3, 0.72, 1.05, 1.38, 0.95); // strong thigh fronts
+  });
+  part(SPH, mStone, 0, 3.3, 0.1, 1.75, 1.7, 1.55);             // thigh mass
+  part(SPH, mStone, 0, 4.9, -0.3, 2.82, 2.15, 2.15);           // hips — 5.6 cm wide
+  part(SPH, mStone, 0, 4.7, -1.05, 2.45, 1.85, 1.4);           // buttocks, pushed up
+  part(SPH, mStone, 0, 6.35, 0.45, 2.0, 2.05, 1.7);            // great belly
+  part(SPH, mStone, 0, 8.1, 0.1, 1.85, 1.55, 1.45);            // torso
+  part(SPH, mStone, 0, 8.8, 0.2, 1.68, 0.95, 1.32);            // chest
+  part(SPH, mStone, 0, 9.2, 0, 1.62, 0.85, 1.22);              // small shoulders
+  // ---- heavy breasts, hanging forward
+  [-1, 1].forEach(function (s) {
+    part(SPH, mStone, s * 0.95, 7.35, 1.30, 1.0, 1.28, 1.02);
+  });
+  part(new THREE.CylinderGeometry(0.52, 0.56, 0.9, 18), mStone, 0, 9.65, 0.1); // neck
+
+  // ---- thin arms: upper arms along the torso, forearms resting ON the breasts
+  [-1, 1].forEach(function (s) {
+    limb([s * 1.45, 9.05, 0.1], [s * 1.72, 7.35, 0.4], 0.30, 0.26);   // upper arm
+    part(SPH, mStone, s * 1.72, 7.35, 0.4, 0.30, 0.30, 0.30);         // elbow
+    limb([s * 1.72, 7.35, 0.4], [s * 0.62, 8.35, 1.35], 0.26, 0.22);  // forearm
+    part(SPH, mStone, s * 0.52, 8.35, 1.42, 0.38, 0.24, 0.42);        // hand on breast
+    ringOnAxis([s * 0.68, 8.28, 1.28], [s * -1.1, 0.95, 0.95], 0.30, 0.07); // wrist bracelet
+    // horizontal notches cut into the upper arm, as Binsteiner recorded
+    if (s > 0) {
+      for (let i = 0; i < 4; i++) {
+        part(new THREE.BoxGeometry(0.03, 0.05, 0.34), mDark, 1.68, 8.05 + i * 0.26, 0.28, 1, 1, 1, 0, 0.12, 0);
+      }
+    }
+  });
+
+  // ---- head: bowed, faceless, crowned with seven braided bands
+  const head = new THREE.Group();
+  head.position.set(0, 10.35, 0.25);
+  head.rotation.x = 0.38; // bowed forward, as the original sits
+  const skull = new THREE.Mesh(SPH, mStone);
+  skull.scale.set(1.22, 1.32, 1.22);
+  skull.castShadow = skull.receiveShadow = true;
+  head.add(skull);
+  const braidRng = makeRng(7);
+  const braidNub = new THREE.SphereGeometry(0.27, 14, 10);
+  [16, 36, 56, 76, 96, 116, 136].forEach(function (deg) {
+    const th = deg * Math.PI / 180;
+    const R = 1.28 * Math.sin(th), y = 1.28 * Math.cos(th);
+    const n = Math.max(4, Math.round(TAU * R / 0.62));
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * TAU + deg * 0.05;
+      const nub = new THREE.Mesh(braidNub, mBraid);
+      nub.position.set(Math.cos(a) * R, y, Math.sin(a) * R);
+      nub.scale.set(1, 0.72, 0.9);
+      nub.rotation.y = -a;
+      nub.rotation.z = (braidRng() - 0.5) * 0.3;
+      nub.castShadow = nub.receiveShadow = true;
+      head.add(nub);
+    }
+  });
+  fig.add(head);
+
+  // ---- the small navel (a dent in the stone), the pubic triangle, the back groove
+  part(SPH, mDark, 0, 6.75, 2.05, 0.11, 0.09, 0.06);
+  part(new THREE.ConeGeometry(0.55, 0.42, 18), mStone, 0, 4.05, 1.85, 1.15, 1, 0.55, Math.PI, 0, 0);
+  part(new THREE.BoxGeometry(0.05, 0.55, 0.04), mDark, 0, 3.92, 2.03);
+  part(new THREE.BoxGeometry(1.8, 0.07, 0.06), mDark, 0, 4.35, -2.43); // groove, back of thighs
+
+  fig.scale.setScalar(0.1);
+  fig.position.y = 0.175;
+  tilt.add(fig);
+
+  // slim museum mount: dark plate + discreet back rod (static: added to turntable later)
+  const mountMeshes = [];
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x1c1a17, roughness: 0.55, metalness: 0.65 });
+  const plateBase = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.025, 0.2), darkMetal);
+  plateBase.position.set(0, 0.1625, 0);
+  plateBase.castShadow = plateBase.receiveShadow = true;
+  mountMeshes.push(plateBase);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.58, 10), darkMetal);
+  rod.position.set(0, 0.46, -0.32);
+  mountMeshes.push(rod);
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.14, 0.4),
+    new THREE.MeshStandardMaterial({ color: 0x141210, roughness: 0.9 }));
+  plinth.position.set(0, 0.07, 0);
+  plinth.castShadow = plinth.receiveShadow = true;
+  mountMeshes.push(plinth);
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.05, 0.004),
+    new THREE.MeshStandardMaterial({ color: 0x8a6f3a, roughness: 0.35, metalness: 0.9 }));
+  plate.position.set(0, 0.075, 0.202);
+  plate.rotation.x = -0.15;
+  mountMeshes.push(plate);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0xa89a80, 0x0d0a06, 0.55));
+  const key = new THREE.SpotLight(0xffe9c4, 3.1, 18, 0.5, 0.6, 1.15);
+  key.position.set(2.0, 4.4, 3.4);
+  key.target.position.set(0, 0.55, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  const rim = new THREE.DirectionalLight(0xcfd8ee, 0.9);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xfff0d5, 0.5);
+  fill.position.set(-1.6, 1.2, 3.2); scene.add(fill);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 9, 2.0); galleryL.position.set(-3.0, 1.4, 1.8); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 8, 2.0); galleryR.position.set(2.8, 1.1, -1.0); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+  mountMeshes.forEach(function (m) { turntable.add(m); });
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.18)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 4.2), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

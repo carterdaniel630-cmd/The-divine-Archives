@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE SATANIC BIBLE — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.22em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.18em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE SATANIC BIBLE</h1>
+  <p>Anton Szandor LaVey &middot; Avon Books &middot; 1969</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">1969 first edition &middot; a text of a living tradition &middot; presented factually</span>
+  <div class="rule"></div>
+  <p><em>The Satanic Bible</em>, by Anton Szandor LaVey, published in <strong>1969</strong> by Avon Books &mdash; 272 pages in four books: the Book of Satan, the Book of Lucifer, the Book of Belial, and the Book of Leviathan. LaVey had founded the <strong>Church of Satan</strong> in San Francisco in 1966; this book gathers the lectures, essays, and rituals through which he set out its philosophy. Honest note: much of the opening Book of Satan &mdash; its Infernal Diatribe &mdash; is lightly edited, uncredited borrowing from <em>Might Is Right</em> (1896), by Ragnar Redbeard. That philosophy is <strong>atheistic and individualist</strong>: &ldquo;Satan&rdquo; is treated as an archetype of human nature &mdash; indulgence over abstinence, self-direction over submission &mdash; and the book states no belief in a literal devil to be worshipped. The cover carries the <strong>Sigil of Baphomet</strong>: a goat&rsquo;s head within an inverted pentagram, ringed by Hebrew letters spelling &ldquo;Leviathan,&rdquo; already the Church&rsquo;s emblem before the book appeared. Honest note: the 1969 first printing was a mass-market paperback with the sigil in violet and the title in white on black; this rendering shows it in the same black-and-silver dress the edition is remembered by. Presented as a witness to a real group&rsquo;s text &mdash; no sensationalism, no parody.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  const rng = makeRng(747474);
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.64, fitW: 1.10, fitH: 1.12, fitFloor: 2.15, theta: 0.38, phi: 1.03, minD: 0.35, maxD: 6, exposure: 1.18 };
+
+  // ============================================================
+  // V74 — THE SATANIC BIBLE (Anton LaVey, 1969, Avon Books)
+  // Closed black book standing on a dark museum cradle, front
+  // cover facing the viewer: the Sigil of Baphomet drawn as
+  // original stroke artwork — goat head in an inverted pentagram,
+  // double circle, Hebrew "Leviathan" letters as drawn strokes —
+  // silver-embossed on black cloth. Factual, respectful framing.
+  // ============================================================
+
+  const CW = 620, CH = 968;          // cover canvas px (matches 5.25:8.25 ratio)
+  const BW = 0.74, BH = 1.16, BT = 0.10;   // book units: width, height, thickness
+
+  // ---------- Hebrew "Leviathan" letters, drawn as strokes ----------
+  // lamed, vav, yod, tav, nun — simple stroke skeletons, hand-drawn look
+  function drawHebrew(g, ch, x, y, s) {
+    g.save(); g.translate(x, y);
+    g.lineWidth = Math.max(1.6, s / 11); g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    const u = s / 2; // half-size unit
+    if (ch === 'lamed') {                    // tall stem, foot curving left
+      g.moveTo(0.10 * u * 2, -u); g.lineTo(0.10 * u * 2, 0.55 * u);
+      g.quadraticCurveTo(0.05 * u * 2, 0.95 * u, -0.75 * u, 0.85 * u);
+    } else if (ch === 'vav') {               // stem with top hook
+      g.moveTo(0, -u); g.quadraticCurveTo(0.35 * u, -u, 0.30 * u, -0.65 * u);
+      g.moveTo(0, -u); g.lineTo(0, u);
+    } else if (ch === 'yod') {               // small hooked stroke
+      g.moveTo(-0.30 * u, -0.55 * u); g.quadraticCurveTo(0.35 * u, -0.65 * u, 0.25 * u, -0.15 * u);
+      g.moveTo(0.10 * u, -0.30 * u); g.lineTo(0.05 * u, 0.55 * u);
+    } else if (ch === 'tav') {               // top bar, right leg, left foot
+      g.moveTo(-0.65 * u, -0.75 * u); g.lineTo(0.55 * u, -0.75 * u);
+      g.moveTo(0.55 * u, -0.75 * u); g.lineTo(0.55 * u, 0.85 * u);
+      g.moveTo(-0.30 * u, -0.75 * u); g.lineTo(-0.30 * u, 0.25 * u);
+      g.quadraticCurveTo(-0.32 * u, 0.80 * u, -0.70 * u, 0.85 * u);
+    } else if (ch === 'nun') {               // final nun: stem with bottom foot
+      g.moveTo(0, -u); g.lineTo(0, 0.75 * u);
+      g.quadraticCurveTo(-0.05 * u, u, -0.45 * u, 0.95 * u);
+    }
+    g.stroke();
+    g.restore();
+  }
+
+  // ---------- goat head, original stroke artwork ----------
+  function goatHead(g, cx, cy, s, col, lw) {
+    g.save();
+    g.strokeStyle = col; g.fillStyle = col;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    function stroke(w, fn) { g.lineWidth = w; g.beginPath(); fn(); g.stroke(); }
+    // horns: rise from the temples, curl outward and upward to the star's upper points
+    for (const m of [-1, 1]) {
+      // horn body (ridged): three nested strokes for a ridged, tapered look
+      for (let k = 0; k < 3; k++) {
+        const w = (lw * (2.6 - k * 0.7));
+        stroke(w, function () {
+          g.moveTo(cx + m * 0.15 * s, cy - 0.30 * s);
+          g.quadraticCurveTo(cx + m * (0.52 - k * 0.03) * s, cy - (0.52 + k * 0.015) * s,
+                             cx + m * (0.50 - k * 0.02) * s, cy - (0.80 + k * 0.005) * s);
+        });
+      }
+      // horn ridges: short ticks across the horn
+      stroke(lw * 0.5, function () {
+        for (let k = 0; k < 4; k++) {
+          const t = k / 4, hx = cx + m * (0.15 + t * 0.36) * s, hy = cy - (0.30 + t * 0.48) * s;
+          g.moveTo(hx - m * 0.045 * s, hy - 0.03 * s);
+          g.lineTo(hx + m * 0.045 * s, hy + 0.045 * s);
+        }
+      });
+    }
+    // ears: leaf shapes reaching the star's side points
+    for (const m of [-1, 1]) {
+      stroke(lw * 0.9, function () {
+        g.moveTo(cx + m * 0.60 * s, cy + 0.22 * s);
+        g.quadraticCurveTo(cx + m * 0.88 * s, cy + 0.28 * s, cx + m * 0.98 * s, cy + 0.38 * s);
+        g.quadraticCurveTo(cx + m * 0.82 * s, cy + 0.44 * s, cx + m * 0.58 * s, cy + 0.46 * s);
+      });
+      // inner ear line
+      stroke(lw * 0.5, function () {
+        g.moveTo(cx + m * 0.66 * s, cy + 0.33 * s);
+        g.quadraticCurveTo(cx + m * 0.80 * s, cy + 0.35 * s, cx + m * 0.86 * s, cy + 0.39 * s);
+      });
+    }
+    // face outline: forehead to tapered muzzle
+    for (const m of [-1, 1]) {
+      stroke(lw * 1.1, function () {
+        g.moveTo(cx + m * 0.15 * s, cy - 0.22 * s);
+        g.quadraticCurveTo(cx + m * 0.22 * s, cy + 0.10 * s, cx + m * 0.13 * s, cy + 0.42 * s);
+        g.quadraticCurveTo(cx + m * 0.10 * s, cy + 0.52 * s, cx + m * 0.05 * s, cy + 0.56 * s);
+      });
+    }
+    // brow ridge
+    stroke(lw * 0.8, function () {
+      g.moveTo(cx - 0.20 * s, cy - 0.02 * s);
+      g.quadraticCurveTo(cx, cy - 0.10 * s, cx + 0.20 * s, cy - 0.02 * s);
+    });
+    // eyes: stern, angled almonds
+    for (const m of [-1, 1]) {
+      stroke(lw * 0.85, function () {
+        g.moveTo(cx + m * 0.19 * s, cy + 0.06 * s);
+        g.quadraticCurveTo(cx + m * 0.11 * s, cy + 0.02 * s, cx + m * 0.045 * s, cy + 0.08 * s);
+        g.quadraticCurveTo(cx + m * 0.11 * s, cy + 0.13 * s, cx + m * 0.19 * s, cy + 0.06 * s);
+      });
+      // pupil glint
+      g.beginPath(); g.arc(cx + m * 0.115 * s, cy + 0.068 * s, lw * 0.32, 0, TAU); g.fill();
+    }
+    // nose bridge + nostrils
+    stroke(lw * 0.6, function () {
+      g.moveTo(cx, cy + 0.16 * s); g.lineTo(cx, cy + 0.34 * s);
+    });
+    for (const m of [-1, 1]) {
+      stroke(lw * 0.7, function () {
+        g.moveTo(cx + m * 0.035 * s, cy + 0.38 * s);
+        g.quadraticCurveTo(cx + m * 0.075 * s, cy + 0.40 * s, cx + m * 0.05 * s, cy + 0.45 * s);
+      });
+    }
+    // muzzle line
+    stroke(lw * 0.7, function () {
+      g.moveTo(cx - 0.10 * s, cy + 0.56 * s);
+      g.quadraticCurveTo(cx, cy + 0.60 * s, cx + 0.10 * s, cy + 0.56 * s);
+    });
+    // beard: pointed wedge to the star's lower point
+    stroke(lw * 1.0, function () {
+      g.moveTo(cx - 0.07 * s, cy + 0.58 * s);
+      g.lineTo(cx, cy + 0.94 * s);
+      g.lineTo(cx + 0.07 * s, cy + 0.58 * s);
+    });
+    stroke(lw * 0.45, function () {
+      g.moveTo(cx - 0.035 * s, cy + 0.62 * s); g.lineTo(cx, cy + 0.82 * s);
+      g.moveTo(cx + 0.035 * s, cy + 0.62 * s); g.lineTo(cx, cy + 0.80 * s);
+    });
+    // cheek fur texture
+    stroke(lw * 0.35, function () {
+      for (const m of [-1, 1]) for (let k = 0; k < 4; k++) {
+        const fy = cy + (0.22 + k * 0.08) * s;
+        g.moveTo(cx + m * 0.17 * s, fy); g.lineTo(cx + m * 0.225 * s, fy + 0.02 * s);
+      }
+    });
+    g.restore();
+  }
+
+  // ---------- sigil painter (mode: 'color' | 'mask') ----------
+  function paintSigil(g, cx, cy, R, mode) {
+    const SILVER = '#cfc9e4', SILVER_DK = '#8f8aa8', WHITE = '#f4f2ff';
+    const ink = mode === 'mask' ? '#ffffff' : SILVER;
+    const inkDk = mode === 'mask' ? '#ffffff' : SILVER_DK;
+    const inkHi = mode === 'mask' ? '#ffffff' : WHITE;
+
+    function passes(col, wScale) {
+      g.strokeStyle = col; g.lineWidth = wScale;
+      // double circle
+      g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.stroke();
+      g.beginPath(); g.arc(cx, cy, R * 0.84, 0, TAU); g.stroke();
+      // inverted pentagram: star points at 90,162,234,306,18 deg (y-down)
+      const rIn = R * 0.84;
+      const pts = [];
+      for (let k = 0; k < 5; k++) {
+        const a = Math.PI / 2 + k * TAU / 5;
+        pts.push([cx + rIn * Math.cos(a), cy + rIn * Math.sin(a)]);
+      }
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for (let k = 1; k <= 5; k++) { const p = pts[(k * 2) % 5]; g.lineTo(p[0], p[1]); }
+      g.stroke();
+      // goat head
+      goatHead(g, cx, cy, rIn * 0.97, col, wScale * 0.9);
+      // Hebrew "Leviathan" between the circles: bottom point first, counterclockwise
+      const letters = ['lamed', 'vav', 'yod', 'tav', 'nun'];
+      const rL = R * 0.92;
+      g.save(); g.strokeStyle = col; g.fillStyle = col;
+      for (let k = 0; k < 5; k++) {
+        const a = Math.PI / 2 - k * TAU / 5;
+        const lx = cx + rL * Math.cos(a), ly = cy + rL * Math.sin(a);
+        g.save(); g.translate(lx, ly); g.rotate(a + Math.PI / 2);
+        drawHebrew(g, letters[k], 0, 0, R * 0.10);
+        g.restore();
+      }
+      g.restore();
+    }
+    if (mode === 'mask') {
+      passes('#ffffff', R * 0.055);
+    } else {
+      // emboss: dark undercut, silver body, bright top-left edge
+      g.save(); g.translate(R * 0.028, R * 0.035); passes('rgba(0,0,0,0.85)', R * 0.058); g.restore();
+      passes(ink, R * 0.055);
+      // violet-silver gradient sheen over the silver
+      const sheen = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+      sheen.addColorStop(0, 'rgba(244,242,255,0.55)');
+      sheen.addColorStop(0.5, 'rgba(150,130,200,0.12)');
+      sheen.addColorStop(1, 'rgba(90,80,130,0.35)');
+      g.save(); g.globalCompositeOperation = 'source-atop'; g.restore();
+      g.save(); g.translate(-R * 0.018, -R * 0.02); passes(inkHi, R * 0.028); g.restore();
+    }
+  }
+
+  // ---------- front cover ----------
+  function frontCoverCanvas() {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const g = c.getContext('2d');
+    // black cloth
+    g.fillStyle = '#0c0c0f'; g.fillRect(0, 0, CW, CH);
+    for (let i = 0; i < 5200; i++) {
+      const v = 8 + rng() * 16;
+      g.fillStyle = 'rgba(' + (v | 0) + ',' + (v | 0) + ',' + ((v + 4) | 0) + ',' + (0.25 + rng() * 0.3).toFixed(3) + ')';
+      g.fillRect(rng() * CW, rng() * CH, 1 + rng() * 2.5, 1 + rng() * 1.5);
+    }
+    // weave lines
+    g.strokeStyle = 'rgba(255,255,255,0.018)'; g.lineWidth = 1;
+    for (let y = 0; y < CH; y += 4) { g.beginPath(); g.moveTo(0, y); g.lineTo(CW, y); g.stroke(); }
+    // title block: white lettering, as on the 1969 printing
+    g.fillStyle = '#f2efe8'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    try { g.letterSpacing = '10px'; } catch (e) {}
+    g.font = '600 42px Georgia, "Times New Roman", serif';
+    g.fillText('THE SATANIC BIBLE', CW / 2, 128);
+    try { g.letterSpacing = '6px'; } catch (e) {}
+    g.font = '400 28px Georgia, "Times New Roman", serif';
+    g.fillStyle = '#e3ded2';
+    g.fillText('ANTON SZANDOR LAVEY', CW / 2, 184);
+    g.strokeStyle = 'rgba(207,201,228,0.55)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(CW / 2 - 150, 224); g.lineTo(CW / 2 + 150, 224); g.stroke();
+    // the sigil, silver-embossed
+    paintSigil(g, CW / 2, 600, 196, 'color');
+    // publisher foot
+    try { g.letterSpacing = '6px'; } catch (e) {}
+    g.font = '400 24px Georgia, serif'; g.fillStyle = '#b9b3c6';
+    g.fillText('AVON BOOKS', CW / 2, 906);
+    return c;
+  }
+
+  function sigilMaskCanvas() {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000000'; g.fillRect(0, 0, CW, CH);
+    paintSigil(g, CW / 2, 600, 196, 'mask');
+    return c;
+  }
+
+  // ---------- back cover ----------
+  function backCoverCanvas() {
+    const c = document.createElement('canvas'); c.width = CW; c.height = CH;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0c0c0f'; g.fillRect(0, 0, CW, CH);
+    for (let i = 0; i < 2600; i++) {
+      const v = 8 + rng() * 14;
+      g.fillStyle = 'rgba(' + (v | 0) + ',' + (v | 0) + ',' + ((v + 4) | 0) + ',0.3)';
+      g.fillRect(rng() * CW, rng() * CH, 1 + rng() * 2.5, 1 + rng() * 1.5);
+    }
+    // small centered sigil emblem
+    paintSigil(g, CW / 2, 430, 150, 'color');
+    g.fillStyle = '#d8d4e2'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    try { g.letterSpacing = '5px'; } catch (e) {}
+    g.font = '400 26px Georgia, serif';
+    g.fillText('AVON · 1969', CW / 2, 700);
+    g.font = 'italic 400 22px Georgia, serif'; g.fillStyle = '#8f8a9e';
+    g.fillText('A book of the Church of Satan', CW / 2, 748);
+    return c;
+  }
+
+  // ---------- page edges ----------
+  function pageEdgeCanvas() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#d6c9a4'; g.fillRect(0, 0, 256, 256);
+    for (let y = 0; y < 256; y += 2) {
+      g.fillStyle = 'rgba(120,100,70,' + (0.10 + rng() * 0.22).toFixed(3) + ')';
+      g.fillRect(0, y, 256, 1);
+    }
+    for (let i = 0; i < 300; i++) {
+      g.fillStyle = 'rgba(150,130,95,' + (0.05 + rng() * 0.1).toFixed(3) + ')';
+      g.fillRect(rng() * 256, rng() * 256, 1 + rng() * 8, 1);
+    }
+    return c;
+  }
+
+  // ---------- spine ----------
+  function spineCanvas() {
+    const c = document.createElement('canvas'); c.width = 96; c.height = CH;
+    const g = c.getContext('2d');
+    g.fillStyle = '#0c0c0f'; g.fillRect(0, 0, 96, CH);
+    g.save(); g.translate(48, CH / 2); g.rotate(-Math.PI / 2);
+    g.fillStyle = '#e8e4da'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    try { g.letterSpacing = '8px'; } catch (e) {}
+    g.font = '600 34px Georgia, serif';
+    g.fillText('THE SATANIC BIBLE · LAVEY', 0, 0);
+    g.restore();
+    g.strokeStyle = 'rgba(207,201,228,0.5)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(10, 60); g.lineTo(86, 60); g.stroke();
+    g.beginPath(); g.moveTo(10, CH - 60); g.lineTo(86, CH - 60); g.stroke();
+    return c;
+  }
+
+  const frontTex = toTex(frontCoverCanvas());
+  const maskTex = toTex(sigilMaskCanvas());
+  const backTex = toTex(backCoverCanvas());
+  const pageTex = toTex(pageEdgeCanvas());
+  const spineTex = toTex(spineCanvas());
+
+  // ---------------- geometry ----------------
+  const spin = new THREE.Group();
+  const tilt = new THREE.Group();
+  spin.add(tilt);
+
+  const darkCloth = new THREE.MeshStandardMaterial({ color: 0x0c0c0f, roughness: 0.92 });
+  const coverMat = new THREE.MeshStandardMaterial({
+    map: frontTex, roughnessMap: maskTex, metalnessMap: maskTex,
+    metalness: 1.0, roughness: 1.0,
+    bumpMap: maskTex, bumpScale: 0.6
+  });
+  const backMat = new THREE.MeshStandardMaterial({
+    map: backTex, roughness: 0.85, metalness: 0.15
+  });
+  const spineMat = new THREE.MeshStandardMaterial({ map: spineTex, roughness: 0.9 });
+  const pageMat = new THREE.MeshStandardMaterial({ map: pageTex, roughness: 0.9 });
+
+  const book = new THREE.Group();
+
+  // page block (272 pages → fore-edge and head/tail visible)
+  const pageGeo = new THREE.BoxGeometry(BW - 0.035, BH - 0.045, BT * 0.88);
+  const pageBlock = new THREE.Mesh(pageGeo, [pageMat, pageMat, pageMat, pageMat, darkCloth, darkCloth]);
+  book.add(pageBlock);
+
+  // front cover board: textured face on +z
+  const covT = 0.014;
+  const frontGeo = new THREE.BoxGeometry(BW, BH, covT);
+  const frontCover = new THREE.Mesh(frontGeo, [darkCloth, darkCloth, darkCloth, darkCloth, coverMat, darkCloth]);
+  frontCover.position.z = BT * 0.44 + covT / 2;
+  frontCover.castShadow = true; frontCover.receiveShadow = true;
+  book.add(frontCover);
+
+  // back cover board: textured face on -z
+  const backCover = new THREE.Mesh(frontGeo, [darkCloth, darkCloth, darkCloth, darkCloth, darkCloth, backMat]);
+  backCover.position.z = -(BT * 0.44 + covT / 2);
+  backCover.castShadow = true; backCover.receiveShadow = true;
+  book.add(backCover);
+
+  // spine: textured face on -x
+  const spineGeo = new THREE.BoxGeometry(covT, BH, BT + 2 * covT);
+  const spine = new THREE.Mesh(spineGeo, [darkCloth, spineMat, darkCloth, darkCloth, darkCloth, darkCloth]);
+  spine.position.x = -BW / 2 - covT / 2 + 0.004;
+  spine.castShadow = true;
+  book.add(spine);
+
+  // book leans back on its cradle
+  book.rotation.x = -0.17;
+  book.position.set(0, 0.09 + (BH / 2) * Math.cos(0.17), -(BH / 2) * Math.sin(0.17));
+  tilt.add(book);
+
+  // museum cradle stand: plinth, front ledge, back rest
+  const standMat = new THREE.MeshStandardMaterial({ color: 0x14100b, roughness: 0.6, metalness: 0.35 });
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.09, 0.78), standMat);
+  plinth.position.y = 0.045; plinth.castShadow = true; plinth.receiveShadow = true;
+  tilt.add(plinth);
+  const ledge = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.05, 0.05), standMat);
+  ledge.position.set(0, 0.115, 0.335); ledge.castShadow = true; ledge.receiveShadow = true;
+  tilt.add(ledge);
+  const rest = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.86, 0.035), standMat);
+  rest.rotation.x = -0.17;
+  rest.position.set(0, 0.50, -0.215);
+  rest.castShadow = true; rest.receiveShadow = true;
+  tilt.add(rest);
+  // small brass label plate on the plinth front
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.05, 0.012),
+    new THREE.MeshStandardMaterial({ color: 0x9a7b3f, roughness: 0.35, metalness: 0.9 }));
+  plate.position.set(0, 0.06, 0.392); plate.rotation.x = 0.25;
+  tilt.add(plate);
+
+  // ---------------- scene ----------------
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 8, 18);
+
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#4a3a24'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#2e2012'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(200,200,235,A)', '0.5');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x9a90b8, 0x0d0a06, 0.42));
+  // gallery spotlight, slightly cool, from above-front — the silver sigil catches it
+  const key = new THREE.SpotLight(0xe8e4ff, 3.1, 12, 0.62, 0.65, 1.15);
+  key.position.set(0.5, 3.0, 2.6);
+  key.target.position.set(0, 0.62, 0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.near = 0.3; key.shadow.camera.far = 10;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key); scene.add(key.target);
+  // warm frontal wash so the white lettering stays readable
+  const faceLight = new THREE.DirectionalLight(0xfff0d8, 0.9);
+  faceLight.position.set(0.2, 1.4, 3.4); scene.add(faceLight);
+  const rim = new THREE.DirectionalLight(0xcfd0ee, 0.9);
+  rim.position.set(-2.2, 1.8, -2.4); scene.add(rim);
+  const galleryL = new THREE.PointLight(0xffd9a0, 0.55, 7, 2.0); galleryL.position.set(-1.8, 1.0, 1.2); scene.add(galleryL);
+  const galleryR = new THREE.PointLight(0xffd9a0, 0.4, 6, 2.0); galleryR.position.set(1.8, 0.9, -0.8); scene.add(galleryR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(16, 16), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(200,180,255,0.14)'); rg.addColorStop(0.6, 'rgba(180,160,220,0.045)'); rg.addColorStop(1, 'rgba(180,160,220,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 2.8), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.02, 40);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 2.35; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    galleryL.intensity = 0.65 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.07;
+    galleryR.intensity = 0.48 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.05;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

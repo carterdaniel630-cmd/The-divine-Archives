@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE MERNEPTAH STELE — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE MERNEPTAH STELE</h1>
+  <p>Black Granite &middot; 28 Lines &middot; c. 1208 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Egyptian Museum, Cairo &middot; JE 31408</span>
+  <div class="rule"></div>
+  <p>A pharaoh's hymn of victory in black granite, 3.18 metres tall and 1.63 wide, 28 lines of hieroglyphs cut into the rough back of an older stele. Flinders Petrie found it in 1896 in the first court of Merneptah's mortuary temple at Thebes; Wilhelm Spiegelberg's translation made the papers when he reached the closing lines naming the defeated of Canaan &mdash; Ashkelon, Gezer, Yanoam, and &ldquo;Israel is laid waste, its seed is not&rdquo; &mdash; the earliest certain mention of Israel anywhere, written with the sign for a people, not a land. The main text celebrates the crushing of the Libyans and their Sea Peoples allies in Merneptah's fifth year, c. 1208 BCE. Above the text, the lunette shows Amun-Re handing the king the sword of victory, backed by Mut and Khonsu; it kept traces of its yellow, red and blue paint when found.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 1.55, fitW: 2.3, fitH: 3.8, theta: 0.0, phi: 1.02, minD: 1.6, maxD: 12, tiltX: 0, exposure: 1.4 };
+
+  // ============================================================
+  // V43 — THE MERNEPTAH STELE (the "Israel Stele")
+  // Black granite, 318 x 163 cm, rounded top. A lunette scene
+  // (Amun-Re giving the sword of victory to Merneptah, backed by
+  // Mut and Khonsu, with traces of yellow/red/blue paint) over
+  // 28 lines of rough-cut hieroglyphs on the back of Amenhotep
+  // III's own stele. Found by Petrie 1896 at Thebes.
+  // ============================================================
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 11, 24);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  // ---------------- granite + carving helpers ----------------
+  function granite(g, W, H, rng, base, speck) {
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < W * H / 90; i++) {
+      g.fillStyle = speck[(rng() * speck.length) | 0];
+      g.globalAlpha = 0.10 + rng() * 0.22;
+      const s = 1 + rng() * 3.4;
+      g.fillRect(rng() * W, rng() * H, s, s);
+    }
+    g.globalAlpha = 1;
+  }
+
+  // one carved hieroglyph, ~s tall, rough incised look
+  function glyph(g, x, y, s, rng) {
+    const kind = (rng() * 12) | 0;
+    g.save(); g.translate(x, y);
+    const carve = 'rgba(210,200,180,0.9)', shadow = 'rgba(8,8,10,0.85)';
+    function strokeIt(draw) {
+      g.strokeStyle = shadow; g.lineWidth = s * 0.16; draw(s * 0.08); // groove shadow offset
+      g.strokeStyle = carve; g.lineWidth = s * 0.11; draw(0);
+    }
+    if (kind === 0) { // sun disc
+      strokeIt(o => { g.beginPath(); g.arc(o, o, s * 0.3, 0, TAU); g.stroke(); });
+    } else if (kind === 1) { // ankh
+      strokeIt(o => { g.beginPath(); g.ellipse(o, -s * 0.22, s * 0.16, s * 0.2, 0, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(o, -s * 0.02); g.lineTo(o, s * 0.42); g.moveTo(o - s * 0.22, s * 0.1); g.lineTo(o + s * 0.22, s * 0.1); g.stroke(); });
+    } else if (kind === 2) { // owl-ish bird
+      strokeIt(o => { g.beginPath(); g.ellipse(o, 0, s * 0.18, s * 0.34, 0, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(o + s * 0.18, -s * 0.34); g.lineTo(o + s * 0.3, -s * 0.2); g.stroke(); });
+    } else if (kind === 3) { // water zigzag
+      strokeIt(o => { g.beginPath(); g.moveTo(o - s * 0.36, 0); for (let i = 0; i < 4; i++) g.lineTo(o - s * 0.36 + (i + 0.5) * s * 0.18, (i % 2 ? -1 : 1) * s * 0.12); g.stroke(); });
+    } else if (kind === 4) { // seated figure
+      strokeIt(o => { g.beginPath(); g.arc(o, -s * 0.3, s * 0.13, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(o, -s * 0.17); g.lineTo(o, s * 0.28); g.lineTo(o + s * 0.3, s * 0.28); g.lineTo(o + s * 0.3, s * 0.42); g.stroke(); });
+    } else if (kind === 5) { // eye
+      strokeIt(o => { g.beginPath(); g.ellipse(o, 0, s * 0.32, s * 0.16, 0, 0, TAU); g.stroke(); g.beginPath(); g.arc(o, 0, s * 0.07, 0, TAU); g.stroke(); });
+    } else if (kind === 6) { // reed leaf
+      strokeIt(o => { g.beginPath(); g.moveTo(o, s * 0.4); g.quadraticCurveTo(o - s * 0.2, 0, o, -s * 0.4); g.quadraticCurveTo(o + s * 0.2, 0, o, s * 0.4); g.stroke(); g.beginPath(); g.moveTo(o, s * 0.4); g.lineTo(o, -s * 0.4); g.stroke(); });
+    } else if (kind === 7) { // scarab-ish
+      strokeIt(o => { g.beginPath(); g.ellipse(o, 0, s * 0.2, s * 0.26, 0, 0, TAU); g.stroke(); for (let i = -1; i <= 1; i++) { g.beginPath(); g.moveTo(o + i * s * 0.28, -s * 0.1); g.lineTo(o + i * s * 0.4, -s * 0.3); g.stroke(); } });
+    } else if (kind === 8) { // loaf / bread
+      strokeIt(o => { g.beginPath(); g.ellipse(o, 0, s * 0.3, s * 0.14, 0, 0, TAU); g.stroke(); });
+    } else if (kind === 9) { // star
+      strokeIt(o => { for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * TAU / 5; g.beginPath(); g.moveTo(o, 0); g.lineTo(o + Math.cos(a) * s * 0.34, Math.sin(a) * s * 0.34); g.stroke(); } });
+    } else if (kind === 10) { // was sceptre
+      strokeIt(o => { g.beginPath(); g.moveTo(o, -s * 0.4); g.lineTo(o, s * 0.36); g.stroke(); g.beginPath(); g.arc(o + s * 0.08, -s * 0.42, s * 0.1, 0, TAU); g.stroke(); });
+    } else { // horned viper-ish wavy line
+      strokeIt(o => { g.beginPath(); g.moveTo(o - s * 0.34, s * 0.1); g.quadraticCurveTo(o - s * 0.1, -s * 0.25, o + s * 0.1, s * 0.05); g.quadraticCurveTo(o + s * 0.25, s * 0.22, o + s * 0.36, -s * 0.12); g.stroke(); });
+    }
+    g.restore();
+  }
+
+  // simplified painted figure in the lunette
+  function lunetteFigure(g, x, y, s, kind, rng) {
+    g.save(); g.translate(x, y); g.scale(s, s);
+    const paint = a => 'rgba(216,180,90,' + a + ')';   // faded yellow
+    const paintR = a => 'rgba(170,70,50,' + a + ')';   // faded red
+    const paintB = a => 'rgba(80,120,170,' + a + ')';  // faded blue
+    g.lineWidth = 7; g.strokeStyle = 'rgba(20,18,16,0.9)'; g.lineCap = 'round';
+    function body() {
+      g.beginPath(); g.arc(0, -150, 22, 0, TAU); g.stroke();                    // head
+      g.beginPath(); g.moveTo(16, -148); g.lineTo(42, -138); g.stroke();        // nose
+      g.beginPath(); g.moveTo(0, -128); g.lineTo(0, -40); g.stroke();           // torso
+      g.beginPath(); g.moveTo(0, -40); g.lineTo(-34, 40); g.moveTo(0, -40); g.lineTo(30, 40); g.stroke(); // kilt/legs
+      g.beginPath(); g.moveTo(0, -110); g.lineTo(64, -96); g.stroke();          // arm forward
+    }
+    body();
+    // washes of surviving paint
+    g.fillStyle = paint(0.5); g.beginPath(); g.arc(0, -150, 20, 0, TAU); g.fill();
+    g.fillStyle = paintR(0.45); g.fillRect(-16, -126, 32, 60);
+    g.fillStyle = paintB(0.4); g.fillRect(-26, -44, 52, 26);
+    if (kind === 'amun') { // double-plume crown
+      g.strokeStyle = paintB(0.6); g.lineWidth = 12;
+      g.beginPath(); g.moveTo(-10, -170); g.lineTo(-26, -262); g.moveTo(10, -170); g.lineTo(26, -262); g.stroke();
+    } else if (kind === 'king') { // nemes + atef-ish tall crown
+      g.fillStyle = paintB(0.55);
+      g.beginPath(); g.moveTo(-24, -168); g.lineTo(24, -168); g.lineTo(12, -232); g.lineTo(-12, -232); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(20,18,16,0.9)'; g.lineWidth = 5;
+      g.beginPath(); g.moveTo(-24, -168); g.lineTo(24, -168); g.lineTo(12, -232); g.lineTo(-12, -232); g.closePath(); g.stroke();
+    } else if (kind === 'mut') { // vulture headdress
+      g.strokeStyle = paintR(0.6); g.lineWidth = 10;
+      g.beginPath(); g.moveTo(-20, -170); g.quadraticCurveTo(0, -205, 24, -178); g.stroke();
+    } else if (kind === 'khonsu') { // moon disc + side lock
+      g.strokeStyle = paint(0.6); g.lineWidth = 10;
+      g.beginPath(); g.arc(0, -196, 18, 0, TAU); g.stroke();
+    }
+    // sword being handed over
+    if (kind === 'amun' || kind === 'king') {
+      g.strokeStyle = 'rgba(200,200,205,0.85)'; g.lineWidth = 9;
+      g.beginPath(); g.moveTo(64, -96); g.lineTo(150, -72); g.stroke();
+    }
+    g.restore();
+  }
+
+  function frontTexture() {
+    const W = 1024, H = 2000, rng = makeRng(1208);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    granite(g, W, H, rng, '#151517', ['#3a3a40', '#232328', '#4c4c54', '#101013', '#2e2e35']);
+
+    // lunette band (top ~22%)
+    const ly = 60, lh = 430;
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(40, ly, W - 80, lh);
+    g.strokeStyle = 'rgba(200,190,170,0.35)'; g.lineWidth = 4;
+    g.strokeRect(40, ly, W - 80, lh);
+    // baseline
+    g.strokeStyle = 'rgba(200,190,170,0.4)'; g.lineWidth = 5;
+    g.beginPath(); g.moveTo(60, ly + lh - 30); g.lineTo(W - 60, ly + lh - 30); g.stroke();
+
+    lunetteFigure(g, 205, ly + lh - 32, 0.92, 'mut', rng);    // Mut, behind
+    lunetteFigure(g, 420, ly + lh - 32, 1.0, 'amun', rng);    // Amun-Re
+    lunetteFigure(g, 640, ly + lh - 32, 1.0, 'king', rng);    // Merneptah
+    lunetteFigure(g, 870, ly + lh - 32, 0.9, 'khonsu', rng);  // Khonsu
+
+    // caption cartouche-ish marks above figures
+    for (let i = 0; i < 8; i++) glyph(g, 130 + i * 105, ly + 60, 46, rng);
+
+    // the 28 lines of hieroglyphs
+    const top = ly + lh + 70, bottom = H - 90;
+    const lineH = (bottom - top) / 28;
+    for (let L = 0; L < 28; L++) {
+      const y = top + L * lineH + lineH * 0.52;
+      let x = 90 + rng() * 20;
+      // rougher cutting on the left side (the "poor cutting" noted by Spiegelberg)
+      while (x < W - 100) {
+        const s = lineH * (0.52 + rng() * 0.14);
+        glyph(g, x, y + (rng() - 0.5) * 5, s, rng);
+        x += s * (1.05 + rng() * 0.5);
+      }
+    }
+    // worn patch near the foot
+    const wg = g.createRadialGradient(W * 0.6, H * 0.94, 10, W * 0.6, H * 0.94, 260);
+    wg.addColorStop(0, 'rgba(90,85,75,0.35)'); wg.addColorStop(1, 'rgba(90,85,75,0)');
+    g.fillStyle = wg; g.fillRect(0, H - 400, W, 400);
+    return toTex(c);
+  }
+
+  function backTexture() {
+    const W = 1024, H = 2000, rng = makeRng(1213);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    granite(g, W, H, rng, '#1a1a1d', ['#3a3a40', '#232328', '#141416', '#2e2e35']);
+    // Amenhotep III's older text, worn to ghosts
+    for (let L = 0; L < 30; L++) {
+      const y = 130 + L * 58;
+      let x = 110;
+      while (x < W - 120) {
+        g.strokeStyle = 'rgba(150,145,130,0.22)'; g.lineWidth = 3;
+        g.beginPath(); g.arc(x + rng() * 8, y + (rng() - 0.5) * 8, 10 + rng() * 14, 0, TAU); g.stroke();
+        x += 52 + rng() * 30;
+      }
+    }
+    return toTex(c);
+  }
+
+  function sideTexture() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+    const g = c.getContext('2d');
+    granite(g, 256, 1024, makeRng(55), '#151517', ['#3a3a40', '#232328', '#101013']);
+    return toTex(c);
+  }
+
+  // stele: rounded-top slab
+  const Wm = 1.63, Hm = 3.18, Dm = 0.36;
+  const shape = new THREE.Shape();
+  shape.moveTo(-Wm / 2, 0);
+  shape.lineTo(-Wm / 2, Hm - Wm / 2);
+  shape.absarc(0, Hm - Wm / 2, Wm / 2, Math.PI, 0, true);
+  shape.lineTo(Wm / 2, 0);
+  shape.lineTo(-Wm / 2, 0);
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: Dm, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2, curveSegments: 40 });
+  geo.translate(0, 0, -Dm / 2);
+  geo.computeVertexNormals();
+
+  const front = frontTexture(), back = backTexture(), side = sideTexture();
+  // paint UVs of the extrude: front/back faces get planar UV — remap to texture space
+  (function fixUVs() {
+    const uv = geo.attributes.uv;
+    const bb = geo.boundingBox ? null : geo.computeBoundingBox();
+    const box = geo.boundingBox;
+    const sx = box.max.x - box.min.x, sy = box.max.y - box.min.y;
+    for (let i = 0; i < uv.count; i++) {
+      uv.setXY(i, (uv.getX(i) - box.min.x) / sx, (uv.getY(i) - box.min.y) / sy);
+    }
+  })();
+
+  const sideMat = new THREE.MeshStandardMaterial({ map: side, roughness: 0.72, metalness: 0.18 });
+  const frontMat = new THREE.MeshStandardMaterial({ map: front, roughness: 0.7, metalness: 0.18 });
+  const backMat = new THREE.MeshStandardMaterial({ map: back, roughness: 0.74, metalness: 0.16 });
+  const stele = new THREE.Mesh(geo, [frontMat, sideMat]);
+  stele.castShadow = stele.receiveShadow = true;
+  tilt.add(stele);
+  stele.position.y = 0.32;
+  // separate back plate with Amenhotep III's older text (caps share material 0 on an extrude)
+  const backGeo = new THREE.ShapeGeometry(shape, 40);
+  (function () {
+    backGeo.computeBoundingBox();
+    const bb = backGeo.boundingBox, uv = backGeo.attributes.uv;
+    const sx = bb.max.x - bb.min.x, sy = bb.max.y - bb.min.y;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) - bb.min.x) / sx, (uv.getY(i) - bb.min.y) / sy);
+  })();
+  const backPlate = new THREE.Mesh(backGeo, backMat);
+  backPlate.position.set(0, 0.32, -Dm / 2 - 0.032);
+  backPlate.rotation.y = Math.PI;
+  tilt.add(backPlate);
+
+  // plinth
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.32, 1.1),
+    new THREE.MeshStandardMaterial({ color: 0x2a2622, roughness: 0.9 }));
+  plinth.position.y = 0.16; plinth.castShadow = plinth.receiveShadow = true;
+  tilt.add(plinth);
+  // mounting blocks
+  const mount = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.1, 0.5),
+    new THREE.MeshStandardMaterial({ color: 0x1c1a17, roughness: 0.95 }));
+  mount.position.y = 0.37; tilt.add(mount);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

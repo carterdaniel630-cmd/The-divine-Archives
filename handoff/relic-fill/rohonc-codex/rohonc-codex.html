@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Rohonc Codex — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE ROHONC CODEX</h1>
+  <p>448 Pages &middot; Unread Script &middot; Right to Left</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Undeciphered &middot; Not Solved</span>
+  <div class="rule"></div>
+  <p>A small, thick book &mdash; 448 paper pages, each about 12 by 10 centimetres &mdash; given to the Hungarian Academy of Sciences in 1838 by Count Guszt&aacute;v Batthy&aacute;ny. Page after page carries rows of an unknown script, written right to left: nearly two hundred different signs, too many for an alphabet, too few for picture-writing. Between the text sit 87 plain pen drawings &mdash; crucifixions, a Last Supper, soldiers, the cross and the crescent drawn side by side. The paper is Venetian, from the 1530s, but who wrote the book and what it says, no one has yet proved. Mainstream Hungarian scholarship has treated it as a hoax for over a century &mdash; most often attributed to the forger S&aacute;muel Liter&aacute;ti Nemes (1796&ndash;1842), a suspicion dating to 1866 &mdash; though a few still read it as a coded prayer book. The marks on these pages are drawn in its spirit only; the script is unread, and these signs carry no real reading.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ============================================================
+  // SEEDED RNG
+  // ============================================================
+  function makeRng(seed) {
+    var s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+
+  // ============================================================
+  // PROCEDURAL PSEUDO-GLYPHS — evocative marks in the spirit of the
+  // codex's unknown script. NOT a decipherment; illustrative only.
+  // ============================================================
+  var INK = '#33220f';
+  var INK2 = '#503722';
+  function wobbleLine(g, x1, y1, x2, y2, rng, jitter) {
+    jitter = jitter === undefined ? 1.6 : jitter;
+    var segs = 4, px = x1, py = y1;
+    g.beginPath(); g.moveTo(px, py);
+    for (var i = 1; i <= segs; i++) {
+      var t = i / segs;
+      var nx = x1 + (x2 - x1) * t + (i < segs ? (rng() - 0.5) * jitter * 2 : 0);
+      var ny = y1 + (y2 - y1) * t + (i < segs ? (rng() - 0.5) * jitter * 2 : 0);
+      g.lineTo(nx, ny); px = nx; py = ny;
+    }
+    g.stroke();
+  }
+  // one pseudo-glyph centred on (cx, cy), roughly square, size s
+  function drawGlyph(g, cx, cy, s, rng) {
+    var inkCol = rng() < 0.72 ? INK : INK2;
+    g.strokeStyle = inkCol;
+    g.fillStyle = inkCol;
+    g.lineCap = 'round';
+    g.lineWidth = Math.max(1.4, s * 0.13);
+    // aged ink: uneven density from sign to sign, some faded pale
+    g.globalAlpha = 0.68 + rng() * 0.32;
+    var r = s / 2;
+    var strokes = 1 + ((rng() * 3) | 0);
+    for (var k = 0; k < strokes; k++) {
+      var kind = (rng() * 11) | 0;
+      var x0 = cx - r + rng() * s, y0 = cy - r + rng() * s;
+      var x1 = cx - r + rng() * s, y1 = cy - r + rng() * s;
+      if (kind === 0) { wobbleLine(g, cx - r * 0.6, y0, cx + r * 0.6, y1, rng); }
+      else if (kind === 1) { wobbleLine(g, x0, cy - r * 0.6, x1, cy + r * 0.6, rng); }
+      else if (kind === 2) { // diagonal
+        wobbleLine(g, cx - r * 0.55, cy + r * 0.55, cx + r * 0.55, cy - r * 0.55, rng);
+      } else if (kind === 3) { // arc / bowl
+        g.beginPath();
+        g.arc(cx + (rng() - 0.5) * r * 0.5, cy + (rng() - 0.5) * r * 0.3, r * (0.4 + rng() * 0.35), rng() * 3, rng() * 3 + 2.2 + rng() * 2.2);
+        g.stroke();
+      } else if (kind === 4) { // small circle
+        g.beginPath(); g.arc(cx + (rng() - 0.5) * r * 0.6, cy + (rng() - 0.5) * r * 0.6, r * (0.22 + rng() * 0.22), 0, 6.2832); g.stroke();
+      } else if (kind === 5) { // cross
+        wobbleLine(g, cx - r * 0.45, cy, cx + r * 0.45, cy, rng, 1.0);
+        wobbleLine(g, cx, cy - r * 0.45, cx, cy + r * 0.45, rng, 1.0);
+      } else if (kind === 6) { // hook / angle
+        wobbleLine(g, cx - r * 0.5, cy - r * 0.4, cx + r * 0.2, cy + r * 0.2, rng);
+        wobbleLine(g, cx + r * 0.2, cy + r * 0.2, cx + r * 0.55, cy - r * 0.1, rng);
+      } else if (kind === 7) { // zigzag
+        var zx = cx - r * 0.5;
+        g.beginPath(); g.moveTo(zx, cy + r * 0.3);
+        for (var zi = 1; zi <= 3; zi++) { g.lineTo(zx + zi * r * 0.33, cy + (zi % 2 ? -r * 0.3 : r * 0.3) + (rng() - 0.5) * 1.5); }
+        g.stroke();
+      } else if (kind === 8) { // stem with dot / branch
+        wobbleLine(g, cx - r * 0.2, cy + r * 0.5, cx + r * 0.1, cy - r * 0.5, rng);
+        wobbleLine(g, cx, cy - r * 0.1, cx + r * 0.55, cy - r * 0.4, rng, 1.0);
+        g.beginPath(); g.arc(cx - r * 0.35, cy - r * 0.35, r * 0.14, 0, 6.2832); g.fill();
+      } else if (kind === 9) { // crescent-ish curve
+        g.beginPath(); g.arc(cx + r * 0.25, cy, r * 0.55, 1.25, 5.05); g.stroke();
+      } else { // S-curve
+        g.beginPath();
+        g.moveTo(cx - r * 0.5, cy - r * 0.35);
+        g.bezierCurveTo(cx - r * 0.1, cy - r * 0.6, cx - r * 0.1, cy + r * 0.1, cx + r * 0.1, cy + r * 0.05);
+        g.bezierCurveTo(cx + r * 0.3, cy, cx + r * 0.1, cy + r * 0.5, cx + r * 0.5, cy + r * 0.4);
+        g.stroke();
+      }
+    }
+    // occasional dot accent — a documented rhythm of the script
+    if (rng() < 0.28) {
+      g.beginPath(); g.arc(cx + (rng() - 0.5) * s * 0.7, cy - r - 1, Math.max(1, s * 0.06), 0, 6.2832); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+  // fill one row of glyphs, RIGHT to LEFT (justified at the right margin)
+  function drawRow(g, y, rowH, W, rng) {
+    var x = W * 0.93;
+    var minX = W * 0.075;
+    while (x > minX) {
+      var s = rowH * (0.66 + rng() * 0.24);
+      drawGlyph(g, x - s * 0.42, y, s, rng);
+      x -= s * (0.94 + rng() * 0.34);
+    }
+  }
+
+  // ============================================================
+  // AGED PAPER — Venetian paper, 1530s: foxed, stained, dark edges
+  // ============================================================
+  function agedPaperBase(g, W, H, rng) {
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#e2cda1'); base.addColorStop(0.45, '#dcc693');
+    base.addColorStop(0.8, '#d4b981'); base.addColorStop(1, '#cba96f');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // mottled age blotches
+    var i, x, y, r;
+    for (i = 0; i < 60; i++) {
+      x = rng() * W; y = rng() * H; r = 20 + rng() * 90;
+      var gr = g.createRadialGradient(x, y, 2, x, y, r);
+      var dark = rng() < 0.6;
+      gr.addColorStop(0, dark ? 'rgba(150,108,58,' + (0.04 + rng() * 0.08).toFixed(3) + ')' : 'rgba(255,240,205,' + (0.04 + rng() * 0.07).toFixed(3) + ')');
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+    }
+    // foxing — small brown freckles
+    for (i = 0; i < 420; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(122,82,38,' + (0.08 + rng() * 0.16).toFixed(3) + ')';
+      g.beginPath(); g.arc(x, y, 0.5 + rng() * 1.8, 0, 6.2832); g.fill();
+    }
+    // darkened fore-edge (left edge here) + slight spine shading will be added per-page
+    var edge = g.createLinearGradient(0, 0, W * 0.09, 0);
+    edge.addColorStop(0, 'rgba(96,62,26,0.30)'); edge.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = edge; g.fillRect(0, 0, W * 0.09, H);
+    var top = g.createLinearGradient(0, 0, 0, H * 0.07);
+    top.addColorStop(0, 'rgba(96,62,26,0.22)'); top.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = top; g.fillRect(0, 0, W, H * 0.07);
+    var bot = g.createLinearGradient(0, H, 0, H - H * 0.07);
+    bot.addColorStop(0, 'rgba(96,62,26,0.22)'); bot.addColorStop(1, 'rgba(96,62,26,0)');
+    g.fillStyle = bot; g.fillRect(0, H - H * 0.07, W, H * 0.07);
+    // a couple of pale watermarks / stains
+    for (i = 0; i < 3; i++) {
+      x = rng() * W; y = rng() * H; r = 40 + rng() * 70;
+      var sg = g.createRadialGradient(x, y, 4, x, y, r);
+      sg.addColorStop(0, 'rgba(120,88,46,0.10)'); sg.addColorStop(0.8, 'rgba(120,88,46,0.05)'); sg.addColorStop(1, 'rgba(120,88,46,0)');
+      g.fillStyle = sg; g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
+      g.strokeStyle = 'rgba(110,78,40,0.16)'; g.lineWidth = 2;
+      g.beginPath(); g.arc(x, y, r * 0.8, 0, 6.2832); g.stroke();
+    }
+    // fibre flecks
+    for (i = 0; i < 500; i++) {
+      x = rng() * W; y = rng() * H;
+      g.fillStyle = 'rgba(190,155,100,' + (0.10 + rng() * 0.12).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2.5, 0.8);
+    }
+  }
+
+  // ---- LEFT PAGE: 12 rows of right-to-left pseudo-script ----
+  function leftPageTexture() {
+    var W = 1024, H = 854, rng = makeRng(1147);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    agedPaperBase(g, W, H, rng);
+    // spine-side (right edge) gutter shading
+    var gut = g.createLinearGradient(W, 0, W - W * 0.14, 0);
+    gut.addColorStop(0, 'rgba(70,45,20,0.42)'); gut.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = gut; g.fillRect(W - W * 0.14, 0, W * 0.14, H);
+    var rows = 12, top = H * 0.055, bot = H * 0.945;
+    var rowH = (bot - top) / rows;
+    for (var ri = 0; ri < rows; ri++) {
+      drawRow(g, top + rowH * (ri + 0.52), rowH, W, rng);
+    }
+    return c;
+  }
+
+  // ---- RIGHT PAGE: crucifixion scene, pen-and-ink, crude period style ----
+  function rightPageTexture() {
+    var W = 1024, H = 854, rng = makeRng(2018);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    agedPaperBase(g, W, H, rng);
+    // spine-side (left edge) gutter shading
+    var gut = g.createLinearGradient(0, 0, W * 0.14, 0);
+    gut.addColorStop(0, 'rgba(70,45,20,0.42)'); gut.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = gut; g.fillRect(0, 0, W * 0.14, H);
+    g.strokeStyle = INK; g.fillStyle = INK; g.lineCap = 'round';
+    // ---- illustration in the middle band ----
+    var cx = W / 2, gy = H * 0.60; // ground line
+    var scene = H * 0.24;
+    function cross(x, base, h, wdt) {
+      g.lineWidth = 7;
+      wobbleLine(g, x, base, x + (rng() - 0.5) * 8, base - h, rng, 2.2);
+      wobbleLine(g, x - wdt / 2, base - h * 0.78, x + wdt / 2, base - h * 0.76, rng, 2.0);
+    }
+    function figureOnCross(x, barY, bodyH, small) {
+      // crude hanging body: head oval, torso, arms along the bar, legs down
+      var hw = small ? 13 : 17, hh = small ? 18 : 23;
+      g.lineWidth = 5;
+      g.beginPath(); g.ellipse(x, barY - hh * 0.8, hw, hh, (rng() - 0.5) * 0.3, 0, 6.2832); g.stroke();
+      // face: two dots and a line — as crude as the originals
+      g.lineWidth = 2.2;
+      g.beginPath(); g.arc(x - hw * 0.35, barY - hh * 0.95, 1.4, 0, 6.2832); g.fill();
+      g.beginPath(); g.arc(x + hw * 0.35, barY - hh * 0.95, 1.4, 0, 6.2832); g.fill();
+      g.lineWidth = 4.5;
+      wobbleLine(g, x, barY - hh * 0.3, x + (rng() - 0.5) * 6, barY + bodyH * 0.55, rng);
+      // arms draped along the crossbar
+      var span = small ? 46 : 60;
+      wobbleLine(g, x - span, barY + 4, x - 6, barY - 8, rng);
+      wobbleLine(g, x + 6, barY - 8, x + span, barY + 4, rng);
+      // legs
+      wobbleLine(g, x, barY + bodyH * 0.55, x - 10, barY + bodyH, rng);
+      wobbleLine(g, x, barY + bodyH * 0.55, x + 10, barY + bodyH, rng);
+      // loincloth triangle
+      g.beginPath();
+      g.moveTo(x - 16, barY + bodyH * 0.42); g.lineTo(x + 16, barY + bodyH * 0.42);
+      g.lineTo(x + 6, barY + bodyH * 0.72); g.lineTo(x - 8, barY + bodyH * 0.72);
+      g.closePath(); g.stroke();
+    }
+    function mourner(x, hgt) {
+      // robed stick figure at the foot of the crosses
+      g.lineWidth = 5;
+      wobbleLine(g, x, gy - hgt, x + (rng() - 0.5) * 8, gy, rng);
+      g.beginPath(); g.arc(x, gy - hgt - 14, 13, 0, 6.2832); g.stroke(); // head
+      // robe: open triangle
+      g.beginPath();
+      g.moveTo(x - 8, gy - hgt + 16); g.lineTo(x - 26, gy); g.lineTo(x + 24, gy); g.lineTo(x + 8, gy - hgt + 16);
+      g.closePath(); g.stroke();
+    }
+    // ground + Golgotha mound
+    g.lineWidth = 5;
+    wobbleLine(g, W * 0.12, gy, W * 0.88, gy - 6, rng, 3);
+    g.beginPath(); g.ellipse(cx, gy + 4, 170, 42, 0, Math.PI, 2 * Math.PI); g.stroke();
+    // three crosses
+    cross(cx - 190, gy, scene * 0.72, 110);
+    cross(cx + 190, gy, scene * 0.72, 110);
+    cross(cx, gy, scene, 150);
+    figureOnCross(cx - 190, gy - scene * 0.56, scene * 0.42, true);
+    figureOnCross(cx + 190, gy - scene * 0.56, scene * 0.42, true);
+    figureOnCross(cx, gy - scene * 0.78, scene * 0.52, false);
+    // two mourners
+    mourner(cx - 300, 74);
+    mourner(cx + 305, 66);
+    // SUN with rays, top-left — the codex draws sun, cross and crescent together
+    var sx = W * 0.20, sy = H * 0.34, sr = 26;
+    g.lineWidth = 4.5;
+    g.beginPath(); g.arc(sx, sy, sr, 0, 6.2832); g.stroke();
+    for (var ri2 = 0; ri2 < 10; ri2++) {
+      var a = ri2 / 10 * 6.2832;
+      wobbleLine(g, sx + Math.cos(a) * (sr + 6), sy + Math.sin(a) * (sr + 6), sx + Math.cos(a) * (sr + 22), sy + Math.sin(a) * (sr + 22), rng, 1.2);
+    }
+    // CRESCENT, top-right — drawn beside the cross, as in the codex
+    var mx = W * 0.82, my = H * 0.33, mr = 24;
+    g.lineWidth = 4.5;
+    g.beginPath(); g.arc(mx, my, mr, 0.7, 5.6); g.stroke();
+    // small plus-sign crosses scattered, like the codex's margin marks
+    [[0.30, 0.30], [0.70, 0.29], [0.16, 0.52], [0.88, 0.52]].forEach(function (p) {
+      var px = W * p[0], py = H * p[1];
+      g.lineWidth = 3.5;
+      wobbleLine(g, px - 10, py, px + 10, py, rng, 1);
+      wobbleLine(g, px, py - 10, px, py + 10, rng, 1);
+    });
+    // ---- script rows above and below the scene (9–14 rows is the norm) ----
+    var rowsTop = 3, rowsBot = 3;
+    var topBandH = H * 0.20, botTop = H * 0.72, botBandH = H * 0.22;
+    var r;
+    for (r = 0; r < rowsTop; r++) {
+      drawRow(g, H * 0.055 + topBandH / rowsTop * (r + 0.52), topBandH / rowsTop, W, rng);
+    }
+    for (r = 0; r < rowsBot; r++) {
+      drawRow(g, botTop + botBandH / rowsBot * (r + 0.52), botBandH / rowsBot, W, rng);
+    }
+    return c;
+  }
+
+  // ---- page-block edges: hundreds of thin leaf lines (448 leaves) ----
+  function pageEdgeTexture(seed, vertical) {
+    var W = 512, H = 128, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    g.fillStyle = '#d9c491'; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 260; i++) {
+      var y = (i / 260) * H + (rng() - 0.5) * 1.2;
+      g.strokeStyle = 'rgba(105,80,45,' + (0.25 + rng() * 0.45).toFixed(3) + ')';
+      g.lineWidth = 0.5 + rng() * 0.7;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(W, y + (rng() - 0.5) * 2); g.stroke();
+    }
+    // grime bands
+    for (var bi = 0; bi < 6; bi++) {
+      var by = rng() * H;
+      var gr = g.createLinearGradient(0, by - 8, 0, by + 8);
+      gr.addColorStop(0, 'rgba(110,80,40,0)'); gr.addColorStop(0.5, 'rgba(110,80,40,0.25)'); gr.addColorStop(1, 'rgba(110,80,40,0)');
+      g.fillStyle = gr; g.fillRect(0, by - 8, W, 16);
+    }
+    if (vertical) { // rotate for spine-side edge
+      var rc = document.createElement('canvas'); rc.width = H; rc.height = W;
+      var rg = rc.getContext('2d'); rg.translate(H / 2, W / 2); rg.rotate(Math.PI / 2); rg.drawImage(c, -W / 2, -H / 2);
+      return rc;
+    }
+    return c;
+  }
+
+  // ---- dark leather for the binding ----
+  function leatherTexture(seed) {
+    var W = 256, H = 256, rng = makeRng(seed);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var base = g.createLinearGradient(0, 0, W, H);
+    base.addColorStop(0, '#2e1d10'); base.addColorStop(0.5, '#241608'); base.addColorStop(1, '#1c1108');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (var i = 0; i < 2400; i++) {
+      var x = rng() * W, y = rng() * H;
+      g.fillStyle = rng() < 0.5 ? 'rgba(90,60,32,' + (0.05 + rng() * 0.10).toFixed(3) + ')' : 'rgba(0,0,0,' + (0.06 + rng() * 0.12).toFixed(3) + ')';
+      g.fillRect(x, y, 1 + rng() * 2, 1);
+    }
+    // worn edges get a lighter rub
+    for (var e = 0; e < 120; e++) {
+      var ex = rng() < 0.5 ? rng() * 14 : W - rng() * 14, ey = rng() * H;
+      g.fillStyle = 'rgba(150,105,58,' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.arc(ex, ey, 2 + rng() * 5, 0, 6.2832); g.fill();
+    }
+    return c;
+  }
+
+  // ============================================================
+  // RENDERER / SCENE — house lighting recipe
+  // ============================================================
+  var canvas = document.getElementById('scene');
+  var stage = document.getElementById('stage');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 16, 34);
+
+  var camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0, 0.24, 0);
+  var theta = 0.55, phi = 1.02;
+  var camDist = 4.6, camDistMin = 1.4, camDistMax = 10;
+  function fitDistance() {
+    var aspect = stage.clientWidth / stage.clientHeight;
+    var tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    var tanH = tanV * aspect;
+    var needW = 1.72 / tanH;
+    var needH = 1.32 / tanV;
+    return Math.max(3.1, needW, needH);
+  }
+  function placeCamera() {
+    var sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.42));
+  var key = new THREE.DirectionalLight(0xffe2b0, 3.4);
+  key.position.set(3.0, 5.0, 3.4);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -2.4; key.shadow.camera.right = 2.4;
+  key.shadow.camera.top = 3.2; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035;
+  key.shadow.normalBias = 0.015;
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.6, 2.6, -3.4); scene.add(rim);
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  var front = new THREE.DirectionalLight(0xffe8c4, 0.38);
+  front.position.set(0.5, 2.2, 5.5); scene.add(front);
+  var candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  var candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  var topSpot = new THREE.SpotLight(0xffdf9e, 0.85, 12, 0.55, 0.65, 1.2); topSpot.position.set(0.4, 5.8, 0.6); topSpot.target.position.set(0, 0.6, 0); scene.add(topSpot); scene.add(topSpot.target);
+
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+  var book = new THREE.Group();
+  turntable.add(book);
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || book).add(m);
+    return m;
+  }
+  function toTex(cv, srgb) {
+    var t = new THREE.CanvasTexture(cv);
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 8;
+    return t;
+  }
+
+  // ============================================================
+  // DIMENSIONS — real codex: pages 12 x 10 cm. 1 unit = 10 cm.
+  // Each leaf 1.2 wide x 1.0 deep; open spread 2.4 x 1.0.
+  // Block height per side ~ 2.1 cm of 448 leaves.
+  // ============================================================
+  var PAGE_W = 1.2, PAGE_D = 1.0;
+  var BOARD_W = 1.30, BOARD_D = 1.09, BOARD_H = 0.05;
+  var BLK_L_H = 0.24, BLK_R_H = 0.21;
+  var BIND_Y = BOARD_H; // blocks sit on the boards
+
+  var leftPageTex = toTex(leftPageTexture(), true);
+  var rightPageTex = toTex(rightPageTexture(), true);
+  var edgeTexH = toTex(pageEdgeTexture(77, false), true);
+  var edgeTexV = toTex(pageEdgeTexture(78, true), true);
+  var leatherTex = toTex(leatherTexture(99), true);
+  leatherTex.wrapS = leatherTex.wrapT = THREE.RepeatWrapping;
+
+  var pageLMat = new THREE.MeshStandardMaterial({ map: leftPageTex, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.25 });
+  var pageRMat = new THREE.MeshStandardMaterial({ map: rightPageTex, roughness: 0.85, metalness: 0.0, envMapIntensity: 0.25 });
+  var edgeMat = new THREE.MeshStandardMaterial({ map: edgeTexH, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.2 });
+  var edgeMatV = new THREE.MeshStandardMaterial({ map: edgeTexV, roughness: 0.9, metalness: 0.0, envMapIntensity: 0.2 });
+  var leatherMat = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.72, metalness: 0.05, envMapIntensity: 0.5 });
+  var leatherDark = new THREE.MeshStandardMaterial({ map: leatherTex, roughness: 0.8, metalness: 0.0, envMapIntensity: 0.3, color: 0x8a6a48 });
+  var underPageMat = new THREE.MeshStandardMaterial({ color: 0xcdb380, roughness: 0.9, metalness: 0.0 });
+
+  // box material order: +x, -x, +y, -y, +z, -z
+  function pageBlock(w, h, d, topMat) {
+    return [edgeMatV, edgeMatV, topMat, underPageMat, edgeMat, edgeMat];
+  }
+
+  // ---- binding boards (dark leather), slightly larger than the leaves ----
+  [-1, 1].forEach(function (s) {
+    var b = mesh(new THREE.BoxGeometry(BOARD_W, BOARD_H, BOARD_D), leatherMat, s * 0.62, BOARD_H / 2, 0);
+    b.rotation.z = s * -0.018;
+  });
+  // spine leather — a rounded ridge tucked into the gutter, visible below the blocks
+  var spine = mesh(new THREE.CylinderGeometry(0.085, 0.085, BOARD_D - 0.02, 20), leatherMat, 0, 0.055, 0);
+  spine.rotation.x = Math.PI / 2;
+  // back cover hint: a leather strip under the middle so the gutter reads as bound
+  var gutterBed = mesh(new THREE.BoxGeometry(0.34, 0.03, BOARD_D), leatherDark, 0, BOARD_H + 0.005, 0);
+
+  // ---- page blocks ----
+  var blkL = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, BLK_L_H, PAGE_D), pageBlock(PAGE_W, BLK_L_H, PAGE_D, pageLMat));
+  blkL.position.set(-0.62, BIND_Y + BLK_L_H / 2, 0);
+  blkL.rotation.z = 0.028; // outer edge dips
+  blkL.castShadow = true; blkL.receiveShadow = true; book.add(blkL);
+  var blkR = new THREE.Mesh(new THREE.BoxGeometry(PAGE_W, BLK_R_H, PAGE_D), pageBlock(PAGE_W, BLK_R_H, PAGE_D, pageRMat));
+  blkR.position.set(0.62, BIND_Y + BLK_R_H / 2, 0);
+  blkR.rotation.z = -0.028;
+  blkR.castShadow = true; blkR.receiveShadow = true; book.add(blkR);
+
+  // ---- loose leaf: a written leaf of the codex itself, lifting mid-turn ----
+  function leafPageTexture() {
+    var W = 1024, H = 854, rng = makeRng(5150);
+    var c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    agedPaperBase(g, W, H, rng);
+    // spine-side (left edge) gutter shading
+    var gut = g.createLinearGradient(0, 0, W * 0.13, 0);
+    gut.addColorStop(0, 'rgba(70,45,20,0.40)'); gut.addColorStop(1, 'rgba(70,45,20,0)');
+    g.fillStyle = gut; g.fillRect(0, 0, W * 0.13, H);
+    var rows = 11, top = H * 0.06, bot = H * 0.94;
+    var rowH = (bot - top) / rows;
+    for (var ri = 0; ri < rows; ri++) {
+      drawRow(g, top + rowH * (ri + 0.52), rowH, W, rng);
+    }
+    return c;
+  }
+  var leafTex = toTex(leafPageTexture(), true);
+  (function () {
+    var geo = new THREE.PlaneGeometry(0.95, 0.92, 16, 1);
+    var pos = geo.attributes.position;
+    // curve: page dips at the spine (local x=-0.475) and lifts toward the fore-edge
+    for (var j = 0; j < pos.count; j++) {
+      var t = (pos.getX(j) + 0.475) / 0.95; // 0 at spine, 1 at fore-edge
+      pos.setZ(j, Math.sin(t * Math.PI) * 0.012 + t * t * 0.075);
+    }
+    geo.computeVertexNormals();
+    var leaf = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: leafTex, roughness: 0.9, metalness: 0, side: THREE.DoubleSide, envMapIntensity: 0.2 }));
+    leaf.rotation.x = -Math.PI / 2;
+    leaf.rotation.z = -0.028;
+    leaf.position.set(0.64, BIND_Y + BLK_R_H + 0.012, 0.02);
+    leaf.rotation.y = 0.05;
+    leaf.castShadow = true; leaf.receiveShadow = true;
+    book.add(leaf);
+  })();
+
+  // ---------- ground: shadow catcher and a pool of warm light ----------
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0; ground.receiveShadow = true;
+  scene.add(ground);
+  var poolTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    var rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 3.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.002; scene.add(pool);
+
+  // ---------- interaction: drag orbit, pinch / wheel zoom ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  var pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    var ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      var d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    theta -= dx * 0.0055;
+    phi = Math.min(1.45, Math.max(0.30, phi - dy * 0.004));
+    placeCamera();
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    var need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { theta += dt * 0.16; placeCamera(); }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

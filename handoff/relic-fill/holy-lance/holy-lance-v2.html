@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>The Holy Lance — Divine Archives Armory</title>
+<style>
+  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#0a0603; }
+  #scene { position:fixed; inset:0; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, Georgia, 'Times New Roman', 'Nimbus Roman', serif; }
+  #title {
+    position:fixed; top:18px; left:20px; right:20px; z-index:10; pointer-events:none;
+    color:#e8d5a8;
+  }
+  #title h1 {
+    margin:0; font-size:20px; letter-spacing:0.28em; font-weight:normal;
+    color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9);
+  }
+  #title p {
+    margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63;
+    text-transform:uppercase;
+  }
+  #hint {
+    position:fixed; top:18px; right:20px; z-index:10; pointer-events:none;
+    font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase;
+    text-align:right; line-height:1.9;
+  }
+  #plaque {
+    position:fixed; left:0; right:0; bottom:0; z-index:10;
+    background:linear-gradient(to top, rgba(5,3,1,0.96) 55%, rgba(5,3,1,0.55) 100%);
+    border-top:1px solid rgba(217,169,80,0.35);
+    padding:16px 22px calc(18px + env(safe-area-inset-bottom)) 22px;
+    pointer-events:none;
+  }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:10px; opacity:0.85; }
+  #plaque p {
+    margin:0; color:#d8c491; font-size:13.5px; line-height:1.65; letter-spacing:0.02em;
+    max-width:640px;
+  }
+  #plaque .tag { color:#8a744f; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:8px; }
+  @media (max-width: 560px) {
+    #hint { top:66px; right:20px; left:20px; text-align:left; font-size:9px; }
+    #title h1 { font-size:16px; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12.5px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="title" class="serif">
+  <h1>THE HOLY LANCE</h1>
+  <p>Spearhead of the Vienna lance &middot; early medieval</p>
+</div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Armory plaque</span>
+  <div class="rule"></div>
+  <p>The Vienna lance, early medieval (c. 7th&ndash;8th century). Other claimants are kept in Rome (St Peter&rsquo;s) and Etchmiadzin (Armenia); a copy is held in Krak&oacute;w. Which relic is the &lsquo;true&rsquo; lance is a matter of tradition, not settled history.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  // ---------- renderer / scene ----------
+  var canvas = document.getElementById('scene');
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.12;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0603);
+  scene.fog = new THREE.Fog(0x0a0603, 7, 14);
+
+  var camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.05, 60);
+  var camTarget = new THREE.Vector3(0.12, 0.86, 0);
+  var camDist = 3.1, camDistMin = 1.7, camDistMax = 5.2;
+  // default view: near-profile of the blade so its full 50.7 cm length reads
+  // without foreshortening — the Vienna lance in side view, as documented
+  var camDir = new THREE.Vector3(0.72, 1.42, 2.95).sub(camTarget).normalize();
+  function placeCamera() {
+    camera.position.copy(camTarget).addScaledVector(camDir, camDist);
+    camera.lookAt(camTarget);
+  }
+  placeCamera();
+
+  // ---------- procedural environment for metal reflections ----------
+  function makeEnvironment() {
+    var c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#2b2118');
+    grad.addColorStop(0.35, '#0d0906');
+    grad.addColorStop(0.55, '#1a120a');
+    grad.addColorStop(0.75, '#0d0906');
+    grad.addColorStop(1.0, '#050302');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    // warm window streaks (key) and a cool strip (rim) for blade-edge glints
+    function streak(x, w, col, a) {
+      var sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,214,150,A)', '0.95');
+    streak(400, 40, 'rgba(190,205,235,A)', '0.55');
+    streak(255, 130, 'rgba(255,180,110,A)', '0.28');
+    var tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    var pmrem = new THREE.PMREMGenerator(renderer);
+    var env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  // ---------- lights ----------
+  scene.add(new THREE.HemisphereLight(0x4a3826, 0x0a0603, 0.55));
+
+  var key = new THREE.DirectionalLight(0xffdfae, 2.4);
+  key.position.set(2.6, 4.2, 3.0);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -2.2; key.shadow.camera.right = 2.2;
+  key.shadow.camera.top = 2.6; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.0004;
+  scene.add(key);
+
+  var rim = new THREE.DirectionalLight(0xbccdf5, 1.7);
+  rim.position.set(-3.2, 2.0, -3.0);
+  scene.add(rim);
+
+  var fill = new THREE.DirectionalLight(0xffc98a, 0.5);
+  fill.position.set(-1.5, 0.8, 2.5);
+  scene.add(fill);
+
+  var glint = new THREE.SpotLight(0xffe6c0, 60, 12, 0.5, 0.6, 1.6);
+  glint.position.set(0.9, 2.6, 1.4);
+  glint.target.position.set(0.0, 1.1, 0);
+  scene.add(glint); scene.add(glint.target);
+
+  // ---------- materials ----------
+  var agedIron = new THREE.MeshStandardMaterial({   // the dark early-medieval blade
+    color: 0x3d3d42, metalness: 0.88, roughness: 0.55, envMapIntensity: 0.85
+  });
+  var darkIron = new THREE.MeshStandardMaterial({    // nail-pin, deeper tone
+    color: 0x35353a, metalness: 0.85, roughness: 0.6, envMapIntensity: 0.7
+  });
+  var socketIron = new THREE.MeshStandardMaterial({
+    color: 0x424247, metalness: 0.9, roughness: 0.48, envMapIntensity: 0.9
+  });
+  var gold = new THREE.MeshStandardMaterial({
+    color: 0xd9a94e, metalness: 1.0, roughness: 0.3, envMapIntensity: 1.25
+  });
+  var goldDark = new THREE.MeshStandardMaterial({
+    color: 0xb98a38, metalness: 1.0, roughness: 0.42, envMapIntensity: 1.0
+  });
+  var silver = new THREE.MeshStandardMaterial({
+    color: 0xc9ccd4, metalness: 1.0, roughness: 0.38, envMapIntensity: 1.1
+  });
+  var brass = new THREE.MeshStandardMaterial({
+    color: 0xc49a4a, metalness: 1.0, roughness: 0.35, envMapIntensity: 1.1
+  });
+  var bronze = new THREE.MeshStandardMaterial({
+    color: 0x7a5a2e, metalness: 1.0, roughness: 0.5, envMapIntensity: 0.8
+  });
+  var leather = new THREE.MeshStandardMaterial({ color: 0x4a2c14, metalness: 0.0, roughness: 0.9 });
+  var darkWood = new THREE.MeshStandardMaterial({ color: 0x2e1c0e, metalness: 0.0, roughness: 0.8 });
+  var stone = new THREE.MeshStandardMaterial({ color: 0x2b2721, metalness: 0.05, roughness: 0.85 });
+
+  function woodTexture() {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 1024;
+    var g = c.getContext('2d');
+    g.fillStyle = '#6e4020'; g.fillRect(0, 0, 256, 1024);
+    var tones = ['#4a2a12', '#8a5a30', '#5d3a1c', '#96683a', '#3d2210'];
+    var i, x, w, y0, y1, gr;
+    for (i = 0; i < 170; i++) {                       // long grain streaks
+      x = Math.random() * 256; w = 1 + Math.random() * 3.5;
+      y0 = Math.random() * 1024; y1 = y0 + 200 + Math.random() * 824;
+      gr = g.createLinearGradient(0, y0, 0, y1);
+      var col = tones[(Math.random() * tones.length) | 0];
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(0.5, col);
+      gr.addColorStop(1, 'rgba(0,0,0,0)');
+      g.globalAlpha = 0.18 + Math.random() * 0.25;
+      g.fillStyle = gr;
+      g.fillRect(x - w / 2, y0, w, y1 - y0);
+    }
+    g.globalAlpha = 1;
+    for (i = 0; i < 5; i++) {                         // knots
+      x = 30 + Math.random() * 196; y0 = 80 + Math.random() * 860;
+      for (var r = 12; r > 1; r -= 2.5) {
+        g.strokeStyle = 'rgba(40,22,8,' + (0.25 + Math.random() * 0.2) + ')';
+        g.lineWidth = 1.6;
+        g.beginPath(); g.ellipse(x, y0, r * 0.7, r * 1.4, 0, 0, Math.PI * 2); g.stroke();
+      }
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+  var shaftWood = new THREE.MeshStandardMaterial({
+    map: woodTexture(), color: 0xffffff, metalness: 0.0, roughness: 0.62, envMapIntensity: 0.35
+  });
+
+  // ---------- turntable ----------
+  var turntable = new THREE.Group();
+  scene.add(turntable);
+
+  var TILT = 0.55;                       // display tilt of the lance (rad about Z)
+  var lanceGroup = new THREE.Group();
+  lanceGroup.rotation.z = TILT;
+  lanceGroup.position.set(0, 1.18, 0);
+  turntable.add(lanceGroup);
+
+  function lanceToTurntable(s) {         // lance-local axial coordinate -> turntable space
+    return new THREE.Vector3(0, s, 0)
+      .applyEuler(new THREE.Euler(0, 0, TILT))
+      .add(lanceGroup.position);
+  }
+
+  function mesh(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true; m.receiveShadow = true;
+    (parent || lanceGroup).add(m);
+    return m;
+  }
+
+  // ============================================================
+  // THE BLADE — 50.7 cm Carolingian winged spearhead, dark iron,
+  // leaf (pointed-oval) profile, diamond cross-section, raised midrib
+  // ============================================================
+  var BLADE_LEN = 0.507, BLADE_HW = 0.0248;   // documented: 50.7 cm; width tuned to the VIAS profile
+
+  function halfWidth(t) {   // t: 0 at base -> 1 at tip — true leaf: narrow base,
+    // fullest just below middle, long taper to a sharp point (no blunt torpedo tip)
+    var swell = Math.sin(Math.PI * Math.pow(t, 0.75));
+    var base = 0.34 * (1 - t);
+    return Math.max(0.0004, BLADE_HW * (base + 0.66 * swell));
+  }
+  function ridgeH(t) {
+    var s = Math.sin(Math.PI * Math.min(1, t * 1.12));
+    return 0.0054 * Math.pow(Math.max(0, s), 0.7);
+  }
+
+  function bladeGeometry() {
+    var ST = 44, PTS = 10, pos = [], idx = [], i, j, pts;
+    for (i = 0; i <= ST; i++) {
+      pts = ringPts(i, ST);
+      for (j = 0; j < PTS; j++) pos.push(pts[j][0], pts[j][1], pts[j][2]);
+    }
+    function ringPts(i, ST) {
+      var tt = i / ST, w = halfWidth(tt), r = ridgeH(tt), y = tt * BLADE_LEN;
+      var px = [w, 0.55 * w, 0.18 * w, -0.18 * w, -0.55 * w, -w, -0.55 * w, -0.18 * w, 0.18 * w, 0.55 * w];
+      var pz = [0, 0.85 * r, r, r, 0.85 * r, 0, -0.85 * r, -r, -r, -0.85 * r];
+      var out = [];
+      for (var k = 0; k < PTS; k++) out.push([px[k], y, pz[k]]);
+      return out;
+    }
+    for (i = 0; i < ST; i++) for (j = 0; j < PTS; j++) {
+      var a = i * PTS + j, b = i * PTS + (j + 1) % PTS;
+      var c = (i + 1) * PTS + j, d = (i + 1) * PTS + (j + 1) % PTS;
+      idx.push(a, d, b, a, c, d);          // outward winding (verified in node)
+    }
+    var apexI = pos.length / 3; pos.push(0, BLADE_LEN, 0);
+    var base = ST * PTS;
+    for (j = 0; j < PTS; j++) idx.push(base + j, apexI, base + (j + 1) % PTS);
+    var bcI = pos.length / 3; pos.push(0, 0, 0);
+    for (j = 0; j < PTS; j++) idx.push(bcI, j, (j + 1) % PTS);
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    geo.computeVertexNormals();            // smooth forged finish, crisp silhouette
+    return geo;
+  }
+
+  var blade = mesh(bladeGeometry(), agedIron, 0, 0, 0);
+
+  // ---- wings (Carolingian winged spear lugs) at the blade base ----
+  function wing(sign) {
+    var g = new THREE.BoxGeometry(0.06, 0.016, 0.011, 3, 1, 1);
+    var p = g.attributes.position;
+    for (var i = 0; i < p.count; i++) {
+      var x = p.getX(i);
+      var k = (x + 0.03) / 0.06;                 // 0 at root -> 1 at wing tip
+      p.setY(i, p.getY(i) * (1 - 0.62 * k));     // taper to a thin edge
+    }
+    g.computeVertexNormals();
+    var m = mesh(g, socketIron, sign * 0.042, 0.016, 0);
+    m.rotation.z = sign * -0.10;
+    return m;
+  }
+  wing(1); wing(-1);
+
+  // ---- central aperture: dark slot + the venerated nail-pin ----
+  mesh(new THREE.BoxGeometry(0.015, 0.37, 0.004),
+       new THREE.MeshStandardMaterial({ color: 0x0c0c0e, metalness: 0.6, roughness: 0.8 }),
+       0, 0.255, 0.0045);
+  var pin = mesh(new THREE.CapsuleGeometry(0.0062, 0.32, 6, 12), darkIron, 0, 0.255, 0.0085);
+  pin.scale.z = 0.7;
+
+  // ---- silver wire windings binding the pin, brass crosses between the knots ----
+  function flatTorus(y, rx, tube, mat) {
+    var t = mesh(new THREE.TorusGeometry(rx, tube, 10, 40), mat, 0, y, 0);
+    t.rotation.x = Math.PI / 2;
+    t.scale.z = 1; t.scale.y = 1;
+    // flatten in Z (blade is thin in Z): scale the torus's local Y after rotation = world Z
+    t.scale.set(1, 0.42, 1);
+    return t;
+  }
+  var wireY = [0.115, 0.175, 0.305, 0.365, 0.425];
+  wireY.forEach(function (y) {
+    var t = (y / BLADE_LEN);
+    flatTorus(y, halfWidth(t) + 0.004, 0.0026, silver);
+  });
+  function brassCross(y) {
+    var z = ridgeH(y / BLADE_LEN) + 0.004;
+    var grp = new THREE.Group(); grp.position.set(0, y, z); lanceGroup.add(grp);
+    var v = new THREE.Mesh(new THREE.BoxGeometry(0.0032, 0.011, 0.0022), brass);
+    var h = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.0032, 0.0022), brass);
+    h.position.y = 0.0022;
+    v.castShadow = h.castShadow = true;
+    grp.add(v); grp.add(h);
+  }
+  [0.145, 0.235, 0.34, 0.395].forEach(brassCross);
+
+  // ---- gold-wire inlay: thin gold lines flanking the midrib near the socket ----
+  function goldLine(y0, y1, xoff) {
+    var len = y1 - y0, n = 12, pos = [], i;
+    for (i = 0; i < n; i++) {
+      var t0 = (y0 + len * i / n) / BLADE_LEN, t1 = (y0 + len * (i + 1) / n) / BLADE_LEN;
+      var z0 = ridgeH(t0) * 0.55 + 0.0022, z1 = ridgeH(t1) * 0.55 + 0.0022;
+      pos.push(xoff, y0 + len * i / n, z0, xoff + 0.0012, y0 + len * i / n, z0 + 0.001,
+               xoff, y0 + len * (i + 1) / n, z1);
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xd9a94e }));
+    lanceGroup.add(m);
+  }
+  goldLine(0.05, 0.10, 0.008); goldLine(0.05, 0.10, -0.0092);
+
+  // ============================================================
+  // THE SLEEVES over the break — silver (inner) + gold (outer,
+  // Charles IV, inscribed LANCEA ET CLAVVS DOMINI)
+  // ============================================================
+  function sleeveGeometry(len, r) {
+    var g = new THREE.CylinderGeometry(r, r, len, 28, 1);
+    g.scale(1, 1, 0.44);                        // hug the blade's thin section
+    return g;
+  }
+  mesh(sleeveGeometry(0.115, 0.0305), silver, 0, 0.244, 0);      // inner silver
+
+  function goldSleeveTexture() {
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 256;
+    var g = c.getContext('2d');
+    var grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0, '#8a6428'); grad.addColorStop(0.28, '#e8bd62');
+    grad.addColorStop(0.5, '#f4d488'); grad.addColorStop(0.72, '#d9a94e');
+    grad.addColorStop(1, '#7c5a24');
+    g.fillStyle = grad; g.fillRect(0, 0, 1024, 256);
+    // engraved border bands
+    function band(y) {
+      g.strokeStyle = 'rgba(58,38,12,0.85)'; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(0, y); g.lineTo(1024, y); g.stroke();
+      g.strokeStyle = 'rgba(255,240,200,0.5)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(0, y + 3); g.lineTo(1024, y + 3); g.stroke();
+    }
+    band(26); band(230);
+    // zigzag engraving
+    g.strokeStyle = 'rgba(58,38,12,0.7)'; g.lineWidth = 2.2;
+    g.beginPath();
+    for (var x = 0; x <= 1024; x += 32) { g.lineTo(x, 44); g.lineTo(x + 16, 60); }
+    g.stroke();
+    g.beginPath();
+    for (x = 0; x <= 1024; x += 32) { g.lineTo(x, 212); g.lineTo(x + 16, 196); }
+    g.stroke();
+    // the inscription, engraved
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '600 54px Georgia, "Times New Roman", serif';
+    var txt = '+ LANCEA ET CLAVVS DOMINI +';
+    g.fillStyle = 'rgba(255,244,210,0.55)';
+    g.fillText(txt, 512, 132);
+    g.fillStyle = 'rgba(46,30,10,0.92)';
+    g.fillText(txt, 512, 129);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    return tex;
+  }
+  var goldSleeveMat = gold.clone();
+  goldSleeveMat.map = goldSleeveTexture();
+  mesh(sleeveGeometry(0.088, 0.0325), goldSleeveMat, 0, 0.244, 0);
+
+  // beaded borders on the gold sleeve
+  (function beadedRows() {
+    var beadGeo = new THREE.SphereGeometry(0.0029, 8, 8);
+    var inst = new THREE.InstancedMesh(beadGeo, goldDark, 56);
+    var m4 = new THREE.Matrix4(), n = 0;
+    [0.244 + 0.044, 0.244 - 0.044].forEach(function (y) {
+      for (var i = 0; i < 28; i++) {
+        var a = (i / 28) * Math.PI * 2;
+        m4.makeTranslation(Math.cos(a) * 0.0325, y, Math.sin(a) * 0.0325 * 0.44);
+        inst.setMatrixAt(n++, m4);
+      }
+    });
+    inst.castShadow = true;
+    lanceGroup.add(inst);
+  })();
+
+  // ---- leather thongs at the socket mouth ----
+  [0.004, -0.012].forEach(function (y) {
+    var t = mesh(new THREE.TorusGeometry(0.0235, 0.0042, 8, 28), leather, 0, y, 0);
+    t.rotation.x = Math.PI / 2;
+  });
+
+  // ============================================================
+  // SOCKET + SHAFT — tapered iron socket, wood shaft with grain,
+  // gold & silver bands, steel butt cap
+  // ============================================================
+  mesh(new THREE.CylinderGeometry(0.020, 0.027, 0.13, 20), socketIron, 0, -0.065, 0);
+  var collar = mesh(new THREE.TorusGeometry(0.0245, 0.004, 10, 28), bronze, 0, -0.125, 0);
+  collar.rotation.x = Math.PI / 2;
+
+  var SHAFT_LEN = 1.45, SHAFT_TOP = -0.13;
+  var shaft = mesh(new THREE.CylinderGeometry(0.016, 0.0185, SHAFT_LEN, 22), shaftWood,
+                   0, SHAFT_TOP - SHAFT_LEN / 2, 0);
+
+  // gold & silver bands along the shaft
+  var bandDefs = [
+    { y: -0.38, m: gold }, { y: -0.62, m: silver }, { y: -0.90, m: gold },
+    { y: -1.14, m: silver }, { y: -1.34, m: gold }
+  ];
+  bandDefs.forEach(function (b) {
+    mesh(new THREE.CylinderGeometry(0.0205, 0.0205, 0.034, 20), b.m, 0, b.y, 0);
+  });
+
+  // steel butt cap
+  mesh(new THREE.SphereGeometry(0.019, 18, 14), socketIron, 0, SHAFT_TOP - SHAFT_LEN - 0.006, 0);
+  mesh(new THREE.CylinderGeometry(0.019, 0.023, 0.035, 18), socketIron, 0, SHAFT_TOP - SHAFT_LEN + 0.012, 0);
+
+  // ============================================================
+  // MUSEUM MOUNT — stone base, dark-wood cradle posts, brass saddles
+  // ============================================================
+  var mount = new THREE.Group();
+  turntable.add(mount);
+
+  var baseTop = 0.12;
+  var stoneBase = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.55), stone);
+  stoneBase.position.set(0.2, 0.06, 0);
+  stoneBase.castShadow = stoneBase.receiveShadow = true;
+  mount.add(stoneBase);
+  // plinth lip
+  var lip = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.025, 0.63),
+    new THREE.MeshStandardMaterial({ color: 0x1d1913, metalness: 0.1, roughness: 0.7 }));
+  lip.position.set(0.2, 0.0125, 0);
+  lip.receiveShadow = true;
+  mount.add(lip);
+
+  function cradle(s) {                          // s = lance-local axial position
+    var p = lanceToTurntable(s);
+    var saddleY = p.y - 0.036;                  // lance floats just above the saddle
+    var colH = saddleY - baseTop;
+    var col = new THREE.Mesh(new THREE.BoxGeometry(0.055, colH, 0.055), darkWood);
+    col.position.set(p.x, baseTop + colH / 2, 0);
+    col.castShadow = col.receiveShadow = true;
+    mount.add(col);
+    // V-saddle: two angled arms + brass strap
+    [-1, 1].forEach(function (sgn) {
+      var arm = new THREE.Mesh(new THREE.BoxGeometry(0.022, 0.075, 0.04), darkWood);
+      arm.position.set(p.x + sgn * 0.026, saddleY + 0.012, 0);
+      arm.rotation.z = sgn * -0.5;
+      arm.castShadow = true;
+      mount.add(arm);
+    });
+    var strap = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.008, 0.05), bronze);
+    strap.position.set(p.x, saddleY - 0.012, 0);
+    strap.castShadow = true;
+    mount.add(strap);
+    // brass collar ring around the shaft where it rests
+    var ring = new THREE.Mesh(new THREE.TorusGeometry(0.023, 0.005, 10, 24), brass);
+    ring.position.copy(p).add(new THREE.Vector3(0, -0.018, 0));
+    ring.rotation.x = Math.PI / 2;
+    ring.rotation.y = TILT;                     // align ring plane to the tilted shaft
+    ring.castShadow = true;
+    mount.add(ring);
+  }
+  cradle(-0.30); cradle(-0.88);
+
+  // ground shadow catcher
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(14, 14),
+    new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = 0.001;
+  ground.receiveShadow = true;
+  scene.add(ground);
+
+  // ---------- interaction: drag rotate, pinch/wheel zoom, auto-rotate ----------
+  var autoRotate = true, dragging = false, lastX = 0, lastY = 0;
+  var pinchDist = 0;
+
+  canvas.addEventListener('pointerdown', function (e) {
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    turntable.rotation.y += dx * 0.0055;
+  });
+  function endDrag() { dragging = false; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  canvas.addEventListener('touchmove', function (e) {
+    if (e.touches.length === 2) {
+      e.preventDefault(); autoRotate = false;
+      var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX,
+                         e.touches[0].clientY - e.touches[1].clientY);
+      if (pinchDist > 0) {
+        camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d)));
+        placeCamera();
+      }
+      pinchDist = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', function () { pinchDist = 0; });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // detail framing for close inspection (? #detail in the URL)
+  if (window.location.hash === '#detail') {
+    camTarget.copy(lanceToTurntable(0.26));
+    camDist = 1.15;
+    autoRotate = false;
+    placeCamera();
+  }
+  var clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    var dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate) turntable.rotation.y += dt * 0.25;
+    // gentle glint sweep so the blade edge and gold catch the light
+    var t = clock.elapsedTime;
+    glint.position.x = 0.9 + Math.sin(clock.elapsedTime * 0.35) * 0.7;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE PILATE STONE — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE PILATE STONE</h1>
+  <p>Limestone &middot; Latin Dedication &middot; 26&ndash;36 CE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">Israel Museum, Jerusalem</span>
+  <div class="rule"></div>
+  <p>A limestone block 82 cm high by 65 wide, four lines of monumental Latin chipped away at the left, the rest cut deep. In June 1961 Antonio Frova's Italian team found it face-down in the steps of the Roman theatre at Caesarea Maritima, reused as ordinary building stone. Restored it reads: &ldquo;[To the Divine Augusti]s Tiberieum &mdash; Pontius Pilate, Prefect of Judaea, dedicated [this]&rdquo; &mdash; a dedication to the emperor Tiberius. The letters cut into this stone are the ones that survive on the original, and the first and fourth lines stand the most worn, as they do on the stone itself; the rest of each line is lost with the broken left edge and the worn end of the fourth line, and the bracketed words above are the scholars&rsquo; restoration, not letters read from the stone. It is the only surviving ancient inscription naming Pontius Pilate, and the only contemporary witness to the man outside the Gospels, Josephus and Philo. The original stands in the Israel Museum; visitors to Caesarea's theatre see a replica in the steps. Bronze coins struck in his name (29&ndash;32 CE) survive as well.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function clamp01(v) { return v < 0 ? 0 : (v > 1 ? 1 : v); }
+  function smoothstep(a, b, v) { const t = clamp01((v - a) / (b - a)); return t * t * (3 - 2 * t); }
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.54, fitW: 0.72, fitH: 0.98, theta: 0.0, phi: 0.99, minD: 0.5, maxD: 8, exposure: 1.5 };
+
+  // ============================================================
+  // V44 v3 — THE PILATE STONE (Caesarea Maritima, found 1961)
+  // Second rework. What v2 got wrong, fixed here:
+  //  * Letters are CUT GEOMETRY now, not texture+bump: the face
+  //    is a ~187k-vertex grid displaced by a carved heightfield,
+  //    so every letter is a real groove with sloped chisel walls
+  //    that shadows under the raking key light.
+  //  * Raking light: low key from the upper left, the way
+  //    epigraphers photograph inscriptions.
+  //  * Stone material in layers: mineral patches, iron staining,
+  //    two-scale grain, deep pitting, hairline cracks (real
+  //    fissures in the heightfield), a spall scar, worn zones
+  //    carried on a separate roughness map.
+  // Truth to the object (unchanged): block 82 cm HIGH x 65 cm
+  // WIDE, left side broken away AS GEOMETRY; exactly the
+  // documented surviving letters, nothing restored on the stone
+  // (AE 1963 no. 104; restorations live on the plaque only):
+  //   [...]S TIBERIEVM
+  //   [...PO]NTIVS PILATVS
+  //   [...PRAEF]ECTVS IVDA[EA]E   (the EA is a real spall scar)
+  //   [...FE]CIT D[E...]          (the rest of line 4 is worn away)
+  // ============================================================
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070503);
+  scene.fog = new THREE.Fog(0x070503, 8.5, 18);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  // ---------------- block outline (model metres, face = XY) ----------------
+  // Face spans x -0.325..0.325, y -0.41..0.41.
+  const FRAC = [ // fracture anchors, bottom -> top; x set per line (see header)
+    [-0.280, -0.410], [-0.262, -0.330], [-0.246, -0.262], [-0.222, -0.196],
+    [-0.210, -0.120], [-0.150, -0.058], [-0.0918, 0.005], [-0.150, 0.062],
+    [-0.195, 0.130], [-0.090, 0.190], [-0.013, 0.255], [-0.020, 0.318], [-0.030, 0.398]
+  ];
+  const OUTLINE = (function () {
+    const pts = [
+      [-0.030, 0.398], [0.100, 0.406], [0.230, 0.409], [0.298, 0.410],
+      [0.325, 0.386], [0.322, 0.200], [0.325, 0.060], [0.314, -0.020],
+      [0.324, -0.180], [0.320, -0.320], [0.306, -0.408],
+      [0.120, -0.402], [-0.060, -0.409], [-0.200, -0.403]
+    ];
+    const rng = makeRng(7);
+    for (let i = 0; i < FRAC.length; i++) { // fracture traversed bottom -> top
+      if (i > 0) { // craggy midpoint between the previous anchor and this one
+        const a = FRAC[i - 1], b = FRAC[i];
+        pts.push([(a[0] + b[0]) / 2 + (rng() - 0.5) * 0.016, (a[1] + b[1]) / 2 + (rng() - 0.5) * 0.008]);
+      }
+      pts.push(FRAC[i]);
+    }
+    return pts;
+  })();
+  const DEPTH = 0.24;                 // full visual depth of the block
+  const CORE_FRONT = DEPTH / 2 - 0.009; // extruded core front, recessed 9 mm
+  const FACE_BASE = DEPTH / 2 + 0.0002; // displaced face base plane
+  const EDGE_Z = CORE_FRONT + 0.0006;   // face height at the outline edge
+
+  function pointInOutline(x, y) {
+    let inside = false;
+    for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) {
+      const xi = OUTLINE[i][0], yi = OUTLINE[i][1];
+      const xj = OUTLINE[j][0], yj = OUTLINE[j][1];
+      if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+    }
+    return inside;
+  }
+  function distToOutline(x, y) {
+    let best = 1e9;
+    for (let i = 0, j = OUTLINE.length - 1; i < OUTLINE.length; j = i++) {
+      const ax = OUTLINE[j][0], ay = OUTLINE[j][1];
+      const bx = OUTLINE[i][0], by = OUTLINE[i][1];
+      const dx = bx - ax, dy = by - ay;
+      const L2 = dx * dx + dy * dy;
+      let t = L2 > 0 ? ((x - ax) * dx + (y - ay) * dy) / L2 : 0;
+      t = t < 0 ? 0 : (t > 1 ? 1 : t);
+      const ex = ax + t * dx - x, ey = ay + t * dy - y;
+      const d2 = ex * ex + ey * ey;
+      if (d2 < best) best = d2;
+    }
+    return Math.sqrt(best);
+  }
+
+  // ---------------- inscription layout (fixed epigraphic cells) ----------------
+  const LINES = [
+    { full: 'DIS AVGVSTIS TIBERIEVM', y: 0.255, margin: -0.325, scale: 0.82 },
+    { full: 'PONTIVS PILATVS',        y: 0.130, margin: -0.275, scale: 1.0 },
+    { full: 'PRAEFECTVS IVDAE',       y: 0.005, margin: -0.275, scale: 1.0, scarAfter: true },
+    { full: 'FECIT D',                y: -0.120, margin: -0.275, scale: 1.0, wearAfter: true }
+  ];
+  const TRACK = 5;
+  const ADV = { A: 60, B: 55, C: 58, D: 62, E: 49, F: 46, G: 63, I: 26, L: 46,
+                M: 81, N: 63, O: 65, P: 53, R: 58, S: 48, T: 51, V: 60, ' ': 31 };
+  const REF_SX = 1024 / 0.65; // layout was tuned at 1024 px across the face
+
+  function layoutLine(line) {
+    const items = [];
+    let cx = line.margin;
+    for (const ch of line.full) {
+      const adv = (ADV[ch] || 50) * line.scale;
+      if (ch !== ' ') items.push({ ch: ch, x: cx, w: adv / REF_SX });
+      cx += (adv + TRACK) / REF_SX;
+    }
+    return { items: items, endX: cx };
+  }
+
+  // hairline cracks (model coords): jagged fissures in the stone
+  const CRACKS = [
+    [[0.130, 0.410], [0.116, 0.335], [0.136, 0.272], [0.106, 0.205], [0.121, 0.148], [0.108, 0.058], [0.142, 0.012], [0.172, -0.030], [0.158, -0.062]],
+    [[0.160, -0.062], [0.146, -0.118], [0.166, -0.192], [0.150, -0.272], [0.163, -0.340]],
+    [[-0.045, 0.410], [-0.058, 0.352], [-0.040, 0.300]]
+  ];
+
+
+  // ---------------- canvas helpers ----------------
+  function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  function hashRand(a, b) { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); }
+  function blurredCopy(src, px) {
+    const c = mkCanvas(src.width, src.height);
+    const g = c.getContext('2d');
+    try { g.filter = 'blur(' + px + 'px)'; } catch (e) {}
+    g.drawImage(src, 0, 0);
+    return c;
+  }
+  function softDot(g, x, y, r, style, alpha) {
+    const gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, style); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.save(); g.globalAlpha = alpha; g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); g.restore();
+  }
+
+  // ---------------- face weathering (colour) ----------------
+  function weatherColor(g, rng, W, H) {
+    const base = g.createLinearGradient(0, 0, W * 0.3, H);
+    base.addColorStop(0, '#c9bb9c'); base.addColorStop(0.5, '#b1a284'); base.addColorStop(1, '#998a6e');
+    g.fillStyle = base; g.fillRect(0, 0, W, H);
+    // mineral patches — cream / ochre / grey
+    const patchCols = ['236,228,208', '190,158,102', '150,141,124', '112,94,64'];
+    for (let i = 0; i < 42; i++) {
+      g.fillStyle = 'rgba(' + patchCols[Math.floor(rng() * patchCols.length)] + ',' + (0.09 + rng() * 0.12).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 60 + rng() * 240, 40 + rng() * 170, rng() * TAU, 0, TAU); g.fill();
+    }
+    // iron staining
+    for (let i = 0; i < 8; i++) {
+      softDot(g, rng() * W, rng() * H, 40 + rng() * 110, 'rgba(148,92,40,0.55)', 0.10 + rng() * 0.09);
+    }
+    for (let i = 0; i < 4; i++) { // rust drips running down
+      const x = rng() * W, y0 = rng() * H * 0.4, len = 90 + rng() * 220;
+      const sg = g.createLinearGradient(0, y0, 0, y0 + len);
+      sg.addColorStop(0, 'rgba(146,90,40,0.20)'); sg.addColorStop(1, 'rgba(146,90,40,0)');
+      g.fillStyle = sg; g.fillRect(x, y0, 3 + rng() * 7, len);
+    }
+    // darker age stains
+    for (let i = 0; i < 10; i++) {
+      softDot(g, rng() * W, rng() * H, 34 + rng() * 100, 'rgba(94,78,52,0.6)', 0.08 + rng() * 0.09);
+    }
+    // coarse grain blotches
+    for (let i = 0; i < 1300; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '104,90,66' : '232,224,204') + ',' + (0.05 + rng() * 0.08).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 2 + rng() * 13, 1 + rng() * 8, rng() * TAU, 0, TAU); g.fill();
+    }
+    // fine grain speckle
+    for (let i = 0; i < 9000; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '80,70,54' : '238,232,214') + ',' + (0.05 + rng() * 0.10).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 2.2, 1 + rng() * 2.2);
+    }
+    // rain streaks
+    for (let i = 0; i < 16; i++) {
+      const x = rng() * W, y0 = rng() * H * 0.5, len = 60 + rng() * 220;
+      const sg = g.createLinearGradient(0, y0, 0, y0 + len);
+      sg.addColorStop(0, 'rgba(100,86,62,0.14)'); sg.addColorStop(1, 'rgba(100,86,62,0)');
+      g.fillStyle = sg; g.fillRect(x, y0, 3 + rng() * 9, len);
+    }
+    // grime toward the foot
+    const gg = g.createLinearGradient(0, H * 0.72, 0, H);
+    gg.addColorStop(0, 'rgba(70,58,40,0)'); gg.addColorStop(1, 'rgba(70,58,40,0.26)');
+    g.fillStyle = gg; g.fillRect(0, H * 0.72, W, H * 0.28);
+  }
+
+  function drawCracks(g, mode, W, H) {
+    const SX = W / 0.65, SY = H / 0.82, k = W / 1024;
+    CRACKS.forEach(function (pts) {
+      const P = pts.map(function (p) { return [(p[0] + 0.325) * SX, (0.41 - p[1]) * SY]; });
+      function stroke(width, style, alpha, dx, dy) {
+        g.save(); g.globalAlpha = alpha; g.strokeStyle = style; g.lineWidth = width;
+        g.lineJoin = 'round'; g.lineCap = 'round';
+        g.beginPath();
+        P.forEach(function (p, i) { if (i === 0) g.moveTo(p[0] + dx, p[1] + dy); else g.lineTo(p[0] + dx, p[1] + dy); });
+        g.stroke(); g.restore();
+      }
+      if (mode === 'height') {
+        stroke(6.5 * k, 'rgb(96,96,96)', 0.35, 0, 0);       // shoulder
+        stroke(2.4 * k, 'rgb(54,54,54)', 0.85, 0, 0);       // fissure
+      } else if (mode === 'color') {
+        stroke(2.0 * k, 'rgba(238,230,208,0.30)', 1, 1.3 * k, 0); // lit edge
+        stroke(2.2 * k, 'rgba(24,19,13,0.78)', 1, 0, 0);
+      } else if (mode === 'rough') {
+        stroke(3.2 * k, 'rgb(248,248,248)', 0.65, 0, 0);
+      }
+    });
+  }
+
+  function drawFractureBand(g, mode, W, H) {
+    const SX = W / 0.65, SY = H / 0.82, k = W / 1024;
+    g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath();
+    FRAC.forEach(function (p, i) {
+      const X = (p[0] + 0.325) * SX, Y = (0.41 - p[1]) * SY;
+      if (i === 0) g.moveTo(X, Y); else g.lineTo(X, Y);
+    });
+    if (mode === 'color') { g.globalAlpha = 0.20; g.strokeStyle = 'rgb(236,226,202)'; g.lineWidth = 30 * k; }
+    else if (mode === 'height') { g.globalAlpha = 0.55; g.strokeStyle = 'rgb(80,80,80)'; g.lineWidth = 15 * k; }
+    else { g.globalAlpha = 0.50; g.strokeStyle = 'rgb(250,250,250)'; g.lineWidth = 24 * k; }
+    g.stroke(); g.restore();
+  }
+
+  // one glyph, squeezed into its advance cell, in the pass style of the mode
+  function drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, mul, style, alpha) {
+    g.save();
+    g.font = '400 ' + (fontPx * mul).toFixed(1) + 'px "Times New Roman", "Liberation Serif", Georgia, serif';
+    const w = g.measureText(ch).width;
+    if (!w) { g.restore(); return; }
+    g.translate(cx, cy);
+    g.scale((cellW * mul) / w, 1);
+    g.globalAlpha = alpha;
+    g.fillStyle = style;
+    g.fillText(ch, -w / 2, 0);
+    g.restore();
+  }
+
+  function drawGlyphPass(g, mode, ch, cx, cy, cellW, fontPx, fade) {
+    if (mode === 'height') {
+      // stepped passes -> sampled by the grid, they become sloped chisel walls
+      drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, 1.10, 'rgb(102,102,102)', 0.50 * fade);
+      drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, 1.05, 'rgb(64,64,64)', 0.65 * fade);
+      drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, 1.00, 'rgb(28,28,28)', 0.96 * fade);
+    } else if (mode === 'color') {
+      const k = fontPx / 132;
+      drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, 1.13, 'rgba(28,22,15,1)', 0.30 * fade);            // AO halo
+      drawGlyphStyled(g, ch, cx - 1.6 * k, cy - 1.8 * k, cellW, fontPx, 1.0, 'rgba(243,235,212,1)', 0.55 * fade); // lit inner wall
+      drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, 1.0, 'rgba(32,25,17,1)', 0.74 * fade);              // shadowed floor
+    } else if (mode === 'rough') {
+      drawGlyphStyled(g, ch, cx, cy, cellW, fontPx, 1.04, 'rgb(246,246,246)', 0.85 * fade);
+    }
+  }
+
+  function scarPath(g, lay, yPx, SX, k) {
+    const aIt = lay.items.filter(function (i) { return i.ch === 'A'; }).pop();
+    const eIt = lay.items[lay.items.length - 1];
+    const rng = makeRng(31);
+    const sx0 = (aIt.x + aIt.w + 0.325) * SX + 12 * k;
+    const sw = Math.max(60 * k, (eIt.x + 0.325) * SX - sx0 - 14 * k);
+    g.beginPath();
+    g.moveTo(sx0, yPx - 34 * k);
+    for (let a = 0; a <= 10; a++) {
+      const t = a / 10;
+      g.lineTo(sx0 + t * sw, yPx - 34 * k + Math.sin(t * 9.1) * 7 * k + rng() * 5 * k);
+    }
+    for (let a = 10; a >= 0; a--) {
+      const t = a / 10;
+      g.lineTo(sx0 + t * sw, yPx + 36 * k + Math.sin(t * 7.3 + 2) * 7 * k + rng() * 5 * k);
+    }
+    g.closePath();
+    return { x: sx0, w: sw };
+  }
+
+  function drawInscription(g, mode, W, H) {
+    const SX = W / 0.65, SY = H / 0.82, k = W / 1024;
+    const FONT_PX = 132 * k;
+    g.textBaseline = 'middle';
+    LINES.forEach(function (line, li) {
+      const lay = layoutLine(line);
+      const yPx = (0.41 - line.y) * SY;
+      lay.items.forEach(function (it, idx) {
+        if (line.scarAfter && idx === lay.items.length - 1) return; // final E drawn after the scar
+        let fade = 0.86 + hashRand(it.x, line.y) * 0.14;
+        // Lines 1 and 4 are mostly restoration on the original and what
+        // survives of them is the most worn — cut them shallower and
+        // fainter than lines 2–3 so the stone does not read fresher
+        // than the artifact is. The letters broken away entirely stay
+        // absent: the left fracture clips them as geometry.
+        if (li === 0) fade *= 0.70;
+        if (line.wearAfter) fade *= 0.68;
+        if (line.wearAfter && it.ch === 'D') fade = 0.42;
+        drawGlyphPass(g, mode, it.ch, (it.x + 0.325) * SX + (it.w * SX) / 2, yPx, it.w * SX, FONT_PX, fade);
+      });
+      if (line.scarAfter) {
+        const sc = scarPath(g, lay, yPx, SX, k);
+        if (mode === 'color') {
+          g.fillStyle = 'rgba(150,134,102,0.92)'; g.fill();
+          g.fillStyle = 'rgba(78,66,48,0.55)';
+          g.beginPath(); g.ellipse(sc.x + sc.w * 0.45, yPx + 2 * k, sc.w * 0.26, 17 * k, 0.2, 0, TAU); g.fill();
+          g.fillStyle = 'rgba(232,222,198,0.38)';
+          g.beginPath(); g.ellipse(sc.x + sc.w * 0.5, yPx + 22 * k, sc.w * 0.3, 6 * k, 0, 0, TAU); g.fill();
+        } else if (mode === 'height') {
+          g.fillStyle = 'rgb(22,22,22)'; g.globalAlpha = 0.96; g.fill(); g.globalAlpha = 1;
+        } else {
+          g.fillStyle = 'rgb(248,248,248)'; g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1;
+        }
+        // the final E of IVDA[EA]E, worn, beyond the scar
+        const eIt = lay.items[lay.items.length - 1];
+        drawGlyphPass(g, mode, 'E', (eIt.x + 0.325) * SX + (eIt.w * SX) / 2, yPx, eIt.w * SX, FONT_PX, 0.5);
+      }
+      if (line.wearAfter) {
+        // where DICAVIT ran on: surface worn smooth, letters gone
+        const x0 = (lay.endX + 0.325) * SX + 10 * k, wdt = 330 * k;
+        if (mode === 'color') {
+          const wg = g.createLinearGradient(x0, 0, x0 + wdt, 0);
+          wg.addColorStop(0, 'rgba(120,104,78,0.30)'); wg.addColorStop(1, 'rgba(120,104,78,0)');
+          g.fillStyle = wg; g.fillRect(x0, yPx - 48 * k, wdt, 96 * k);
+        } else if (mode === 'height') {
+          const wg = g.createLinearGradient(x0, 0, x0 + wdt, 0);
+          wg.addColorStop(0, 'rgba(128,128,128,0.92)'); wg.addColorStop(1, 'rgba(128,128,128,0)');
+          g.fillStyle = wg; g.fillRect(x0, yPx - 46 * k, wdt, 92 * k);
+        } else {
+          const wg = g.createLinearGradient(x0, 0, x0 + wdt, 0);
+          wg.addColorStop(0, 'rgba(168,168,168,0.55)'); wg.addColorStop(1, 'rgba(168,168,168,0)');
+          g.fillStyle = wg; g.fillRect(x0, yPx - 46 * k, wdt, 92 * k);
+        }
+      }
+    });
+  }
+
+  function drawPits(g, mode, rng, W, H, count) {
+    const k = W / 1024;
+    for (let i = 0; i < count; i++) {
+      const x = rng() * W, y = rng() * H, r = (1.5 + rng() * 5.5) * k;
+      if (mode === 'color') softDot(g, x, y, r, 'rgba(52,44,32,0.9)', 0.16 + rng() * 0.26);
+      else if (mode === 'height') softDot(g, x, y, r, 'rgba(66,66,66,0.95)', 0.55 + rng() * 0.4);
+      else softDot(g, x, y, r, 'rgba(250,250,250,0.9)', 0.4 + rng() * 0.3);
+    }
+  }
+
+  // the three face maps, drawn in register
+  function buildFaceCanvases() {
+    const W = 1600, H = 2018;
+    // colour
+    const cc = mkCanvas(W, H), cg = cc.getContext('2d');
+    weatherColor(cg, makeRng(101), W, H);
+    drawPits(cg, 'color', makeRng(102), W, H, 700);
+    drawFractureBand(cg, 'color', W, H);
+    drawInscription(cg, 'color', W, H);
+    drawCracks(cg, 'color', W, H);
+    // erosion speckle over the letters
+    const er = makeRng(103);
+    cg.fillStyle = 'rgba(178,166,140,0.5)';
+    for (let i = 0; i < 260; i++) { cg.globalAlpha = 0.1 + er() * 0.25; cg.fillRect(er() * W, er() * H, 1 + er() * 3, 1 + er() * 2); }
+    cg.globalAlpha = 1;
+    // height (mid grey = the face plane)
+    const hc = mkCanvas(W, H), hg = hc.getContext('2d');
+    hg.fillStyle = 'rgb(128,128,128)'; hg.fillRect(0, 0, W, H);
+    const ur = makeRng(104);
+    for (let i = 0; i < 20; i++) { // broad undulation
+      softDot(hg, ur() * W, ur() * H, 130 + ur() * 300, ur() < 0.5 ? 'rgba(110,110,110,1)' : 'rgba(148,148,148,1)', 0.32);
+    }
+    for (let i = 0; i < 2600; i++) { // grain relief
+      softDot(hg, ur() * W, ur() * H, 1 + ur() * 3.2, ur() < 0.5 ? 'rgba(104,104,104,1)' : 'rgba(154,154,154,1)', 0.16 + ur() * 0.2);
+    }
+    drawPits(hg, 'height', makeRng(105), W, H, 700);
+    drawFractureBand(hg, 'height', W, H);
+    drawInscription(hg, 'height', W, H);
+    drawCracks(hg, 'height', W, H);
+    const heightBlur = blurredCopy(hc, 3);
+    // roughness (bright = rough; worn-smooth zones darker)
+    const rc = mkCanvas(W, H), rg = rc.getContext('2d');
+    rg.fillStyle = 'rgb(233,233,233)'; rg.fillRect(0, 0, W, H);
+    const rr = makeRng(106);
+    for (let i = 0; i < 14; i++) { // handled / worn patches take a slight sheen
+      softDot(rg, rr() * W, rr() * H, 90 + rr() * 200, 'rgba(172,172,172,1)', 0.30);
+    }
+    drawPits(rg, 'rough', makeRng(107), W, H, 700);
+    drawFractureBand(rg, 'rough', W, H);
+    drawInscription(rg, 'rough', W, H);
+    drawCracks(rg, 'rough', W, H);
+    return { color: cc, height: heightBlur, rough: rc };
+  }
+
+  // fracture / side material — fresher, lighter, rougher than the face
+  function buildSideCanvases() {
+    const W = 1024, H = 1024, rng = makeRng(44);
+    const c = mkCanvas(W, H), g = c.getContext('2d');
+    g.fillStyle = '#c6b995'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 380; i++) { // angular broken facets
+      const x = rng() * W, y = rng() * H, r = 9 + rng() * 42;
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '238,228,204' : '86,74,54') + ',' + (0.09 + rng() * 0.19).toFixed(3) + ')';
+      g.beginPath();
+      g.moveTo(x - r, y + (rng() - 0.5) * r);
+      g.lineTo(x + r * (0.3 + rng() * 0.7), y - r * 0.6);
+      g.lineTo(x + r * 0.4, y + r * (0.5 + rng() * 0.6));
+      g.closePath(); g.fill();
+    }
+    g.strokeStyle = 'rgba(66,56,40,0.4)'; g.lineWidth = 1.8;
+    for (let i = 0; i < 52; i++) { // dark crevices
+      g.beginPath();
+      let x = rng() * W, y = rng() * H; g.moveTo(x, y);
+      for (let k = 0; k < 3; k++) { x += (rng() - 0.5) * 80; y += (rng() - 0.5) * 80; g.lineTo(x, y); }
+      g.stroke();
+    }
+    for (let i = 0; i < 1500; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '74,64,48' : '236,226,208') + ',' + (0.06 + rng() * 0.12).toFixed(3) + ')';
+      g.beginPath(); g.ellipse(rng() * W, rng() * H, 1 + rng() * 5, 1 + rng() * 3, rng() * TAU, 0, TAU); g.fill();
+    }
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = 'rgba(56,48,36,' + (0.14 + rng() * 0.24).toFixed(2) + ')';
+      g.beginPath(); g.arc(rng() * W, rng() * H, 0.8 + rng() * 3.4, 0, TAU); g.fill();
+    }
+    const bc = mkCanvas(W, H), b = bc.getContext('2d');
+    b.fillStyle = 'rgb(128,128,128)'; b.fillRect(0, 0, W, H);
+    const rb = makeRng(45);
+    for (let i = 0; i < 500; i++) {
+      const x = rb() * W, y = rb() * H, r = 8 + rb() * 34;
+      b.fillStyle = 'rgba(' + (rb() < 0.5 ? '70,70,70' : '196,196,196') + ',' + (0.14 + rb() * 0.2).toFixed(3) + ')';
+      b.beginPath(); b.moveTo(x - r, y); b.lineTo(x + r, y - r * 0.5); b.lineTo(x + r * 0.3, y + r * 0.7); b.closePath(); b.fill();
+    }
+    for (let i = 0; i < 2200; i++) {
+      softDot(b, rb() * W, rb() * H, 1 + rb() * 3.4, rb() < 0.5 ? 'rgba(84,84,84,1)' : 'rgba(178,178,178,1)', 0.2 + rb() * 0.22);
+    }
+    return { color: c, bump: bc };
+  }
+
+  // plain weathered stone for the core caps (back + edge slivers)
+  function buildCapCanvases() {
+    const W = 1024, H = 1292;
+    const c = mkCanvas(W, H), g = c.getContext('2d');
+    weatherColor(g, makeRng(201), W, H);
+    drawPits(g, 'color', makeRng(202), W, H, 500);
+    const bc = mkCanvas(W, H), b = bc.getContext('2d');
+    b.fillStyle = 'rgb(128,128,128)'; b.fillRect(0, 0, W, H);
+    drawPits(b, 'height', makeRng(203), W, H, 500);
+    const ur = makeRng(204);
+    for (let i = 0; i < 14; i++) softDot(b, ur() * W, ur() * H, 90 + ur() * 220, ur() < 0.5 ? 'rgba(110,110,110,1)' : 'rgba(148,148,148,1)', 0.3);
+    return { color: c, bump: bc };
+  }
+
+  // dark museum stone for the support slab
+  function buildSlabCanvas() {
+    const W = 512, H = 512, rng = makeRng(77);
+    const c = mkCanvas(W, H), g = c.getContext('2d');
+    g.fillStyle = '#181310'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++) {
+      softDot(g, rng() * W, rng() * H, 40 + rng() * 120, rng() < 0.5 ? 'rgba(64,52,38,1)' : 'rgba(10,8,6,1)', 0.22);
+    }
+    for (let i = 0; i < 5200; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.6 ? '216,190,146' : '150,152,164') + ',' + (0.04 + rng() * 0.09).toFixed(3) + ')';
+      g.fillRect(rng() * W, rng() * H, 1 + rng() * 1.6, 1 + rng() * 1.6);
+    }
+    g.strokeStyle = 'rgba(226,208,170,0.10)'; g.lineWidth = 1;
+    for (let i = 0; i < 7; i++) {
+      g.beginPath();
+      const x = rng() * W, y = rng() * H;
+      g.moveTo(x, y); g.lineTo(x + (rng() - 0.5) * 130, y + (rng() - 0.5) * 26); g.stroke();
+    }
+    return c;
+  }
+
+
+  // ---------------- heightfield sampler ----------------
+  function makeHeightSampler(heightCanvas) {
+    const w = heightCanvas.width, h = heightCanvas.height;
+    const data = heightCanvas.getContext('2d').getImageData(0, 0, w, h).data;
+    const grey = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) grey[i] = data[i * 4];
+    return function (x, y) {
+      let u = (x + 0.325) / 0.65 * (w - 1);
+      let v = (0.41 - y) / 0.82 * (h - 1);
+      u = u < 0 ? 0 : (u > w - 1 ? w - 1 : u);
+      v = v < 0 ? 0 : (v > h - 1 ? h - 1 : v);
+      const u0 = Math.floor(u), v0 = Math.floor(v);
+      const u1 = Math.min(u0 + 1, w - 1), v1 = Math.min(v0 + 1, h - 1);
+      const fu = u - u0, fv = v - v0;
+      const a = grey[v0 * w + u0], b = grey[v0 * w + u1];
+      const c = grey[v1 * w + u0], d = grey[v1 * w + u1];
+      return (a + (b - a) * fu) + ((c + (d - c) * fu) - (a + (b - a) * fu)) * fv;
+    };
+  }
+
+  // ---------------- build the block ----------------
+  const shape = new THREE.Shape();
+  OUTLINE.forEach(function (p, i) { if (i === 0) shape.moveTo(p[0], p[1]); else shape.lineTo(p[0], p[1]); });
+  shape.closePath();
+
+  const faceCv = buildFaceCanvases();
+  const sideCv = buildSideCanvases();
+  const capCv = buildCapCanvases();
+
+  const capTex = toTex(capCv.color);
+  const capBmp = toTex(capCv.bump);
+  [capTex, capBmp].forEach(function (t) { t.repeat.set(1 / 0.65, 1 / 0.82); t.offset.set(0.5, 0.5); });
+  const capMat = new THREE.MeshStandardMaterial({
+    map: capTex, bumpMap: capBmp, bumpScale: 0.7, roughness: 0.94, metalness: 0.0, envMapIntensity: 0.4
+  });
+  const sideTex = toTex(sideCv.color);
+  const sideBmp = toTex(sideCv.bump);
+  [sideTex, sideBmp].forEach(function (t) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2.5, 2.0); });
+  const wallMat = new THREE.MeshStandardMaterial({
+    map: sideTex, bumpMap: sideBmp, bumpScale: 1.6, roughness: 0.97, metalness: 0.0, envMapIntensity: 0.3
+  });
+
+  // core: extruded block, front cap recessed so carved grooves stay true
+  const coreDepth = DEPTH - 0.009;
+  const coreGeo = new THREE.ExtrudeGeometry(shape, { depth: coreDepth, bevelEnabled: false, curveSegments: 4 });
+  coreGeo.translate(0, 0, -(coreDepth - CORE_FRONT));
+  const core = new THREE.Mesh(coreGeo, [capMat, wallMat]);
+  core.castShadow = core.receiveShadow = true;
+
+  // the inscribed face: a dense grid displaced by the carved heightfield.
+  // Letters, pits, cracks, scar — all of it is real geometry.
+  const faceMat = new THREE.MeshStandardMaterial({
+    map: toTex(faceCv.color),
+    roughnessMap: toTex(faceCv.rough),
+    bumpMap: toTex(faceCv.height),
+    bumpScale: 0.35,
+    roughness: 1.0, metalness: 0.0, envMapIntensity: 0.45
+  });
+  const faceGeo = (function () {
+    const SEG_X = 384, SEG_Y = 486, W = 0.65, H = 0.82;
+    const VX = SEG_X + 1, VY = SEG_Y + 1;
+    const sample = makeHeightSampler(faceCv.height);
+    const pos = new Float32Array(VX * VY * 3);
+    const uv = new Float32Array(VX * VY * 2);
+    const inside = new Uint8Array(VX * VY);
+    for (let iy = 0; iy < VY; iy++) {
+      const y = 0.41 - iy * (H / SEG_Y);
+      for (let ix = 0; ix < VX; ix++) {
+        const x = -0.325 + ix * (W / SEG_X);
+        const idx = iy * VX + ix;
+        const g = sample(x, y);
+        let z = FACE_BASE + (g - 128) / 128 * 0.0072;
+        if (pointInOutline(x, y)) {
+          inside[idx] = 1;
+          const dE = distToOutline(x, y);
+          const t = smoothstep(0, 0.0075, dE); // worn down toward the edges
+          z = EDGE_Z + (z - EDGE_Z) * t;
+        }
+        pos[idx * 3] = x; pos[idx * 3 + 1] = y; pos[idx * 3 + 2] = z;
+        uv[idx * 2] = (x + 0.325) / 0.65; uv[idx * 2 + 1] = (y + 0.41) / 0.82;
+      }
+    }
+    const indices = [];
+    for (let iy = 0; iy < SEG_Y; iy++) {
+      for (let ix = 0; ix < SEG_X; ix++) {
+        const a = iy * VX + ix, b = a + 1, c = a + VX, d = c + 1;
+        if (inside[a] && inside[b] && inside[c] && inside[d]) indices.push(a, c, b, b, c, d);
+      }
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    geo.setIndex(indices);
+    geo.computeVertexNormals();
+    return geo;
+  })();
+  const face = new THREE.Mesh(faceGeo, faceMat);
+  face.castShadow = face.receiveShadow = true;
+
+  // ---------------- museum support ----------------
+  const slabTex = toTex(buildSlabCanvas());
+  slabTex.wrapS = slabTex.wrapT = THREE.RepeatWrapping;
+  const slabMat = new THREE.MeshStandardMaterial({ map: slabTex, roughness: 0.94, metalness: 0.02, envMapIntensity: 0.25 });
+  const plinthMat = new THREE.MeshStandardMaterial({ map: slabTex, color: 0x9a8d7c, roughness: 0.96, metalness: 0.02, envMapIntensity: 0.2 });
+  const ironMat = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: 0.52, metalness: 0.78, envMapIntensity: 0.6 });
+
+  const display = new THREE.Group();
+  const stoneGroup = new THREE.Group();
+  stoneGroup.position.y = 0.17;
+  stoneGroup.rotation.x = -0.045;
+  const stoneInner = new THREE.Group();
+  stoneInner.position.y = 0.41;
+  stoneInner.add(core); stoneInner.add(face);
+  stoneGroup.add(stoneInner);
+  display.add(stoneGroup);
+
+  const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.94, 0.15, 0.56), plinthMat);
+  plinth.position.y = 0.115;
+  display.add(plinth);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.045, 0.68), slabMat);
+  slab.position.y = 0.0225;
+  display.add(slab);
+  // two dark iron brackets cradling the foot of the stone
+  [[-0.24, 0.16], [0.24, 0.16]].forEach(function (p) {
+    const br = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.13, 0.05), ironMat);
+    br.position.set(p[0], 0.235, p[1]);
+    br.rotation.x = -0.045;
+    display.add(br);
+  });
+
+  // fallen chips of the same broken stone, at the foot
+  const chipMat = new THREE.MeshStandardMaterial({
+    map: sideTex, color: 0x8f8474, bumpMap: sideBmp, bumpScale: 0.9, roughness: 0.97, metalness: 0.0,
+    envMapIntensity: 0.2, flatShading: true
+  });
+  const chipRng = makeRng(9);
+  [[-0.35, 0.205, 0.17, 0.037], [0.31, 0.20, 0.20, 0.027], [0.38, 0.198, -0.12, 0.02], [-0.30, 0.062, 0.30, 0.030]].forEach(function (c) {
+    const geo = new THREE.IcosahedronGeometry(c[3], 1);
+    const pa = geo.attributes.position;
+    const crng = makeRng(Math.floor(c[0] * 1000) + 500);
+    for (let i = 0; i < pa.count; i++) {
+      const m = 0.72 + crng() * 0.55;
+      pa.setXYZ(i, pa.getX(i) * m, pa.getY(i) * m * 0.6, pa.getZ(i) * m * 0.85);
+    }
+    geo.computeVertexNormals();
+    const chip = new THREE.Mesh(geo, chipMat);
+    chip.position.set(c[0], c[1], c[2]);
+    chip.rotation.set(chipRng() * TAU, chipRng() * TAU, chipRng() * TAU);
+    chip.castShadow = chip.receiveShadow = true;
+    display.add(chip);
+  });
+  display.traverse(function (o) { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  tilt.add(display);
+
+  // ---------------- environment & light ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x59452a, 0x0a0603, 0.38));
+  // THE RAKING KEY — low, from the upper left, grazing across the face so
+  // every cut letter shadows the way epigraphers photograph inscriptions.
+  const key = new THREE.DirectionalLight(0xffd7a0, 3.4);
+  key.position.set(-3.4, 1.6, 2.1);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.camera.left = -1.3; key.shadow.camera.right = 1.3;
+  key.shadow.camera.top = 1.5; key.shadow.camera.bottom = -0.6;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 12;
+  key.shadow.bias = -0.00018; key.shadow.normalBias = 0.0025;
+  key.target.position.set(0.05, 0.55, 0);
+  scene.add(key); scene.add(key.target);
+  // warm museum spot from above, pooling on the stone and its support
+  const spot = new THREE.SpotLight(0xffe0ae, 1.35, 16, 0.5, 0.65, 1.1);
+  spot.position.set(1.4, 4.6, 2.6);
+  spot.target.position.set(0, 0.5, 0);
+  scene.add(spot); scene.add(spot.target);
+  const rim = new THREE.DirectionalLight(0xb9c9f2, 1.1);
+  rim.position.set(3.2, 2.4, -3.0); scene.add(rim);
+  const frontFill = new THREE.DirectionalLight(0xffe9c9, 0.22);
+  frontFill.position.set(0.6, 1.4, 5.0); scene.add(frontFill);
+  const candleL = new THREE.PointLight(0xff9440, 1.15, 8, 2.0); candleL.position.set(-2.7, 1.0, 1.5); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa050, 0.85, 7, 2.0); candleR.position.set(2.5, 0.8, -0.6); scene.add(candleR);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.5 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.16)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.05)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  // ---------------- camera & controls ----------------
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  let camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(1.55, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  let autoRotate = true;
+  if (window.location.hash === '#close') {
+    camDist = 0.92;
+    camTarget = new THREE.Vector3(0.03, 0.60, 0);
+    autoRotate = false;
+  }
+  placeCamera();
+
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  let dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need && window.location.hash !== '#close') camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        mats.forEach(function (m) {
+          if (!m) return;
+          ['map', 'bumpMap', 'roughnessMap'].forEach(function (p) { if (m[p]) m[p].dispose(); });
+          m.dispose();
+        });
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.15 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.18;
+    candleR.intensity = 0.85 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.14;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>

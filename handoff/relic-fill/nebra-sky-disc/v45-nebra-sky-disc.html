@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>THE NEBRA SKY DISC — Divine Archives</title>
+<style>
+  html, body { margin:0; padding:0; background:#0a0805; }
+  #stage { position:relative; width:100%; height:52vh; min-height:360px; max-height:560px; overflow:hidden; background:#0a0805; }
+  #scene { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; cursor:grab; }
+  #scene:active { cursor:grabbing; }
+  .serif { font-family: Cinzel, 'Cormorant Garamond', Georgia, Palatino, 'Times New Roman', serif; }
+  #title { padding:20px 20px 14px 20px; color:#e8d5a8; }
+  #title h1 { margin:0; font-size:20px; letter-spacing:0.26em; font-weight:normal; color:#e8d5a8; text-shadow:0 2px 12px rgba(0,0,0,0.9); }
+  #title p { margin:6px 0 0 0; font-size:11px; letter-spacing:0.22em; color:#b39a63; text-transform:uppercase; }
+  #hint { padding:10px 20px 2px 20px; font-size:10px; letter-spacing:0.18em; color:#8a744f; text-transform:uppercase; text-align:left; line-height:1.9; }
+  #plaque { background:#050301; border-top:1px solid rgba(217,169,80,0.35); padding:16px 22px calc(22px + env(safe-area-inset-bottom)) 22px; margin-top:12px; }
+  #plaque .rule { width:56px; height:2px; background:#d9a950; margin-bottom:9px; opacity:0.85; }
+  #plaque p { margin:0; color:#d8c491; font-size:13.5px; line-height:1.6; letter-spacing:0.02em; max-width:660px; }
+  #plaque .tag { color:#c96a4a; font-size:10px; letter-spacing:0.24em; text-transform:uppercase; display:block; margin-bottom:7px; }
+  @media (max-width: 560px) {
+    #title h1 { font-size:15px; letter-spacing:0.2em; }
+    #title p { font-size:9px; }
+    #plaque p { font-size:12px; line-height:1.55; }
+  }
+</style>
+</head>
+<body>
+<div id="title" class="serif">
+  <h1>THE NEBRA SKY DISC</h1>
+  <p>Bronze &middot; Gold Inlay &middot; c. 1600 BCE</p>
+</div>
+<div id="stage"><canvas id="scene"></canvas></div>
+<div id="hint" class="serif">drag to turn<br>pinch or scroll to zoom</div>
+<div id="plaque" class="serif">
+  <span class="tag">State Museum of Prehistory, Halle &middot; UNESCO Memory of the World</span>
+  <div class="rule"></div>
+  <p>A bronze disc 32 cm across and two kilos, hammered thin toward the rim, now green with age &mdash; the oldest surviving picture of the night sky. In gold: a sun or full moon, a crescent, thirty-two stars (a tight seven read as the Pleiades), two horizon arcs spanning the sun's journey between midsummer and midwinter, and, added last, a sun-ship sailing the bottom. Looters dug it up in 1999 on the Mittelberg near Nebra, Saxony-Anhalt; Swiss police recovered it in a 2002 sting. The hoard around it dates its burial to c. 1600 BCE. Analysis reads the copper as eastern Alpine and the gold as Cornish &mdash; metal that had already crossed Europe. A 2020 proposal to re-date the disc to the Iron Age was rejected by most specialists.</p>
+</div>
+<script src="three.min.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  function makeRng(seed) {
+    let s = seed >>> 0;
+    return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  const TAU = Math.PI * 2;
+  function toTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+
+  const CFG = { camY: 0.5, fitW: 0.42, fitH: 0.5, fitFloor: 0.8, theta: 0.0, phi: 1.0, minD: 0.5, maxD: 7, tiltX: 0, exposure: 1.45 };
+
+  // ============================================================
+  // V45 — THE NEBRA SKY DISC (Mittelberg, found 1999)
+  // Bronze 32 cm, 2 kg, green patina. Gold: sun/full moon,
+  // crescent, 32 stars (Pleiades seven), two ~82° horizon arcs
+  // (one later lost — shown broken short), and the sun-ship arc
+  // added last along the bottom. 38 holes pierced around the rim.
+  // ============================================================
+
+  const stage = document.getElementById('stage');
+  const canvas = document.getElementById('scene');
+  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(stage.clientWidth, stage.clientHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = CFG.exposure;
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0a0805);
+  scene.fog = new THREE.Fog(0x0a0805, 9, 20);
+
+  const spin = new THREE.Group(); scene.add(spin);
+  const tilt = new THREE.Group(); spin.add(tilt);
+
+  // ---------------- disc face ----------------
+  function goldDot(g, x, y, r) {
+    const gr = g.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+    gr.addColorStop(0, '#f7e3a8'); gr.addColorStop(0.55, '#d9a950'); gr.addColorStop(1, '#9a6f2e');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(60,40,15,0.7)'; g.lineWidth = 2; g.stroke();
+  }
+
+  function faceTexture() {
+    const S = 1024, rng = makeRng(1600);
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    const cx = S / 2, cy = S / 2, R = S / 2;
+    // patina
+    const base = g.createRadialGradient(cx, cy, 40, cx, cy, R);
+    base.addColorStop(0, '#4d7f6c'); base.addColorStop(0.6, '#3d6a58'); base.addColorStop(1, '#2e5445');
+    g.fillStyle = base; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 1500; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '20,45,35' : '120,165,140') + ',' + (0.05 + rng() * 0.12).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * S, rng() * S, 2 + rng() * 14, 0, TAU); g.fill();
+    }
+    // faint tooling rings
+    g.strokeStyle = 'rgba(20,40,32,0.35)';
+    for (let r = 60; r < R; r += 46) {
+      g.lineWidth = 2 + rng() * 2; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke();
+    }
+
+    function arcBand(a0, a1, bandR, w) { // gold band along rim
+      g.save();
+      g.strokeStyle = '#c99b45'; g.lineWidth = w + 8; g.lineCap = 'butt';
+      g.beginPath(); g.arc(cx, cy, bandR, a0, a1); g.stroke();
+      const gr = g.createLinearGradient(0, 0, S, S);
+      gr.addColorStop(0, '#f0d28a'); gr.addColorStop(0.5, '#d9a950'); gr.addColorStop(1, '#a87c33');
+      g.strokeStyle = gr; g.lineWidth = w;
+      g.beginPath(); g.arc(cx, cy, bandR, a0, a1); g.stroke();
+      g.strokeStyle = 'rgba(255,240,200,0.6)'; g.lineWidth = 3;
+      g.beginPath(); g.arc(cx, cy, bandR - w * 0.28, a0, a1); g.stroke();
+      g.restore();
+    }
+
+    // horizon arcs: right complete (82°), left broken short (the lost arc)
+    arcBand(-0.86, 0.57, R * 0.90, 30);          // right arc ~82°
+    arcBand(2.35, 2.95, R * 0.90, 30);            // left arc, broken short
+    // sun-ship along the bottom (~120°)
+    g.save();
+    g.strokeStyle = '#c99b45'; g.lineWidth = 44; g.lineCap = 'round';
+    g.beginPath(); g.arc(cx, cy, R * 0.86, Math.PI * 0.70, Math.PI * 1.32); g.stroke();
+    const gr2 = g.createLinearGradient(0, 0, S, S);
+    gr2.addColorStop(0, '#f0d28a'); gr2.addColorStop(0.5, '#d9a950'); gr2.addColorStop(1, '#a87c33');
+    g.strokeStyle = gr2; g.lineWidth = 36;
+    g.beginPath(); g.arc(cx, cy, R * 0.86, Math.PI * 0.70, Math.PI * 1.32); g.stroke();
+    g.restore();
+
+    // sun / full moon (upper right)
+    goldDot(g, cx + R * 0.34, cy - R * 0.30, 52);
+    // crescent (upper left): gold circle with patina bite
+    (function crescent() {
+      const mx = cx - R * 0.28, my = cy - R * 0.32;
+      goldDot(g, mx, my, 48);
+      g.save();
+      g.fillStyle = '#43715e';
+      g.beginPath(); g.arc(mx + 26, my - 14, 44, 0, TAU); g.fill();
+      g.restore();
+      // re-edge the crescent's inner curve with gold
+      g.strokeStyle = 'rgba(240,210,138,0.85)'; g.lineWidth = 4;
+      g.beginPath(); g.arc(mx + 26, my - 14, 44, -2.2, 0.9); g.stroke();
+    })();
+
+    // the 32 stars: Pleiades cluster of 7 + scattered
+    const stars = [
+      [0.46, 0.14], [0.50, 0.12], [0.54, 0.14], [0.48, 0.18], [0.53, 0.19], [0.44, 0.20], [0.57, 0.16], // Pleiades
+      [0.30, 0.22], [0.36, 0.16], [0.62, 0.22], [0.68, 0.28], [0.24, 0.32], [0.20, 0.44], [0.78, 0.42],
+      [0.30, 0.52], [0.70, 0.55], [0.24, 0.60], [0.80, 0.55], [0.36, 0.62], [0.62, 0.62], [0.42, 0.68],
+      [0.55, 0.70], [0.32, 0.40], [0.66, 0.40], [0.42, 0.30], [0.56, 0.30], [0.18, 0.50], [0.84, 0.48],
+      [0.48, 0.52], [0.52, 0.58], [0.38, 0.46], [0.60, 0.48]
+    ];
+    stars.forEach(p => goldDot(g, p[0] * S, p[1] * S, 10 + rng() * 4));
+
+    // rim holes (38) — dark pocks just inside the edge
+    for (let i = 0; i < 38; i++) {
+      const a = i / 38 * TAU;
+      const hx = cx + Math.cos(a) * R * 0.965, hy = cy + Math.sin(a) * R * 0.965;
+      g.fillStyle = 'rgba(12,20,16,0.9)'; g.beginPath(); g.arc(hx, hy, 6, 0, TAU); g.fill();
+      g.strokeStyle = 'rgba(150,180,160,0.35)'; g.lineWidth = 2; g.stroke();
+    }
+    return toTex(c);
+  }
+
+  function backTexture() {
+    const S = 1024, rng = makeRng(1601);
+    const c = document.createElement('canvas'); c.width = S; c.height = S;
+    const g = c.getContext('2d');
+    const cx = S / 2, cy = S / 2, R = S / 2;
+    const base = g.createRadialGradient(cx, cy, 40, cx, cy, R);
+    base.addColorStop(0, '#4d7f6c'); base.addColorStop(1, '#2e5445');
+    g.fillStyle = base; g.fillRect(0, 0, S, S);
+    for (let i = 0; i < 900; i++) {
+      g.fillStyle = 'rgba(' + (rng() < 0.5 ? '20,45,35' : '120,165,140') + ',' + (0.05 + rng() * 0.1).toFixed(3) + ')';
+      g.beginPath(); g.arc(rng() * S, rng() * S, 2 + rng() * 12, 0, TAU); g.fill();
+    }
+    return toTex(c);
+  }
+
+  function sideTexture() {
+    const W = 1024, H = 32, rng = makeRng(38);
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.fillStyle = '#33544a'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 38; i++) { // the 38 rim holes as dark slots
+      const x = i / 38 * W + W / 76;
+      g.fillStyle = 'rgba(10,16,14,0.95)'; g.fillRect(x - 5, 6, 10, 20);
+    }
+    for (let i = 0; i < 160; i++) {
+      g.fillStyle = 'rgba(20,45,35,' + (0.1 + rng() * 0.2).toFixed(2) + ')';
+      g.fillRect(rng() * W, rng() * H, 2 + rng() * 5, 2 + rng() * 4);
+    }
+    return toTex(c);
+  }
+
+  const face = faceTexture(), bck = backTexture(), sde = sideTexture();
+  const faceMat = new THREE.MeshStandardMaterial({ map: face, roughness: 0.55, metalness: 0.55 });
+  const backMat = new THREE.MeshStandardMaterial({ map: bck, roughness: 0.7, metalness: 0.35 });
+  const sideMat = new THREE.MeshStandardMaterial({ map: sde, roughness: 0.65, metalness: 0.45 });
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.0045, 72), [sideMat, faceMat, backMat]);
+  disc.rotation.x = Math.PI / 2;
+  disc.castShadow = disc.receiveShadow = true;
+
+  // museum stand: disc leaning back on a post, like the Halle display
+  const standG = new THREE.Group();
+  const metal = new THREE.MeshStandardMaterial({ color: 0x1e1c1a, roughness: 0.5, metalness: 0.7 });
+  const discTilt = new THREE.Group();
+  disc.position.set(0, 0.52, 0.06);
+  disc.rotation.x = Math.PI / 2 - 0.18;
+  discTilt.add(disc);
+  standG.add(discTilt);
+  const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.05, 0.06), metal);
+  saddle.position.set(0, 0.36, 0.06); standG.add(saddle);
+  const prop = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.5, 0.05), metal);
+  prop.position.set(0, 0.5, -0.10); prop.rotation.x = 0.18; standG.add(prop);
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.05, 0.38, 16), metal);
+  post.position.set(0, 0.19, 0); standG.add(post);
+  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.04, 24), metal);
+  foot.position.set(0, 0.02, 0); standG.add(foot);
+  standG.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  tilt.add(standG);
+
+  // ---------------- shared scaffold ----------------
+  function makeEnvironment() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, 256);
+    grad.addColorStop(0.0, '#574026'); grad.addColorStop(0.35, '#17100a');
+    grad.addColorStop(0.55, '#3d2a16'); grad.addColorStop(0.75, '#17100a'); grad.addColorStop(1.0, '#080503');
+    g.fillStyle = grad; g.fillRect(0, 0, 512, 256);
+    function streak(x, w, col, a) {
+      const sg = g.createLinearGradient(x - w, 0, x + w, 0);
+      sg.addColorStop(0, 'rgba(0,0,0,0)');
+      sg.addColorStop(0.5, col.replace('A', a));
+      sg.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = sg; g.fillRect(x - w, 0, w * 2, 256);
+    }
+    streak(120, 60, 'rgba(255,220,160,A)', '1.0');
+    streak(395, 45, 'rgba(195,205,240,A)', '0.45');
+    streak(255, 140, 'rgba(255,190,120,A)', '0.30');
+    streak(30, 40, 'rgba(255,205,140,A)', '0.55');
+    streak(480, 40, 'rgba(255,205,140,A)', '0.55');
+    const tex = new THREE.CanvasTexture(c);
+    tex.mapping = THREE.EquirectangularReflectionMapping;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromEquirectangular(tex).texture;
+    tex.dispose(); pmrem.dispose();
+    return env;
+  }
+  scene.environment = makeEnvironment();
+
+  scene.add(new THREE.HemisphereLight(0x6b5133, 0x0d0803, 0.68));
+  const key = new THREE.DirectionalLight(0xffe2b0, 3.7);
+  key.position.set(2.6, 5.2, 3.2);
+  key.castShadow = true;
+  key.shadow.mapSize.set(1024, 1024);
+  key.shadow.camera.left = -3.2; key.shadow.camera.right = 3.2;
+  key.shadow.camera.top = 3.8; key.shadow.camera.bottom = -1.2;
+  key.shadow.camera.near = 0.5; key.shadow.camera.far = 16;
+  key.shadow.bias = -0.00035; key.shadow.normalBias = 0.015;
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xbccdf5, 1.35);
+  rim.position.set(-3.4, 2.6, -3.4); scene.add(rim);
+  const fill = new THREE.DirectionalLight(0xffc98a, 0.55);
+  fill.position.set(-1.8, 1.0, 2.8); scene.add(fill);
+  const frontL = new THREE.DirectionalLight(0xffe8c4, 0.9);
+  frontL.position.set(0.5, 2.2, 5.5); scene.add(frontL);
+  const candleL = new THREE.PointLight(0xff9a3c, 1.9, 8, 2.0); candleL.position.set(-2.8, 1.15, 1.6); scene.add(candleL);
+  const candleR = new THREE.PointLight(0xffa64d, 1.4, 7, 2.0); candleR.position.set(2.6, 0.9, -0.8); scene.add(candleR);
+  const topSpot = new THREE.SpotLight(0xffdf9e, 1.35, 14, 0.55, 0.7, 1.2);
+  topSpot.position.set(0.3, 6.2, 0.9);
+  topSpot.target.position.set(0, 0.7, 0);
+  scene.add(topSpot); scene.add(topSpot.target);
+
+  const turntable = new THREE.Group();
+  scene.add(turntable);
+  turntable.add(spin);
+
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(18, 18), new THREE.ShadowMaterial({ opacity: 0.52 }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.002; ground.receiveShadow = true;
+  scene.add(ground);
+  const poolTex = (function () {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const g = c.getContext('2d');
+    const rg = g.createRadialGradient(128, 128, 8, 128, 128, 128);
+    rg.addColorStop(0, 'rgba(255,176,96,0.20)'); rg.addColorStop(0.6, 'rgba(255,150,70,0.06)'); rg.addColorStop(1, 'rgba(255,150,70,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, depthWrite: false }));
+  pool.rotation.x = -Math.PI / 2; pool.position.y = 0.0; scene.add(pool);
+
+  const camera = new THREE.PerspectiveCamera(40, stage.clientWidth / stage.clientHeight, 0.05, 60);
+  const camTarget = new THREE.Vector3(0, CFG.camY, 0);
+  const theta = CFG.theta, phi = CFG.phi;
+  let camDist = 4.4; const camDistMin = CFG.minD, camDistMax = CFG.maxD;
+  function fitDistance() {
+    const aspect = stage.clientWidth / stage.clientHeight;
+    const tanV = Math.tan((camera.fov * Math.PI / 180) / 2);
+    const tanH = tanV * aspect;
+    return Math.max(CFG.fitFloor || 2.9, CFG.fitW / tanH, CFG.fitH / tanV);
+  }
+  function placeCamera() {
+    const sp = Math.sin(phi), y = Math.cos(phi);
+    camera.position.set(
+      camTarget.x + camDist * sp * Math.sin(theta),
+      camTarget.y + camDist * y,
+      camTarget.z + camDist * sp * Math.cos(theta)
+    );
+    camera.lookAt(camTarget);
+  }
+  camDist = fitDistance();
+  placeCamera();
+
+  let autoRotate = true, dragging = false, lastX = 0, lastY = 0, pinchDist = 0;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) autoRotate = false;
+  const pointers = {};
+  canvas.addEventListener('pointerdown', function (e) {
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    autoRotate = false; dragging = true; lastX = e.clientX; lastY = e.clientY;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging || !pointers[e.pointerId]) return;
+    pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+    const ids = Object.keys(pointers);
+    if (ids.length === 2) {
+      const a = pointers[ids[0]], b = pointers[ids[1]];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinchDist > 0) { camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (pinchDist / d))); placeCamera(); }
+      pinchDist = d; return;
+    }
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    spin.rotation.y -= dx * 0.006;
+    tilt.rotation.x = Math.min(0.30, Math.max(-0.38, tilt.rotation.x - dy * 0.004));
+  });
+  function endPointer(e) { delete pointers[e.pointerId]; if (Object.keys(pointers).length === 0) dragging = false; pinchDist = 0; }
+  canvas.addEventListener('pointerup', endPointer);
+  canvas.addEventListener('pointercancel', endPointer);
+  canvas.addEventListener('wheel', function (e) {
+    e.preventDefault(); autoRotate = false;
+    camDist = Math.min(camDistMax, Math.max(camDistMin, camDist * (1 + e.deltaY * 0.001)));
+    placeCamera();
+  }, { passive: false });
+
+  window.addEventListener('resize', function () {
+    camera.aspect = stage.clientWidth / stage.clientHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(stage.clientWidth, stage.clientHeight);
+    const need = fitDistance();
+    if (camDist < need) camDist = need;
+    placeCamera();
+  });
+
+  window.addEventListener('beforeunload', function () {
+    scene.traverse(function (o) {
+      if (o.isMesh) {
+        if (o.geometry) o.geometry.dispose();
+        const m = o.material;
+        if (Array.isArray(m)) m.forEach(function (x) { if (x.map) x.map.dispose(); if (x.bumpMap) x.bumpMap.dispose(); x.dispose(); });
+        else if (m) { if (m.map) m.map.dispose(); if (m.bumpMap) m.bumpMap.dispose(); m.dispose(); }
+      }
+    });
+    renderer.dispose();
+  });
+
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (autoRotate && !reduceMotion) { spin.rotation.y += dt * 0.16; }
+    candleL.intensity = 1.9 + Math.sin(clock.elapsedTime * 2.3 + 1.2) * 0.28;
+    candleR.intensity = 1.4 + Math.sin(clock.elapsedTime * 2.9 + 4.0) * 0.22;
+    renderer.render(scene, camera);
+  }
+  animate();
+})();
+</script>
+</body>
+</html>
