@@ -47,6 +47,10 @@ with no memory of the last one: the repo is the memory.
    - a headless browser check of anything visual.
    Never push red.
 7. **Write back**:
+   - **times from the clock** (reverse map F-time, G3): every time written to a handoff file, payload or `reviews/runs.md`
+     comes from `date -u` in the same run; no "~" estimates, no time written ahead of the clock;
+   - **reconcile first** (reverse map F-reconcile/F-caps, once `tools/loop-reconcile.js` is on `main`, PR #301): run
+     `node tools/loop-reconcile.js`, fix every line it flags from the API output it prints, and paste its output in the reply;
    - one dated reply in `handoff/replies/`;
    - overwrite `handoff/replies/STATUS.md` (done / in progress / next / needs Carter);
    - remove `handoff/loop/LOCK`.

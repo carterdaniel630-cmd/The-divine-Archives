@@ -1,3 +1,7 @@
+# MERGEABLE: Merged entry moved word for word 2026-12-27 22:48 UTC (build loop run 22:37; LOOP.md cap: last 10 merged)
+
+- **#274 Storefront repoint** `d9d41de0`: merged 2026-12-26 (between 15:09 and 17:43 UTC) per item (Carter's "a", `decisions-2026-12-26-carter-a-274-merge.md`) by the live session under `loop/CLAIM-merge-274-267.md`; review 0 findings (run 13:41, review-log `82d6ec91`); deploy green on `d9d41de0` (checked run 17:43).
+
 # MERGEABLE: Waiting entries moved word for word 2026-12-27 ~17:55 UTC (build loop run 13:15/17:21; all now on main)
 
 - **PR #287 VR fix 0e: xr-site-check tests the doorway portal's held-dark path with its section not yet built** `loop/vr-held-dark` **`2e35039a`** (stacked on #286 `4b76728a`). **VR, per item** (fix to a VR build's checks; ask per item). Tools only, no `docs/` change. Built VR run 03:27 (`replies/vr/2026-12-27-0327-build-0e-held-dark-287.md`): xr-site-check all passed (66 ok), 2 negative controls caught, build no diff, 19/19, 51/0, 10/0/0 --build. **Reviewed VR run 03:46: would pass, 0 findings** (`replies/vr/2026-12-27-0346-review-287.md`, review-log `7558df72`; 2 own negative controls). GitHub all green, Lighthouse included. **Carter's per-item yes GIVEN 12-27 ~04:45** (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); merges after #286.
