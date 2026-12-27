@@ -1,9 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~08:15 UTC. VR run 08:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
-while merges wait). `main` still `c81528a6`: build loop run 06:42 re-synced #281→#287 cleanly but its push was refused by that session's
-safety check, so nothing merged yet (`replies/2026-12-27-0642-loop-drift-a-c-review-vr-resync.md`). Reply `replies/vr/2026-12-27-0811-hold-for-merges.md`.
-Previous: VR run 03:46 reviewed #287 (would pass, 0 findings; review-log `7558df72`).
+**As of:** 2026-12-27 ~09:15 UTC. VR run 09:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2: the VR loop holds new building
+while merges wait). `main` still `c81528a6`; nothing changed since VR run 08:11 (#281→#287 still wait for the build loop to merge them;
+its 06:42 push was refused, `replies/2026-12-27-0642-loop-drift-a-c-review-vr-resync.md`). Reply `replies/vr/2026-12-27-0911-hold-for-merges.md`.
+Previous: VR run 08:11 held the same way; VR run 03:46 reviewed #287 (would pass, 0 findings; review-log `7558df72`).
 **Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
