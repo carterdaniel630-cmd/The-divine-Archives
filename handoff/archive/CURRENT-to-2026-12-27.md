@@ -1,5 +1,9 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Build loop run 20:41: the 12 dead links, #296 and #297 (2026-12-27 ~21:15 UTC)
+- Main unchanged (`c595eae9`). New PRs **#296** (10 pages: dead source links unlinked, citation kept, "page no longer online (checked 27 Dec 2026)", Carter's 2a) and **#297** (the same on V76, the Báb's Star Tablet; sacred object). Both green incl. Lighthouse; need independent review and Carter's per-item yes.
+- Open: #296, #297, #291 and #295 (VR), #265 (VR). Reply: `handoff/replies/2026-12-27-2041-loop-dead-links-unlink.md`.
+
 Moved word for word run 21:20 (2026-12-27):
 ## VR run 19:27: #291 F1 fixed and re-synced; VR #295 opened (2026-12-27 ~20:45 UTC)
 - Main unchanged (`13eef255`). **#291** F1 fixed (test only) and re-synced onto main: `2d454759`, GitHub all green incl. Lighthouse; needs a review of that delta, then the build loop merges it on Carter's yes already on file.
