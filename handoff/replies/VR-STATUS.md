@@ -1,12 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~17:15 UTC. VR run 17:11 (scheduled): **held, nothing built or reviewed** (12-19 Q2). No change to the PRs since 15:11:
-`main` still `c81528a6`; #281→#287 open. #286/#287 are still run 09:42's heads on ac139c15 (same tree as #285 `be4477aa`),
-so they need only an ancestry merge onto be4477aa (`loop/NOTE-run-0942-vr-stack.md`). The build loop's LOCK of 15:42 is still in place.
-No new Carter ruling. Reply `replies/vr/2026-12-27-1711-hold-no-change.md`. **Carter was notified once at
-14:1x that the approved merges are stuck**; later VR runs do not repeat it unless something changes (a merge lands, or a new failure).
-**Next: nothing that needs no Carter answer. Carter said yes to #281–#287; the build loop merges them in stack order.**
+**As of:** 2026-12-27 ~18:50 UTC. VR run 18:11 (scheduled): **built #291** (a refused section is retried with a wait).
+The approved stack **#281–#287 is LIVE on `main` `46fb4b2f`** (build loop, 17:21), so the 12-19 hold is over. New ruling:
+`decisions-2026-12-27-carter-1b-2b-3b-phase2-reliquaries-walking.md` (3b, walking stays opt-in; one question below).
+Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
+**Next: review #291 (a run that wrote none of it), then the small 0e items.**
 ## Done
+- LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
+  buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
+  **#287** held-dark doorway check.
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
   **#273** hand-back veil, **#275** inspector honesty flags, **#277** check timing, **#278** markers in stone.
 - LIVE on `main` `86280901` (2026-12-26, build loop): **#262** the golden arch opens the Great Pyramid in the headset (D-C (c));
@@ -16,52 +18,16 @@ No new Carter ruling. Reply `replies/vr/2026-12-27-1711-hold-no-change.md`. **Ca
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#287** `loop/vr-held-dark` **`2e35039a`** (PR to `main`, stacked on #286): fix 0e. `tools/xr-site-check.js` section 6, on fresh pages:
-  (a) the entrance module kept back 3 s: through the Vestibule's doorway, moved to the ledge and held at the veil's darkest every frame
-  until the section is built, then open; (b) the module refused: the view still opens. Tools only. Built VR run 03:27: xr-site-check
-  all passed (66 ok), 2 negative controls caught, build no diff, 19/19, 51/0, 10/0/0. **Reviewed VR run 03:46: would pass, 0 findings**
-  (review-log `7558df72`; 2 own negative controls). GitHub all green, Lighthouse included. **Then Carter's per-item yes; merges after #286.**
-
-- **#286** `loop/vr-arch-fallback` **`4b76728a`** (PR to `main`, stacked on #285): fix 0e. `tools/xr-entry-check.js` section 10 d: with the
-  Great Pyramid not live, the arch dips, starts no visit, ends the session once, then opens the flat Pilgrimage list. Tools only. Built VR
-  run 23:29; verified and PR opened VR run 01:11. **Reviewed VR run 03:05: would pass, 0 findings** (review-log `158e00cf`; 2 own
-  negative controls). GitHub all green, Lighthouse included. **Then Carter's per-item yes; merges after #285.**
-
-- **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8` (a re-sync merge commit); its reviewed commits (`296eef58`, `8cef0386`) are already
-  on `main` through the #268 stack. For the build loop to close out as it sees fit (seen 20:11; not changed by the VR loop).
-
-- **#285** `loop/vr-page-keys` **`e01fb0f1`** (PR to `main`, stacked on #284): fix 0e, the #283/#284 review's advisory. `tools/verify-pilgrimage.js`
-  also checks `museum.html`'s museum.css key and the Pilgrimage index's pilgrimage.css key (and its template in `build-pages.js`) against the
-  site pages' keys. Tools only, no `docs/` change. Built VR run 21:18 (pushed, no PR); verified and PR opened VR run 23:11: build no diff,
-  19/19, 51/0, 10/0/0 --build; 3 negative controls each fail with 1 problem. **Reviewed VR run 23:20: would pass, 0 findings**
-  (review-log `93c877a3`; 4 own negative controls). GitHub all green, **Lighthouse green 23:32** (seen VR run 01:11). Then Carter's per-item yes; merges after #284.
-
-- **#281–#284: Carter's per-item yes GIVEN** 12-26 ~22:36 UTC ("Merge all five — #276 and VR #281–#284",
-  `approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges them in stack order (#281 → #282 → #283 → #284).
-
-- **#281** `loop/vr-site-hidden-sound` **`3db24733`** (PR to `main`, stacked on #278): fix 0e, first item. A Pilgrimage site's own page
-  now pauses its sound while the tab is hidden and plays again when shown (before, only a visit from the museum did). Engine key
-  `v=18`, `app.js?v=104`. Built VR run 17:47. **Reviewed VR run 18:10: would pass, 0 findings** (review-log `77654fa5`); GitHub 9/9
-  green, Lighthouse included. **Carter's yes given 22:36**; merges after #278 (re-sync keys `engine.js?v=18`, `app.js?v=104`: take the highest).
-
-- **#282** `loop/vr-inspector-links` **`f9ede779`** (PR to `main`, stacked on #281): fix 0e, second item. The inspector panel's link row
-  (museum Vault cases and a site's relic copies) is buttons, as on the room card; the style was scoped to walkthroughs only. CSS only,
-  key `museum.css?v=13`. Built VR run 18:32; own check `tools/inspector-links-check.js` all ok (26 inspectors × 2 sizes), fails on #281.
-  **Reviewed VR run 20:11: would pass, 0 findings** (review-log `01efb66f`); GitHub 9/9 green, Lighthouse included.
-  **Carter's yes given 22:36**; merges after #281 (re-sync key `museum.css?v=13`: take the highest). #281 is behind `main` `345efc21`: re-sync first.
-
-- **#283** `loop/vr-arcade-keys` **`f1044026`** (PR to `main`, stacked on #282): fix 0e. The hidden Archive Arcade page loads the current
-  engine and style keys (`engine.js?v=18`, `museum.css?v=13`, `pilgrimage.css?v=3`; it had kept v=12 / v=7 / v=1), and
-  `tools/verify-pilgrimage.js` now checks every Pilgrimage page's keys against `build-pages.js`. Built VR run 20:29.
-  **Reviewed VR run 21:01: would pass, 0 findings** (review-log `6a5a146c`); GitHub 9/9 green, Lighthouse included.
-  **Carter's yes given 22:36**; merges after #282.
-
-- **#284** `loop/vr-duck-walls` **`c56878a8`** (PR to `main`, stacked on #283): fix 0e, #272 advisory (a). In the headset a lower passage
-  in reach lowers the view only when no stone stands between (a line 0.5 m over both floors). Engine `v=19`, `app.js?v=105`. Built VR
-  run 20:29. **Reviewed VR run 21:01: would pass, 0 findings** (same review); GitHub 9/9 green, Lighthouse included. No real case on
-  today's Great Pyramid (inferred): it guards the rule. **Carter's yes given 22:36**; merges after #283 (re-sync keys: take the highest).
+- **#291** `loop/vr-refused-backoff` **`7f762938`** (PR to `main`): fix 0e, the #287 review's carried advisory. When a section's module
+  fails to download, walking near it now waits 2 s, then doubling to 30 s, before asking again (before: every few frames, each
+  logged). Jumps still ask at once. Engine `v=20`, `app.js?v=106`; `xr-site-check.js` 6b asserts 1–3 asks in 4 s. Built VR run
+  18:11: build no diff, all verify, 51/0, 10/0/0 --build, xr-site-check all passed (67 ok), negative control fails on `main`'s engine,
+  xr-entry-check all passed, flat 360/390 0 errors, baseline bytes identical to `main`. **Needs: independent review, GitHub green
+  (Lighthouse included), then Carter's per-item yes.**
+- **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
+000. **Review #291** (any VR run that wrote none of it): engine back-off, 6b check; own negative control.
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
 0b. ~~Fix piece: the flat relic inspector's honesty flags, and the frame step clamp~~ built 11:11 → #275, reviewed 13:11 (would pass).
@@ -83,7 +49,7 @@ No new Carter ruling. Reply `replies/vr/2026-12-27-1711-hold-no-change.md`. **Ca
    the fade peak is 0 before the step (part a does; not vacuous today).
 00j. ~~Review #287~~ done 03:46: would pass, 0 findings. Advisories (cosmetic): "at its darkest" is tested as fade ≥ 0.85 (peak 0.9);
    6b asserts some held frame, not its order. Carried: after a refused section module the engine asks again every ~0.3–0.4 s while you
-   stand in that section, logging each; a back-off would be gentler (whoever next edits `engine.js`; not asserted).
+   stand in that section, logging each; ~~a back-off would be gentler~~ built 18:11 → #291.
 00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
 0e. **Rest of the old 0c list** (each small; any run; what is left needs a headset or is "whoever next edits"): ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: ~~the held-dark doorway path is thinly tested~~ built 03:27 → #287; ~~the arch's "pyramid not
@@ -110,6 +76,9 @@ No new Carter ruling. Reply `replies/vr/2026-12-27-1711-hold-no-change.md`. **Ca
 - `tools/xr-site-read-check.js` (~7 min at 400×300; ~20 min with VW/VH for pictures): with #278, reaches 36 of 36 info points
   and requires all of them.
 
+Rotunda sky outlines (census item 1, `fix-2026-12-09-rotunda-sky-boundary-lines.md`): the build loop's item; the sky also shows in
+the headset, so its builder runs `xr-entry-check.js` too. The VR loop takes it only if STATUS hands it over.
+
 G4 curtain: not needed for ch02 (Carter). Pending elements outside Egypt are veiled under OQ-4.
 
 Notes for runs: the container can restart mid-run (check `uptime`; re-run). Headless Chromium can crash mid-route; a crash is a
@@ -125,10 +94,11 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **Approved VR merges stuck (told 12-27 11:11; told again 14:11, no merge after the build loop's 11:45 and 13:15 runs):** the build loop's push of the re-synced #281→#287 stack was refused by the session's
-  approval check at 06:42. **Update 12:11:** the build loop's run 11:45 pushed the re-synced #281–#285, so it is moving again (no merge
-  yet). If a merge lands, this item closes; if the stack stalls again, Carter's options stay: allow it in the build loop task's approval
-  setting, or have a live session do the push and merges.
+- **Headset walking extras (census item 6, per Carter's 3b of 12-27):** stick walking stays opt-in, teleport the default. His
+  12-09 note also asked for smooth turn, a crouch button (for seated players), a small jump, and seated parity. Add them as extra
+  settings, all off by default? (a) all four; (b) smooth turn, crouch button and seated parity, no jump (recommended: a jump is the
+  likeliest of the four to cause sickness); (c) none for now. Nothing of the note is built until he answers.
+- **Approved VR merges stuck:** closed 12-27 17:21: #281–#287 merged.
 - ~~#285 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#287 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#286 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
