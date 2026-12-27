@@ -39,7 +39,7 @@ show. Checked this run, 2026-12-27 21:53–22:00 UTC (times from `date -u`).
 | A6 | Write-back | MERGEABLE: run 19:08 (12-25) merged #250, #253 "that run left no write-back; recorded run 20:41 from GitHub" | two live merges had no record for ~90 min | MERGEABLE → Merged |
 | A7 | Lean caps (LOOP.md) | "Needs Carter (open only, plus the last 10 answered)", "MERGEABLE … last 10 merged" | STATUS keeps ~30 answered Needs-Carter entries (one duplicated: "#259 third review" twice, lines 42–43); MERGEABLE keeps ~24 merged | STATUS.md, MERGEABLE.md this checkout |
 | A8 | Review | #291 "0 findings" (run 18:57) | a second independent review (VR run 19:11) found F1 in its check; #259 passed rounds then failed with 4 findings (12-25); #268, #269 first reviews had findings | `reviews/runs.md` on `review-log` |
-| A9 | Reviewer accuracy | auto-pass off since 12-20 (rolling 80% < 90%) | **last scored planted-error test batch: `review-test/2026-10`**; no batch planted or scored since; the loop may not score one (KEY.md rule) and no other station is named to | `reviews/status.json`, `reviews/2026-12-25-audit.md` on `review-log` |
+| A9 | Reviewer accuracy | auto-pass off since 12-20 (rolling 80% < 90%) | **last scored planted-error test batch: `review-test/2026-10`**; no batch planted or scored since. A station **is** named: AUDITOR.md §3 and the scheduled task "Divine Archives — auditor (weekly)" (its prompt: plant on the first run of each month, score on a later run). But every weekly audit on file since 10-25 was done by the loop or a live session, which do not plant; `reviews/runs.md` has no line from the scheduled auditor itself after its 10-07 usage-limit failure, and its latest run (12-23 10:51) failed the same way | `reviews/status.json`, `reviews/2026-12-25-audit.md`, `reviews/runs.md` on `review-log`; AUDITOR.md §3; `list_triggers` (read run 22:02) |
 | A10 | Source checks | claims rest on opened sources | scheduled runs cannot open web pages without an approval nobody is there to give (#294 Attwood p. 164 waited for Carter's phone); Britannica pages unopenable from any build session (#259) | STATUS Needs Carter (answered #294 entry, #259 entry) |
 | A11 | Refused steps | LOOP.md "Fewer refused steps": save a diff, go on | 45 "refused" mentions in 28 replies of 12-20…12-27; some refused work was saved as diffs (e.g. the 12-13 quotes and ch33 fixes, STATUS answered list); this run did **not** check each mention against a saved diff (UNVERIFIED) | `grep` over `handoff/replies/2026-12-2*.md` |
 | A12 | Note pickup | (before 12-27) notes filed "noted" | some notes fell out of the queue until the 12-27 census | census gap 1, `metamuse-census-2026-12-27.md` |
@@ -53,11 +53,11 @@ show. Checked this run, 2026-12-27 21:53–22:00 UTC (times from `date -u`).
 | G1 | **broken** | STATUS write-back | A1, A2, A7 | STATUS rewrites the newest Next entry but carries older In-progress and Needs-Carter lines forward unchecked, so merged work sits as "in progress" for a day and a reader cannot tell what is open. |
 | G2 | **broken** | Claim = evidence (CI) | A3 | A CI state was reported ("refused", "next run starts it") from one HTTP error without reading `run_attempt`; the payload carried the wrong instruction to the next run. |
 | G3 | **broken** | Timestamps | A3, A4 | Times in STATUS, MERGEABLE, payloads and runs.md are estimates written ahead of the clock, so the record cannot be ordered against git or GitHub. |
-| G4 | **missing** | Continuity | A5 | No watchdog: a ~4-day stop left no record of when or why it stopped and nobody was told. Cause not in any repo file; the scheduler shows the weekly auditor's 12-23 10:51 UTC run **failed: usage limit reached** (`list_triggers` → last_run, read run 21:53), so inferred: the account's allowance ran out and every scheduled run failed silently until it reset. No run or notification told Carter. |
+| G4 | **missing** | Continuity | A5 | No watchdog: a ~4-day stop left no record of when or why it stopped and nobody was told. Cause not in any repo file; the scheduler shows the weekly auditor's 12-23 10:51 UTC run **failed: usage limit reached** (`list_triggers` → last_run, read run 21:53), so inferred: the account's allowance ran out and every scheduled run failed silently until it reset. No repo record shows Carter was told (whether the scheduler's own failure notice reached him is not visible from here). |
 | G5 | **missing** | Write-back on failure | A6 | A run can merge to `main` and end without a write-back; the record of a live change then depends on a later run noticing. |
 | G6 | **broken** | Lean caps | A7, A13 | The caps are stated but not checked by any script, so they drift, and every run pays for the drift. |
 | G7 | **broken** | Independent review | A8 | First reviews miss findings that second reviews catch (#291 F1, #259); there is no record of why each miss happened or what check was added (B7). |
-| G8 | **missing** | Reviewer measurement | A9 | No station owns the planted-error test since October; auto-pass is off with no route back. |
+| G8 | **broken** | Reviewer measurement | A9 | The station that owns the planted-error test (the scheduled weekly auditor) has left no record of a completed run since October, and the loop-run audits that stand in for it cannot plant; auto-pass is off with no route back. |
 | G9 | **missing** | Source checks in unattended runs | A10 | No standing path for a source a build session cannot open: each case is improvised (Carter's phone, a live chat). |
 | G10 | **broken** (to confirm) | Refused-step handling | A11 | Refusals are logged in prose across replies with no single list of what was refused, where the work was saved and who can do the step; whether every refused step was saved as a diff is unchecked. |
 | G11 | **out of order** | Note pickup | A12 | Was: notes closed as "noted" before their asks were queued. Fixed in rule 12-27 (LOOP.md step 4); no check yet enforces it. |
@@ -85,10 +85,16 @@ visible from a run).
    `tools/review-checks.js` or REVIEWER.md.
 6. **F-refusals (G10, G9):** each refused step gets a one-line entry (what, which tool, saved where, who can do it); sources a
    build session cannot open get a standing "Carter's phone list" section in STATUS Needs Carter, batched.
-7. **F-test-batch (G8):** to Carter: who runs and scores the planted-error test (a live chat session with him present can open
-   KEY.md's owner side; the loop cannot).
+7. **F-test-batch (G8):** to Carter: the scheduled weekly auditor is the named owner but has not completed a run on record since
+   October (its 12-23 run failed on the usage limit); keep it as owner and watch it (F-watchdog), or name another station (a live
+   chat session with him present). The loop cannot plant or score (KEY.md rule).
 8. **F-url (G14):** update the clone URL in LOOP.md and, at Carter's choice, in the scheduled task's prompt. The prompt is
    Carter's; the loop does not edit it.
 
 Steps 1–3 and 5–6 are doc or tool fixes the loop may build (pre-approved fixes, own branch and PR, reviewed like any other).
 Steps 4, 7 and 8's prompt edit go to Carter.
+
+## Review corrections (independent review, build loop run 22:02)
+Report: `handoff/replies/2026-12-27-2202-loop-review-reverse-map.md`. Changed: A9, G8 (missing → broken) and fix 7 (the planted-error test
+has a named owner, the scheduled auditor, which has not completed a run on record since October); G4's last sentence narrowed to what the
+repo shows. Every other A-row was re-run and holds (details in the report).
