@@ -30,3 +30,5 @@ Qur'anic style, not quoted from the Qur'an; about 360 derivatives of *bahá'*) w
 and through an accessible reprint: "The Star Tablet of the Bab", The Good Men Project,
 https://goodmenproject.com/education-2/the-star-tablet-of-the-bab/ . To re-read against Momen and Aqiqi & Lawson at
 review. No image of the Báb is shown anywhere.
+
+**Unlinked 2026-12-27 (build loop, Carter's 2a, `handoff/decisions-2026-12-27-carter-2a-12-dead-links-unlink-note.md`):** https://bicentenary.bahai.org/the-bab/cards/article-significance-of-the-babs-star-tablet/; https://www.bl.uk/sacred-texts are dead (the weekly link check from GitHub, 2026-12-25 and 2026-12-27; no page making the same claim was found, `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`). The citation stays on the page with the link removed and the words "page no longer online (checked 27 Dec 2026)". No claim changed. The address is kept here for anyone looking for an archived copy. The bicentenary article was also listed among the page's further-viewing links (`docs/assets/vault-data.js`, `study.external`); that entry is removed, the citation stays in the source list.

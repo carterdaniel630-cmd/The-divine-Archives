@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2092,
+ "count": 2093,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -15342,6 +15342,15 @@
     "site:chichen-itza"
    ],
    "from": "sources/pilgrimage-chichen-itza.md"
+  },
+  {
+   "id": "source:revistas-ucm-es/4988031ab9",
+   "type": "source",
+   "label": "https://revistas.ucm.es/index.php/REAA/article/download/REAA9191110121A/24510/25671",
+   "links": [
+    "chapter:ch43"
+   ],
+   "from": "sources/ch43-aztec.md"
   },
   {
    "id": "source:rex-libraries-wsu-edu/3bb4d1865e",

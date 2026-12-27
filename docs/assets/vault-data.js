@@ -1794,7 +1794,7 @@ window.VAULT = {
           lines: "Five lines make the frame of the star. Five is the value of the letter hā' (ه).", chambers: "The five lines enclose six chambers: five points and the pentagon at the centre. Six is the value of the letter wāw (و)." },
         hint: "Schematic: the lines repeat an invocation and derivatives of the word Bahá, in the manner of the star tablets. It is not a transcription of the British Library tablet. No image of the Báb is shown, in keeping with Bahá'í practice."
       },
-      study: { manifest: "", rights: "The tablet belongs to the British Library.", external: [ { label: "Bahá'í World News Service — British Library marks the bicentenary", href: "https://news.bahai.org/story/1358/" }, { label: "The significance of the Báb's Star Tablet", href: "https://bicentenary.bahai.org/the-bab/cards/article-significance-of-the-babs-star-tablet/" } ] }
+      study: { manifest: "", rights: "The tablet belongs to the British Library.", external: [ { label: "Bahá'í World News Service — British Library marks the bicentenary", href: "https://news.bahai.org/story/1358/" } ] }
     },
     {
       id: "v77", slug: "haitian-veve", status: "published", pending: false,
