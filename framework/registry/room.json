@@ -720,6 +720,7 @@
    "type": "room",
    "label": "The Aztec",
    "parent": "wing:07-high-medieval",
+   "status": "pending",
    "href": "museum.html#ch43",
    "links": [
     "chapter:ch43",
