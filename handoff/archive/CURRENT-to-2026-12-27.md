@@ -1,5 +1,10 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Build loop run 21:53: #298 green; reverse map of the loop's own operation (2026-12-27 21:59 UTC, from `date -u`)
+- Main unchanged (`c595eae9`). **#298** Lighthouse re-run passed (Museum 63 base, 59 PR, inside budget): all checks green; needs only Carter's per-item yes. #296, #297 the same.
+- Reverse map (Carter's 12-25 order, census 5): `handoff/replies/reverse-map-own-operation-2026-12-27.md`, 14 gaps and a fix queue; the next run reviews it. STATUS/MERGEABLE trimmed to their caps (moved word for word to the archive).
+- Open: #298, #296, #297, #291 and #295 (VR), #265 (VR). Reply: `handoff/replies/2026-12-27-2153-loop-298-green-reverse-map.md`.
+
 ## Build loop run 20:41: the 12 dead links, #296 and #297 (2026-12-27 ~21:15 UTC)
 - Main unchanged (`c595eae9`). New PRs **#296** (10 pages: dead source links unlinked, citation kept, "page no longer online (checked 27 Dec 2026)", Carter's 2a) and **#297** (the same on V76, the Báb's Star Tablet; sacred object). Both green incl. Lighthouse; need independent review and Carter's per-item yes.
 - Open: #296, #297, #291 and #295 (VR), #265 (VR). Reply: `handoff/replies/2026-12-27-2041-loop-dead-links-unlink.md`.

@@ -1,5 +1,6 @@
 # MERGEABLE: Merged entry moved word for word 2026-12-27 22:48 UTC (build loop run 22:37; LOOP.md cap: last 10 merged)
 
+- **#267 Museum Shop: the Doorway door** `741982a8`: merged 2026-12-26 ~18:08 UTC per item (Carter's yes, `approval-merge-259-267-2026-12-25.md` 2, second after #259) by build loop run 17:52, which wrote none of it, after the live session's claim passed 3 hours; delta review 0 findings (run 14:14, review-log `239685ab`); delta from `main` `d9d41de0` checked by script line for line the reviewed delta; local 10/0/0 --build, verify all, 51/0, phone 0 script errors; GitHub 6/6 green incl. Lighthouse; fast-forward from `d9d41de0`; deploy green.
 - **#274 Storefront repoint** `d9d41de0`: merged 2026-12-26 (between 15:09 and 17:43 UTC) per item (Carter's "a", `decisions-2026-12-26-carter-a-274-merge.md`) by the live session under `loop/CLAIM-merge-274-267.md`; review 0 findings (run 13:41, review-log `82d6ec91`); deploy green on `d9d41de0` (checked run 17:43).
 
 # MERGEABLE: Waiting entries moved word for word 2026-12-27 ~17:55 UTC (build loop run 13:15/17:21; all now on main)
