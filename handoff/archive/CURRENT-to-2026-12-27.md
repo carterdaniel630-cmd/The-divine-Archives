@@ -1,5 +1,11 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+Moved word for word run 21:20 (2026-12-27):
+## VR run 19:27: #291 F1 fixed and re-synced; VR #295 opened (2026-12-27 ~20:45 UTC)
+- Main unchanged (`13eef255`). **#291** F1 fixed (test only) and re-synced onto main: `2d454759`, GitHub all green incl. Lighthouse; needs a review of that delta, then the build loop merges it on Carter's yes already on file.
+- New **#295** (`loop/vr-reentry`, stacked on #291): getting back into the Great Pyramid after a headset visit (a press cut off by the headset's menu left a stuck teleport aim; back facing the arch). Needs independent review, green, Carter's per-item yes. Reply `handoff/replies/vr/2026-12-27-1927-reentry-fix-and-291-f1.md`.
+
+
 ## Build loop run 19:35: #293 and #292 live (2026-12-27 ~20:05 UTC)
 - **Main `13eef255`** (from `fd93131a`): #293 (Holy Lance page links the KHM's own record) then #292 (six dead source links on ch75, ch83, V60, V62, V63, V64 replaced). Fast-forwarded by the live session on Carter's per-item yes after this run's delta review (0 findings) and green checks incl. Lighthouse; deploy green.
 - Open: #294 (needs a re-sync onto `13eef255`, then Carter's merge yes), #291 (VR, F1 fix), #265 (VR). Reply: `handoff/replies/2026-12-27-1935-loop-292-293-live.md`.
