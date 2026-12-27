@@ -6,6 +6,11 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## VR run 03:05: #286 reviewed (2026-12-27 ~03:30 UTC)
+`main` unchanged by this run. **#286** `4b76728a` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
+xr-entry-check all passed, 2 own negative controls; review-log `158e00cf`). GitHub all green incl. Lighthouse. #285 and #286 asked of
+Carter as one batch. Open PRs: VR #265, #281–#286. Reply `replies/vr/2026-12-27-0305-review-286.md`. Merged nothing.
+
 ## VR run 01:11: #286 opened, fix 0e (2026-12-27 ~03:20 UTC)
 `main` unchanged by this run. **#285**'s Lighthouse green (all checks green). **#286** `4b76728a` (built by the stale 23:29 run, verified here):
 `xr-entry-check` now tests the golden arch's fallback when the Great Pyramid is not live. Tools only. Awaits independent review.

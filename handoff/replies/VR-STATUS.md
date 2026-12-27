@@ -1,9 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~03:20 UTC. VR run 01:11 (scheduled): **#285's Lighthouse green** (all checks green). The 23:29 run (stale lock) had
-built the arch-fallback check (`4b76728a`) without writing back; this run verified it unchanged and **opened #286**. Merged nothing.
-Reply `replies/vr/2026-12-27-0111-build-0e-arch-fallback.md`.
-**Next: review #286 (a run other than 23:29 and 01:11), then the rest of the 0e list. Chained.**
+**As of:** 2026-12-27 ~03:30 UTC. VR run 03:05 (scheduled): **#286 reviewed: would pass, 0 findings** (review-log `158e00cf`; 2 own
+negative controls); GitHub all green on `4b76728a`, Lighthouse included. Merged nothing. Reply `replies/vr/2026-12-27-0305-review-286.md`.
+**Next: 0e, the held-dark doorway path (build, stacked on #286). Chained. #285 and #286 asked of Carter as one batch.**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -17,9 +16,8 @@ Reply `replies/vr/2026-12-27-0111-build-0e-arch-fallback.md`.
 ## In progress
 - **#286** `loop/vr-arch-fallback` **`4b76728a`** (PR to `main`, stacked on #285): fix 0e. `tools/xr-entry-check.js` section 10 d: with the
   Great Pyramid not live, the arch dips, starts no visit, ends the session once, then opens the flat Pilgrimage list. Tools only. Built VR
-  run 23:29 (pushed, no PR); verified and PR opened VR run 01:11: build no diff, 19/19, 51/0, 10/0/0 --build, xr-entry-check all passed;
-  2 negative controls on `app.js` caught. **Missing: an independent review (not 23:29 or 01:11), GitHub green, Carter's per-item yes;
-  merges after #285.**
+  run 23:29; verified and PR opened VR run 01:11. **Reviewed VR run 03:05: would pass, 0 findings** (review-log `158e00cf`; 2 own
+  negative controls). GitHub all green, Lighthouse included. **Then Carter's per-item yes; merges after #285.**
 
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8` (a re-sync merge commit); its reviewed commits (`296eef58`, `8cef0386`) are already
   on `main` through the #268 stack. For the build loop to close out as it sees fit (seen 20:11; not changed by the VR loop).
@@ -73,7 +71,8 @@ Reply `replies/vr/2026-12-27-0111-build-0e-arch-fallback.md`.
 00g. ~~Review #285~~ done 23:20: would pass, 0 findings. Advisory (cosmetic, pre-dates #285): the closing line says "links, relics and
    info points checked" though the count includes pages, and the file's header comment omits the key checks. Whoever next edits it.
 00h. ~~Confirm #285's Lighthouse~~ green 23:32 (seen 01:11).
-00i. **Next: review #286** (a run other than 23:29 and 01:11; xr-entry-check ~9 min; GitHub checks incl. Lighthouse).
+00i. ~~Review #286~~ done 03:05: would pass, 0 findings. Advisories (cosmetic): section 10 reads a, b, d, c; part d does not first check
+   the fade peak is 0 before the step (part a does; not vacuous today).
 00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
 0e. **Then (build, stacked on #286; next up: the held-dark doorway path, thinly tested):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
    hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; ~~the arch's "pyramid not
@@ -115,7 +114,8 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
-- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; all GitHub checks green incl. Lighthouse. After #284. Ask in the next batch with #286.
+- **#285 merge yes?** (a check now also catches the museum page or the Pilgrimage list loading an old style file; tools only, the live site does not change.) Reviewed 23:20, would pass; all GitHub checks green incl. Lighthouse. After #284. Asked 03:30 with #286.
+- **#286 merge yes?** (a check now proves the golden arch still sends a headset visitor to the flat site list if the Great Pyramid is ever taken off; tools only, the live site does not change.) Reviewed 03:05, would pass; all GitHub checks green incl. Lighthouse. After #285. Asked 03:30 with #285.
 - ~~#283 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#284 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
 - ~~#282 merge yes?~~ answered 12-26 ~22:36: yes (`approval-merge-276-and-vr-281-284-2026-12-26.md`); the build loop merges it.
