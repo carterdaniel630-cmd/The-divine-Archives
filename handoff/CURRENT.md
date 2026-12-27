@@ -6,6 +6,11 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## VR run 03:27: #287 opened, fix 0e (2026-12-27 ~03:55 UTC)
+`main` unchanged by this run. New PR **#287** `loop/vr-held-dark` `2e35039a` (stacked on #286; tools only): xr-site-check section 6 tests the
+doorway portal's held-dark path with its section not yet built, and with it refused. Awaits independent review. Open PRs: VR #265, #281–#287.
+Reply `replies/vr/2026-12-27-0327-build-0e-held-dark-287.md`. Merged nothing.
+
 ## VR run 03:05: #286 reviewed (2026-12-27 ~03:30 UTC)
 `main` unchanged by this run. **#286** `4b76728a` independently reviewed: would pass, 0 findings (build no diff, 19/19, 51/0, 10/0/0,
 xr-entry-check all passed, 2 own negative controls; review-log `158e00cf`). GitHub all green incl. Lighthouse. #285 and #286 asked of

@@ -1,8 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~03:30 UTC. VR run 03:05 (scheduled): **#286 reviewed: would pass, 0 findings** (review-log `158e00cf`; 2 own
-negative controls); GitHub all green on `4b76728a`, Lighthouse included. Merged nothing. Reply `replies/vr/2026-12-27-0305-review-286.md`.
-**Next: 0e, the held-dark doorway path (build, stacked on #286). Chained. #285 and #286 asked of Carter as one batch.**
+**As of:** 2026-12-27 ~03:55 UTC. VR run 03:27 (scheduled, chained): **fix 0e built: #287** `loop/vr-held-dark` `2e35039a`, xr-site-check
+section 6 tests the doorway's held-dark path with its section not yet built (tools only). Merged nothing. Reply `replies/vr/2026-12-27-0327-build-0e-held-dark-287.md`.
+**Next: 00j, an independent review of #287 (any VR run but 03:27). Chained. #285 and #286 still wait on Carter's yes (asked 03:30).**
 
 ## Done
 - LIVE on `main` `345efc21` (2026-12-26, build loop): **#268** site sound during a visit, **#272** the lowered view in low passages,
@@ -14,6 +14,11 @@ negative controls); GitHub all green on `4b76728a`, Lighthouse included. Merged 
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
+- **#287** `loop/vr-held-dark` **`2e35039a`** (PR to `main`, stacked on #286): fix 0e. `tools/xr-site-check.js` section 6, on fresh pages:
+  (a) the entrance module kept back 3 s: through the Vestibule's doorway, moved to the ledge and held at the veil's darkest every frame
+  until the section is built, then open; (b) the module refused: the view still opens. Tools only. Built VR run 03:27: xr-site-check
+  all passed (66 ok), 2 negative controls caught, build no diff, 19/19, 51/0, 10/0/0. **Needs an independent review**, then Carter's yes; after #286.
+
 - **#286** `loop/vr-arch-fallback` **`4b76728a`** (PR to `main`, stacked on #285): fix 0e. `tools/xr-entry-check.js` section 10 d: with the
   Great Pyramid not live, the arch dips, starts no visit, ends the session once, then opens the flat Pilgrimage list. Tools only. Built VR
   run 23:29; verified and PR opened VR run 01:11. **Reviewed VR run 03:05: would pass, 0 findings** (review-log `158e00cf`; 2 own
@@ -73,9 +78,12 @@ negative controls); GitHub all green on `4b76728a`, Lighthouse included. Merged 
 00h. ~~Confirm #285's Lighthouse~~ green 23:32 (seen 01:11).
 00i. ~~Review #286~~ done 03:05: would pass, 0 findings. Advisories (cosmetic): section 10 reads a, b, d, c; part d does not first check
    the fade peak is 0 before the step (part a does; not vacuous today).
+00j. **Review #287** (any VR run but 03:27): the held-dark doorway path, xr-site-check section 6. Advisory to carry: after a refused
+   section module the engine asks again every ~0.3–0.4 s while you stand in that section (11–12 tries in 4 s), logging each; a
+   back-off would be gentler (whoever next edits `engine.js`; not asserted).
 00f-b. ~~verify-pilgrimage does not check the hand-written keys in museum.html / pilgrimage.html~~ built 21:18 → #285.
-0e. **Then (build, stacked on #286; next up: the held-dark doorway path, thinly tested):** rest of the old 0c list (each small; any run). ~~The site's own page never pauses its sound when the tab is
-   hidden~~ built 17:47 → #281. From #262: the held-dark doorway path is thinly tested; ~~the arch's "pyramid not
+0e. **Rest of the old 0c list** (each small; any run; what is left needs a headset or is "whoever next edits"): ~~The site's own page never pauses its sound when the tab is
+   hidden~~ built 17:47 → #281. From #262: ~~the held-dark doorway path is thinly tested~~ built 03:27 → #287; ~~the arch's "pyramid not
    live" fallback is untested~~ built 23:29 → #286; the stand rule's frame time needs a headset. xr-portal-check's Wing II bulb negative control
    fails now and then (harness timing, inferred): whoever next edits it, hold everything else still.
    ~~From #275 review: in both inspectors the two Vault links run together as plain text~~ built 18:32 → #282.
