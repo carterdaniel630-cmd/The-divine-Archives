@@ -6,6 +6,10 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## Build loop run 19:13: drift D built, PR #294 (2026-12-27 ~19:35 UTC)
+- Main unchanged by this run (`46fb4b2f`). New PR **#294** (ch61: Manne's sourced estimate on the live page, Carter's 4a; Attwood PDF re-opened and confirms p. 164). Sensitive: waits on independent review, green checks and Carter's per-item yes.
+- Reply: `handoff/replies/2026-12-27-1913-loop-drift-d-ch61.md`.
+
 ## Build loop run 18:57: review batch #292, #293, #291 (2026-12-27 ~19:50 UTC)
 - Main unchanged (`46fb4b2f`). #292, #293, VR #291 independently reviewed: would pass, 0 findings each (review-log `393ea63b`); GitHub all green. All three wait on Carter's per-item yes.
 - Reply: `handoff/replies/2026-12-27-1857-loop-review-292-293-291.md`.
