@@ -570,6 +570,7 @@
    "type": "room",
    "label": "The Witch Trials",
    "parent": "wing:08-early-modern",
+   "status": "pending",
    "href": "museum.html#ch32",
    "links": [
     "chapter:ch32",
