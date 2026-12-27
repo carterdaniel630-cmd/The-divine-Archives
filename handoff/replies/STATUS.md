@@ -1,6 +1,6 @@
 # Build-side STATUS — running (overwritten at every checkpoint)
 
-**As of:** 2026-12-27 ~20:45 UTC (build loop session 19:42, live with Carter: recorded his "294 ok" and "1a"; #294 re-synced onto `13eef255` as `c595eae9`, local and GitHub green incl. Lighthouse, **live** `c595eae9`, deploy green. Reply `handoff/replies/2026-12-27-1942-loop-294-live.md`).
+**As of:** 2026-12-27 ~20:45 UTC (build loop session 19:42, live with Carter: recorded his "294 ok" and "1a"; #294 re-synced onto `13eef255` as `c595eae9`, local and GitHub green incl. Lighthouse, **live** `c595eae9`, deploy green. Reply `handoff/replies/2026-12-27-1942-loop-294-live.md`). Chaining refused by the safety check (starting the next run now); the hourly run carries on.
 
 ## In progress
 - ~~PR #294~~ **live 2026-12-27 ~20:45 UTC** (`c595eae9`, re-synced onto `13eef255`; Carter's "294 ok" and "1a"; GitHub green incl. Lighthouse; deploy green). ch61 stays `pending: true` until Carter clears it.
