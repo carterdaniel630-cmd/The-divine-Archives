@@ -24,3 +24,10 @@ Nothing here approves a merge, clears content, or changes any gate. Recorded by 
 
 ## Carter's answer: "a" (2026-12-27, ~17:55 UTC, live chat)
 Asked: build the lively shop before the relic fill (plain featured piece on the plinth, relic viewer added later), or keep MetaMuse's order? Carter: **"a": keep MetaMuse's order.** The relic fill is built first, then lively shop v1 (its plinth launches with the real turnable relic viewer), then the app. No run reorders these without asking Carter.
+
+## Carter's standing word (2026-12-27, ~18:05 UTC, live chat)
+> "continue to operate the way we were when things were moving smoothly and everything was getting done one by one … but now with the full knowledge of everything that's on GitHub from MetaMuse. I've been working with MetaMuse for months, designing things that were being sent over onto GitHub for you to pick up and rework. So we need to find everything and make sure everything is accounted for, but also, your operation standards remain the same."
+
+- The loop runs as before: same LOOP.md procedure, gates, quality bar and per-item merges. Nothing here loosens a rule.
+- **Accounting:** `handoff/metamuse-census-2026-12-27.md` covers every MetaMuse note since the Nov 29 census (92 notes; the 35 never named, each sorted). The next run folds its 11 open items into STATUS → Next (item 6 into VR-STATUS → Next), in value order, behind work in progress and Carter-approved merges. Relic fill, then the lively shop, then the app keeps Carter's "a" order.
+- **From now on** (LOOP.md step 4, added this session): every new MetaMuse/atlas note gets its own line in STATUS when first read, and keeps it until it is done, superseded, parked or put to Carter. "Noted" never closes a note.

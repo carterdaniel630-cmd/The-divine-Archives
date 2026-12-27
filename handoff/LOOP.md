@@ -28,6 +28,12 @@ with no memory of the last one: the repo is the memory.
    - `STATUS.md` → Next;
    - `handoff/claude-ready-line.md` order.
    Newest Carter ruling wins. Pickup order every time: finish anything in progress → audit → fold → rebuild better.
+   **Every MetaMuse/atlas note counts (Carter 2026-12-27, `decisions-2026-12-27-carter-metamuse-notes-count-shop-storefront.md`):**
+   every note MetaMuse/atlas adds to `handoff/` (commissions, addenda, fixes, bundles, nudges, "awareness" notes) is work to pick up.
+   When a run first reads one, STATUS gets a line for it (folded into Next with its place / done with PR / superseded by / parked /
+   to Carter), and it keeps that line until closed. "Noted" or "no queue change" never closes a note: an awareness note is still read
+   for any build ask in it. Census of everything up to 2026-12-27: `handoff/replies/BACKLOG.md` (to 11-29) and
+   `handoff/metamuse-census-2026-12-27.md` (after).
 5. **Do ONE bounded item, or a batch under "Bulk mode" below** (Carter 2026-12-13): the highest-value item in Next that needs no Carter approval to do, ranked by
    `handoff/decisions-2026-10-17-priority-by-value.md` (Carter: "priority … most high value outcomes"), not by
    list order. Keep STATUS → Next sorted by that value. Bounded means about one
