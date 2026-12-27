@@ -39,3 +39,10 @@ Paris card:
 
 ## Verdict
 Pass 1: **PASS after fixes 1–4**, with two open notes for the reviewer: the binding spacing is unchecked against a photograph, and no side-by-side with atlas's render was possible.
+
+## Review fixes (reviewing run 23:15, 2026-12-27)
+- **F1** Paris card, last line: "the Paris relic is what survives" read as if the ring were the surviving Gospel crown, which V06 says
+  "cannot be demonstrated object by object". Now: "The two views show two different things: the Gospel crown is what the soldiers wove;
+  the Paris relic is what Paris holds today. Tradition holds that the Paris ring belongs to that crown; the link cannot be shown object by object."
+- **F2** Source log: the Musselman (ODU) page was opened by the reviewing run; what it says is logged (it doubts *Ziziphus* and proposes
+  *Sarcopoterium spinosum*; the plaque's "which was used, if either, is not known" stands with it).
