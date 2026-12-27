@@ -21,3 +21,6 @@ Carter, in a live session, on the reverse-map notes:
    - Named only once so far (check they were acted on, not just mentioned): `build-16-game-family-2026-12-25.md`, `build-black-stone-swap-2026-12-25.md`, `build-exhibits-integration-payload-2026-12-25.md`, `build-relic-homes-49-2026-12-25.md`, `build-treaty-of-kadesh-2026-12-25.md`, `build-west-over-sea-museum-npcs-2026-12-25.md`, `fix-books-vols-line-2026-12-25.md`, `fix-q3-vault-imagery-batch1-2026-12-25.md`, `storefront-walk-fixes-2026-12-26.md`, `pantheon-door-code-ypuqo-2026-12-26.md`.
 
 Nothing here approves a merge, clears content, or changes any gate. Recorded by the live session from Carter's words.
+
+## Carter's answer: "a" (2026-12-27, ~17:55 UTC, live chat)
+Asked: build the lively shop before the relic fill (plain featured piece on the plinth, relic viewer added later), or keep MetaMuse's order? Carter: **"a": keep MetaMuse's order.** The relic fill is built first, then lively shop v1 (its plinth launches with the real turnable relic viewer), then the app. No run reorders these without asking Carter.
