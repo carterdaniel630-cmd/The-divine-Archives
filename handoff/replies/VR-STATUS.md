@@ -4,7 +4,7 @@
 The approved stack **#281–#287 is LIVE on `main` `46fb4b2f`** (build loop, 17:21), so the 12-19 hold is over. New ruling:
 `decisions-2026-12-27-carter-1b-2b-3b-phase2-reliquaries-walking.md` (3b, walking stays opt-in; one question below).
 Reply `replies/vr/2026-12-27-1811-build-refused-backoff-291.md`.
-**Next: review #291 (a run that wrote none of it), then the small 0e items.**
+**Next: review #291 (a run that wrote none of it), then the small 0e items.** Chaining refused by the approval check at ~18:55 (Carter notified once); the hourly run carries on.
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
