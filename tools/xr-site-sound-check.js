@@ -15,7 +15,8 @@
 //  C. flat, on a computer (1280x720), the visit opened by __MU.visitSite after a click: the site's sound runs; W walks with
 //     footsteps; a click during the visit does not wake the museum's; a hidden page pauses the site's (and the museum's
 //     stays paused), shown again it runs; leaving closes it and the museum's runs again;
-//  D. the site's own page (great-pyramid.html): its sound works as before: after a click it runs, walking plays footsteps.
+//  D. the site's own page (great-pyramid.html): after a click its sound runs, walking plays footsteps; a hidden page pauses
+//     it and shown again it runs (VR-STATUS 0e; before, only a visit from the museum paused).
 // 0 script errors in each part. It says nothing about how the sound feels in a real headset: that needs Carter.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -246,6 +247,16 @@ const running = (a) => a.filter((s) => s === "running").length;
     const s = await page.evaluate(() => ({ acs: window.__acs(), pg: window.__PG.sound(), st: window.__PG.state() })), dw = Math.hypot(s.st.x - w0.x, s.st.z - w0.z);
     check(s.acs.length === 1 && s.acs[0] === "running" && s.pg.ctx === "running", `after a click its sound runs (${JSON.stringify(s.pg)})`);
     check(dw > 0.8 && s.pg.steps >= Math.floor(dw / 0.7) - 1 && s.pg.steps <= Math.ceil(dw / 0.7), `walking (W) plays footsteps, one about every 0.7 m (${dw.toFixed(2)} m, ${s.pg.steps} steps)`);
+    // VR-STATUS 0e: the site's own page pauses its sound while hidden, as a visit from the museum does (part C)
+    if (await page.evaluate(() => document.pointerLockElement != null)) { await page.keyboard.press("Escape"); await sleep(300); }
+    await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => true }); document.dispatchEvent(new Event("visibilitychange")); });
+    await sleep(500);
+    const h1 = await page.evaluate(() => window.__acs());
+    check(h1.length === 1 && h1[0] === "suspended", `a hidden page pauses its sound (${JSON.stringify(h1)})`);
+    await page.evaluate(() => { Object.defineProperty(document, "hidden", { configurable: true, get: () => false }); document.dispatchEvent(new Event("visibilitychange")); });
+    await sleep(500);
+    const h2 = await page.evaluate(() => window.__acs());
+    check(h2.length === 1 && h2[0] === "running", `shown again, its sound runs (${JSON.stringify(h2)})`);
     check(errs.length === 0, `D. 0 script errors${errs.length ? " — " + errs.slice(0, 4).join(" | ") : ""}`);
     await ctx.close();
   }

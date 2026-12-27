@@ -47,3 +47,17 @@ biblical relationship of the <em>Enuma Elish</em> &mdash; are flagged as live di
 rather than resolved. Reviewer note: dates follow conventional (middle) chronology;
 if you want the Sumerian-vs-Akkadian layering or the Enuma Elish / Genesis 1
 comparison expanded or trimmed, I&rsquo;ll revise in place.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/02-bronze-age/ch03-mesopotamia-bronze-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 43, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from primary-text translations and current scholarship
+rather than memory alone, per the project standard. The most contested points &mdash;
+the Ur death-pit deaths, the function of Hammurabi&rsquo;s stele, and the dating and
+biblical relationship of the <em>Enuma Elish</em> &mdash; are flagged as live disputes
+rather than resolved. Reviewer note: dates follow conventional (middle) chronology;
+if you want the Sumerian-vs-Akkadian layering or the Enuma Elish / Genesis 1
+comparison expanded or trimmed, I&rsquo;ll revise in place.

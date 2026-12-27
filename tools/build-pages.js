@@ -616,7 +616,7 @@ ${s.status === "live"
   <meta name="robots" content="noindex, follow" />`}
   <link rel="icon" href="${FAVICON}" />
   <link rel="stylesheet" href="../assets/archive.css" />
-${SEO.fontTags()}  <link rel="stylesheet" href="../museum/museum.css?v=12" />
+${SEO.fontTags()}  <link rel="stylesheet" href="../museum/museum.css?v=13" />
   <link rel="stylesheet" href="pilgrimage.css?v=3" />
   <script type="importmap">{ "imports": { "three": "../assets/vendor/three/three.module.min.js" } }</script>
 ${pilgrimageShareHead(s, title)}</head>
@@ -680,7 +680,7 @@ ${pilgrimageGuideText(s)}
     <p class="tiny"><a href="../pilgrimage.html">All Pilgrimage sites</a> · <a href="../museum.html">The museum</a></p>
   </div>
 </main>
-<script type="module">import { start } from "./engine.js?v=17"; start(${JSON.stringify(s.id)});</script>
+<script type="module">import { start } from "./engine.js?v=19"; start(${JSON.stringify(s.id)});</script>
 <script src="../site-config.js" defer></script>
 </body>
 </html>

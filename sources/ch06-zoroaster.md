@@ -38,3 +38,18 @@ Abrahamic traditions — are flagged as live debates rather than resolved. Revie
 note: the eschatological-influence question is deliberately left open here and
 cross-referenced forward to the Second Temple Judaism and Christianity chapters,
 where the receiving side of the exchange can be examined directly.
+
+## Drafting notes moved from the chapter markdown (2026-12-27, Carter's ruling 2a)
+
+The paragraph below was the closing "Note on sourcing" of `eras/03-early-iron-age/ch06-zoroaster-early-iron-age.md`. The live page never showed it, so it was
+taken out of the markdown and kept here word for word (the same text also stands above, line 33, from when this log was
+written). No change to the live page.
+
+*Note on sourcing:* Researched from Encyclopaedia Iranica, standard reference works,
+and primary-text translations rather than memory alone, per the project standard.
+The genuinely contested matters — Zarathustra's date, monotheism vs. dualism, the
+meaning of the Faravahar, and above all the direction and extent of influence on the
+Abrahamic traditions — are flagged as live debates rather than resolved. Reviewer
+note: the eschatological-influence question is deliberately left open here and
+cross-referenced forward to the Second Temple Judaism and Christianity chapters,
+where the receiving side of the exchange can be examined directly.
