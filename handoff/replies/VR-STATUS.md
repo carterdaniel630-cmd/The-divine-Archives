@@ -1,12 +1,9 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-27 ~20:40 UTC. VR run 19:27 (scheduled): **build batch of two, stacked (same files): 000c F1 fixed on #291
-(test only; both negative controls fail now), #291 re-synced onto `main` `2d454759`; 000a the re-entry fix built → PR #295**
-(`loop/vr-reentry` `834c8a90`, stacked on #291). Reproduced: a trigger press cut off by the headset's menu left a teleport aim
-that never ended, so every dip (the arch, the site's exit portal) was refused. Fixed in `xr-move.js`; back facing the arch.
-Reply `replies/vr/2026-12-27-1927-reentry-fix-and-291-f1.md`. New rulings read: `decisions-2026-12-27-carter-1a-2a-291-292-293-merge-vr-sites-unparked.md`
-(his yes for #291; VR for other live sites un-parked). **Next: 000d review #291's F1 delta, 000e review #295 (one review batch),
-then 000b's plan.**
+**As of:** 2026-12-27 ~22:35 UTC. VR run 22:11 (scheduled): **review batch: #291's F1 delta and #295, both would pass,
+0 findings** (re-ran: #291 both negative controls fail; #295 control 10 FAILED, section 7 all passed, flat 360/390 0 errors;
+GitHub green incl. Lighthouse on both heads). Filed review-log `c422fd50`; reply `replies/vr/2026-12-27-2211-review-291-delta-and-295.md`.
+The 20:38 run's lock was stale (93 min, no output) and was overwritten. **Next: 000f (GPU count facing the arch), then 000b's plan.**
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
@@ -20,25 +17,16 @@ then 000b's plan.**
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#291** `loop/vr-refused-backoff` **`2d454759`** (PR to `main`): fix 0e (a refused section module asked again by walking only
-  after a wait). **Carter's per-item yes on file** (`decisions-2026-12-27-carter-1a-2a-291-292-293-merge-vr-sites-unparked.md` 1).
-  F1 (VR review 19:11) fixed in `dbdd5628` (test only: 6b waits for the warm-up's ask, counts 6 s; controls: `main`'s engine 19
-  more → fails, retries off 0 → fails; branch 1 → passes); re-synced onto `main` `13eef255` (`2d454759`, content only).
-  **Needs:** review of the delta `7f762938..2d454759` by a run that wrote none of it (this run wrote it), GitHub green incl.
-  Lighthouse on `2d454759`, then the build loop merges it.
-- **#295** `loop/vr-reentry` **`834c8a90`** (PR to `main`, **stacked on #291**; own diff `loop/vr-refused-backoff...loop/vr-reentry`,
-  fix commit `1e21447d`): 000a, re-entry after a headset visit. `xr-move.js` v13 lets go of a press when its controller is taken
-  away or comes back, or while the session is not visible; `archFront` faces the arch; `app.js?v=107`. Checks: xr-standin
-  `__fx.system`, xr-site-check section 7. Verified (all passed: xr-site, xr-entry, xr-portal; flat 360/390; build, verify,
-  framework, review-checks). Picture: `handoff/previews/vr-reentry/back-facing-arch.jpg`. **Needs:** independent review, GitHub
-  green incl. Lighthouse, Carter's per-item yes; merges after #291.
+- **#291** `loop/vr-refused-backoff` **`2d454759`** (PR to `main`): fix 0e. **Merge-ready but for a re-sync:** F1 delta reviewed
+  VR run 22:11 (would pass, 0 findings); green incl. Lighthouse on `2d454759`; **Carter's per-item yes on file**. `main` has moved
+  (#296 live `38f804b0`; #297/#298 in flight under the live claim), so the build loop re-syncs, re-checks, waits for green, then merges.
+- **#295** `loop/vr-reentry` **`834c8a90`** (PR to `main`, **stacked on #291**): 000a, re-entry after a headset visit. Reviewed VR run
+  22:11 (would pass, 0 findings); green incl. Lighthouse on `834c8a90`. **Needs:** Carter's per-item yes; merges after #291.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
-000d. **Review #291's F1 delta** (`7f762938..2d454759`; a run that wrote none of it): both negative controls in the reply must
-   fail when re-run; then MERGEABLE (Carter's yes is on file).
-000e. **Review #295** (`loop/vr-refused-backoff...loop/vr-reentry`; a run that wrote none of it). Re-run the negative control in the
-   reply (old `xr-move.js` and old `archFront` → section 7 and the facing checks fail). Same review batch as 000d.
+000d. ~~Review #291's F1 delta~~ done 22:11: would pass, 0 findings. 000e. ~~Review #295~~ done 22:11: would pass, 0 findings.
+   Advisory (22:11): xr-site-check 2 b2's known timing flake failed in both negative-control runs (passed on both branch heads); watch it.
 000f. **GPU count facing the arch (own finding 19:27, pre-existing):** at the hand-back spot facing the arch, the museum's
    `renderer.info.memory` geometries/textures grow per visit (159 → 165, 46 → 50; old code too, 156 → 170); facing the hall they
    hold. The museum scene's geometry list stays the same (480). Find what is uploaded; bug fix, any run, after #295.
@@ -130,9 +118,9 @@ names (not in commit trailers either).
 - ~~#275 merge yes?~~ answered 12-26 ~15:15: "a", yes, after #273 (`decisions-2026-12-26-carter-a-275-merge-yes.md`); the build loop merges it.
 - ~~#272 merge yes?~~ answered 12-26 ~14:08: "yes", after #265 and #268 (`decisions-2026-12-26-carter-yes-272-merge.md`); the build loop merges it.
 - ~~#273 merge yes?~~ answered 12-26 ~14:08: "yes", after #272 (`decisions-2026-12-26-carter-yes-272-273-merge.md`); the build loop merges it.
-- **Carter's headset walk 12-27:** the Great Pyramid opened from the arch; re-entry after leaving failed → fix built, **#295**
-  (waiting for its review). Once live, in the headset when convenient: leave the Great Pyramid, open the headset's menu or
-  browser, come back, and walk into the arch you now face.
+- **#295 merge yes? (re-entry after a headset visit; reviewed, 0 findings, green):** (a) yes, after #291 (recommended);
+  (b) not yet. Once live, in the headset: leave the Great Pyramid, open the headset's menu or browser, come back, and walk into
+  the arch you now face. Picture: `handoff/previews/vr-reentry/back-facing-arch.jpg`.
 - **For Carter's headset check (comfort, when convenient):** in the Great Pyramid's low passages the view now drops (and later rises)
   inside a short blink instead of gliding (#272, once merged). The entrance takes two blinks going in (its mouth, then the passage
   0.9 m on). If that feels like too many, or a glide felt better, say so.
