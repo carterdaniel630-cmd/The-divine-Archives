@@ -15,7 +15,7 @@ NEEDS CARTER (1)
     notice is not visible from a build session); narrowed to "no repo record shows Carter was told". Both corrected in the map this
     run (section "Review corrections").
 
-Row-by-row re-check (each A-row's command re-run this run, `date -u` 22:02–22:20 UTC)
+Row-by-row re-check (each A-row's command re-run this run, `date -u` 22:02–22:05 UTC)
   - A1 holds: `pulls/268`, `272`, `273` → closed, `merged_at` 2026-12-26T18:46:11Z.
   - A2 holds: STATUS at `e105b6b7` line 8 "VR loop is fixing it (VR-LOCK 19:27)".
   - A3 holds: `actions/runs/52174151652` → `run_attempt` 2, started 21:42:57Z, success, updated 21:56:09Z; attempt 1 failure,
