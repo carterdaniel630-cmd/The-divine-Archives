@@ -13,7 +13,8 @@
                   state, merged_at, head SHA, every check run, and every Actions
                   run on that head with its run_attempt. Flags:
                     - merged or closed on GitHub, but the line does not say so
-                      (no "merged" / "live" / "closed" word in the same bullet);
+                      (no done-statement about that PR in the bullet: see DONE;
+                      "the live session" or "not merged" do not count);
                     - open, but no SHA in the bullet matches the PR's head;
                     - the bullet says "green" but a check on the head is not
                       completed+success (the check and its attempt are printed).
@@ -104,7 +105,29 @@ function primaryPrs(text) {
   return inBold.length ? inBold : prNumbers(text);
 }
 
-const saysDone = t => /\b(merged|live|closed)\b/i.test(t);
+/* Does the bullet say PR n is done (merged, live or closed)? Bare words are not
+   enough: this repo's bullets say "the live session", "not merged", "until live"
+   and "once #299 is live" about work still open. So only a done-statement counts
+   ("merged 2026-12-26", "merged `sha`", "**live**", ": live", "now live",
+   "live `sha`", "live (main …", "closed unmerged"), and only in a clause (split on
+   ; ( ) and ". ") that names #n or names no PR at all, so "#296 live `38f804b0`"
+   inside #291's bullet is about #296, not #291. */
+const DONE = [
+  /\bmerged\s+(?:on\s+|at\s+|by\s+fast-forward\s+)?(?:~?\d{4}-\d\d-\d\d|`[0-9a-f]{7,40}`|~?\d{1,2}:\d\d)/i,
+  /\*\*(?:now\s+)?live\*\*/i,
+  /:\s*(?:now\s+)?live\b(?!\s+session)/i,
+  /\b(?:now|went|gone|already)\s+live\b(?!\s+session)/i,
+  /\blive\s+(?:`[0-9a-f]{7,40}`|\(?main\b|on\s+`?main|~?\d{4}-\d\d-\d\d)/i,
+  /\bclosed\s+(?:unmerged|without\s+merg)/i,
+];
+function saysDone(text, n) {
+  for (const clause of text.split(/[;()]|\.\s/)) {
+    if (!DONE.some(re => re.test(clause))) continue;
+    const named = prNumbers(clause);
+    if (n == null || !named.length || named.includes(n)) return true;
+  }
+  return false;
+}
 const saysGreen = t => /\bgreen\b/i.test(t);
 
 /* Count "**Answered" paragraphs in a section. */
@@ -181,9 +204,9 @@ function reconcile({ status, mergeable, current, records = '', api, now = new Da
       let p;
       try { p = look(n); } catch (e) { flags.push({ kind: 'pr-state', pr: n, file: l.file, msg: `GitHub lookup failed: ${e.message || e}` }); continue; }
       if (!p.state) continue; // an issue number or not a PR
-      if (p.merged_at && !saysDone(l.text)) {
+      if (p.merged_at && !saysDone(l.text, n)) {
         flags.push({ kind: 'pr-state', pr: n, file: l.file, section: l.section, msg: `merged on GitHub at ${p.merged_at}, but the line does not say merged/live: "${first}"` });
-      } else if (p.state === 'closed' && !p.merged_at && !saysDone(l.text)) {
+      } else if (p.state === 'closed' && !p.merged_at && !saysDone(l.text, n)) {
         flags.push({ kind: 'pr-state', pr: n, file: l.file, section: l.section, msg: `closed unmerged on GitHub, but the line does not say so: "${first}"` });
       } else if (p.state === 'open') {
         const named = shas(l.text);
@@ -271,5 +294,5 @@ function main(argv) {
   return res.flags.length ? 1 : 0;
 }
 
-module.exports = { sections, bullets, prNumbers, primaryPrs, shas, answeredCount, summariseChecks, reconcile, format };
+module.exports = { sections, bullets, prNumbers, primaryPrs, shas, saysDone, answeredCount, summariseChecks, reconcile, format };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

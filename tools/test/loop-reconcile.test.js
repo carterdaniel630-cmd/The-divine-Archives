@@ -79,3 +79,28 @@ test('primaryPrs: bold subject spans only', () => {
   assert.deepStrictEqual(primaryPrs('- **PRs #296** (x) and **#297** (y), on #250'), [296, 297]);
   assert.deepStrictEqual(primaryPrs('- PR #265 (re-synced; #268 **merged 2026-12-26**)'), [265, 268]);
 });
+
+test('saysDone: a done-statement about that PR, not the bare words', () => {
+  const { saysDone } = require('../loop-reconcile.js');
+  // review run 22:49 F1: these say nothing about the PR being done
+  assert.strictEqual(saysDone('- **PR #300 ch43** (`09733714`, re-synced by the live session; the live session\'s claim). **Needs:** yes.', 300), false);
+  assert.strictEqual(saysDone('- **PR #301** not merged yet; goes on main once #299 is live.', 301), false);
+  assert.strictEqual(saysDone('- **PR #291** (`2d454759`): `main` has moved since (#296 live `38f804b0`).', 291), false);
+  assert.strictEqual(saysDone('- **PR #12** until live; merge yes ~22:40.', 12), false);
+  // these do
+  assert.strictEqual(saysDone('- (#268, #272, #273, listed until run 21:35, **merged 2026-12-26 18:46 UTC**)', 272), true);
+  assert.strictEqual(saysDone('- **#296, #297, #298: live** (main `eebdd728`)', 297), true);
+  assert.strictEqual(saysDone('- **PR #294** **live** `c595eae9`', 294), true);
+  assert.strictEqual(saysDone('- **PR #5** closed unmerged (superseded by #6).', 5), true);
+  assert.strictEqual(saysDone('- **PR #7**: merged `abc1234` by the live session.', 7), true);
+});
+
+test('a merged PR whose bullet only mentions the live session is flagged', () => {
+  const api = fakeApi({
+    'pulls/300': { state: 'closed', merged_at: '2026-12-27T23:00:00Z', head: { sha: '09733714aaaa' } },
+    'pulls?state=closed&sort=updated&direction=desc&per_page=50': [],
+  });
+  const status = '## In progress\n- **PR #300 ch43** (`09733714`, re-synced by the live session; GitHub all green). **Needs:** Carter\'s yes.\n';
+  const res = reconcile({ status, mergeable: '', current: '', api });
+  assert.ok(res.flags.some(f => f.kind === 'pr-state' && f.pr === 300 && /merged on GitHub/.test(f.msg)));
+});
