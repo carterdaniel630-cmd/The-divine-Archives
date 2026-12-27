@@ -24,7 +24,9 @@
 //     a. its module kept back 3 s: through the doorway the visitor is moved to its start and held at the veil's darkest,
 //        every frame, until the section is built; the frames never stop; the view opens only then, on the ledge;
 //     b. its module refused: the view still opens again after the dip (never left dark for good), nothing uncaught.
-//        Standing there, it is asked for again 1 to 3 times in 4 s (a wait between tries), not every few frames.
+//        Standing there, it is asked for again 1 to 3 times in 6 s (a wait between tries), not every few frames. The engine's
+//        warm-up asks for that same section once (its last step); 6b waits for that ask before the doorway, so the count is
+//        walking's retries only (review of #291, F1).
 // It says nothing about a real headset's frame time or comfort: those need Carter in a headset.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
@@ -436,16 +438,23 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: Math.PI };   // 
     // b. the entrance's module refused (a dropped connection): the view is not left dark for good
     const F = await freshVisit((r) => r.abort());
     check(F.s0.region === "v" && !F.s0.built.includes("s1") && F.asked.length === 0, `test setup (b): in the Vestibule facing the doorway, the entrance section never asked for (asked ${F.asked.length})`);
+    // the warm-up's last step asks for sections[1] (the entrance) directly; wait for that ask (refused) before the doorway,
+    // so that the window below counts only the retries made by walking (review of #291, F1)
+    const tW = Date.now(); while (!F.asked.length && Date.now() - tW < 60000) await sleep(50);
+    await sleep(300);
+    const nw = F.asked.length;
+    check(nw === 1, `test setup (b): the warm-up asked for the entrance section once, and it was refused, before the doorway (asked ${nw} in ${((Date.now() - tW) / 1000).toFixed(1)} s)`);
     await startSampler(F.p);
     const went = await intoDoorway(F.p);
     await F.p.waitForFunction(() => { const s = window.__PG.state(); return s.region !== "v" && s.region !== "v-door" && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 30000 }).catch(() => {});
-    const n0 = F.asked.length; await sleep(4000);
+    const n0 = F.asked.length; await sleep(6000);
     const H7 = await stopSampler(F.p), t1 = await F.p.evaluate(() => window.__PG.state()), n1 = F.asked.length;
-    console.log(`       (the entrance's module asked for ${n0}× by the time the view opened, ${n1}× after 4 s more; ${F.logged.length} refusals logged, none uncaught)`);
-    // while you stand in its section the engine tries again, but with a wait between tries (2 s, then doubling): over 4 s,
-    // one or two more asks, not one every few frames
-    check(n1 - n0 >= 1 && n1 - n0 <= 3, `standing in the refused section, it is asked for again with a wait between tries (${n1 - n0} more in 4 s; want 1 to 3)`);
-    check(went && n0 >= 1 && !t1.built.includes("s1") && !t1.xr.held && t1.xr.move.fade === 0, `through the doorway with its section refused: the view opens again (held ${t1.xr.held}, veil ${t1.xr.move.fade}; asked ${n0})`);
+    console.log(`       (the entrance's module asked for ${nw}× by the warm-up, ${n0}× by the time the view opened, ${n1}× after 6 s more; ${F.logged.length} refusals logged, none uncaught)`);
+    // while you stand in its section the engine tries again, but with a wait between tries (2 s, doubling with each refusal:
+    // after the warm-up's and the doorway's refusals the next wait is 4 s, then 8 s): over 6 s, one more ask (at most 3),
+    // never none (walking does retry) and not one every few frames
+    check(n1 - n0 >= 1 && n1 - n0 <= 3, `standing in the refused section, it is asked for again with a wait between tries (${n1 - n0} more in 6 s; want 1 to 3)`);
+    check(went && n0 > nw && !t1.built.includes("s1") && !t1.xr.held && t1.xr.move.fade === 0, `through the doorway with its section refused: the view opens again (held ${t1.xr.held}, veil ${t1.xr.move.fade}; asked ${n0})`);
     check(H7.smp.some((s) => s.fade >= 0.85 && s.held), "after being held dark while it was tried");
     check(F.errs.length === 0, `no uncaught script errors (the refused download is caught and logged)${F.errs.length ? " — " + F.errs.slice(0, 3).join(" | ") : ""}`);
     await F.p.close();
