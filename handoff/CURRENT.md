@@ -1,10 +1,14 @@
-# Handoff — updated 2026-12-27 (~20:45 UTC, VR run 19:27: #291 F1 fixed and re-synced; VR #295 opened)
+# Handoff — updated 2026-12-27 (~20:45 UTC, build loop session 19:42: #294 live; VR run 19:27: #291 F1 fixed, VR #295 opened)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Build loop session 19:42: #294 live (2026-12-27 ~20:45 UTC)
+- **Main `c595eae9`** (from `13eef255`): #294, ch61 drift D (Manne's sourced "probable" 20,000–25,000 estimate restored, labelled as his estimate and disputed). Carter re-read Attwood p. 164 himself ("it's ok") and gave the per-item yes ("1a"); re-synced, local green, GitHub green incl. Lighthouse; deploy green. ch61 stays pending.
+- Open: #291 (VR, F1 fixed, needs a delta review), #295 (VR re-entry, stacked on #291), #265 (VR). Reply: `handoff/replies/2026-12-27-1942-loop-294-live.md`.
 
 ## VR run 19:27: #291 F1 fixed and re-synced; VR #295 opened (2026-12-27 ~20:45 UTC)
 - Main unchanged (`13eef255`). **#291** F1 fixed (test only) and re-synced onto main: `2d454759`, GitHub all green incl. Lighthouse; needs a review of that delta, then the build loop merges it on Carter's yes already on file.
