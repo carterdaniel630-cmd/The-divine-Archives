@@ -255,7 +255,7 @@ window.VAULT = {
       study: { manifest: "", rights: "Photographs of the codices belong to the Coptic Museum and to the facsimile edition's publishers and are not republished here.", external: [] }
     },
     {
-      id: "v09", slug: "codex-gigas", status: "published", pending: false,
+      id: "v09", slug: "codex-gigas", status: "published", pending: true,
       era: "07-high-medieval", year: 1220, chapters: ["ch28"],
       title: "The Codex Gigas (“Devil's Bible”)", category: "manuscripts",
       source: "vault/v09-codex-gigas.md",
@@ -276,7 +276,7 @@ window.VAULT = {
           { h: "Its journey", t: "Podlažice. Prague, under Rudolf II. Taken by the Swedish army in 1648. Thrown from the burning castle in Stockholm in 1697." }
         ]
       },
-      study: { manifest: "", rights: "The National Library of Sweden publishes the complete Codex Gigas online.", external: [ { label: "National Library of Sweden — the Codex Gigas", href: "https://www.kb.se/in-english/the-codex-gigas.html" } ] }
+      study: { manifest: "", rendition: { href: "codex-gigas-viewer.html", label: "Turn a 3D rendition of the book: the closed volume, the Devil's page facing the Heavenly City, a page of text and the spine (a rendition, not a replica)" }, rights: "The National Library of Sweden publishes the complete Codex Gigas online.", external: [ { label: "National Library of Sweden — the Codex Gigas", href: "https://www.kb.se/in-english/the-codex-gigas.html" } ] }
     },
     {
       id: "v10", slug: "copper-scroll", status: "published", pending: false,
