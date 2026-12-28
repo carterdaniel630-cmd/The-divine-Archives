@@ -72,6 +72,9 @@ const store = {
 const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
 // speeds, field of view and turning follow the museum (docs/museum/app.js) so walking feels the same in both
 const WALK = 3.0, RUN = 6.0, STEP = 0.5, LOAD_NEAR = 26, DROP_FAR = 60, PX = touch ? 512 : 1024;
+// a section whose module failed to download is not asked for again by walking near it until a wait has passed: 2 s, then
+// doubling to 30 s while it keeps failing, back to none once it builds. A jump to it (goTo, a portal) still asks at once.
+const RETRY = { FIRST: 2000, MAX: 30000 };
 // the headset's lowered view in low passages (D-C (c) follow-up (iii)): the view only changes height inside a dip to dark,
 // never by gliding (handoff/vr-comfort-brief.md §6: no forced camera motion; the posture change in xr-height.js does the
 // same). Passage heights near the head count too, at two reaches: a lowering starts when one within IN is lower, and
@@ -207,8 +210,13 @@ async function loadSection(sec) {
     group.traverse((o) => { if (o.isMesh && o.userData.floor) S.floors.push(o); if (HOST) matsOf(o).forEach((m) => S.used.add(m)); });   // hosted: stop() frees these even if the section was dropped
     scene.add(group);
     sec.group = group; sec.dispose = out.dispose; sec.state = "built"; sec.ms = Math.round(performance.now() - t0);
+    sec.wait = 0; sec.retryAt = 0;
     S.busy--; paintBusy(); S.dirty = true;
-  })().catch((e) => { console.error(e); if (st !== S) return; sec.state = null; S.busy--; paintBusy(); });
+  })().catch((e) => {
+    console.error(e); if (st !== S) return;
+    sec.wait = Math.min(RETRY.MAX, sec.wait ? sec.wait * 2 : RETRY.FIRST); sec.retryAt = performance.now() + sec.wait;
+    sec.state = null; S.busy--; paintBusy();
+  });
   return sec.ready;
 }
 function dropSection(sec) {
@@ -226,7 +234,7 @@ function dropSection(sec) {
 function manageSections() {
   for (const sec of S.site.sections) {
     const d = boxDist(sec.box, S.pos);
-    if (d < LOAD_NEAR && !sec.state) loadSection(sec);
+    if (d < LOAD_NEAR && !sec.state && !(sec.retryAt > performance.now())) loadSection(sec);
     else if (d > DROP_FAR && sec.state === "built") dropSection(sec);
     if (sec.group) sec.group.visible = d < DROP_FAR - 10;
   }
@@ -764,7 +772,7 @@ export function stop() {
     if (h.keep) h.keep.traverse((o) => matsOf(o).forEach((m) => { keep.add(m); texOf(m).forEach((t) => keep.add(t)); }));
     const done = freeAll(scene, keep);
     for (const m of st.used) if (!done.has(m)) freeAll({ traverse: (f) => f({ material: m }) }, keep).forEach((x) => done.add(x));   // sections dropped on the way
-    if (st.site) for (const sec of st.site.sections) { if (sec.state === "built") dropSection(sec); else { sec.state = null; sec.ready = null; sec.group = null; } }
+    if (st.site) for (const sec of st.site.sections) { if (sec.state === "built") dropSection(sec); else { sec.state = null; sec.ready = null; sec.group = null; } sec.wait = 0; sec.retryAt = 0; }
     for (const m of Object.values(MATS)) if (!done.has(m)) freeAll({ traverse: (f) => f({ material: m }) }, keep).forEach((x) => done.add(x));   // stones warmed but never placed
   }
   for (const k of Object.keys(MATS)) delete MATS[k];

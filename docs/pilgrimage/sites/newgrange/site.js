@@ -21,6 +21,10 @@ const PI = Math.PI;                            // yaw 0 faces -z (towards the mo
 export const V0 = { x: -300, z: 0 };          // the archive's own vestibule
 export const EXIT_HREF = "../museum.html#ch42";
 const P_ = D.pass, C = D.ch, CY = C.y;
+// the east and west recesses' markers stand just inside each recess, level with its middle (z RZ). Until VR-STATUS 000b-2
+// they stood at z 18.9, 0.3 m past the recesses' near side, inside the stone between recess and entrance: the headset check
+// (tools/xr-newgrange-check.js) found no spot in the chamber from which the eyes could see them
+const RZ = (D.rec.east.z0 + D.rec.east.z1) / 2;
 
 // ---------------------------------------------------------------- short references (full list: sources/pilgrimage-newgrange.md)
 const REF = {
@@ -152,10 +156,10 @@ const info = [
   { id: "spiral", section: "s3", pos: [0.7, 3.2, C.z0 + 0.5], cat: "III · The chamber", title: "The triple spiral",
     html: "<p>On a stone of the back recess is the most famous carving at Newgrange: three spirals joined together, about 30 by 28 centimetres. Nobody knows what it meant to its makers. Modern readings (the sun, the cycle of life, death and rebirth, a triple goddess) are guesses that no evidence can test.</p>",
     flags: [RENDER, { t: "Meaning unknown", soft: true }], links: [L.ch42], sources: REF.kch + "; " + REF.whi + "." },
-  { id: "recesses", section: "s3", pos: [C.x + 0.4, 3.5, 18.9], cat: "III · The chamber", title: "Basins and carvings",
+  { id: "recesses", section: "s3", pos: [C.x + 0.4, 3.5, RZ], cat: "III · The chamber", title: "Basins and carvings",
     html: "<p>Each recess held a large stone basin. The stones of the east recess, to your right as you come in, are carved with spirals, lozenges and zigzags; those of the west recess with circles inside circles. The carvings in the model are our own, in the manner of the motifs, not tracings of any stone.</p>",
     flags: [RENDER, APPROX], sources: REF.kch + "." },
-  { id: "dead", section: "s3", pos: [-C.x - 0.4, 3.5, 18.9], cat: "III · The chamber", title: "The dead",
+  { id: "dead", section: "s3", pos: [-C.x - 0.4, 3.5, RZ], cat: "III · The chamber", title: "The dead",
     html: "<p>The excavators found the remains of at least five people in the chamber, most of them cremated, in and near the basins, with beads, pendants and small stone balls, now in the National Museum of Ireland. The chamber had stood open since 1699, so, we infer, the number once laid here cannot be known from what survived.</p>",
     flags: [REMAINS], links: [L.ch42], sources: REF.whi + "; " + REF.nmi + "; " + REF.whe + "." },
   { id: "reach", section: "s3", pos: [-0.6, 2.7, 16.0], cat: "III · The chamber", title: "Where the light falls",
