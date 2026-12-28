@@ -1,5 +1,10 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Live session 03:52–04:02: #304 live (2026-12-28 04:02 UTC, from `date -u`)
+- **Main `e8e26aba`** (fast-forward from `ab3f3ada`, pushed 03:57): #304, the Codex Gigas you can turn (Vault V09, new viewer page `docs/vault/codex-gigas-viewer.html` linked from V09; V09 stays pending). Carter's "a" (`decisions-2026-12-28-carter-a-304-merge-devil-size-later.md`); reviewed run 03:20 + delta run 03:33 (0 open); all 8 GitHub checks green; deploy green.
+- The V09 Devil-size line ("nearly a metre high") stays as it is until a session opens the National Library of Sweden's page (Carter's (a)). Open PRs: #306 (loop tool; delta review next), VR #265, #291, #295, #302, #305.
+
+
 ## Moved run 11:09, 2026-12-28 (word for word; CURRENT keeps the latest 3 entries)
 ## Live session 03:02–03:10: #303 live, private note removed (2026-12-28 03:10 UTC, from `date -u`)
 - **Main `ab3f3ada`** (fast-forward from `cbe80a43`): #303, the Crown of Thorns you can turn (Vault V06, new viewer page; V06 stays pending). Carter's "2a" (`decisions-2026-12-28-carter-1a-2a-3a-4a-5a-private-note-303-armory-boards-eggs.md`); reviewed, delta 0 findings twice; GitHub green incl. Lighthouse; deploy green.
