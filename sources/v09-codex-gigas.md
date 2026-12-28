@@ -9,3 +9,7 @@ Per the project sourcing standard, this citation log records the real, checkable
 - National Library of Sweden, "The Codex Gigas" (appearance, history, contents), https://www.kb.se/in-english/the-codex-gigas/appearance-of-the-codex-gigas.html
 - "Codex Gigas", https://en.wikipedia.org/wiki/Codex_Gigas
 - K. Boldan et al., *The Codex Gigas: The Devil's Bible* (National Library of the Czech Republic, 2007): exhibition catalogue
+
+## Turnable rendition (relic fill Pass 1, 2026-12-28)
+
+The plaque of `docs/vault/codex-gigas-viewer.html` was checked against this entry only: in the run that did it, the National Library of Sweden's pages and Wikipedia could not be opened (refused before reaching the site). Every specific the entry does not carry was taken off the plaque; the list is in `handoff/relic-fill/codex-gigas/PASS1.md`. Open point: the entry says the devil is "nearly a metre high"; the rendition's original plaque said about 50 cm. Not resolved; to be checked against the library's pages.
