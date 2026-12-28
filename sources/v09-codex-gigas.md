@@ -21,3 +21,5 @@ The entry's feature line said the devil on page 290 is "almost a metre high". Th
 Neither figure could be checked: the National Library of Sweden's pages refuse automated reads. On Carter's "b"
 (`handoff/decisions-2026-12-28-carter-b-v09-devil-size-out.md` on `staging/ready-line`), the size was taken out of
 the line rather than replaced with an unchecked one. No other wording changed.
+The same size was also in the entry's opening paragraph ("nearly a metre high"), found by the independent review of
+2026-12-28 (build loop run 05:43); taken out there too under the same ruling. No other wording changed.
