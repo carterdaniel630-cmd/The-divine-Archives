@@ -21,3 +21,5 @@ Per the project sourcing standard, this citation log records the real, checkable
 *Bible*
 
 - Genesis 5:24; 6:1–4; Jude 14–15; 2 Peter 2:4
+
+**Unlinked 2026-12-27 (build loop, Carter's 2a, `handoff/decisions-2026-12-27-carter-2a-12-dead-links-unlink-note.md`):** https://pseudepigrapha.org/docs/intro/1En is dead (the weekly link check from GitHub, 2026-12-25 and 2026-12-27; no page making the same claim was found, `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`). The citation stays on the page with the link removed and the words "page no longer online (checked 27 Dec 2026)". No claim changed. The address is kept here for anyone looking for an archived copy.
