@@ -331,3 +331,4 @@
 2026-12-28 11:02 UTC reviewer loop #308 passed (delta, 0 findings)
 2026-12-28 11:04 UTC reviewer loop #308 passed (delta 97cee4e8, 0 findings; Carter's b on file; run 10:46)
 2026-12-28 12:18 UTC reviewer loop #310 passed, #311 passed, #307 need Carter (F1 open; run 11:54)
+2026-12-28 12:53 UTC reviewer loop #307 need Carter (delta 1beb26d7, 0 open findings, F1 closed; sensitivity by rule; run 12:50)
