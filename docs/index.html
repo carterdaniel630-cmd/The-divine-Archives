@@ -190,6 +190,29 @@
       border: 1.5px solid var(--fd-gold); box-sizing: border-box; }
     .cdots button[aria-current="true"]::after { background: var(--fd-gold-hi); }
 
+    /* ---------- start here: three reading paths (preview for Carter, 2026-12-28 3a) ----------
+       Ticks come from this browser's own visitor ledger (da.ledger.v1, written by the chapter pages);
+       the page only reads it. Nothing is sent anywhere. */
+    .fd-paths { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 24px; }
+    @media (min-width: 900px) { .fd-paths { grid-template-columns: repeat(3, 1fr); } }
+    .fd-path { display: flex; flex-direction: column; background: linear-gradient(180deg, var(--fd-panel2), var(--fd-panel));
+      border: 1px solid var(--fd-line); border-radius: 10px; padding: 18px 18px 16px; box-shadow: 0 12px 30px rgba(0,0,0,.42); }
+    .fd-path .pn { color: var(--fd-gold); letter-spacing: .32em; text-transform: uppercase; font-size: 11.5px; margin: 0; }
+    .fd-path h3 { font-family: var(--fd-serif); font-size: 21px; font-weight: 600; color: var(--fd-ink); margin: 6px 0 0; letter-spacing: 0; text-transform: none; }
+    .fd-path .pd { color: var(--fd-ink-soft); font-style: italic; font-size: 14.5px; line-height: 1.45; margin: 6px 0 10px; }
+    .fd-path ol { list-style: none; margin: 0; padding: 0; counter-reset: step; border-top: 1px solid var(--fd-line); }
+    .fd-path li { counter-increment: step; border-bottom: 1px solid rgba(216,182,90,.16); }
+    .fd-path li a { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 2px; color: var(--fd-ink); font-size: 15.5px; line-height: 1.3; }
+    .fd-path li a::before { content: counter(step); flex: 0 0 26px; height: 26px; border: 1px solid var(--fd-gold-dim); border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 12.5px; color: var(--fd-gold-hi); box-sizing: border-box; }
+    .fd-path li a:hover, .fd-path li a:focus-visible { color: var(--fd-gold-hi); }
+    .fd-path li a .era { margin-left: auto; color: var(--fd-ink-mute); font-size: 12.5px; letter-spacing: .08em; white-space: nowrap; }
+    .fd-path li.read a::before { content: "\2713"; background: var(--fd-gold-dim); border-color: var(--fd-gold); color: #fdf6dd; }
+    .fd-path li.read a { color: var(--fd-ink-soft); }
+    .fd-path .pp { margin: 12px 0 0; color: var(--fd-ink-mute); font-size: 14px; }
+    .fd-path .pgo { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding-top: 4px; color: var(--fd-gold-hi); font-size: 15px; }
+    .fd-paths-note { text-align: center; margin: 14px auto 0; color: var(--fd-ink-mute); font-style: italic; font-size: 13.5px; max-width: 560px; text-shadow: 0 1px 8px rgba(0,0,0,.8); }
+
     /* ---------- the arcade (all eleven games) ---------- */
     .games-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 24px; }
     @media (max-width: 860px) { .games-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -336,6 +359,7 @@
       <!--build:home-counts:end--></p>
     </div>
     <nav class="fd-ways" aria-label="Ways in">
+      <a href="#start-here">Start here</a>
       <a href="eras.html">The Nine Ages</a>
       <a href="vault.html">The Vault</a>
       <a href="museum.html">The Museum</a>
@@ -346,6 +370,66 @@
   </header>
 
   <main class="fd-wrap">
+    <!-- START HERE: three reading paths through chapters already published (preview; Carter's 3a, 2026-12-28) -->
+    <div class="fd-head rv" id="start-here">
+      <div class="rule" aria-hidden="true"></div>
+      <h2>Start Here</h2>
+      <p>New to the archive? Take one of three paths through it, a chapter at a time, in any order you like.</p>
+    </div>
+    <section class="fd-paths" aria-label="Reading paths" data-paths>
+      <article class="fd-path rv" aria-labelledby="path-the-long-story">
+        <p class="pn">Path I</p>
+        <h3 id="path-the-long-story">The Long Story</h3>
+        <p class="pd">One chapter from each of the Nine Ages, from the painted caves to the present day.</p>
+        <ol>
+          <li data-ch="ch41"><a href="chapters/ch41.html"><span class="t">The Paleolithic</span><span class="era">Age I</span></a></li>
+          <li data-ch="ch03"><a href="chapters/ch03.html"><span class="t">Mesopotamia</span><span class="era">Age II</span></a></li>
+          <li data-ch="ch06"><a href="chapters/ch06.html"><span class="t">Zoroaster</span><span class="era">Age III</span></a></li>
+          <li data-ch="ch11"><a href="chapters/ch11.html"><span class="t">Buddhism</span><span class="era">Age IV</span></a></li>
+          <li data-ch="ch16"><a href="chapters/ch16.html"><span class="t">Early Christianity</span><span class="era">Age V</span></a></li>
+          <li data-ch="ch21"><a href="chapters/ch21.html"><span class="t">Islam</span><span class="era">Age VI</span></a></li>
+          <li data-ch="ch29"><a href="chapters/ch29.html"><span class="t">The Maya</span><span class="era">Age VII</span></a></li>
+          <li data-ch="ch34"><a href="chapters/ch34.html"><span class="t">Sikhism</span><span class="era">Age VIII</span></a></li>
+          <li data-ch="ch35"><a href="chapters/ch35.html"><span class="t">New Religious Movements</span><span class="era">Age IX</span></a></li>
+        </ol>
+        <p class="pp" aria-live="polite">9 chapters</p>
+        <a class="pgo" href="chapters/ch41.html">Begin with The Paleolithic &rarr;</a>
+      </article>
+      <article class="fd-path rv" aria-labelledby="path-the-great-questions">
+        <p class="pn">Path II</p>
+        <h3 id="path-the-great-questions">The Great Questions</h3>
+        <p class="pd">The seven theme chapters: how traditions across the world have told of creation, the flood, the dead and the end.</p>
+        <ol>
+          <li data-ch="ch46"><a href="chapters/ch46.html"><span class="t">Creation &amp; the First Order</span><span class="era">Theme</span></a></li>
+          <li data-ch="ch01"><a href="chapters/ch01.html"><span class="t">The Flood</span><span class="era">Theme</span></a></li>
+          <li data-ch="ch48"><a href="chapters/ch48.html"><span class="t">The Great Goddess</span><span class="era">Theme</span></a></li>
+          <li data-ch="ch49"><a href="chapters/ch49.html"><span class="t">Sacred Kingship</span><span class="era">Theme</span></a></li>
+          <li data-ch="ch51"><a href="chapters/ch51.html"><span class="t">Sacrifice &amp; the Scapegoat</span><span class="era">Theme</span></a></li>
+          <li data-ch="ch47"><a href="chapters/ch47.html"><span class="t">Journeys to the Underworld</span><span class="era">Theme</span></a></li>
+          <li data-ch="ch50"><a href="chapters/ch50.html"><span class="t">The End of Days</span><span class="era">Theme</span></a></li>
+        </ol>
+        <p class="pp" aria-live="polite">7 chapters</p>
+        <a class="pgo" href="chapters/ch46.html">Begin with Creation &amp; the First Order &rarr;</a>
+      </article>
+      <article class="fd-path rv" aria-labelledby="path-the-inner-paths">
+        <p class="pn">Path III</p>
+        <h3 id="path-the-inner-paths">The Inner Paths</h3>
+        <p class="pd">Mystical and initiatory traditions, from the mystery cults of Rome to the twentieth century.</p>
+        <ol>
+          <li data-ch="ch18"><a href="chapters/ch18.html"><span class="t">Roman Mystery Cults</span><span class="era">Age V</span></a></li>
+          <li data-ch="ch17"><a href="chapters/ch17.html"><span class="t">Gnosticism</span><span class="era">Age V</span></a></li>
+          <li data-ch="ch24"><a href="chapters/ch24.html"><span class="t">Tantra</span><span class="era">Age VI</span></a></li>
+          <li data-ch="ch26"><a href="chapters/ch26.html"><span class="t">Kabbalah</span><span class="era">Age VII</span></a></li>
+          <li data-ch="ch27"><a href="chapters/ch27.html"><span class="t">Sufism</span><span class="era">Age VII</span></a></li>
+          <li data-ch="ch37"><a href="chapters/ch37.html"><span class="t">Theosophy &amp; the Occult Revival</span><span class="era">Age IX</span></a></li>
+          <li data-ch="ch38"><a href="chapters/ch38.html"><span class="t">Wicca &amp; Modern Paganism</span><span class="era">Age IX</span></a></li>
+        </ol>
+        <p class="pp" aria-live="polite">7 chapters</p>
+        <a class="pgo" href="chapters/ch18.html">Begin with Roman Mystery Cults &rarr;</a>
+      </article>
+    </section>
+    <p class="fd-paths-note">Chapters you have opened are ticked. That record stays in this browser only; nothing is sent anywhere.</p>
+
     <!-- THE EIGHT DOORS -->
     <div class="fd-head rv">
       <div class="rule" aria-hidden="true"></div>
@@ -844,6 +928,47 @@
     }, { passive: true });
     toggle.addEventListener("focus", function () { toggle.classList.remove("is-tucked"); });
     setSimple(simple, false);
+  })();
+</script>
+<script>
+  /* start here: tick the chapters this browser has opened (reads the visitor ledger, never writes it) */
+  (function () {
+    var box = document.querySelector("[data-paths]");
+    if (!box) return;
+    function seen() {
+      var out = {};
+      try {
+        var evs = JSON.parse(window.localStorage.getItem("da.ledger.v1") || "[]");
+        if (Array.isArray(evs)) evs.forEach(function (e) {
+          var m = e && e.verb === "viewed" && /^chapter:(ch[0-9]+)$/.exec(e.entity || "");
+          if (m) out[m[1]] = 1;
+        });
+      } catch (e) { /* storage blocked or unreadable: show the paths without ticks */ }
+      return out;
+    }
+    function paint() {
+      var s = seen();
+      [].forEach.call(box.querySelectorAll(".fd-path"), function (p) {
+        var items = [].slice.call(p.querySelectorAll("li[data-ch]")), done = 0, next = null;
+        items.forEach(function (li) {
+          var r = !!s[li.getAttribute("data-ch")];
+          li.classList.toggle("read", r);
+          var a = li.querySelector("a"), t = a.querySelector(".sr-only");
+          if (r && !t) { t = document.createElement("span"); t.className = "sr-only"; t.textContent = " (read)"; a.appendChild(t); }
+          if (!r && t) t.remove();
+          if (r) done++; else if (!next) next = li;
+        });
+        var pp = p.querySelector(".pp"), go = p.querySelector(".pgo");
+        pp.textContent = done ? done + " of " + items.length + " read" : items.length + " chapters";
+        var target = next || items[0], name = target.querySelector(".t").textContent;
+        go.setAttribute("href", target.querySelector("a").getAttribute("href"));
+        go.innerHTML = "";
+        go.appendChild(document.createTextNode((!done ? "Begin with " : next ? "Continue with " : "Path finished \u2014 read again from ") + name + " \u2192"));
+      });
+    }
+    paint();
+    window.addEventListener("pageshow", paint);
+    window.addEventListener("storage", function (e) { if (e.key === "da.ledger.v1") paint(); });
   })();
 </script>
 <script src="assets/ambient.js?v=3" defer></script>
