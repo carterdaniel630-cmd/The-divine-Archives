@@ -344,3 +344,4 @@
 2026-12-28 20:04 UTC reviewer loop #319 fixed-pending (4532971f, all 3 pages opened; 3 wording findings F1–F3; live session of run 19:41)
 2026-12-28 20:15 UTC reviewer loop #319 passed (accuracy step part 3, session of run 18:41)
 2026-12-28 20:16 UTC reviewer loop #319 need Carter (delta 4532971f..65c9911e + re-sync 1aea0702, 0 open findings, would pass; run 20:07)
+2026-12-28 21:40 UTC reviewer loop #320 need Carter (512822a3; 0 findings so far, accuracy step unfinished: 2 page reads refused; run 21:31)
