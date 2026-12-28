@@ -1,5 +1,9 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Main moved 14:09: #313 live, Eras-page note on where oral and living traditions sit (2026-12-28 14:11 UTC, from `date -u`, live session of run 13:11)
+- **Main `24ff3942`** (14:09:03, fast-forward from `f827d65f`): **#313** one paragraph under the Eras page lede (ATR anchored on the Atlantic crossing, Native North American beside Cahokia c. 1100; placement is not age; many practiced today). Carter's "1a" per item (`decisions-2026-12-28-carter-1a-313-merge-yes.md`). Deploy to Cloudflare Pages green.
+- Open: #312, #314, #315 wait on Carter; VR #265.
+
 (moved word for word run 14:24, 2026-12-28)
 ## Main moved 13:49: #307 live, Dead Sea Scrolls jar to turn (2026-12-28 13:50 UTC, from `date -u`, live session of run 12:50)
 - **Main `f827d65f`** (13:49:12, fast-forward from `114e78b4`): **#307 Vault V02 Dead Sea Scrolls turnable jar** (new viewer `docs/vault/dead-sea-scrolls-viewer.html`; the page says the jar is the modeller's, not a likeness). Carter's "1a" per item (`decisions-2026-12-28-carter-1a-307-merge-yes.md`). All 9 GitHub checks green incl. Lighthouse; local checks green; deploy green. V02 stays pending; a reshape against photographs stays a note.
