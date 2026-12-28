@@ -960,8 +960,17 @@ import * as THREE from 'three';
     }
     var dustGeo = track(new THREE.BufferGeometry());
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    // A round, soft mote: without a map, three.js draws each point as a flat square, and a mote
+    // drifting close to the camera showed as a light square over the pages.
+    var moteC = mkCanvas(32, 32), moteX = moteC.getContext('2d');
+    var moteG = moteX.createRadialGradient(16, 16, 0, 16, 16, 16);
+    moteG.addColorStop(0, 'rgba(255,255,255,1)');
+    moteG.addColorStop(0.45, 'rgba(255,255,255,0.35)');
+    moteG.addColorStop(1, 'rgba(255,255,255,0)');
+    moteX.fillStyle = moteG; moteX.fillRect(0, 0, 32, 32);
+    var moteTex = track(new THREE.CanvasTexture(moteC));
     var dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({
-      color: 0xd9b98a, size: 0.07, transparent: true, opacity: 0.45,
+      color: 0xd9b98a, size: 0.07, map: moteTex, transparent: true, opacity: 0.45,
       blending: THREE.AdditiveBlending, depthWrite: false
     }));
     scene.add(dust);
