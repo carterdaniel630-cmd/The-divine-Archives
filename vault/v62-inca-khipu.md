@@ -52,7 +52,7 @@ The Inca (ch44). Compare the Dresden Codex (V31) and the Codex Mendoza (V51), a 
 
 *The khipus*
 
-- Harvard Khipu Database Project, https://khipukamayuq.fas.harvard.edu/
+- Harvard Khipu Database Project, page no longer online (checked 27 Dec 2026)
 - L. L. Locke, "The Ancient Quipu, a Peruvian Knot Record", *American Anthropologist* 14.2 (1912)
 - M. Ascher and R. Ascher, *Code of the Quipu* (University of Michigan Press, 1981)
 

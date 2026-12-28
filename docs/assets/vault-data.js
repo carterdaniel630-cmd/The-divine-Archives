@@ -175,7 +175,7 @@ window.VAULT = {
       }
     },
     {
-      id: "v06", slug: "crown-of-thorns", status: "published", pending: false,
+      id: "v06", slug: "crown-of-thorns", status: "published", pending: true,
       era: "07-high-medieval", year: 1238, chapters: ["ch28", "ch60", "ch49"],
       title: "The Crown of Thorns", category: "relics",
       source: "vault/v06-crown-of-thorns.md",
@@ -200,6 +200,7 @@ window.VAULT = {
       },
       study: {
         manifest: "",
+        rendition: { href: "crown-of-thorns-viewer.html", label: "Turn a 3D rendition of the crown: the woven crown of the Gospels and the ring of rushes Paris holds (a rendition, not a replica)" },
         rights: "Photographs of the relic belong to the cathedral and to their photographers and are not republished here.",
         external: [
           { label: "Notre-Dame de Paris — official site", href: "https://www.notredamedeparis.fr/en/" }
@@ -254,7 +255,7 @@ window.VAULT = {
       study: { manifest: "", rights: "Photographs of the codices belong to the Coptic Museum and to the facsimile edition's publishers and are not republished here.", external: [] }
     },
     {
-      id: "v09", slug: "codex-gigas", status: "published", pending: false,
+      id: "v09", slug: "codex-gigas", status: "published", pending: true,
       era: "07-high-medieval", year: 1220, chapters: ["ch28"],
       title: "The Codex Gigas (“Devil's Bible”)", category: "manuscripts",
       source: "vault/v09-codex-gigas.md",
@@ -275,7 +276,7 @@ window.VAULT = {
           { h: "Its journey", t: "Podlažice. Prague, under Rudolf II. Taken by the Swedish army in 1648. Thrown from the burning castle in Stockholm in 1697." }
         ]
       },
-      study: { manifest: "", rights: "The National Library of Sweden publishes the complete Codex Gigas online.", external: [ { label: "National Library of Sweden — the Codex Gigas", href: "https://www.kb.se/in-english/the-codex-gigas.html" } ] }
+      study: { manifest: "", rendition: { href: "codex-gigas-viewer.html", label: "Turn a 3D rendition of the book: the closed volume, the Devil's page facing the Heavenly City, a page of text and the spine (a rendition, not a replica)" }, rights: "The National Library of Sweden publishes the complete Codex Gigas online.", external: [ { label: "National Library of Sweden — the Codex Gigas", href: "https://www.kb.se/in-english/the-codex-gigas.html" } ] }
     },
     {
       id: "v10", slug: "copper-scroll", status: "published", pending: false,
@@ -1794,7 +1795,7 @@ window.VAULT = {
           lines: "Five lines make the frame of the star. Five is the value of the letter hā' (ه).", chambers: "The five lines enclose six chambers: five points and the pentagon at the centre. Six is the value of the letter wāw (و)." },
         hint: "Schematic: the lines repeat an invocation and derivatives of the word Bahá, in the manner of the star tablets. It is not a transcription of the British Library tablet. No image of the Báb is shown, in keeping with Bahá'í practice."
       },
-      study: { manifest: "", rights: "The tablet belongs to the British Library.", external: [ { label: "Bahá'í World News Service — British Library marks the bicentenary", href: "https://news.bahai.org/story/1358/" }, { label: "The significance of the Báb's Star Tablet", href: "https://bicentenary.bahai.org/the-bab/cards/article-significance-of-the-babs-star-tablet/" } ] }
+      study: { manifest: "", rights: "The tablet belongs to the British Library.", external: [ { label: "Bahá'í World News Service — British Library marks the bicentenary", href: "https://news.bahai.org/story/1358/" } ] }
     },
     {
       id: "v77", slug: "haitian-veve", status: "published", pending: false,

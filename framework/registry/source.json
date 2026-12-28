@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2092,
+ "count": 2097,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -8538,6 +8538,15 @@
    "from": "sources/v07-ark-of-the-covenant.md"
   },
   {
+   "id": "source:en-wikipedia-org/e8d945b9d1",
+   "type": "source",
+   "label": "https://en.wikipedia.org/wiki/Paliurus_spina-christi",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
+  },
+  {
    "id": "source:en-wikipedia-org/e92bd5c90b",
    "type": "source",
    "label": "https://en.wikipedia.org/wiki/El_Caracol,_Chichen_Itza",
@@ -15344,6 +15353,15 @@
    "from": "sources/pilgrimage-chichen-itza.md"
   },
   {
+   "id": "source:revistas-ucm-es/4988031ab9",
+   "type": "source",
+   "label": "https://revistas.ucm.es/index.php/REAA/article/download/REAA9191110121A/24510/25671",
+   "links": [
+    "chapter:ch43"
+   ],
+   "from": "sources/ch43-aztec.md"
+  },
+  {
    "id": "source:rex-libraries-wsu-edu/3bb4d1865e",
    "type": "source",
    "label": "https://rex.libraries.wsu.edu/esploro/outputs/graduate/Revisiting-Wassons-Soma-exploring-the-effects/99900525200801842",
@@ -15729,6 +15747,15 @@
     "chapter:ch81"
    ],
    "from": "sources/ch81-tengri-mongols.md"
+  },
+  {
+   "id": "source:sci-odu-edu/6be0a4e69a",
+   "type": "source",
+   "label": "https://sci.odu.edu/lmusselm/plant/bible/thorn.php",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
   },
   {
    "id": "source:scielo-org-za/95ba70fcb8",
@@ -17368,6 +17395,24 @@
     "chapter:ch81"
    ],
    "from": "sources/ch81-tengri-mongols.md"
+  },
+  {
+   "id": "source:treesandshrubsonline-org/ba96fec051",
+   "type": "source",
+   "label": "https://www.treesandshrubsonline.org/articles/ziziphus/",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
+  },
+  {
+   "id": "source:treesandshrubsonline-org/bcc03f8f14",
+   "type": "source",
+   "label": "https://www.treesandshrubsonline.org/articles/paliurus/paliurus-spina-christi/",
+   "links": [
+    "relic:v06"
+   ],
+   "from": "sources/v06-crown-of-thorns.md"
   },
   {
    "id": "source:tribuneindia-com/18cb84bc31",

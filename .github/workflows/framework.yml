@@ -38,6 +38,9 @@ on:
       - "tools/originality-*.js"
       - "tools/build-originality-baseline.js"
       - ".github/workflows/framework.yml"
+      # the loop's own tools and their tests (tools/test/)
+      - "tools/loop-reconcile.js"
+      - "tools/test/**"
   workflow_dispatch: {}
 
 permissions:
@@ -54,3 +57,5 @@ jobs:
           node-version: "22"
       - name: Run the framework tests
         run: node --test framework/test/*.test.js
+      - name: Run the tools tests
+        run: node --test tools/test/*.test.js
