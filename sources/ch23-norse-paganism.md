@@ -3,7 +3,7 @@
 Research was done by web search during drafting (not memory alone), per the project's sourcing standard. The chapter is unusually careful about source-criticism because Norse religion is reconstructed largely from Christian-era texts and from mute objects; contested points and the ancient-versus-modern distinction are flagged in the text.
 
 ## The textual record (Eddas, skaldic verse, sagas)
-- **Poetic Edda; Codex Regius (c. 1270); poems older than the manuscript, copied from lost exemplars** — "Poetic Edda," New World Encyclopedia. https://www.newworldencyclopedia.org/entry/Poetic_Edda
+- **Poetic Edda; Codex Regius (c. 1270); poems older than the manuscript, copied from lost exemplars** — Bernt Ø. Thorvaldsen, "The dating of eddic poetry," in C. Larrington, J. Quinn and B. Schorn (eds.), *A Handbook to Eddic Poetry* (Cambridge University Press, 2016), 72–91. https://www.cambridge.org/core/product/identifier/CBO9781316471685A014/type/BOOK_PART ; Frands Herschend, "Codex Regius 2365, 4to: Purposeful Collection and Conscious Composition." https://journals.lub.lu.se/anf/article/download/11655/10340/26792 (see the 2026-12-28 note below)
 - **Prose Edda; Snorri Sturluson (c. 1220–1230); written as a Christian-age handbook to teach skaldic imagery** — "Prose Edda," Wikipedia. https://en.wikipedia.org/wiki/Prose_Edda
 - **Skaldic verse as the older check; kennings presuppose shared myth; imagery reaching to the ninth century** — "Edda," Encyclopædia Britannica. https://www.britannica.com/topic/Edda
 
@@ -35,3 +35,11 @@ Research was done by web search during drafting (not memory alone), per the proj
 - Ancient-versus-modern distinctions are drawn explicitly for runes (real ancient magical inscriptions vs. modern rune-tile divination) and bind runes/valknut (attested forms vs. modern meanings), per the project's symbology standard.
 - Live debates left open: Christian influence on Völuspá's Ragnarök, the völva reading of the Oseberg staff, the real extent of human sacrifice, and the reliability of Adam of Bremen on Uppsala.
 - Sámi religion, modern Ásatrú/Heathenry, and Icelandic early-modern folk-magic grimoires are noted as connections but reserved for fuller treatment elsewhere.
+
+## 2026-12-28 weak-source fix (build loop)
+- New World Encyclopedia, "Poetic Edda" replaced by two scholarly sources, both opened 2026-12-28 (page reader; the ends of both were read through a summary, the quotes below are from the verbatim part):
+  - Thorvaldsen, "The dating of eddic poetry" (Cambridge, *A Handbook to Eddic Poetry*, 2016; DOI 10.1017/CBO9781316471685.005): the handbook "deals mainly with the poems preserved in the Icelandic manuscript Codex Regius, GKS 2365 4o (R), from around 1275"; some poems "date from centuries before the Icelandic manuscripts were written", for others "the poem could be as old as the manuscript, or it could be much older".
+  - Herschend, "Codex Regius 2365, 4to" (Lund University journals; the URL suggests *Arkiv för nordisk filologi*, not confirmed on the page): "Codex Regius 2365, 4t0 is in essence a copy of a lost original"; "The original collection was based on several different sources"; the manuscript "dates to the second half" of the thirteenth century.
+  - Also read, not cited: the handrit.is record of Guðvarður Már Gunnlaugsson and Vésteinn Ólason (eds.), *Konungsbók Eddukvæða. Codex Regius* (2001), which dates GKS 2365 4to "1260-1280".
+- **Date, for Carter:** the chapter says "about 1270"; Thorvaldsen says "around 1275"; the manuscript catalogue's range is 1260–1280, which contains both. Per the sourcing standard the chapter's wording is not changed; whether to say "about 1270", "about 1275" or "c. 1260–1280" is put to Carter.
+- No claim changed.

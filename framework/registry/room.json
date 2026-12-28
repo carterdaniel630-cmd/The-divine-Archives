@@ -416,6 +416,7 @@
    "type": "room",
    "label": "Patristic Christianity",
    "parent": "wing:06-early-medieval",
+   "status": "pending",
    "href": "museum.html#ch22",
    "links": [
     "chapter:ch22",
@@ -510,6 +511,7 @@
    "type": "room",
    "label": "Scholasticism",
    "parent": "wing:07-high-medieval",
+   "status": "pending",
    "href": "museum.html#ch28",
    "links": [
     "chapter:ch28",

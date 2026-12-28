@@ -48,7 +48,10 @@ contrast between the two traditions and to their shared roots in the world of Ch
 ## 2026-10-10 depth additions (content-gaps batch)
 
 New section **"Neo-Confucianism: Zhu Xi and Wang Yangming"** (see `plans/content-gaps.md`). Sources, each confirmed via search results (catalogue, publisher or institutional records; most full texts could not be opened from this session):
-- Zhu Xi, the Four Books and the examinations — Stanford Encyclopedia of Philosophy, "Zhu Xi." https://plato.stanford.edu/entries/zhu-xi/ ; New World Encyclopedia, "Four Books" (certified 1313). https://www.newworldencyclopedia.org/entry/Four_Books
+- Zhu Xi, the Four Books and the examinations — Stanford Encyclopedia of Philosophy, "Zhu Xi." https://plato.stanford.edu/entries/zhu-xi/ ; The Pluralism Project, Harvard University, "Four Books" (orthodox from 1313, the basis of the civil service examinations). https://pluralism.org/four-books
 - Wang Yangming — Stanford Encyclopedia of Philosophy, "Wang Yangming" (B. W. Van Norden). https://plato.stanford.edu/entries/wang-yangming/
 
 The chapter goes back to pending review because of these additions.
+
+## 2026-12-28 weak-source fix (build loop)
+- New World Encyclopedia, "Four Books" replaced by The Pluralism Project (Harvard), "Four Books", https://pluralism.org/four-books, opened 2026-12-28: the Four Books "gained the status of orthodoxy in 1313, when the imperial house designated them" "as the basis of China's civil service examinations". The page does not name Zhu Xi's commentaries in that sentence (it says he grouped the four books); the commentaries point rests on the Stanford Encyclopedia entry already listed. Also read, not cited: B. A. Elman, "Late Traditional Chinese Civilization in Motion, 1400–1900" (Springer, 2014), which says Cheng-Zhu learning became orthodox in 1313 "in name more than in practice". No claim changed.
