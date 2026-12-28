@@ -7,8 +7,8 @@ time and are kept as written. Build sessions still cannot open the live address;
 
 
 ## Main moved 11:01: #306 and VR #291, #295, #302, #305 live (2026-12-28 11:06 UTC, from `date -u`, recorded by build loop run 10:46)
-- **Main `bd57cbae`** (fast-forward from `e8e26aba`, pushed 11:01:53 UTC by the resumed VR session of 05:37 with Carter present; this run did not push `main`): #306 loop-reconcile matching fix, then the VR stack #291 refused-section retry, #295 re-entry, #302 GPU count, #305 site chooser at the golden arch. Each had Carter's per-item yes on file. Deploy, graph, verify, runtime and link checks green on `bd57cbae` (read 11:03).
-- Open PRs: #309 VR Newgrange (Carter's yes on file; VR session), #308 V09 Devil size out (delta reviewed 0 findings run 10:46; needs re-sync onto `bd57cbae`), VR #265.
+- **Main `bd57cbae`** (fast-forward from `e8e26aba`, pushed 11:01:53 UTC by build loop run 07:43, resumed after a pause; this run did not push `main`): #306 loop-reconcile matching fix, then the VR stack #291 refused-section retry, #295 re-entry, #302 GPU count, #305 site chooser at the golden arch. Each had Carter's per-item yes on file. Deploy, graph, verify, runtime and link checks green on `bd57cbae` (read 11:03).
+- Open PRs: #309 VR Newgrange (Carter's yes on file; needs re-sync onto `bd57cbae`), #308 V09 Devil size out (delta reviewed 0 findings run 10:46; needs re-sync onto `bd57cbae`), VR #265.
 
 ## Live session 03:52–04:02: #304 live (2026-12-28 04:02 UTC, from `date -u`)
 - **Main `e8e26aba`** (fast-forward from `ab3f3ada`, pushed 03:57): #304, the Codex Gigas you can turn (Vault V09, new viewer page `docs/vault/codex-gigas-viewer.html` linked from V09; V09 stays pending). Carter's "a" (`decisions-2026-12-28-carter-a-304-merge-devil-size-later.md`); reviewed run 03:20 + delta run 03:33 (0 open); all 8 GitHub checks green; deploy green.
