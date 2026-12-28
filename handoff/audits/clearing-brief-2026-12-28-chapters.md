@@ -40,3 +40,13 @@ scholarly replacement; never change the claim; disagreements go to Carter; each 
 - ch21 Islam, "Not supported (as history)": lists the Qur'an's revelation and Muhammad's prophethood as matters of faith,
   the same treatment ch16 gives the resurrection, but ch16 adds that the page "equally does not claim to disprove them" and
   ch21 does not. Put the two on the same footing. Religiously sensitive: wording to Carter first.
+
+## Claims in the text with no source named in the page's list (keyword check; confirm each by eye)
+Most look like leftovers of the Wikipedia strip (the logs show Wikipedia was their source).
+- ch21: Qur'an codification and the Sana'a manuscript; the Mu'tazila / mihna / kalam debates; the Night Journey
+- ch47: Inanna's Descent. ch51: the Greek pharmakos. ch52: sallekhana; Mahavira
+- ch53: Samye / Trisong Detsen; Padmasambhava. ch61: songlines
+
+## Suggested verdicts (Carter decides)
+- Ready for his sign-off: ch18, ch19, ch30, ch69, ch74, ch84. Many of their books were confirmed by search, not opened.
+- Hold for the fix batch: ch11, ch17, ch20, ch21, ch32, ch47, ch50, ch51, ch52, ch53, ch60, ch61.
