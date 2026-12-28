@@ -327,3 +327,4 @@
 2026-12-28 03:50 UTC reviewer loop #306 fixable (1 open finding: substring check-name match; run 03:46)
 2026-12-28 03:59 UTC reviewer loop #306 need Carter (would pass, delta 08be870a, 0 findings; run 03:57)
 2026-12-28 05:36 UTC reviewer loop #309 need Carter (would pass, 0 findings; per-item merge yes + OQ-4; VR run 05:11)
+2026-12-28 05:49 UTC reviewer loop #308 fixed (F1: size still in V09 intro; fixed 97cee4e8, delta review needed; run 05:43)
