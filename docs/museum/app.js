@@ -1748,7 +1748,7 @@ function portalTick(dt, xr) {
 // the visitor a step in front of the arch, facing it. If the session ends during the visit, the visit ends too and
 // the flat museum opens at that same spot.
 // the sites ready for the headset (each added by its own piece and headset check, VR-STATUS 000b), and of them the live ones
-const XR_READY = new Set(["great-pyramid"]);
+const XR_READY = new Set(["great-pyramid", "newgrange"]);   // newgrange: VR-STATUS 000b-2 (tools/xr-newgrange-check.js)
 const xrReadySites = () => ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).filter((x) => x.status === "live" && XR_READY.has(x.id)).map((x) => x.id);
 // a press on a ready site's button on the chooser panel: the view dips to dark, the panel goes in the dark, and the site
 // opens (visitSite); false (the panel stays open) while a dip is still clearing
@@ -2102,7 +2102,7 @@ function initXR() {
   // It stands first among the panels a press goes to: opened in front of the posture plaque (which may stand by the arch),
   // a press on it is for it
   let sitesLoad = null;
-  const loadSites = () => sitesLoad || (sitesLoad = import("./xr-sites.js?v=1").then((m) => {
+  const loadSites = () => sitesLoad || (sitesLoad = import("./xr-sites.js?v=2").then((m) => {
     S.xrSites = m.createXRSites({
       camera, scene, floorY: 0, sites: () => (window.PILGRIMAGE && window.PILGRIMAGE.sites) || [], ready: (id) => XR_READY.has(id),
       onChoose: (id) => xrChoose(id), posture: () => S.xrHeight.posture, eye: () => S.xrHeight.debug.eye

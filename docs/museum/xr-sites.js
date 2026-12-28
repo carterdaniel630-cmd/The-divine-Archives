@@ -23,7 +23,7 @@ import * as THREE from "three";
 
 export const SITES = {
   DIST: 1.4,                     // m from the eyes; text sized for it (Comfort §c.12: 0.8–2.5 m)
-  W: 1.3, H: 0.9, PX: 768,       // panel, m; canvas pixels per metre
+  W: 1.3, H: 1.05, PX: 768,      // panel, m; canvas pixels per metre (1.05 m tall since 000b-2, was 0.9: room for every live site)
   TILT: 8 * Math.PI / 180,       // tilted back when below eye level (§c.14: 5–10°)
   AWAY: 3.5,                     // m: closes when the visitor is farther than this from it
   INTO: 0.6,                     // m: closes when the visitor walks into it (nearer than this, on the floor)
@@ -40,10 +40,18 @@ export function sitesList(sites, ready) {
   return { ready: live.filter((s) => ready(s.id)).map((s) => ({ id: s.id, name: s.name })), later: live.filter((s) => !ready(s.id)).map((s) => ({ id: s.id, name: s.name })) };
 }
 
-// Lay the groups out on the panel: the ready sites one to a row as buttons, the rest in two columns. measure(font, text)
-// → px. Returns { items, buttons, overflow }: items to draw ({ t, x, y, font, col }), buttons ({ id, x, y, w, h }) in
-// canvas pixels, and the first text that does not fit its place (or the content past the panel's foot), else null.
-export function sitesLayout(list, { measure, W, H, pad, body, title }) {
+// Lay the groups out on the panel: the ready sites as buttons, one to a row while the whole list fits the panel that way,
+// else two to a row (a name too long for half a row still takes the whole row); the rest as names in two columns (a
+// name too long for its column taking the whole row).
+// measure(font, text) → px. Returns { items, buttons, overflow, two }: items to draw ({ t, x, y, font, col }), buttons
+// ({ id, x, y, w, h }) in canvas pixels, the first text that does not fit its place (or the content past the panel's
+// foot), else null, and whether the buttons stand two to a row. (Before 000b-2 they stood one to a row whatever the
+// count, on a 0.9 m panel: a second site ran the list past its foot, the review of #305, A1.)
+export function sitesLayout(list, o) {
+  const one = layOut(list, o, false);
+  return one.overflow == null || !list.ready.length ? one : layOut(list, o, true);
+}
+function layOut(list, { measure, W, H, pad, body, title }, two) {
   const f = {
     title: `600 ${title}px Cinzel, Georgia, serif`,
     head: `600 ${body}px Georgia, serif`,
@@ -52,41 +60,58 @@ export function sitesLayout(list, { measure, W, H, pad, body, title }) {
     foot: `italic 400 ${body}px Georgia, serif`
   };
   const lh = Math.round(body * 1.32), bh = Math.round(body * 1.55), gap = Math.round(body * 0.45), inner = W - pad * 2, colGap = Math.round(body * 0.8), col = (inner - colGap) / 2;
+  const room = (w) => w - body * 1.6;   // a button's name: its width less the inset and the chevron
   const items = [], buttons = [];
   let over = null, y = pad;
-  const put = (t, x, yy, font, colr, room) => { items.push({ t, x, y: yy, font, col: colr }); if (over == null && measure(font, t) > room + 0.5) over = t; };
+  const put = (t, x, yy, font, colr, rm) => { items.push({ t, x, y: yy, font, col: colr }); if (over == null && measure(font, t) > rm + 0.5) over = t; };
   y += Math.round(title * 1.1); put("THE PILGRIMAGE", pad, y, f.title, "#f3e6c8", inner);
   y += gap;
   if (list.ready.length) {
     y += lh; put("Walk it in the headset", pad, y - Math.round(lh * 0.22), f.head, "#c9a464", inner);
+    let top = 0, c = 0;   // c: 1 while a row has its left button only
+    const button = (s, x, w) => { buttons.push({ id: s.id, x, y: top, w, h: bh }); put(s.name, x + Math.round(body * 0.5), top + Math.round(bh * 0.7), f.name, "#f3e6c8", room(w)); };
     for (const s of list.ready) {
-      const top = y + Math.round(gap * 0.5);
-      buttons.push({ id: s.id, x: pad, y: top, w: inner, h: bh });
-      put(s.name, pad + Math.round(body * 0.5), top + Math.round(bh * 0.7), f.name, "#f3e6c8", inner - body * 1.6);
-      y = top + bh;
+      const wide = !two || measure(f.name, s.name) > room(col) + 0.5;
+      if (wide) {
+        if (c) { y = top + bh; c = 0; }
+        top = y + Math.round(gap * 0.5); button(s, pad, inner); y = top + bh;
+      } else if (!c) { top = y + Math.round(gap * 0.5); button(s, pad, col); c = 1; }
+      else { button(s, pad + col + colGap, col); y = top + bh; c = 0; }
     }
+    if (c) y = top + bh;
     y += gap;
   }
   if (list.later.length) {
     y += lh; put("Not in the headset yet", pad, y - Math.round(lh * 0.22), f.head, "#c9a464", inner);
-    const rows = Math.ceil(list.later.length / 2);
-    list.later.forEach((s, i) => { const r = Math.floor(i / 2), c = i % 2; put(s.name, pad + c * (col + colGap), y + (r + 1) * lh - Math.round(lh * 0.22), f.later, "#cdbb94", col); });
-    y += rows * lh;
+    // two to a row; a name too long for its column takes the whole row
+    let c = 0;
+    for (const s of list.later) {
+      const wide = measure(f.later, s.name) > col + 0.5;
+      if (wide && c) { y += lh; c = 0; }
+      put(s.name, pad + c * (col + colGap), y + lh - Math.round(lh * 0.22), f.later, "#cdbb94", wide ? inner : col);
+      if (wide || c) { y += lh; c = 0; } else c = 1;
+    }
+    if (c) y += lh;
   }
   y += gap + lh;
   put(list.ready.length ? "Point at a site and tap it  ·  B closes" : "No site is in the headset yet  ·  B closes", pad, y - Math.round(lh * 0.22), f.foot, "#c9a464", inner);
   if (over == null && y > H - pad * 0.5) over = "(the list runs past the panel's foot)";
-  return { items, buttons, overflow: over };
+  return { items, buttons, overflow: over, two };
+}
+
+// the panel's canvas in pixels, and its lettering sized for its reading distance (body ≥ 1.3°, titles ≥ 1.8°: Comfort
+// §c.10; a cap height is about 0.69–0.7 of the font size); the same sizes the checks lay every list out at
+export function panelSizes() {
+  const capPx = (deg) => 2 * SITES.DIST * Math.tan(deg / 2 * Math.PI / 180) * SITES.PX;
+  return { W: Math.round(SITES.W * SITES.PX), H: Math.round(SITES.H * SITES.PX), pad: 40, body: Math.ceil(capPx(1.4) / 0.69), title: Math.ceil(capPx(1.9) / 0.7) };
 }
 
 // camera, scene: the museum's own; sites(): the Pilgrimage list; ready(id): open in the headset?; onChoose(id): a press on
 // a ready site's button (true if it went ahead; false keeps the panel open, e.g. a dip still clearing);
 // posture(): "standing" | "seated"; eye(): eye height above the museum floor (null if not yet measured); floorY: the floor.
 export function createXRSites({ camera, scene, sites, ready, onChoose, posture, eye, floorY = 0 }) {
-  const dbg = { open: false, opens: 0, closes: 0, closedBy: null, presses: 0, chosen: null, refused: 0, idle: 0, hover: null, ready: null, later: null, overflow: null, bodyDeg: null, titleDeg: null, dist: null, minDist: null, y: null, posture: null, reanchors: 0, buttons: null };
-  const W = Math.round(SITES.W * SITES.PX), Hh = Math.round(SITES.H * SITES.PX), pad = 40;
-  const capPx = (deg) => 2 * SITES.DIST * Math.tan(deg / 2 * Math.PI / 180) * SITES.PX;
-  const bodyPx = Math.ceil(capPx(1.4) / 0.69), titlePx = Math.ceil(capPx(1.9) / 0.7);
+  const dbg = { two: null, open: false, opens: 0, closes: 0, closedBy: null, presses: 0, chosen: null, refused: 0, idle: 0, hover: null, ready: null, later: null, overflow: null, bodyDeg: null, titleDeg: null, dist: null, minDist: null, y: null, posture: null, reanchors: 0, buttons: null };
+  const { W, H: Hh, pad, body: bodyPx, title: titlePx } = panelSizes();
   dbg.bodyDeg = +capAngle(bodyPx * 0.69 / SITES.PX, SITES.DIST).toFixed(2);
   dbg.titleDeg = +capAngle(titlePx * 0.7 / SITES.PX, SITES.DIST).toFixed(2);
 
@@ -142,7 +167,7 @@ export function createXRSites({ camera, scene, sites, ready, onChoose, posture, 
     build();
     list = sitesList(sites ? sites() : [], ready);
     lay = sitesLayout(list, { measure, W, H: Hh, pad, body: bodyPx, title: titlePx });
-    dbg.ready = list.ready.map((s) => s.id); dbg.later = list.later.map((s) => s.id); dbg.overflow = lay.overflow;
+    dbg.ready = list.ready.map((s) => s.id); dbg.later = list.later.map((s) => s.id); dbg.overflow = lay.overflow; dbg.two = lay.two;
     camera.getWorldPosition(head);
     const yaw = Math.atan2(tx - head.x, tz - head.z);
     panel.position.set(head.x + Math.sin(yaw) * SITES.DIST, 0, head.z + Math.cos(yaw) * SITES.DIST);

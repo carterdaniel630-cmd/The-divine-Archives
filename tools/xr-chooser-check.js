@@ -7,8 +7,11 @@
 //     page, starts no visit, and in the dark puts the visitor a step in front of the arch facing it with the panel open
 //     1.4 m before them, between them and the arch, facing them, at the reading band's height (Comfort §c.14), nothing of
 //     it within 0.8 m of the eyes, lettering ≥ 1.3° (body) and ≥ 1.8° (titles), nothing overflowing;
-//  3. what it lists: every live site in the list's order, the Great Pyramid as the one button ("Walk it in the headset"),
-//     the other live sites under "Not in the headset yet", no site still in preview or queued;
+//  3. what it lists: every live site in the list's order, the sites in app.js's XR_READY as buttons ("Walk it in the
+//     headset"; since 000b-2 the Great Pyramid and Newgrange), the other live sites under "Not in the headset yet", no site
+//     still in preview or queued; and the layout at the panel's own sizes and lettering, for every number of ready sites
+//     from 1 to all the live ones (the first n and the last n in the list, and each site alone): nothing overflows its
+//     place or the panel's foot (the review of #305, A1), and the buttons stand one to a row while that fits;
 //  4. pointing: the ray on the Pyramid's button lights it; a press on the panel off a button does nothing (no visit, no
 //     teleport, stays open); a trigger held on the panel never aims a teleport;
 //  5. closing: a press at nothing closes it (no visit); walking back into the arch opens it again; B closes it; walking
@@ -35,7 +38,10 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
 (async () => {
   const b = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
   // the site list as the page reads it (docs/assets/pilgrimage-data.js sets window.PILGRIMAGE)
-  const live = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "assets/pilgrimage-data.js"), "utf8"))(w); return w.PILGRIMAGE.sites.map((s) => ({ id: s.id, status: s.status })); })();
+  const all = (() => { const w = {}; new Function("window", fs.readFileSync(path.join(ROOT, "assets/pilgrimage-data.js"), "utf8"))(w); return w.PILGRIMAGE.sites; })();
+  const live = all.map((s) => ({ id: s.id, status: s.status })), NAMES = Object.fromEntries(all.map((s) => [s.id, s.name]));
+  // the sites ready for the headset, as app.js lists them (each added by its own piece and headset check, VR-STATUS 000b)
+  const READY = (() => { const m = /const XR_READY = new Set\(\[([^\]]*)\]\)/.exec(fs.readFileSync(path.join(ROOT, "museum/app.js"), "utf8")); return m ? JSON.parse("[" + m[1] + "]") : []; })();
 
   console.log("1. no headset: nothing of the chooser");
   {
@@ -106,13 +112,31 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
   console.log("3. what it lists");
   const wantLive = live.filter((s) => s.status === "live").map((s) => s.id);
   const listed = s1.ready.concat(s1.later);
-  check(JSON.stringify(s1.ready) === JSON.stringify(["great-pyramid"]) && s1.buttons.length === 1 && s1.buttons[0].id === "great-pyramid", `one site to walk in the headset, as a button: ${s1.ready.join(", ")}`);
-  check(JSON.stringify(s1.later) === JSON.stringify(wantLive.filter((id) => id !== "great-pyramid")), `the other ${s1.later.length} live sites, in the list's order, under "not in the headset yet"`);
+  const wantReady = wantLive.filter((id) => READY.includes(id));
+  check(wantReady.length === READY.length && JSON.stringify(s1.ready) === JSON.stringify(wantReady) && JSON.stringify(s1.buttons.map((x) => x.id)) === JSON.stringify(wantReady), `the sites ready for the headset, in the list's order, each a button: ${s1.ready.join(", ")} (XR_READY: ${READY.join(", ")})`);
+  check(JSON.stringify(s1.later) === JSON.stringify(wantLive.filter((id) => !READY.includes(id))), `the other ${s1.later.length} live sites, in the list's order, under "not in the headset yet"`);
+  check(s1.two === false && new Set(s1.buttons.map((x) => x.c[1].toFixed(2))).size === s1.buttons.length, `with ${s1.ready.length} ready, the buttons stand one to a row (two to a row: ${s1.two})`);
+  {
+    // every count of ready sites, laid out at the panel's own sizes with the page's own lettering
+    const sweep = await page.evaluate(async (live) => {
+      const m = await import("./museum/xr-sites.js?v=2"), z = m.panelSizes(), g = document.createElement("canvas").getContext("2d");
+      const measure = (font, t) => { g.font = font; return g.measureText(t).width; };
+      const sites = live.filter((s) => s.status === "live"), out = [];
+      const run = (tag, ids) => { const L = m.sitesList(sites, (id) => ids.includes(id)), r = m.sitesLayout(L, Object.assign({ measure }, z)); out.push({ tag, n: ids.length, over: r.overflow, two: r.two, btn: r.buttons.length }); };
+      for (let n = 1; n <= sites.length; n++) { run("first", sites.slice(0, n).map((s) => s.id)); run("last", sites.slice(-n).map((s) => s.id)); }
+      for (const s of sites) run("alone " + s.id, [s.id]);
+      return { out, z };
+    }, live.map((s) => Object.assign({}, s, { name: NAMES[s.id] })));
+    const bad = sweep.out.filter((r) => r.over != null || r.btn !== r.n);
+    check(sweep.out.length > 3 && bad.length === 0, `laid out at ${sweep.z.W}×${sweep.z.H} px (body ${sweep.z.body} px), every count from 1 to ${wantLive.length} ready fits: ${sweep.out.length} layouts, ${bad.length} overflowing${bad.length ? " — " + bad.slice(0, 3).map((r) => `${r.tag} ${r.n}: ${r.over}`).join("; ") : ""}`);
+    const ones = sweep.out.filter((r) => !r.two).map((r) => r.n), twos = sweep.out.filter((r) => r.two).map((r) => r.n);
+    console.log(`       (one to a row up to ${Math.max(...ones)} ready; two to a row from ${twos.length ? Math.min(...twos) : "—"})`);
+  }
   check(listed.length === wantLive.length && !listed.some((id) => (live.find((s) => s.id === id) || {}).status !== "live"), `every live site listed once (${listed.length} of ${wantLive.length}), none in preview or queued`);
   if (SHOT) { const img = await page.evaluate(() => window.__MU.xrSitesImage()); if (img) fs.writeFileSync(SHOT, Buffer.from(img.split(",")[1], "base64")); }
 
   console.log("4. pointing and pressing on the panel");
-  const btn = s1.buttons[0];
+  const btn = s1.buttons.find((x) => x.id === "great-pyramid");
   const aim = (c) => page.evaluate((c) => {
     const rig = window.__MU.xrHeight().rig, k = window.__fx.ctrl, th = rig[3], co = Math.cos(th), sn = Math.sin(th), hd = window.__fx.head;
     k.x = hd.x + 0.2; k.z = hd.z - 0.3; k.y = 1.3;   // the hand beside the head
