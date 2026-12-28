@@ -1,5 +1,9 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+(moved word for word run 14:24, 2026-12-28)
+## Main moved 13:49: #307 live, Dead Sea Scrolls jar to turn (2026-12-28 13:50 UTC, from `date -u`, live session of run 12:50)
+- **Main `f827d65f`** (13:49:12, fast-forward from `114e78b4`): **#307 Vault V02 Dead Sea Scrolls turnable jar** (new viewer `docs/vault/dead-sea-scrolls-viewer.html`; the page says the jar is the modeller's, not a likeness). Carter's "1a" per item (`decisions-2026-12-28-carter-1a-307-merge-yes.md`). All 9 GitHub checks green incl. Lighthouse; local checks green; deploy green. V02 stays pending; a reshape against photographs stays a note.
+
 (moved word for word run 14:10, 2026-12-28)
 ## PR list changed: #315 opened (2026-12-28 13:48 UTC, from `date -u`, build loop run 13:42); main unchanged `114e78b4`
 - **#315** weak sources ch12, ch25 (New World Encyclopedia replaced with opened scholarly pages; no claim changed): built this run, needs an independent review and green.
