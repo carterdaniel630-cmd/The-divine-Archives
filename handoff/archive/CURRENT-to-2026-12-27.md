@@ -1,5 +1,10 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Main moved 12:38: #310 live, ch59 cleared (2026-12-28 12:47 UTC, from `date -u`, build loop run 12:20)
+- **Main `96df8ea9`** (12:38:34, fast-forward from `ce54661b`): **#310 ch59 Slavic & Baltic Paganism cleared** (Carter's "1b": `pending` off, logged in `reviews/cleared.json`). Reviewed run 11:54 (0 findings); this run wrote none of it. All 9 GitHub checks green incl. Lighthouse on `96df8ea9`; local full build no drift, verify 19/19, framework 51/0, review-checks --build 10/0/0; phone 390 ch59, home, museum: 0 site script errors (only the sandbox-blocked Google font), no sideways scroll, no review label. Deploy green.
+- Open PRs: **#311** ch02 note off the page (Carter's "1a" on file; re-synced onto `96df8ea9` as `114e78b4`, diff identical, local green; waiting for Lighthouse), **#307** V02 Dead Sea Scrolls jar (F1 wording fix `1beb26d7`; needs a delta review by another run, green, Carter's per-item yes), VR #265.
+
+
 ## Main moved 11:41 and 11:48: #309 and #308 live (2026-12-28 11:52 UTC, from `date -u`, build loop run 11:09)
 - **Main `a41719d2`** (11:41:47, fast-forward from `bd57cbae`): **#309 Newgrange in the headset** (VR 000b-2; Carter's per-item yes "2a" 05:48, re-confirmed "1a" 11:06; it also counts as Newgrange's VR walkthrough under OQ-4; Newgrange's own Pilgrimage `pending` flag unchanged). Re-synced by merge commit; the diff to `main` is byte-for-byte the reviewed one (VR run 05:11, 0 findings).
 - **Then main `ce54661b`** (11:48:00): **#308 V09 Devil size out** (Carter's "b"; delta reviewed run 10:46, 0 findings), stacked on #309; its own diff identical to the reviewed `97cee4e8`.
