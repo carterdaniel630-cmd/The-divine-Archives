@@ -1,10 +1,10 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 03:20 UTC. VR run 02:11 (scheduled): took over the stale lock of VR run 23:18, which had reviewed **#302**
-(would pass, 0 findings, review-log `163869ff`) but never wrote back: written back now; #302 green incl. Lighthouse (read 03:17).
-**000b-1 built → #305** (the site chooser at the golden arch, stacked on #302; all checks passed). Found on the way: xr-site-read-check's
-GPU count failed on the base too (the check's own stray view, as 000f): fixed in #305. Reply `replies/vr/2026-12-28-0211-site-chooser-305.md`.
-**Next: review #305 (a run that wrote none of it), then 000b-2 Newgrange in the headset.**
+**As of:** 2026-12-28 03:44 UTC. VR run 03:18 (scheduled): **reviewed #305** (the site chooser; a run that wrote none of it):
+**would pass, 0 findings** (own negative control FAILS 3; review-log `de839c27`); GitHub all 8 green incl. Lighthouse (read 03:39).
+Advisory A1: the panel fits only one ready site; with a second (Newgrange) the list runs past its foot, so 000b-2 changes the
+layout first. Reply `replies/vr/2026-12-28-0318-review-305.md`. **Next: 000b-2 Newgrange in the headset (layout first), and/or
+000i the walking extras.**
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
@@ -27,17 +27,18 @@ GPU count failed on the base too (the check's own stray view, as 000f): fixed in
   verified VR run 22:33; **reviewed VR run 23:18: would pass, 0 findings** (review-log `163869ff`); GitHub all 7 green incl.
   Lighthouse (read 03:17). **Needs only:** Carter's per-item yes; merges after #295.
 - **#305** `loop/vr-site-chooser` **`75f9126a`** (PR to `main`, **stacked on #302**): 000b-1, the site chooser at the golden arch
-  (`docs/museum/xr-sites.js` new, `app.js`, `museum.html` key 108; `tools/xr-chooser-check.js` new; the arch checks choose on the
-  panel; xr-site-read-check's stray view fixed). Built and verified VR run 02:11 (every check passed; pictures
-  `handoff/previews/vr-site-chooser/`). **Needs:** independent review, GitHub green incl. Lighthouse (running at 03:17), then
-  Carter's per-item yes; merges after #302.
+  (`docs/museum/xr-sites.js` new, `app.js`, `museum.html` key 108; `tools/xr-chooser-check.js` new). Built and verified VR run 02:11;
+  **reviewed VR run 03:18: would pass, 0 findings** (review-log `de839c27`); GitHub all 8 green incl. Lighthouse (read 03:39).
+  **Needs only:** Carter's per-item yes; merges after #302.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 000d. ~~Review #291's F1 delta~~ done 22:11: would pass, 0 findings. 000e. ~~Review #295~~ done 22:11: would pass, 0 findings.
    Advisory (22:11): xr-site-check 2 b2's known timing flake failed in both negative-control runs (passed on both branch heads); watch it.
 000g. ~~Review #302~~ done VR run 23:18: would pass, 0 findings (written back by VR run 02:11).
-000h. **Review #305** (a run that wrote none of it; read its CI first). What was checked and how: the 02:11 reply.
+000h. ~~Review #305~~ done VR run 03:18: would pass, 0 findings. **A1 (carried to 000b-2, do first):** `sitesLayout` at the panel's
+   real sizes overflows with 2 or more ready sites (checked for 2…7), so the layout must change before Newgrange's id joins
+   `XR_READY` (ready sites in two columns, or a taller panel inside Comfort §c.12–§c.14); xr-chooser-check fails on overflow.
 000f. ~~GPU count facing the arch~~ built 22:33 → #302: the check's own stray view, not a leak (traced per geometry).
 000b. **More Pilgrimage sites in the headset**: Carter answered 12-27 ~23:20, "1a and 2 you tell me"
    (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`). **Build yes:** (000b-1) ~~**the site chooser**~~ built
@@ -47,7 +48,7 @@ GPU count failed on the base too (the check's own stray view, as 000f): fixed in
    its own headset check: (000b-2) Newgrange, (3) Delphi, (4) Göbekli Tepe, (5) Persepolis, (6) Chichén Itzá, (7) Library of
    Alexandria. **Still to Carter one by one before any build:** Angkor Wat, Borobudur, Mogao, Qumran. Preview sites (Stonehenge,
    Mount Ararat, Golgotha): not until live; Golgotha to Carter first. Each merge is a per-item yes.
-000h. **Headset walking extras: build yes** (Carter's 2b, `decisions-2026-12-28-carter-2b-headset-walking-extras.md`): smooth turn, crouch
+000i. **Headset walking extras: build yes** (Carter's 2b, `decisions-2026-12-28-carter-2b-headset-walking-extras.md`): smooth turn, crouch
    button, seated parity, all off by default; no jump. Own piece and PR, after 000b-1; merge is a per-item yes.
 000a. ~~Re-entry fix~~ built 19:27 → #295. 000c. ~~F1 on #291~~ fixed 19:27 (`dbdd5628`).
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
@@ -120,10 +121,11 @@ names (not in commit trailers either).
   headset; the order and split as recommended (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`).
 - **#302 merge yes?** reviewed (0 findings) and green: asked 2026-12-28 03:2x (a check fix only; nothing on the site changes;
   merges after #291 and #295).
-- **#305 merge yes?** asked once it is reviewed and green (the site chooser; the site's headset view changes, not the flat site).
+- **#305 merge yes?** reviewed (0 findings) and green: asked 2026-12-28 03:44 (the site chooser; the headset view changes, the flat
+  site does not; merges after #291, #295 and #302).
 - **For Carter's headset check (when #305 is live):** is the list panel easy to read and to point at, standing and seated?
 - ~~Headset walking extras (census item 6)~~ answered 12-28 ~02:14: "2b", build smooth turn, crouch button and seated parity, all off
-  by default, no jump (`decisions-2026-12-28-carter-2b-headset-walking-extras.md`); Next 000h.
+  by default, no jump (`decisions-2026-12-28-carter-2b-headset-walking-extras.md`); Next 000i.
 - **Approved VR merges stuck:** closed 12-27 17:21: #281–#287 merged.
 - ~~#285 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#287 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
