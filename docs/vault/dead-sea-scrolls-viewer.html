@@ -1102,22 +1102,25 @@ import * as THREE from 'three';
     resize();
     document.getElementById('veil').classList.add('hidden');
 
-    var clock = new THREE.Clock(), running = true;
+    // plain timing (the old clock helper is deprecated in the site's three.js)
+    var running = true, lastT = performance.now(), elapsed = 0;
     document.addEventListener('visibilitychange', function () {
       running = !document.hidden;
-      if (running) clock.getDelta();
+      if (running) lastT = performance.now();
     });
-    function animate() {
+    function animate(now) {
       requestAnimationFrame(animate);
       if (!running) return;
-      var dt = Math.min(clock.getDelta(), 0.05);
+      now = now || performance.now();
+      var dt = Math.min((now - lastT) / 1000, 0.05); lastT = now;
+      elapsed += dt;
       if (autoRotate) turntable.rotation.y += dt * 0.25;
       // candlelight flicker, barely there
-      var t = clock.elapsedTime;
+      var t = elapsed;
       glow.intensity = 12 + Math.sin(t * 7.3) * 1.1 + Math.sin(t * 17.7) * 0.7;
       renderer.render(scene, camera);
     }
-    animate();
+    requestAnimationFrame(animate);
 
     window.addEventListener('pagehide', function () {
       running = false;

@@ -44,6 +44,15 @@ back on the page, with the source logged in `sources/v02-dead-sea-scrolls.md`.
   GPU memory on leaving the page. The end-grain ticks used `Math.random` (a different finish on every load) → the build's own seeded random.
 - Added: back link, title, description, canonical, no-JavaScript line, a fail message if the module never loads or WebGL is
   missing, info cards that work without the 3D view. Removed `maximum-scale=1, user-scalable=no` (blocks zoom).
+- `THREE.Clock` (deprecated in r186, logged a console warning) → plain `performance.now()` timing; the page now logs no warnings.
+- Headless phone check (390×844, Chromium with software rendering, one page at a time): veil clears in 4–7 s, no page errors,
+  no console errors or warnings, no failed requests from the page, no sideways scroll, cards switch, the Vault entry links to it.
+  Frame rate under software rendering: 1.8 fps, against 4.3 fps for the live Crown of Thorns viewer on the same setup; a
+  1024 shadow map made no difference (1.8 both), so it stays at 2048 as built. Software rendering is not a phone GPU: the
+  scene is a few meshes, but the reviewer should read the Lighthouse result and, if possible, a real phone.
+- Seen by eye, for the reviewer: the jar reads vase-like (narrow neck, flaring mouth) and strongly ribbed, and the colour is a
+  warm orange; all atlas's modelling, kept, and the page says the shape is the modeller's. A run that can open published
+  photographs of the Cave 1 jars should compare the silhouette.
 - **No side-by-side with atlas's render was possible** (none in the repo; the old engine is not here): checked by eye in
   `handoff/previews/relic-dead-sea-scrolls/`.
 
