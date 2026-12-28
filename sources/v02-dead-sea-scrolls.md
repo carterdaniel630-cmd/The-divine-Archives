@@ -32,3 +32,7 @@ Per the project sourcing standard, this citation log records the real, checkable
 *Translations consulted for the passages discussed*
 - G. Vermes, *The Complete Dead Sea Scrolls in English*, rev. ed. (Penguin, 2011): 1QS VIII, 4Q521, 1QpHab
 - F. García Martínez and E. J. C. Tigchelaar, *The Dead Sea Scrolls Study Edition*, 2 vols. (Brill/Eerdmans, 1997–98): Hebrew/Aramaic text with facing translation
+
+## Turnable rendition (relic fill Pass 1, 2026-12-28)
+
+The plaque and cards of `docs/vault/dead-sea-scrolls-viewer.html` were checked against this entry only: no source page was opened in the run that did it. Every specific the entry does not carry was taken off the plaque (the jar's date, "found 1947", the Shrine of the Book link); the list is in `handoff/relic-fill/dead-sea-scrolls/PASS1.md`. The model copies no particular jar, and the sheet's strokes are not real letters; the page says both.
