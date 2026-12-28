@@ -132,6 +132,7 @@ names (not in commit trailers either).
 #212 LIVE; Pilgrimage portals leave VR → D-C; relics hold/turn/zoom/take apart → D-B (#224 LIVE + picture).
 
 ## Needs Carter
+- **#309 and OQ-4 answered** 12-28 05:48 ("2a", `decisions-2026-12-28-carter-1b-2a-clear-slavic-flood-reword-309-merge.md`): merge yes after #305; his yes counts as Newgrange's VR walkthrough. Any #309 question below is closed.
 - ~~More sites in the headset: how do you pick one?~~ answered 12-27 ~23:20: "1a and 2 you tell me": the list panel in the
   headset; the order and split as recommended (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`).
 - ~~#302 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #295.
