@@ -55,8 +55,12 @@ Everything is built and maintained to the highest standard. In practice:
 - **Nothing merges with a red or unfinished check.** Every CI check is green on the PR's
   current head, including slow ones (Lighthouse), before a merge is proposed or carried out.
   If a check looks flaky, re-run it and wait for the result; never merge on the assumption.
-- **Every output goes through the reviewer** (`reviews/REVIEWER.md`) before it reaches Carter,
-  and its NEEDS CARTER items are resolved or put to him.
+- **Every output goes through the reviewer** (`reviews/REVIEWER.md`, loaded as the `reviewer` project skill;
+  the auditor is the `auditor` skill) before it reaches Carter, and its NEEDS CARTER items are resolved or put
+  to him.
+- **Visual passes use the frontend-design skill** (Carter, 2026-10-11): every visual pass (museum wings,
+  Pilgrimage sites, game screens) uses it, and keeps the site's cathedral-archive look consistent. If the
+  skill is not installed in the session, say so in the report.
 - **Verify, don't assume:** run the full build, `node tools/review-checks.js --build` and every
   `tools/verify-*.js` before pushing; open anything visual (pages, museum, Pilgrimage, games)
   in a headless browser and check for script errors and the performance budget. Prior chat
@@ -149,11 +153,11 @@ archive or build on them.
   (`sound.js`) and the Vault objects' renditions (`relics.js`, one `CAT` entry per object) are code, with no build step. `english.js` gives each object's writing in English for the inspector's "Read it in English" panel: public-domain translations quoted exactly, literal renderings of short inscriptions, summaries where the translations are in copyright, and a stated reason where there is no text or it is undeciphered. `scans.js` lists published 3D scans of the real objects (Sketchfab model ids, maker, museum or independent); the inspector's "View the real scan" shows them in Sketchfab's own viewer, loaded in the visitor's browser only on request, never copied into the site.
 - The museum's visual pass (plans/museum-visual-pass.md): `docs/museum/style.js`, table `STYLE`, says which areas have period floors, flame fittings (only the nearest 3 flames are real lights; the rest glow and their light is painted on) and a symbol wall. The symbol walls' signs live in `tools/data/symbols.json` (with the list of signs held back on sensitivity grounds); `node tools/build-symbols.js` draws them into `docs/museum/symbols/<wall>.webp` (needs Playwright; fonts in `art-source/fonts/`, SIL OFL), and `tools/verify-symbols.js` checks nothing held back gets in. `tools/museum-baseline.js` measures the museum's phone budget.
 - Generated game art: the fighter's web art comes from `art-source/fighter/` via `node tools/build-fighter-art.js` (half-size WebP; the manifests keep the original sizes, so bump `PARTS_VER` in `fighter.js` after a change). The Dominion territory grid `docs/assets/games/data/dominion-grid.png` comes from `node tools/build-dominion-grid.js`; re-run it after changing provinces or seas.
-- A chapter's body goes into `content/chapters.js` via `node tools/md-to-chapter.js <id> <file.md>`;
+- A chapter's body goes into `content/chapters.js` via `node tools/md-to-chapter.js <id> <file.md> --write` (without `--write` it only prints the block; `review-checks.js` fails a changed chapter whose body no longer matches its markdown);
   its listing entry (title, era, `status`, `pending`) lives in `docs/assets/data.js`.
 - `verify.yml` re-checks every game's facts against chapter text (`tools/verify-*.js`); keep them passing.
 - `review.yml` runs on every PR: `node tools/review-checks.js` (internal links, garbled links, 2 MB file limit,
-  sitemap coverage, pending banners, new/changed content must be `pending` unless cleared in `reviews/cleared.json`,
+  sitemap coverage, no public pending-review label, new/changed content must be `pending` unless cleared in `reviews/cleared.json`,
   Wikipedia share warning, and with `--build` that the committed output matches a fresh build), plus a `guard` job
   that fails any PR into main from a `review-test/` branch or carrying the planted-error marker. Keep it passing.
 - Besides chapters the site carries the Vault (`docs/vault/`, data in `docs/assets/vault-data.js`), the
@@ -181,7 +185,10 @@ archive or build on them.
 5. Save to the correct era folder, log sources used in /sources/
 
 ## Pacing
-- One chapter (or one clearly bounded piece of work) per task; this is a quality-over-speed project, not a word-count race
+- One chapter (or one clearly bounded piece of work) per branch and PR; this is a quality-over-speed project, not a word-count race
+- Bulk work (Carter 2026-12-13): a session may build several such pieces at once, each on its own branch and PR, each verified
+  to the quality bar on its own and independently reviewed before it is called ready; the loops' rules are `handoff/LOOP.md`
+  "Bulk mode". Merges stay Carter's per-item yes, asked in one batch.
 - Never fabricate sources or invent citations to fill gaps in the historical record; flag gaps instead of papering over them
 - Publisher, museum and archive sites are often blocked from build sessions: when a source could only be
   confirmed through search results, say so in the source log so the reviewer re-reads it
@@ -220,12 +227,14 @@ evidence-honesty format, not a different one.
 - Auto-publish is ON for content review: a chapter does not need Carter's line-by-line approval
   before it goes live. It still reaches the live site only through a merge to `main`, which
   needs his go-ahead (Operating rules), after the reviewer has passed it.
-- Every newly published chapter MUST carry a visible "Recently added — pending full review" tag
-  on its live page until Carter clears it in a batch review pass. This tag is mandatory, not
-  optional — it's what replaces the old approval gate.
+- No public review label (Carter, 2026-12-20, `handoff/decisions-2026-12-20-carter-a-x7-merges-labels-cemetery-shop.md`
+  item 5): the site shows no "pending review" / "recently added" tag, badge or banner (the 3D museum's own labels
+  are removed separately, PR #239). Review state is
+  internal: every new or changed chapter, Vault entry or Pilgrimage site keeps `pending: true` in its data
+  until Carter clears it (logged in `reviews/cleared.json`); only Carter clears it.
 - Carter reviews in batches, not chapter-by-chapter, and sends back correction notes. Revise in
-  place when notes come back; remove the pending-review tag only when Carter explicitly clears
-  that chapter.
+  place when notes come back. The about and methodology pages say this plainly: content is
+  published when it meets the standard, and is corrected in place.
 - Still applies, not relaxed: real sourcing only, no fabricated citations, contested claims
   flagged not resolved. Auto-publish removes the pre-publish approval step, not the accuracy bar.
 - If Carter requests changes to a chapter, revise in place — don't start a parallel new draft.
@@ -261,10 +270,10 @@ never blur them into one.
 ## Website & Domain
 - Domain: getconexto.com (repurposed for this project; the wellness/dropshipping use of this
   domain is on hold — do not revert or repurpose it again without being told explicitly)
-- Purpose: public-facing presentation of all published chapters, including those pending review
-  (clearly tagged as such)
+- Purpose: public-facing presentation of all published chapters, including those still in
+  Carter's batch review (not labelled; see "Publishing Policy")
 - Structure: home/intro → browse by era → browse by tradition → individual chapter pages → about/
-  methodology page (sourcing standard, disclaimers on contested claims, note on pending-review tags)
+  methodology page (sourcing standard, disclaimers on contested claims, how content is reviewed and corrected)
 - Every chapter page must visibly carry its sourcing/evidence-honesty section — don't strip it out
   for the public version
 - Do not make further domain/DNS/infrastructure changes beyond the current live setup without
