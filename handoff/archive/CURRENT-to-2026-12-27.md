@@ -1,5 +1,11 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Moved run 11:09, 2026-12-28 (word for word; CURRENT keeps the latest 3 entries)
+## Live session 03:02–03:10: #303 live, private note removed (2026-12-28 03:10 UTC, from `date -u`)
+- **Main `ab3f3ada`** (fast-forward from `cbe80a43`): #303, the Crown of Thorns you can turn (Vault V06, new viewer page; V06 stays pending). Carter's "2a" (`decisions-2026-12-28-carter-1a-2a-3a-4a-5a-private-note-303-armory-boards-eggs.md`); reviewed, delta 0 findings twice; GitHub green incl. Lighthouse; deploy green.
+- **Carter's 1a:** a private, non-project item in atlas's sweep was removed from the file and from `staging/ready-line`'s history (only branch holding it; force-push with lease, tree unchanged otherwise). Every staging commit from atlas's sweep on has a new id (old `b13332ff` and later ids quoted in handoff files no longer resolve on the branch). GitHub still serves the old commit by its id until GitHub Support purges it: Carter's step.
+- Carter's 3a, 4a, 5a recorded in the same file (armory batch 1 build covered; board games wait for fact sheets; eggs stay dropped). Open PRs: VR #291, #295, #302, #265.
+
 ## Moved run 10:46, 2026-12-28 (word for word; CURRENT keeps the latest 3 entries)
 ## Live session 22:40–23:25: #300, #299 and #301 live (2026-12-27 23:25 UTC, from `date -u`)
 - **Main `6a3a09d1`** (from `eebdd728`, via `09733714`): #300 (ch43: the 1487 figure of 80,400 shown as disputed, both sides named; Graulich 1991 cited; ch43 stays pending) and #299 (the Museum Shop as a place you walk into: entrance, three rooms, cross-shelves, featured Nebra Sky Disc cap; same stock, links and prices). Carter's "1a 2a" (`decisions-2026-12-27-carter-1a-2a-300-299-merge.md`); reviewed 0 open findings; re-synced and stacked with diffs identical to the reviewed ones; local and GitHub green incl. Lighthouse on each head; deploys green.

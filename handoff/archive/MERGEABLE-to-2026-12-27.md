@@ -1,5 +1,8 @@
 # MERGEABLE: Merged entry moved word for word 2026-12-27 22:48 UTC (build loop run 22:37; LOOP.md cap: last 10 merged)
 
+## Moved run 11:09, 2026-12-28 (word for word; Merged cap of 10)
+- **VR #281 → #287** (hidden-tab sound, inspector link buttons, arcade keys, low passages behind stone, page keys check, arch fallback check, held-dark doorway check): **live** `46fb4b2f` 2026-12-27 ~17:52 UTC, per item (Carter's yes on each: `approval-merge-276-and-vr-281-284-2026-12-26.md`, `decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`) by build loop run 13:15/17:21, which wrote none of them; each reviewed 0 findings (review-log `77654fa5`, `01efb66f`, `6a5a146c`, `93c877a3`, `158e00cf`, `7558df72`); #286/#287 re-stacked by tree-preserving merges, deltas line for line the reviewed diffs (script); GitHub green on all seven heads incl. Lighthouse; local build no diff, verify all, 51/0, 10/0/0 --build, xr-entry/site/site-sound/site-read and inspector-links checks all passed; one fast-forward from `c81528a6`; deploy green. Earlier VR entries #265–#278 were already on `main` (moved with the waiting list to `handoff/archive/MERGEABLE-to-2026-12-27.md`).
+
 ## Moved run 10:46, 2026-12-28 (word for word; Merged cap of 10)
 - **PR #279** Books page doors for Vols. I–V: **live** `d6354789` (pushed by run 20:54; deploy green). Per item, Carter's yes.
 
