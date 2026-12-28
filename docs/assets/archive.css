@@ -329,6 +329,8 @@ img { max-width: 100%; }
 .evidence .ev.unsupported h4::before { background: #bd6a52; }
 .evidence .ev.open h4 { color: var(--warn); }
 .evidence .ev.open h4::before { background: var(--warn); }
+.evidence .ev.faith h4 { color: var(--parchment); }
+.evidence .ev.faith h4::before { background: var(--ink-dim); }
 .evidence .ev ul { margin: 0; }
 .evidence .ev li { color: var(--ink-dim); }
 

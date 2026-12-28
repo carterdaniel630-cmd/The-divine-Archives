@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2098,
+ "count": 2099,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -4339,6 +4339,15 @@
     "relic:v61"
    ],
    "from": "sources/v61-kojiki.md"
+  },
+  {
+   "id": "source:d-museum-kokugakuin-ac-jp/f5baf2383e",
+   "type": "source",
+   "label": "https://d-museum.kokugakuin.ac.jp/eos/detail/?id=8836",
+   "links": [
+    "chapter:ch25"
+   ],
+   "from": "sources/ch25-shinto.md"
   },
   {
    "id": "source:dacb-org/a551a21b96",
@@ -9066,6 +9075,15 @@
    "from": "sources/ch63-oceania.md"
   },
   {
+   "id": "source:encyclopedia-com/6c12ecc7a0",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/shinto-honji-suijaku-and-buddhism",
+   "links": [
+    "chapter:ch25"
+   ],
+   "from": "sources/ch25-shinto.md"
+  },
+  {
    "id": "source:encyclopedia-com/7c48676559",
    "type": "source",
    "label": "https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/polynesian-religions-overview",
@@ -13618,24 +13636,6 @@
    "from": "sources/ch36-spiritualism.md"
   },
   {
-   "id": "source:newworldencyclopedia-org/921edf89c7",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Shinbutsu_shugo",
-   "links": [
-    "chapter:ch25"
-   ],
-   "from": "sources/ch25-shinto.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/c7d81c16c6",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Four_Books",
-   "links": [
-    "chapter:ch12"
-   ],
-   "from": "sources/ch12-confucianism-daoism.md"
-  },
-  {
    "id": "source:newworldencyclopedia-org/d3d7d18abb",
    "type": "source",
    "label": "https://www.newworldencyclopedia.org/entry/Battle_of_Karbala",
@@ -14705,6 +14705,15 @@
     "chapter:ch83"
    ],
    "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
+   "id": "source:pluralism-org/aba1e35563",
+   "type": "source",
+   "label": "https://pluralism.org/four-books",
+   "links": [
+    "chapter:ch12"
+   ],
+   "from": "sources/ch12-confucianism-daoism.md"
   },
   {
    "id": "source:pluralism-org/d5495fde06",

@@ -1869,7 +1869,7 @@ window.CHAPTERS = {
       <h4>The Yijing and symbolism</h4>
       <ul>
         <li><a href="https://www.britannica.com/topic/Yijing">Britannica: Yijing</a>; on the trigrams, yin/yang, and the traditional (legendary) attributions to Fuxi and Confucius.</li>
-        <li>Zhu Xi, the Four Books and the examinations — Stanford Encyclopedia of Philosophy, "Zhu Xi." <a href="https://plato.stanford.edu/entries/zhu-xi/">https://plato.stanford.edu/entries/zhu-xi/</a> ; New World Encyclopedia, "Four Books" (certified 1313). <a href="https://www.newworldencyclopedia.org/entry/Four_Books">https://www.newworldencyclopedia.org/entry/Four_Books</a></li>
+        <li>Zhu Xi, the Four Books and the examinations — Stanford Encyclopedia of Philosophy, "Zhu Xi." <a href="https://plato.stanford.edu/entries/zhu-xi/">https://plato.stanford.edu/entries/zhu-xi/</a> ; The Pluralism Project, Harvard University, "Four Books" (orthodox from 1313, the basis of the civil service examinations). <a href="https://pluralism.org/four-books">https://pluralism.org/four-books</a></li>
         <li>Wang Yangming — Stanford Encyclopedia of Philosophy, "Wang Yangming" (B. W. Van Norden). <a href="https://plato.stanford.edu/entries/wang-yangming/">https://plato.stanford.edu/entries/wang-yangming/</a></li>
       </ul>
       <p class="source-note">Researched from standard reference scholarship (Stanford Encyclopedia of Philosophy, Britannica) and recent peer-reviewed work on the manuscript evidence (the Anhui/Wangjiazui <em>Analects</em> slips; the Guodian and Mawangdui <em>Laozi</em>), per the project standard, rather than memory alone. The chapter is careful to separate the <strong>historical</strong> core (a real teacher Confucius; the Warring States texts; the archaeologically dated <em>Laozi</em> manuscripts; the Celestial Masters as a datable institution) from the <strong>legendary</strong> material (the Laozi biography; Confucian authorship of the Classics and the Yijing's Ten Wings; Fuxi's trigrams), draws the crucial <strong>daojia / daojiao</strong> distinction explicitly, and flags the genuinely unresolved questions (the existence of Laozi, the recoverability of Confucius's own words). Written to be educational, with attention to the contrast between the two traditions and to their shared roots in the world of Chapter 9.</p>
@@ -3107,6 +3107,7 @@ window.CHAPTERS = {
       </ul>
     </div>
   ` },
+  /* ------------------------------------------------------------------ ch22 */
   ch22: { html: `
     <p class="lead">How a persecuted movement of house-churches became, over five centuries, a church with a canon, a creed, and an emperor — the age of the Fathers, from the letters of a bishop being carried to his death to the councils that fixed what Christians would mean by the word "God."</p>
 
@@ -3230,17 +3231,17 @@ window.CHAPTERS = {
 
     <p>Patristic Christianity is the hinge of this era. It grew directly out of the <strong>early Christianity</strong> and <strong>Second Temple Judaism</strong> of the previous age, and defined itself partly against the <strong>Gnosticism</strong> of its own. Its councils fixed the doctrines that <strong>Islam</strong>, arising in the seventh century, would explicitly reject — the Trinity and the divinity of Christ — even as Islam honored Jesus as prophet and drew on the same Abrahamic inheritance. Its monasticism paralleled ascetic currents in Buddhism and Manichaeism. And the divisions it sealed — Chalcedonian against non-Chalcedonian, and later Greek East against Latin West — still map the Christian world.</p>
 
-    <div class="evidence">
+    <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
         <p>The existence, dating, and content of the major patristic writings; the fact and decisions of the four great councils (325, 381, 431, 451); the reality of the persecutions and of Constantine's turn; the gradual, traceable formation of the canon, with Athanasius's list of 367 as the first surviving complete one; the historical schism of the Oriental Orthodox and Church of the East after Chalcedon. These rest on abundant contemporary documents.</p>
       </div>
-      <div class="ev unsupported">
-        <h4>Contested or uncertain</h4>
+      <div class="ev open">
+        <h4>Genuinely open: contested or uncertain</h4>
         <p>The authenticity and original form of the Ignatian letters (the seven-letter middle recension is the majority view, not a settled fact). The date of the Didache (a century-wide range). Whether the ecumenical council of 553, or only a local synod of 543, condemned Origen. Exactly what sign Constantine saw and used at the Milvian Bridge, given the conflicting accounts of Lactantius and Eusebius. The precise motives behind Constantine's conversion. The dating and authorship of several minor works attributed to the Fathers.</p>
       </div>
-      <div class="ev open">
+      <div class="ev faith">
         <h4>Claims of faith, beyond history's reach</h4>
         <p>Whether the councils' definitions — the Son <em>homoousios</em> with the Father, the full divinity of the Spirit, Christ in two natures — are <em>true</em>; whether the church's decisions were divinely guided; whether Constantine's vision was from God. History can describe how these convictions were reached and what they meant. It cannot adjudicate them, and this chapter does not.</p>
       </div>
@@ -3592,7 +3593,7 @@ window.CHAPTERS = {
       <ul>
         <li>Kojiki (712, Ō no Yasumaro) and Nihon Shoki (720): dating, compilation, imperial legitimation — "Kojiki: Japan's Oldest Book," World History Encyclopedia. <a href="https://www.worldhistory.org/Kojiki/">https://www.worldhistory.org/Kojiki/</a></li>
         <li>Amaterasu as imperial ancestor; the cave; the descent — "Amaterasu," EBSCO Research Starters. <a href="https://www.ebsco.com/research-starters/political-science/amaterasu-mythology">https://www.ebsco.com/research-starters/political-science/amaterasu-mythology</a></li>
-        <li>Shinbutsu-shūgō and jingū-ji (from the 8th c.) — "Shinbutsu shugo," New World Encyclopedia. <a href="https://www.newworldencyclopedia.org/entry/Shinbutsu_shugo">https://www.newworldencyclopedia.org/entry/Shinbutsu_shugo</a></li>
+        <li>Shinbutsu-shūgō and jingū-ji (from the 8th c.) — Satō Masato, "Jingūji," Encyclopedia of Shinto (Kokugakuin University). <a href="https://d-museum.kokugakuin.ac.jp/eos/detail/?id=8836">https://d-museum.kokugakuin.ac.jp/eos/detail/?id=8836</a> ; Fabio Rambelli, "Shinto (Honji Suijaku) and Buddhism," Encyclopedia of Buddhism (via Encyclopedia.com). <a href="https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/shinto-honji-suijaku-and-buddhism">https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/shinto-honji-suijaku-and-buddhism</a></li>
         <li>Ise Jingū and the shikinen sengū (20-year rebuild, ~1,300 years) — Ise City Tourism Association, "Shikinen Sengu." <a href="https://en.ise-kanko.jp/shikinen-sengu-63/">https://en.ise-kanko.jp/shikinen-sengu-63/</a></li>
         <li>Izumo Taisha, Ōkuninushi, and the sacred land of Izumo — JNTO, "The Sacred Land of Izumo." <a href="https://www.japan.travel/en/japans-local-treasures/sacred-land-izumo/">https://www.japan.travel/en/japans-local-treasures/sacred-land-izumo/</a></li>
         <li>Torii, shimenawa, shide, purification (harae/misogi/temizuya) — "Shinto Symbols," Tsunagu Japan. <a href="https://www.tsunagujapan.com/shinto-symbols-meaning-and-history/">https://www.tsunagujapan.com/shinto-symbols-meaning-and-history/</a></li>
@@ -3897,7 +3898,7 @@ window.CHAPTERS = {
 
     <p>Scholasticism grew from the <strong>patristic Christianity</strong> of the earlier era (Chapter 22) — its Augustine, its creeds — and from the recovered <strong>Aristotle</strong> carried into Europe by the philosophers of <strong>Islam</strong> (Chapter 21). It ran in exact parallel with the <strong>Kabbalah</strong> (26) and <strong>Sufism</strong> (27) of its own age — each straining to order the whole of reality, though scholasticism reached for that order through logic where the mystics reached through love. Its later, nominalist turn helped clear the ground for the <strong>Reformation</strong> (Luther was trained in Ockham's tradition — Chapter 31) and for the <strong>scientific revolution</strong> to come. And its central question — whether, and how far, reason can reach God — has never gone away.</p>
 
-    <div class="evidence">
+    <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
@@ -3905,11 +3906,11 @@ window.CHAPTERS = {
       </div>
       <div class="ev unsupported">
         <h4>Not supported (as history)</h4>
-        <p>The <strong>truth of the theological conclusions</strong> — that the Five Ways or the ontological argument <em>succeed</em> in proving God — is a matter of philosophy and faith, not a historical finding; the arguments remain genuinely contested. This chapter records that they were made and how, not that they are valid. The "<strong>double truth</strong>" of the Latin Averroists is itself partly a caricature by their opponents.</p>
+        <p>The <strong>truth of the theological conclusions</strong> — that the Five Ways or the ontological argument <em>succeed</em> in proving God — is a matter of philosophy and faith, not a historical finding; the arguments remain genuinely contested. This chapter records that they were made and how, not that they are valid. The "<strong>double truth</strong>" of the Latin Averroists is itself partly a caricature by their opponents. The popular "<strong>Dark Ages</strong>" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science.</p>
       </div>
       <div class="ev open">
-        <h4>A myth worth correcting, and a claim worth limiting</h4>
-        <p>The popular "<strong>Dark Ages</strong>" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science. But the opposite overclaim — that it, or 1277, <em>invented</em> modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.</p>
+        <h4>Genuinely open: a claim worth limiting</h4>
+        <p>But the opposite overclaim — that it, or 1277, <em>invented</em> modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.</p>
       </div>
     </div>
 

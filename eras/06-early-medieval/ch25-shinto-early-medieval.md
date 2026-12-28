@@ -80,7 +80,7 @@ Shinto is the Japanese member of this era's great pattern: an **indigenous, natu
 
 - Kojiki (712, Ō no Yasumaro) and Nihon Shoki (720): dating, compilation, imperial legitimation — "Kojiki: Japan's Oldest Book," World History Encyclopedia. https://www.worldhistory.org/Kojiki/
 - Amaterasu as imperial ancestor; the cave; the descent — "Amaterasu," EBSCO Research Starters. https://www.ebsco.com/research-starters/political-science/amaterasu-mythology
-- Shinbutsu-shūgō and jingū-ji (from the 8th c.) — "Shinbutsu shugo," New World Encyclopedia. https://www.newworldencyclopedia.org/entry/Shinbutsu_shugo
+- Shinbutsu-shūgō and jingū-ji (from the 8th c.) — Satō Masato, "Jingūji," Encyclopedia of Shinto (Kokugakuin University). https://d-museum.kokugakuin.ac.jp/eos/detail/?id=8836 ; Fabio Rambelli, "Shinto (Honji Suijaku) and Buddhism," Encyclopedia of Buddhism (via Encyclopedia.com). https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/shinto-honji-suijaku-and-buddhism
 - Ise Jingū and the shikinen sengū (20-year rebuild, ~1,300 years) — Ise City Tourism Association, "Shikinen Sengu." https://en.ise-kanko.jp/shikinen-sengu-63/
 - Izumo Taisha, Ōkuninushi, and the sacred land of Izumo — JNTO, "The Sacred Land of Izumo." https://www.japan.travel/en/japans-local-treasures/sacred-land-izumo/
 - Torii, shimenawa, shide, purification (harae/misogi/temizuya) — "Shinto Symbols," Tsunagu Japan. https://www.tsunagujapan.com/shinto-symbols-meaning-and-history/
