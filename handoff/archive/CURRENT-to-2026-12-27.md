@@ -1,5 +1,10 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+(moved word for word run 14:10, 2026-12-28)
+## PR list changed: #315 opened (2026-12-28 13:48 UTC, from `date -u`, build loop run 13:42); main unchanged `114e78b4`
+- **#315** weak sources ch12, ch25 (New World Encyclopedia replaced with opened scholarly pages; no claim changed): built this run, needs an independent review and green.
+- **#314** Lighthouse green: waits only on Carter (chapter choice and per-item yes). **#312**, **#313** wait only on Carter. **#307** under the live session's merge claim. VR #265.
+
 ## PR list unchanged; reviews moved on (2026-12-28 13:38 UTC, from `date -u`, build loop run 13:34); main unchanged `114e78b4`
 - **#314** "Start here" preview: reviewed this run, 0 findings; waits for Lighthouse, then Carter's per-item yes and his say on the chapter choice.
 - **#312** Lighthouse green: waits only on Carter. **#313** waits only on Carter. **#307** under the live session's merge claim. VR #265.
