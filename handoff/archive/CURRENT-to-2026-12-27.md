@@ -1,5 +1,14 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## PR list unchanged; reviews moved on (2026-12-28 13:38 UTC, from `date -u`, build loop run 13:34); main unchanged `114e78b4`
+- **#314** "Start here" preview: reviewed this run, 0 findings; waits for Lighthouse, then Carter's per-item yes and his say on the chapter choice.
+- **#312** Lighthouse green: waits only on Carter. **#313** waits only on Carter. **#307** under the live session's merge claim. VR #265.
+
+## PR list changed: #314 opened (2026-12-28 13:32 UTC, from `date -u`, build loop run 13:24); main unchanged `114e78b4`
+- **#314** "Start here" preview (draft; three reading paths on the front page; Carter's 3a, preview only): built this run, needs an independent review, green, Carter's per-item yes.
+- **#312** delta reviewed this run: 0 open findings; waits for Lighthouse, then Carter's per-item yes. **#313** waits only on Carter. **#307** under the live session's merge claim. VR #265.
+
+
 ## Main moved 13:04: #311 live, ch02 drafting note off the page (2026-12-28 13:06 UTC, from `date -u`, build loop run 12:50)
 - **Main `114e78b4`** (13:04:33, fast-forward from `96df8ea9`): **#311 ch02 Egypt: the drafting note taken off the published Sources** (kept word for word in `sources/ch02-egypt.md`). Per item: Carter's "1a" (`decisions-2026-12-28-carter-1a-311-merge-yes.md`). Reviewed run 11:54 (0 findings); this run wrote none of it. All 9 GitHub checks green incl. Lighthouse on `114e78b4`; local re-run this run: review-checks --build 10/0/0, verify 19/19 (run 12:20: full build no drift, framework 51/0, ch02 phone 390 clean). Deploy green. ch02 stays pending.
 - Open PRs: **#307** V02 Dead Sea Scrolls jar (delta reviewed this run: 0 open findings; all checks green; waits only on Carter's per-item yes), **#312** closing headings ch22/ch28 + methodology note and **#313** eras-page placement note (built this run; need a review by another run, green, Carter's per-item yes), VR #265.
