@@ -16,3 +16,10 @@ Per the project sourcing standard. A tradition chapter that leans on the recover
 - Genuinely open: the theology behind the tophet and any sacrifice's frequency; the relationship between Bronze Age Ugaritic and 1st-millennium Phoenician cults; how far biblical polemic distorts Canaanite religion.
 - Placed in era 03 (Early Iron Age), spanning Late Bronze Ugarit into the Iron Age Phoenician cities.
 - Connects to ch07 (Israel), ch46 (chaoskampf), ch01/theme (dying-returning god), ch48 (Great Goddess), ch51 (sacrifice), ch57 (Hittite/Bronze Age), ch02 (Egypt), ch08 (Greece/alphabet).
+
+## Date of the Ugarit find (Carter's "9b", 2026-12-28, `handoff/decisions-2026-12-28-carter-11a-9b-8b-5c-6b-4a.md` on `staging/ready-line`)
+- The chapter said the find was in 1929 (three places). Changed to "found 1928, excavated from 1929", on two scholarly pages, both opened 2026-12-28:
+  - Lutz, "Baal Myth (Ugarit)", EBSCO Research Starters (2019): found by accident, excavated "beginning in 1928" (opened run 16:54).
+  - The Metropolitan Museum of Art, Department of Ancient Near Eastern Art, "Ugarit," Heilbrunn Timeline of Art History (October 2004), opened in the live session of run 19:41: "the accidental discovery in 1928 of an ancient tomb at the small Arab village of Ras Shamra"; "A French archaeological mission under the direction of Claude F.-A. Schaeffer (1898–1982) began excavations in 1929." https://www.metmuseum.org/en/essays/ugarit
+- **For the reviewer:** neither page names a farmer or a plough; they say "accidental discovery". The opening line keeps "a farmer's plow" as Carter picked it (the standard account); it rests on the older sources above, not on these two. The 1929 line in this log's first list (line 6) is the original build's note, kept as written.
+- Re-cleared by Carter with this wording (his choice, live, 2026-12-28).
