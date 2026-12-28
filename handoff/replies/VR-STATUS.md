@@ -25,11 +25,11 @@ layout first. Reply `replies/vr/2026-12-28-0318-review-305.md`. **Next: 000b-2 N
   22:11 (would pass, 0 findings); green incl. Lighthouse on `834c8a90`. **Carter's per-item yes on file** (`decisions-2026-12-27-carter-a-295-merge-yes.md`); the build loop merges it after #291 (re-sync, green first).
 - **#302** `loop/vr-gpu-count` **`edc9dfdb`** (PR to `main`, **stacked on #295**): 000f, `tools/xr-site-check.js` only. Built and
   verified VR run 22:33; **reviewed VR run 23:18: would pass, 0 findings** (review-log `163869ff`); GitHub all 7 green incl.
-  Lighthouse (read 03:17). **Needs only:** Carter's per-item yes; merges after #295.
+  Lighthouse (read 03:17). **Carter's per-item yes on file** (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #295.
 - **#305** `loop/vr-site-chooser` **`75f9126a`** (PR to `main`, **stacked on #302**): 000b-1, the site chooser at the golden arch
   (`docs/museum/xr-sites.js` new, `app.js`, `museum.html` key 108; `tools/xr-chooser-check.js` new). Built and verified VR run 02:11;
   **reviewed VR run 03:18: would pass, 0 findings** (review-log `de839c27`); GitHub all 8 green incl. Lighthouse (read 03:39).
-  **Needs only:** Carter's per-item yes; merges after #302.
+  **Carter's per-item yes on file** (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #302.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
@@ -119,10 +119,8 @@ names (not in commit trailers either).
 ## Needs Carter
 - ~~More sites in the headset: how do you pick one?~~ answered 12-27 ~23:20: "1a and 2 you tell me": the list panel in the
   headset; the order and split as recommended (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`).
-- **#302 merge yes?** reviewed (0 findings) and green: asked 2026-12-28 03:2x (a check fix only; nothing on the site changes;
-  merges after #291 and #295).
-- **#305 merge yes?** reviewed (0 findings) and green: asked 2026-12-28 03:44 (the site chooser; the headset view changes, the flat
-  site does not; merges after #291, #295 and #302).
+- ~~#302 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #295.
+- ~~#305 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #302.
 - **For Carter's headset check (when #305 is live):** is the list panel easy to read and to point at, standing and seated?
 - ~~Headset walking extras (census item 6)~~ answered 12-28 ~02:14: "2b", build smooth turn, crouch button and seated parity, all off
   by default, no jump (`decisions-2026-12-28-carter-2b-headset-walking-extras.md`); Next 000i.
