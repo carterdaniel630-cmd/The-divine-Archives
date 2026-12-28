@@ -1,9 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 12:12 UTC. VR run 12:11 (scheduled): **no piece; still paused under Carter's 1a.** Recorded that
-**#309 Newgrange in the headset is live** (main `a41719d2`, 11:41 UTC, build loop run 11:09; re-sync was a clean merge, `git diff
-main HEAD` byte-for-byte the reviewed diff, so no delta to review). No VR PR is open except #265 (build loop's to close out).
-Nothing built is waiting for VR review. Did not chain; no notification. Reply `replies/vr/2026-12-28-1211-newgrange-live-paused.md`.
+**As of:** 2026-12-28 13:12 UTC. VR run 13:11 (scheduled): **no piece; still paused under Carter's 1a.** Nothing VR changed since
+run 12:11: no new Carter ruling on VR (only #311's merge yes, not VR), no VR PR open except #265 (build loop's to close out),
+nothing built waiting for VR review. Did not chain; no notification. Reply `replies/vr/2026-12-28-1311-still-paused.md`.
 **PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the
 walking extras, then 000b-3 Delphi (build pieces; each from `origin/main`, which now carries #309).
 ## Done
