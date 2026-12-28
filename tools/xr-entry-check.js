@@ -18,8 +18,9 @@
 //     between; paging and closing (tap the plaque, tap at nothing, B, walking away); a held press aims a teleport and
 //     never opens a reading; seated re-anchors its height; pending elements outside Egypt are veiled; outside the pilot
 //     rooms nothing opens; the flat card still opens the same way.
-// 10. the golden Pilgrimage arch: walking or teleporting into it keeps VR and opens the Great Pyramid on the museum's page
-//     (D-C (c); the visit itself is tools/xr-site-check.js); were the Great Pyramid not live, the dip, then the session
+// 10. the golden Pilgrimage arch: walking or teleporting into it keeps VR and opens the site chooser, whose Great Pyramid
+//     button opens the Great Pyramid on the museum's page (D-C (c), VR-STATUS 000b-1; the visit itself is
+//     tools/xr-site-check.js, the chooser tools/xr-chooser-check.js); were no site ready for the headset live, the dip, then the session
 //     ends and the site list opens flat, with no visit; on the flat screen stepping in still opens the site's page;
 // 11. teleporting at an archway (xr-arches.js): the pilot's five arches, both ways, the door signs included, land the
 //     visitor just inside with the dip; the floor arc (also aimed at the floor a few metres past a near arch), the wall
@@ -49,7 +50,7 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".json": "applic
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
   fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); return; } s.writeHead(200, { "content-type": types[path.extname(f)] || "application/octet-stream" }); s.end(d); }); }).listen(PORT);
 
-const { fakeXR } = require("./xr-standin");   // the stand-in headset (shared with tools/vr-frame-budget.js)
+const { fakeXR, chooseSite } = require("./xr-standin");   // the stand-in headset (shared with tools/vr-frame-budget.js)
 
 const fails = [];
 const check = (ok, what) => { console.log((ok ? "  ok   " : "  FAIL ") + what); if (!ok) fails.push(what); };
@@ -755,6 +756,8 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
         const s = await page.evaluate(() => ({ away: window.__MU.away(), peak: window.__MU.xrMove().fadePeak }));
         fadeSeen = Math.max(fadeSeen, s.peak); if (s.away || s.peak > 0.45) break;
       }
+      const ch = await chooseSite(page, "great-pyramid");   // the arch opens the site chooser (VR-STATUS 000b-1); its Pyramid button
+      check(ch.opened && ch.hover === "great-pyramid", `the arch opens the site chooser, its Great Pyramid button lit by the ray (${ch.hover})`);
       await page.waitForFunction(() => window.__MU.away() === "great-pyramid" && window.__PG && window.__PG.state().xr, null, { timeout: 60000 }).catch(() => {});
       const inn = await page.evaluate(() => ({ x: window.__MU.xr(), away: window.__MU.away(), u: location.pathname, sessions: window.__fx.sessions }));
       check(inn.x.presenting && inn.sessions === 1 && inn.away === "great-pyramid" && /museum\.html$/.test(inn.u), `walking into the arch keeps VR and opens the Great Pyramid on this page (${inn.away}, ${inn.u})`);
@@ -787,6 +790,8 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       const aim = await page.evaluate(() => window.__MU.xrMove());
       check(aim.valid && Math.abs(aim.marker[0] - AX) < 0.3 && Math.abs(aim.marker[1] - AZ) < 0.2, `test setup: the arc lands in the arch's opening (${aim.marker}), a valid spot`);
       await page.evaluate(() => window.__fx.press("selectend"));
+      const ch = await chooseSite(page, "great-pyramid");   // the arch's site chooser, then its Pyramid button
+      check(ch.opened && ch.hover === "great-pyramid", `landing in the arch opens the site chooser, its Great Pyramid button lit (${ch.hover})`);
       await page.waitForFunction(() => window.__MU.away() === "great-pyramid" && window.__PG && window.__PG.state().xr, null, { timeout: 60000 }).catch(() => {});
       const inn = await page.evaluate(() => ({ x: window.__MU.xr(), away: window.__MU.away(), u: location.pathname }));
       check(inn.x.presenting && inn.away === "great-pyramid" && /museum\.html$/.test(inn.u), `a teleport into the arch keeps VR and opens the Great Pyramid on this page (${inn.away})`);

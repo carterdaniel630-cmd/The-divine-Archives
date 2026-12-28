@@ -1,8 +1,9 @@
 // usage: node tools/xr-site-check.js [docs]   (needs Playwright; headless; the stand-in headset of tools/xr-standin.js)
-// Checks the golden arch in the headset (VR-STATUS D-C (c)): walking into it keeps the VR session and opens the Great
+// Checks the golden arch in the headset (VR-STATUS D-C (c)): walking into it keeps the VR session and, from the site
+// chooser it opens (VR-STATUS 000b-1; the panel itself is tools/xr-chooser-check.js), its Great Pyramid button opens the Great
 // Pyramid on the museum's own page, on its own rig, and its exit portal hands the visitor back. In the stand-in headset
 // (Quest 2 user agent, two controllers, stick walking on):
-//  1. hand-over: the arch dips to dark; the session never ends and the page never changes; the view stays dark
+//  1. hand-over: the arch opens the chooser, and a press on its Great Pyramid button dips to dark; the session never ends and the page never changes; the view stays dark
 //     (the owning instance's veil at its darkest) until the site's first section is built, then opens; the frame loop
 //     never stops; the controllers move into the site's rig, the museum's trigger no longer answers, walking carries over;
 //  2. in the site: the head stands in the Vestibule on its floor; a teleport lands on the floor aimed at; the stand rule
@@ -36,7 +37,7 @@
 // It says nothing about a real headset's frame time or comfort: those need Carter in a headset.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-const { fakeXR } = require("./xr-standin");
+const { fakeXR, chooseSite } = require("./xr-standin");
 const ROOT = process.argv[2] || "docs", PORT = +process.env.PORT || 8817;
 const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".glb": "model/gltf-binary" };
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
@@ -111,8 +112,11 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
   check(mu0.walkOn === true && mu0.ctrlInRig === 2, `test setup: in the headset with stick walking on, both controllers in the museum's rig (${mu0.ctrlInRig})`);
   
   console.log("1. the hand-over: into the arch, the session kept");
-  await startSampler();
   await walkIn();
+  // the arch opens the site chooser; the sampler starts with the panel open, so the dip it samples is the button's
+  const ch1 = await chooseSite(page, "great-pyramid", { before: () => startSampler() });
+  check(ch1.opened && ch1.hover === "great-pyramid", `walking into the arch opens the site chooser; its Great Pyramid button, pointed at and lit (${ch1.hover}), is pressed`);
+  const muTaps = (await page.evaluate(() => window.__MU.xrMove())).taps;   // the museum's taps, that press counted
   await page.waitForFunction(() => window.__MU.away() === "great-pyramid", null, { timeout: 30000 }).catch(() => {});
   await page.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return s && s.xr && s.built.includes("v") && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 90000 }).catch(() => {});
   await frames(3);
@@ -147,7 +151,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
     await frames(2);
     const a = await page.evaluate(() => ({ pg: window.__PG.state().xr.move, mu: window.__MU.xrMove() }));
     check(a.pg.aiming && a.pg.valid && Math.hypot(a.pg.marker[0] - tx, a.pg.marker[1] - tz) < 0.25 && Math.abs(a.pg.markerY) < 1e-3, `aiming in the site: the arc lands where aimed, on the Vestibule's floor (${a.pg.marker}, y ${a.pg.markerY})`);
-    check(!a.mu.aiming && a.mu.taps === mu0.taps, "the museum's trigger does not answer while the site has the controllers");
+    check(!a.mu.aiming && a.mu.taps === muTaps, "the museum's trigger does not answer while the site has the controllers");
     await page.evaluate(() => window.__fx.press("selectend"));
     await page.waitForFunction((n) => window.__PG.state().xr.move.teleports > n, a.pg.teleports, { timeout: 10000 }).catch(() => {});
     await frames(12);
@@ -295,6 +299,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
     const st = await page.evaluate(() => window.__MU.state());
     check(Math.hypot(st.x - AX, st.z - (AZ + 2.4)) < 0.05 && angd(st.yaw, 0) < 0.05, `placed in front of the arch for the walk in, facing it (${st.x.toFixed(2)}, ${st.z.toFixed(2)}, yaw ${st.yaw.toFixed(2)})`);
     await walkIn();
+    await chooseSite(page, "great-pyramid");
     await page.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return window.__MU.away() === "great-pyramid" && s.xr && s.built.includes("v") && !s.xr.held; }, null, { timeout: 90000 }).catch(() => {});
     await frames(5);
     return page.evaluate(() => ({ away: window.__MU.away(), pg: window.__PG.state() }));
@@ -381,6 +386,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
       await p5.waitForTimeout(50);
       if (await p5.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) { tried = true; break; }
     }
+    if (tried) tried = (await chooseSite(p5, "great-pyramid")).hover === "great-pyramid";
     await p5.waitForFunction(() => window.__MU.away() === null && window.__MU.xrMove().fade === 0, null, { timeout: 30000 }).catch(() => {});
     await sleep(500);
     const f = await p5.evaluate(() => ({ x: window.__MU.xr(), m: window.__MU.xrMove(), away: window.__MU.away(), u: location.pathname, sessions: window.__fx.sessions, set: (() => { try { return localStorage.getItem("mu-vr-walk"); } catch (e) { return null; } })() }));
@@ -413,6 +419,7 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
       await p.waitForTimeout(50);
       if (await p.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) break;
     }
+    await chooseSite(p, "great-pyramid");
     await p.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return window.__MU.away() === "great-pyramid" && s && s.xr && s.built.includes("v") && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 90000 }).catch(() => {});
     await p.evaluate(([x, z]) => window.__PG.xrPlace(x, z, 0, 0), [V0.x, V0.z - 3.9]);   // facing the doorway (-z), as in 2c
     const fr = (n) => p.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
@@ -515,9 +522,10 @@ const AX = 5.6, AZ = 0.45, BACK = { x: 5.6, z: 0.45 + 1.9, yaw: 0 };   // the ar
     const t0 = Date.now(); let opened = false;
     while (Date.now() - t0 < 12000) { await sleep(100); if (await P.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) { opened = true; break; } }
     await P.evaluate(() => { window.__fx.lsource.gamepad.axes = [0, 0, 0, 0]; });
+    if (opened) opened = (await chooseSite(P, "great-pyramid")).hover === "great-pyramid";   // the arch's site chooser, then its button
     await P.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return window.__MU.away() === "great-pyramid" && s && s.xr && s.built.includes("v") && !s.xr.held; }, null, { timeout: 60000 }).catch(() => {});
     const d1 = await P.evaluate(() => ({ away: window.__MU.away(), x: window.__MU.xr(), sessions: window.__fx.sessions }));
-    check(b0.away === null && opened && d1.away === "great-pyramid" && d1.x.presenting && d1.sessions === 1, `pushing the stick forward from there walks into the arch, and it opens a visit again, in the same session (${d1.away}, ${(Date.now() - t0) / 1000 | 0} s)`);
+    check(b0.away === null && opened && d1.away === "great-pyramid" && d1.x.presenting && d1.sessions === 1, `pushing the stick forward from there walks into the arch, and (from its chooser) it opens a visit again, in the same session (${d1.away}, ${(Date.now() - t0) / 1000 | 0} s)`);
     check(F.errs.length === 0 && F.logged.length === 0, `0 script errors${F.errs.concat(F.logged).length ? " — " + F.errs.concat(F.logged).slice(0, 3).join(" | ") : ""}`);
     await P.close();
   }

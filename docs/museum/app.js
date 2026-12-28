@@ -1718,14 +1718,21 @@ function portalTick(dt, xr) {
   pLocal.set(S.pos.x - P.pos.x, 0, S.pos.z - P.pos.z).applyQuaternion(P.inv);
   if (!P.fired && Math.abs(pLocal.x) < 0.62 && Math.abs(pLocal.z) < 0.22) {
     if (!xr) { P.fired = true; stepThroughPortal(); }
-    // in a VR headset: stepping into the arch, on foot or by a teleport landing in it, dips the view to dark. The Great
-    // Pyramid, the one site walkable in the headset (VR-STATUS D-C), then opens on this page with the session kept
-    // (visitSite), dark until its first section is built. Were it not open, the arch does as before (Carter's (a),
-    // 2026-11-28): the session ends and the site list opens flat. A dip is refused while a teleport's own dip is still
-    // clearing: the next frame tries again.
+    // in a VR headset: stepping into the arch, on foot or by a teleport landing in it, dips the view to dark, and in the
+    // dark the visitor stands a step in front of the arch facing it, with the list of sites on a panel before them
+    // (xr-sites.js, VR-STATUS 000b-1, Carter's 1a of 2026-12-27). A site ready for the headset (XR_READY) opens from its
+    // button on this page with the session kept (visitSite, xrChoose), dark until its first section is built. Were no
+    // site ready, the arch does as before (Carter's (a), 2026-11-28): the session ends and the site list opens flat.
+    // A dip is refused while a teleport's own dip is still clearing, and the arch waits for the panel's module: the next
+    // frame tries again. A panel left open is closed first: walking back into the arch opens it afresh.
     else if (S.xrMove) {
-      const vr = ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).some((x) => x.id === XR_SITE && x.status === "live");
-      if (vr ? S.xrMove.dip(() => { visitSite(XR_SITE); }, true) : S.xrMove.dip(() => { Promise.resolve(S.xr.exit()).catch(() => { /* ended already */ }).then(() => stepThroughPortal()); })) P.fired = true;
+      const vr = xrReadySites().length > 0;
+      if (vr && !S.xrSites) { /* the panel's module is still loading: the next frame tries again */ }
+      else {
+        if (vr && S.xrSites.isOpen) S.xrSites.close("arch");
+        if (vr ? S.xrMove.dip(() => { const f = archFront(); xrPutHead(f.x, f.z, f.yaw); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); if (S.xrGrab) S.xrGrab.moved(); S.xrSites.open(P.pos.x, P.pos.z); })
+          : S.xrMove.dip(() => { Promise.resolve(S.xr.exit()).catch(() => { /* ended already */ }).then(() => stepThroughPortal()); })) P.fired = true;
+      }
     }
   }
   if (P.fired && Math.abs(pLocal.z) > 1.2) P.fired = false;
@@ -1740,7 +1747,15 @@ function portalTick(dt, xr) {
 // section is built). Back through the site's exit portal, the museum takes them again, dark, and opens the view with
 // the visitor a step in front of the arch, facing it. If the session ends during the visit, the visit ends too and
 // the flat museum opens at that same spot.
-const XR_SITE = "great-pyramid";
+// the sites ready for the headset (each added by its own piece and headset check, VR-STATUS 000b), and of them the live ones
+const XR_READY = new Set(["great-pyramid"]);
+const xrReadySites = () => ((window.PILGRIMAGE && window.PILGRIMAGE.sites) || []).filter((x) => x.status === "live" && XR_READY.has(x.id)).map((x) => x.id);
+// a press on a ready site's button on the chooser panel: the view dips to dark, the panel goes in the dark, and the site
+// opens (visitSite); false (the panel stays open) while a dip is still clearing
+function xrChoose(id) {
+  if (!S.xrMove || S.away || !xrReadySites().includes(id)) return false;
+  return S.xrMove.dip(() => { if (S.xrSites) S.xrSites.close("chosen"); visitSite(id); }, true);
+}
 async function visitSite(id) {
   if (S.away || !renderer) return false;
   const xr = renderer.xr.isPresenting;
@@ -1762,6 +1777,7 @@ async function visitSite(id) {
       // the museum lets go of the controllers (its trigger, its reading rays, its held copies) and stops drawing; host()
       // puts the engine's frame loop on the renderer before it waits for anything, so no headset frame goes undrawn
       a.walk = S.xrMove.walk; S.xrMove.detach();
+      if (S.xrSites) S.xrSites.detach();
       if (S.xrRead) S.xrRead.detach();
       if (S.xrGrab) S.xrGrab.detach();
       S.paused = true;
@@ -1790,6 +1806,7 @@ function leaveSite() {
     // still in the headset: the controllers back in the museum's rig, the head a step in front of the arch facing it,
     // the view dark and then opening (the site's exit portal took it dark)
     S.xrMove.attach(); S.xrMove.setWalk(a.walk); S.xrMove.darken();
+    if (S.xrSites) S.xrSites.attach();
     if (S.xrRead) S.xrRead.attach(S.xrMove.all);
     if (S.xrGrab) S.xrGrab.attach();
     xrPutHead(a.back.x, a.back.z, a.back.yaw);
@@ -1843,7 +1860,7 @@ function tick(now) {
   if (S.snd && !S.away) S.snd.duck(S.insp && S.insp.active ? 0.35 : 1);
   if (S.relicQ.length && !(S.insp && S.insp.active)) buildQueuedRelic();
   if (S.insp && S.insp.active && !xr) { S.insp.render(dt); return; }
-  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); if (S.xrGrab) S.xrGrab.update(dt); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
+  if (xr) { S.xrMove.update(dt); S.xrHeight.update(dt, S.xrMove.controllers); S.xrWalk.update(dt, S.xrMove.controllers); if (S.xrSky) S.xrSky.update(dt, S.xrMove.controllers); if (S.xrSites) S.xrSites.update(dt, S.xrMove.inputs); if (S.xrRead) S.xrRead.update(dt, S.xrMove.inputs); if (S.xrGrab) S.xrGrab.update(dt); xrFollow(); if (cullUpdate()) { zoneT = 0; manageZones(); } }   // a door comes into view: show it now, not at the next check
   else if ($("mu-card-wrap").hidden) step(dt);
   zoneT += dt; if (zoneT > 0.25) { zoneT = 0; manageZones(); }
   locT += dt; if (locT > 0.2) { locT = 0; locate(); }
@@ -2010,8 +2027,8 @@ function xrRelic(ex) {
   const rel = ex.relicCase.userData.relic;
   return rel && rel.parent === ex.relicCase ? rel : null;
 }
-// does this hand's ray rest on a plaque it can press (the posture, walking or sky plaque, an open reading)?
-function xrOnPanel(ctrl) { return S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false); }
+// does this hand's ray rest on a plaque it can press (the site chooser, the posture, walking or sky plaque, an open reading)?
+function xrOnPanel(ctrl) { return (S.xrSites ? S.xrSites.hits(ctrl) : false) || S.xrHeight.hits(ctrl) || S.xrWalk.hits(ctrl) || (S.xrSky ? S.xrSky.hits(ctrl) : false) || (S.xrRead ? S.xrRead.onPanel(ctrl) : false); }
 function initXR() {
   const btn = $("mu-vr-btn"); if (!btn) return;
   S.xr = createXR({
@@ -2025,6 +2042,7 @@ function initXR() {
       lightRig(XRProbe.tier || "floor");
       S.xrMove.attach();
       S.xrHeight.attach({ floor: !seated });
+      if (S.xrSites) S.xrSites.attach();   // the site chooser at the golden arch; if still loading, it attaches on arrival
       if (S.xrSky) S.xrSky.attach();   // the sky plaque under the dome: placed when the visitor is in the Rotunda; if still loading, it attaches on arrival
       S.xrWalk.attach();   // stick walking: off unless this device kept the visitor's confirmed choice
       if (S.xrRead) S.xrRead.attach(S.xrMove.all);   // pointing at a relic and reading its label (pilot rooms); if still loading, it attaches on arrival
@@ -2038,6 +2056,7 @@ function initXR() {
       document.body.classList.remove("is-xr");
       lightRig(null);
       S.xrMove.detach();
+      if (S.xrSites) S.xrSites.detach();
       const said = S.xrHeight.detach();
       S.xrWalk.detach();
       if (S.xrSky) S.xrSky.detach();
@@ -2052,7 +2071,7 @@ function initXR() {
     },
     onMessage: xrNote
   });
-  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); if (S.xrGrab) S.xrGrab.moved(); }, onTap: (ctrl) => S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
+  S.xrMove = createXRMove({ renderer, camera, rig: S.xr.rig, floorY: 0, canStand: xrCanStand, pickArch: xrPickArch, onMoved: () => { xrFollow(); manageZones(); locate(); if (S.xrSky) S.xrSky.moved(); if (S.xrGrab) S.xrGrab.moved(); }, onTap: (ctrl) => (S.xrSites ? S.xrSites.tap(ctrl) : false) || S.xrHeight.tap(ctrl) || S.xrWalk.tap(ctrl) || (S.xrSky ? S.xrSky.tap(ctrl) : false) || (S.xrRead ? S.xrRead.tap(ctrl) : false),
     onPanel: xrOnPanel });
   S.xrHeight = createXRHeight({
     camera, rig: S.xr.rig, scene, floorY: 0, standEye: EYE, seatedEye: 1.2,
@@ -2079,6 +2098,17 @@ function initXR() {
     });
     if (renderer.xr.isPresenting) S.xrSky.attach();
   }).catch(() => { skyLoad = null; }));
+  // the site chooser at the golden arch (VR-STATUS 000b-1): fetched, like the modules below, only on a device that offers VR.
+  // It stands first among the panels a press goes to: opened in front of the posture plaque (which may stand by the arch),
+  // a press on it is for it
+  let sitesLoad = null;
+  const loadSites = () => sitesLoad || (sitesLoad = import("./xr-sites.js?v=1").then((m) => {
+    S.xrSites = m.createXRSites({
+      camera, scene, floorY: 0, sites: () => (window.PILGRIMAGE && window.PILGRIMAGE.sites) || [], ready: (id) => XR_READY.has(id),
+      onChoose: (id) => xrChoose(id), posture: () => S.xrHeight.posture, eye: () => S.xrHeight.debug.eye
+    });
+    if (renderer.xr.isPresenting && !S.away) S.xrSites.attach();   // during a site visit leaveSite attaches it
+  }).catch(() => { sitesLoad = null; }));
   // the reading module is fetched only on a device that offers VR (Carter 2026-11-22: performance is a critical gate),
   // so a phone or a computer without a headset never downloads it
   let readLoad = null;
@@ -2105,7 +2135,7 @@ function initXR() {
   const paint = async () => {
     await probeXR();
     btn.hidden = !XRProbe.vrSupported;
-    if (XRProbe.vrSupported) { loadRead(); loadSky(); loadGrab(); }
+    if (XRProbe.vrSupported) { loadSites(); loadRead(); loadSky(); loadGrab(); }
     if (was && !XRProbe.vrSupported) xrNote("This device does not offer a VR session; the museum remains open in 3D.");
     was = XRProbe.vrSupported;
   };
@@ -2211,6 +2241,9 @@ window.__MU = {
   xrWalkImage: () => S.xrWalk && S.xrWalk.image(),
   xrSky: () => S.xrSky ? Object.assign({}, S.xrSky.debug, { shown: S.xrSky.plaque.visible, pos: S.xrSky.plaque.position.toArray(), rotY: S.xrSky.plaque.rotation.y, skyRun: !!(S.sky && S.sky.state.run), flatButton: $("mu-sky-run").textContent }) : null,
   xrSkyImage: () => S.xrSky && S.xrSky.image(),
+  // the site chooser at the golden arch (xr-sites.js): its state, its buttons' centres in the world, and its picture
+  xrSites: () => S.xrSites ? Object.assign({}, S.xrSites.debug, { shown: S.xrSites.panel.visible, pos: S.xrSites.panel.position.toArray(), rot: [S.xrSites.panel.rotation.x, S.xrSites.panel.rotation.y], buttons: S.xrSites.isOpen ? S.xrSites.buttons() : [] }) : null,
+  xrSitesImage: () => S.xrSites && S.xrSites.image(),
   vrfps: () => S.perf ? { ready: true, plateShown: !!(S.perf.plate && S.perf.plate.visible), plateParent: S.perf.plate && S.perf.plate.parent ? S.perf.plate.parent.name || S.perf.plate.parent.type : null, text: S.perf.text(), stats: window.__vrfps || null } : null,
   vrfpsImage: () => S.perf && S.perf.image(),
   xrRead: () => S.xrRead ? Object.assign({}, S.xrRead.debug, { shown: S.xrRead.panel.visible, pos: S.xrRead.panel.position.toArray(), rot: [S.xrRead.panel.rotation.x, S.xrRead.panel.rotation.y] }) : null,

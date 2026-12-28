@@ -84,4 +84,35 @@ function fakeXR(opts) {
   Object.defineProperty(navigator, "xr", { value: xr, configurable: true });
 }
 
-module.exports = { fakeXR };
+// Node side, for the checks that go through the golden arch in the headset (VR-STATUS 000b-1): the arch now opens the
+// site chooser (docs/museum/xr-sites.js). Waits for its panel to be open with the view clear, aims the stand-in's right
+// controller (its pose in the rig, window.__fx.ctrl) at the button of site `id`, and presses the trigger briefly, as a
+// visitor pointing at it and tapping. opts.before(): run once the panel is open, just before the aim and press (a check
+// starting its sampler there, so the dip it samples is the press's). The controller's pose is put back after the press.
+// Returns { opened, aimed, hover, button } (aimed: the button was found; hover: the panel lit that button before the press).
+async function chooseSite(page, id, opts) {
+  const o = opts || {};
+  const opened = await page.waitForFunction(() => { const s = window.__MU.xrSites(); return s && s.open && window.__MU.xrMove().fade === 0; }, null, { timeout: o.timeout || 30000 }).then(() => true, () => false);
+  if (!opened) return { opened, aimed: false, hover: null, button: null };
+  if (o.before) await o.before();
+  const r = await page.evaluate((id) => {
+    const b = (window.__MU.xrSites().buttons || []).find((x) => x.id === id); if (!b) return { aimed: false };
+    const rig = window.__MU.xrHeight().rig, k = window.__fx.ctrl, saved = Object.assign({}, k), th = rig[3], c = Math.cos(th), sn = Math.sin(th), hd = window.__fx.head;
+    k.x = hd.x + 0.2; k.z = hd.z - 0.3; k.y = 1.3;   // the hand where a hand is: beside the head (the head may have walked far in the rig)
+    const wx = rig[0] + k.x * c + k.z * sn, wy = rig[1] + k.y, wz = rig[2] - k.x * sn + k.z * c;
+    const dx = b.c[0] - wx, dy = b.c[1] - wy, dz = b.c[2] - wz, lx = dx * c - dz * sn, lz = dx * sn + dz * c;
+    k.yaw = Math.atan2(-lx, -lz); k.pitch = Math.atan2(dy, Math.hypot(lx, lz));
+    window.__chooseSaved = saved;
+    return { aimed: true, button: b };
+  }, id);
+  if (!r.aimed) return { opened, aimed: false, hover: null, button: null };
+  const fr = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 20)); w(); }), n);
+  await fr(3);
+  const hover = await page.evaluate(() => window.__MU.xrSites().hover);
+  await page.evaluate(() => { window.__fx.press("selectstart"); window.__fx.press("selectend"); });
+  await fr(2);
+  await page.evaluate(() => { Object.assign(window.__fx.ctrl, window.__chooseSaved); });
+  return { opened, aimed: true, hover, button: r.button };
+}
+
+module.exports = { fakeXR, chooseSite };
