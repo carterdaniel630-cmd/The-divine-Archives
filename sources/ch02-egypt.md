@@ -85,3 +85,18 @@ re-opened in this change. The log had no Wikipedia line under "Sources cited".
 Dead links replaced with the same item at its current address. Each new page was opened 2026-12-25 and shows the same title and author. No claim and no other source changed.
 - https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/roth_jea_78_1992.pdf → https://giza.digitalhumanities.fas.harvard.edu/pubdocs/489/full/: the Giza Project's record for the same article (no PDF link seen on it).
 - https://gizamedia.rc.fas.harvard.edu/images/MFA-images/Giza/GizaImage/full/library/roth_jea_79_1993.pdf → https://giza.digitalhumanities.fas.harvard.edu/pubdocs/502/full/: the Giza Project's record for the same article (no PDF link seen on it).
+
+## Drafting note moved off the page, 2026-12-28
+
+Carter's clearing batch 1 (STATUS 0mz, added 2026-12-28): the drafting note below stood at the end of the chapter's
+published Sources list, addressed to a reviewer. It is taken off the page and kept here word for word. No claim and no
+source changed.
+
+> *Note on sourcing:* Researched from current reference scholarship and summaries of
+> primary texts rather than memory alone, per the project standard. Genuinely
+> contested points — the character of Atenism, any Egyptian influence on Israelite
+> monotheism, the reliability of Plutarch-derived Osiris narrative, and the aptness
+> of "resurrection" language — are flagged as disputes rather than resolved.
+> Reviewer note: dates follow the conventional (middle) Egyptian chronology and
+> carry the usual scholarly margins; if you prefer a specific chronology or want the
+> Aten Hymn / Psalm 104 comparison expanded or cut, say so and I'll revise in place.
