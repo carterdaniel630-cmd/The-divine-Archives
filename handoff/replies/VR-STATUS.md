@@ -1,10 +1,11 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 03:44 UTC. VR run 03:18 (scheduled): **reviewed #305** (the site chooser; a run that wrote none of it):
-**would pass, 0 findings** (own negative control FAILS 3; review-log `de839c27`); GitHub all 8 green incl. Lighthouse (read 03:39).
-Advisory A1: the panel fits only one ready site; with a second (Newgrange) the list runs past its foot, so 000b-2 changes the
-layout first. Reply `replies/vr/2026-12-28-0318-review-305.md`. **Next: 000b-2 Newgrange in the headset (layout first), and/or
-000i the walking extras.**
+**As of:** 2026-12-28 04:39 UTC. VR run 03:46 (scheduled): **built 000b-2 Newgrange in the headset → PR #309**
+`loop/vr-newgrange` `cd82c72c` (stacked on #305): the chooser's layout first (A1: one to a row while it fits, else two; panel
+1.05 m), Newgrange in `XR_READY`, two Newgrange info markers moved out of the stone (`recesses`, `dead`), new
+`tools/xr-newgrange-check.js`. Every check passed on that head (8 headset checks, builds, verify 19/19, framework 51/0,
+review-checks 10/0, flat 360/390). Reply `replies/vr/2026-12-28-0346-newgrange-vr.md`; pictures `previews/vr-newgrange/`.
+**Next: 000j review #309** (a run that wrote none of it), and 000i the walking extras.
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
@@ -30,26 +31,36 @@ layout first. Reply `replies/vr/2026-12-28-0318-review-305.md`. **Next: 000b-2 N
   (`docs/museum/xr-sites.js` new, `app.js`, `museum.html` key 108; `tools/xr-chooser-check.js` new). Built and verified VR run 02:11;
   **reviewed VR run 03:18: would pass, 0 findings** (review-log `de839c27`); GitHub all 8 green incl. Lighthouse (read 03:39).
   **Carter's per-item yes on file** (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #302.
+- **#309** `loop/vr-newgrange` **`cd82c72c`** (PR to `main`, **stacked on #305**): 000b-2, Newgrange in the headset, with the
+  chooser's layout change (A1 of #305's review) and a fix of two Newgrange info markers that stood inside the stone. Built and
+  verified VR run 03:46 (all passed; negative controls failed as expected). **Needs:** an independent review (000j), its CI finished incl.
+  Lighthouse, then Carter's per-item yes (with the OQ-4 question: Newgrange is still pending review); merges after #305.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
 000d. ~~Review #291's F1 delta~~ done 22:11: would pass, 0 findings. 000e. ~~Review #295~~ done 22:11: would pass, 0 findings.
    Advisory (22:11): xr-site-check 2 b2's known timing flake failed in both negative-control runs (passed on both branch heads); watch it.
 000g. ~~Review #302~~ done VR run 23:18: would pass, 0 findings (written back by VR run 02:11).
-000h. ~~Review #305~~ done VR run 03:18: would pass, 0 findings. **A1 (carried to 000b-2, do first):** `sitesLayout` at the panel's
+000j. **Review #309** (000b-2 Newgrange; a run that wrote none of it; read its CI first). Things to look at: the layout sweep's
+   cases (first n, last n, each alone); the panel's 1.05 m against Comfort §c.14 (top ~13° above the eyes, foot ~27° below,
+   computed); the two moved markers on the flat site too; xr-entry-check 10d's new setup (every `XR_READY` site not live).
+000h. ~~Review #305~~ done VR run 03:18: would pass, 0 findings. ~~**A1 (carried to 000b-2, do first):** `sitesLayout` at the panel's
    real sizes overflows with 2 or more ready sites (checked for 2…7), so the layout must change before Newgrange's id joins
-   `XR_READY` (ready sites in two columns, or a taller panel inside Comfort §c.12–§c.14); xr-chooser-check fails on overflow.
+   `XR_READY` (ready sites in two columns, or a taller panel inside Comfort §c.12–§c.14); xr-chooser-check fails on overflow.~~
+   Done in #309 (both: two to a row when one to a row no longer fits, and a 1.05 m panel).
 000f. ~~GPU count facing the arch~~ built 22:33 → #302: the check's own stray view, not a leak (traced per geometry).
 000b. **More Pilgrimage sites in the headset**: Carter answered 12-27 ~23:20, "1a and 2 you tell me"
    (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`). **Build yes:** (000b-1) ~~**the site chooser**~~ built
    VR run 02:11 → #305 (each site piece adds its id to `XR_READY` in `app.js` and its own headset check): stepping
    into the golden arch in the headset shows the list of sites as a panel; sites ready for the headset open (the Pyramid's
    pattern), the rest say "not in the headset yet". First, own PR, after #302's review. Then one piece and PR per site, each with
-   its own headset check: (000b-2) Newgrange, (3) Delphi, (4) Göbekli Tepe, (5) Persepolis, (6) Chichén Itzá, (7) Library of
+   its own headset check: (000b-2) ~~Newgrange~~ built VR run 03:46 → #309 (layout first), (3) Delphi (next site, after #309's review), (4) Göbekli Tepe, (5) Persepolis, (6) Chichén Itzá, (7) Library of
    Alexandria. **Still to Carter one by one before any build:** Angkor Wat, Borobudur, Mogao, Qumran. Preview sites (Stonehenge,
    Mount Ararat, Golgotha): not until live; Golgotha to Carter first. Each merge is a per-item yes.
 000i. **Headset walking extras: build yes** (Carter's 2b, `decisions-2026-12-28-carter-2b-headset-walking-extras.md`): smooth turn, crouch
-   button, seated parity, all off by default; no jump. Own piece and PR, after 000b-1; merge is a per-item yes.
+   button, seated parity, all off by default; no jump. Own piece and PR, after 000b-1; merge is a per-item yes. Not in VR run
+   03:46's batch: it shares `app.js` and `museum.html`'s key with 000b-2 (Bulk mode keeps a batch's pieces apart); build it
+   stacked on #309 or after it.
 000a. ~~Re-entry fix~~ built 19:27 → #295. 000c. ~~F1 on #291~~ fixed 19:27 (`dbdd5628`).
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -121,6 +132,10 @@ names (not in commit trailers either).
   headset; the order and split as recommended (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`).
 - ~~#302 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #295.
 - ~~#305 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #302.
+- **Coming, once #309 is reviewed and green (not asked yet):** #309 merge yes (Newgrange in the headset), and with it a rule
+  question: Newgrange is still pending review, and his OQ-4 rule (2026-11-01) curtains pending rooms in VR until their
+  walkthrough; the Great Pyramid opened in the headset on his own yes. Recommendation to put: his merge yes counts as Newgrange's
+  VR walkthrough, as it did for the Pyramid (stricter rule wins until he says so).
 - **For Carter's headset check (when #305 is live):** is the list panel easy to read and to point at, standing and seated?
 - ~~Headset walking extras (census item 6)~~ answered 12-28 ~02:14: "2b", build smooth turn, crouch button and seated parity, all off
   by default, no jump (`decisions-2026-12-28-carter-2b-headset-walking-extras.md`); Next 000i.
