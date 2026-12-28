@@ -18,3 +18,5 @@
    Lighthouse on each new head).
 
 Carter's "god mode" (05:47 UTC) was not taken as an approval of anything: approvals stay per item.
+
+**Repeated:** Carter answered "1a" to VR run 05:37's notification (#309 yes, the yes counts as Newgrange's VR walkthrough), in that run's session. Same answer as 2 above; nothing new is approved by it.
