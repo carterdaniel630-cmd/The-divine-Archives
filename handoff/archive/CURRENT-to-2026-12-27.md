@@ -1,5 +1,12 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## PR list changed: #316 opened (2026-12-28 14:22 UTC, from `date -u`, build loop run 14:10); main unchanged `24ff3942`
+- **#316** weak source ch23 (New World Encyclopedia replaced with a Cambridge handbook chapter and a journal article on the Codex Regius, both opened; no claim changed): built this run, needs an independent review and green.
+- Open: #312, #314, #315 wait on Carter; VR #265.
+
+Older entries (2026-12-27 and before; the 13:48 #315 entry, run 14:10; the 03:52 live-session entry of 12-28, run 12:20; the 11:01 entry, run 12:50; the 11:41/11:48 entry, run 13:24; the 12:38 entry, run 13:34; the 13:04 entry, run 13:42) moved word for word runs 20:41, 21:20, 21:53, 23:00, the 22:43, 23:22 and 03:10 live sessions and runs 10:46 and 11:09 to `handoff/archive/CURRENT-to-2026-12-27.md`. The 13:32 and 13:38 entries moved word for word 14:11, live session of run 13:11; the 13:49 entry moved word for word run 14:24; the 14:11 entry (#313 live) moved word for word run 14:42.
+Older text: `handoff/archive/CURRENT-to-2026-12-26.md` (moved word for word 2026-12-26), `handoff/archive/CURRENT-to-2026-12-21.md` (moved 2026-12-21), `handoff/archive/CURRENT-to-2026-12-20.md` (moved word for word 2026-12-20 ~02:15 UTC) and `handoff/archive/CURRENT-to-2026-12-13.md`.
+
 ## Main moved 14:09: #313 live, Eras-page note on where oral and living traditions sit (2026-12-28 14:11 UTC, from `date -u`, live session of run 13:11)
 - **Main `24ff3942`** (14:09:03, fast-forward from `f827d65f`): **#313** one paragraph under the Eras page lede (ATR anchored on the Atlantic crossing, Native North American beside Cahokia c. 1100; placement is not age; many practiced today). Carter's "1a" per item (`decisions-2026-12-28-carter-1a-313-merge-yes.md`). Deploy to Cloudflare Pages green.
 - Open: #312, #314, #315 wait on Carter; VR #265.
