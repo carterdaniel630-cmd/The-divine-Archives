@@ -5,7 +5,7 @@
 xr-entry-check, builds, verify 19/19, framework 51/0, review-checks 10/0, flat 360/390, baseline; two negative controls FAIL as
 expected (markers back in the stone: 18 of 20; panel back to 0.9 m: 3 fail). GitHub 9 of 9 green incl. Lighthouse. Reply
 `replies/vr/2026-12-28-0511-review-309.md`. **#309 now waits only for Carter's per-item yes and his OQ-4 answer** (asked).
-**Next: 000i the walking extras, then 000b-3 Delphi** (build pieces; each stacked on #309 or after it).
+**PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the walking extras, then 000b-3 Delphi (build pieces; each stacked on #309 or after it).
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
