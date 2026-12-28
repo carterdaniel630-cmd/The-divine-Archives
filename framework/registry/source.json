@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2097,
+ "count": 2098,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -8940,6 +8940,15 @@
    "from": "sources/ch74-secularism-nonreligion.md"
   },
   {
+   "id": "source:encyclopedia-com/1829ce6050",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/environment/encyclopedias-almanacs-transcripts-and-maps/zaynab-bint-ali",
+   "links": [
+    "chapter:ch80"
+   ],
+   "from": "sources/ch80-shiism.md"
+  },
+  {
    "id": "source:encyclopedia-com/1be7c53bfa",
    "type": "source",
    "label": "https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/caitanya",
@@ -10953,6 +10962,15 @@
    "id": "source:iranicaonline-org/2bbe887ff3",
    "type": "source",
    "label": "https://iranicaonline.org/articles/dul-faqar",
+   "links": [
+    "chapter:ch80"
+   ],
+   "from": "sources/ch80-shiism.md"
+  },
+  {
+   "id": "source:iranicaonline-org/3760bf294c",
+   "type": "source",
+   "label": "https://www.iranicaonline.org/articles/abbas-b-ali-b-abu-taleb",
    "links": [
     "chapter:ch80"
    ],
@@ -13625,15 +13643,6 @@
     "chapter:ch23"
    ],
    "from": "sources/ch23-norse-paganism.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/d3d7d18abb",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Battle_of_Karbala",
-   "links": [
-    "chapter:ch80"
-   ],
-   "from": "sources/ch80-shiism.md"
   },
   {
    "id": "source:newworldencyclopedia-org/dd79f769a3",
