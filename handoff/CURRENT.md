@@ -1,10 +1,14 @@
-# Handoff — updated 2026-12-28 (17:10 UTC, build loop run 17:04: main `24ff3942`)
+# Handoff — updated 2026-12-28 (17:45 UTC, live session of run 13:50: main `5fbb840c`)
 
 **Live site:** www.getconexto.com (bare getconexto.com redirects to it), confirmed by Carter 2026-10-24
 (`decisions-2026-10-25-domain-and-kadesh.md` 1). Cloudflare Pages deploys `main` to the-divine-archives.pages.dev,
 the deploy target behind it. Older sections below that say "not pointed" or "not public" are dated records of the
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
+
+## Main moved 17:43: #315 live, weak sources ch12 and ch25 (2026-12-28 17:45 UTC, from `date -u`, live session of run 13:50)
+- **Main `5fbb840c`** (17:43:50, fast-forward from `24ff3942`): **#315** ch12 cites the Pluralism Project (Harvard) and ch25 the Kokugakuin Encyclopedia of Shinto and Rambelli instead of New World Encyclopedia; no claim changed; both stay pending. Carter's "1a" (`decisions-2026-12-28-carter-1a-315-merge-yes.md`). Deploy green.
+- Open PRs needing a re-sync before their merge: every open loop PR (main moved).
 
 ## PR list changed: #319 opened (2026-12-28 17:10 UTC, from `date -u`, build loop run 17:04); main unchanged `24ff3942`
 - **#319** ch29 honesty fix: the Chichén Itzá equinox serpent's intent now marked as contested, both views sourced (pages opened this run); ch29 back to pending (internal) for Carter to re-clear. Built this run, local green; needs an independent review and GitHub green.
