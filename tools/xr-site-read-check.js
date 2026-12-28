@@ -20,7 +20,7 @@
 // It says nothing about a real headset's legibility or comfort: those need Carter in a headset.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-const { fakeXR } = require("./xr-standin");
+const { fakeXR, chooseSite } = require("./xr-standin");
 const ROOT = process.argv[2] || "docs", PORT = +process.env.PORT || 8819;
 const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".glb": "model/gltf-binary" };
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
@@ -46,9 +46,11 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
   await sleep(1500);
   const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
   const R = () => page.evaluate(() => window.__PG.xrRead());
+  // from wherever the head is in the rig when it starts (0 on the first visit; the second visit is placed without moving it)
   const walkIn = async () => {
+    const z0 = await page.evaluate(() => window.__fx.head.z);
     for (let k = 0; k < 30; k++) {
-      await page.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; }, k);
+      await page.evaluate(([z0, k]) => { window.__fx.head.z = z0 - 1.4 - k * 0.1; }, [z0, k]);
       await page.waitForTimeout(50);
       if (await page.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) break;
     }
@@ -95,7 +97,7 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
   await page.click("#mu-vr-btn", { force: true });
   await page.waitForFunction(() => window.__MU.xr().presenting && window.__MU.xrMove().controllers === 2 && !!window.__MU.xrRead(), null, { timeout: 60000 });
   await frames(5);
-  await walkIn(); await inSite(); await frames(5);
+  await walkIn(); await chooseSite(page, "great-pyramid"); await inSite(); await frames(5);
   const handsByHead = () => page.evaluate(() => { const h = window.__fx.head; for (const [k, dx, y] of [["ctrl", 0.2, 1.3], ["lctrl", -0.2, 1.2]]) Object.assign(window.__fx[k], { x: h.x + dx, y, z: h.z - 0.3 }); });
   await handsByHead(); await frames(3);   // the hands by the head again (the walk in moved the head in the play space)
   const r0 = await R();
@@ -283,9 +285,13 @@ const SHOTS = process.env.SHOTS || null;   // a folder: save the plaque's own pi
     check((await page.evaluate(() => window.__MU.xrRead())).rays >= 1, "the museum's own reading rays answer again");
     const G1 = await page.evaluate(() => window.__MU.state());
     // a second visit, a reading opened and paged, and back
-    await page.evaluate(() => { window.__fx.head = { x: 0, z: 0, yaw: 0 }; }); await frames(3);
+    // placed straight away, the head left where it is in the rig: resetting it to the rig's middle first drew 3 frames from
+    // metres behind the visitor, uploading parts of the Rotunda for the first time, so the count below grew (+13 geometries,
+    // +5 textures, on the base as well): the check's own stray view, as VR-STATUS 000f found in xr-site-check.js (#302)
     await page.evaluate(([x, z]) => window.__MU.xrPlace(x, z, 0), [AX, AZ + 2.4]); await frames(5);
-    await walkIn(); await inSite(); await frames(5);
+    const st2 = await page.evaluate(() => ({ s: window.__MU.state(), h: window.__fx.head }));
+    check(Math.hypot(st2.s.x - AX, st2.s.z - (AZ + 2.4)) < 0.05 && Math.abs(st2.h.yaw) < 1e-9, `second visit: placed in front of the arch, facing it (${st2.s.x.toFixed(2)}, ${st2.s.z.toFixed(2)}, head yaw ${st2.h.yaw})`);
+    await walkIn(); await chooseSite(page, "great-pyramid"); await inSite(); await frames(5);
     await handsByHead(); await frames(3);
     const sp = await standBy("v-board", 2.2); await goStand(sp); await aimAt(sp.m); await frames(3); await tap();
     check((await R()).open, "second visit: a reading opens");

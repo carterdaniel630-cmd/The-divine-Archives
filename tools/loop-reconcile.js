@@ -25,8 +25,11 @@
                   "Answered" paragraphs in STATUS "Needs Carter" and at most 10
                   bullets in MERGEABLE "Merged" (LOOP.md "Lean handoff files").
 
-   Heuristics, said plainly: a bullet is matched to the PRs named in its bold
-   spans that open with "PR #n" or "#n" (every "#<number>" in it when it has none), and "says green" means the word "green" is in the bullet. A flag
+   Heuristics, said plainly: a bullet is matched to the PRs named in its bold or
+   struck spans that open with "PR #n" or "#n" (every "#<number>" in it when it has
+   none), and "says green" means the word "green" is in the bullet; a check still
+   running is not held against it when the bullet says so in the same clause
+   ("Lighthouse in progress"). A flag
    is a question for the run to answer from the API output printed with it, not
    a verdict.
 
@@ -96,13 +99,14 @@ function shas(text) {
   return [...out];
 }
 
-/* The PRs a bullet is about: the "#<n>" inside its **bold** spans that start with
-   "PR", "PRs" or "#" (so "**stacked on #291**" is context, not the subject);
-   if there are none, every "#<n>" in the bullet. */
+/* The PRs a bullet is about: the "#<n>" inside its **bold** or ~~struck~~ spans
+   that start with "PR", "PRs" or "#" (so "**stacked on #291**" is context, not the
+   subject, and "~~PR #299 lively shop~~ **live** … stacked on #300" is about #299
+   only); if there are none, every "#<n>" in the bullet. */
 function primaryPrs(text) {
-  const bold = (text.match(/\*\*(?:PRs?\s+)?#\d[^*]*\*\*/g) || []).join(' ');
-  const inBold = prNumbers(bold);
-  return inBold.length ? inBold : prNumbers(text);
+  const spans = (text.match(/\*\*(?:PRs?\s+)?#\d[^*]*\*\*|~~(?:PRs?\s+)?#\d[^~]*~~/g) || []).join(' ');
+  const inSpans = prNumbers(spans);
+  return inSpans.length ? inSpans : prNumbers(text);
 }
 
 /* Does the bullet say PR n is done (merged, live or closed)? Bare words are not
@@ -129,6 +133,20 @@ function saysDone(text, n) {
   return false;
 }
 const saysGreen = t => /\bgreen\b/i.test(t);
+
+/* A check that has not finished yet is not a false "green" claim when the line
+   itself says that check is still going: a clause naming the check's first word
+   ("Lighthouse", "verify") together with "in progress", "running", "pending",
+   "queued" or "waiting". A check that finished red is never excused. */
+const STILL = /\bin[ -]progress\b|\brunning\b|\bpending\b|\bqueued\b|\bwaiting\b/i;
+function saysStillRunning(text, check) {
+  if (check.status === 'completed') return false;
+  const word = String(check.name || '').replace(/^run:/, '').split(/[\s(]/)[0].toLowerCase();
+  if (!word) return false;
+  // Whole word only: "latest" must not excuse a running `test` check, nor "safeguard" a running `guard` (review run 03:46).
+  const named = new RegExp('(?<![a-z0-9])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])');
+  return text.split(/[;()]|\.\s|,\s/).some(cl => named.test(cl.toLowerCase()) && STILL.test(cl));
+}
 
 /* Count "**Answered" paragraphs in a section. */
 function answeredCount(text) {
@@ -213,7 +231,7 @@ function reconcile({ status, mergeable, current, records = '', api, now = new Da
         if (!named.some(s => p.head.startsWith(s))) {
           flags.push({ kind: 'pr-state', pr: n, file: l.file, section: l.section, msg: `head on GitHub is ${p.head.slice(0, 8)}; the line names ${named.length ? named.join(', ') : 'no SHA'}` });
         }
-        const bad = (p.checks || []).filter(c => !c.ok);
+        const bad = (p.checks || []).filter(c => !c.ok && !saysStillRunning(l.text, c));
         if (saysGreen(l.text) && bad.length) {
           flags.push({ kind: 'pr-state', pr: n, file: l.file, section: l.section, msg: `the line says green; on ${p.head.slice(0, 8)}: ` + bad.map(c => `${c.name} ${c.status}/${c.conclusion}${c.run_attempt ? ' attempt ' + c.run_attempt : ''}`).join('; ') });
         }
@@ -294,5 +312,5 @@ function main(argv) {
   return res.flags.length ? 1 : 0;
 }
 
-module.exports = { sections, bullets, prNumbers, primaryPrs, shas, saysDone, answeredCount, summariseChecks, reconcile, format };
+module.exports = { sections, bullets, prNumbers, primaryPrs, shas, saysDone, saysStillRunning, answeredCount, summariseChecks, reconcile, format };
 if (require.main === module) process.exitCode = main(process.argv.slice(2));

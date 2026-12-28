@@ -256,7 +256,7 @@ window.VAULT = {
       study: { manifest: "", rights: "Photographs of the codices belong to the Coptic Museum and to the facsimile edition's publishers and are not republished here.", external: [] }
     },
     {
-      id: "v09", slug: "codex-gigas", status: "published", pending: false,
+      id: "v09", slug: "codex-gigas", status: "published", pending: true,
       era: "07-high-medieval", year: 1220, chapters: ["ch28"],
       title: "The Codex Gigas (“Devil's Bible”)", category: "manuscripts",
       source: "vault/v09-codex-gigas.md",
@@ -271,13 +271,13 @@ window.VAULT = {
           { h: "Scripture", t: "The Old Testament and the New, in the Latin Vulgate." },
           { h: "History and knowledge", t: "Josephus's Antiquities and Jewish War; Isidore of Seville's Etymologies; the Chronicle of Cosmas of Prague." },
           { h: "Body and soul", t: "Medical works; confessions and penitential texts; formulae against demons, illness and theft." },
-          { h: "The devil", t: "A full-page devil, horned and clawed, crouches in an ermine loincloth, almost a metre high.", n: "Page 290." },
+          { h: "The devil", t: "A full-page devil, horned and clawed, crouches in an ermine loincloth.", n: "Page 290." },
           { h: "The Heavenly City", t: "On the facing page, the City of God. Sin and salvation are set face to face across the opening." },
           { h: "The legend", t: "A monk walled up alive promises a book in a single night and sells his soul to finish it.", n: "Late folklore. The uniform script points to one scribe working for years." },
           { h: "Its journey", t: "Podlažice. Prague, under Rudolf II. Taken by the Swedish army in 1648. Thrown from the burning castle in Stockholm in 1697." }
         ]
       },
-      study: { manifest: "", rights: "The National Library of Sweden publishes the complete Codex Gigas online.", external: [ { label: "National Library of Sweden — the Codex Gigas", href: "https://www.kb.se/in-english/the-codex-gigas.html" } ] }
+      study: { manifest: "", rendition: { href: "codex-gigas-viewer.html", label: "Turn a 3D rendition of the book: the closed volume, the Devil's page facing the Heavenly City, a page of text and the spine (a rendition, not a replica)" }, rights: "The National Library of Sweden publishes the complete Codex Gigas online.", external: [ { label: "National Library of Sweden — the Codex Gigas", href: "https://www.kb.se/in-english/the-codex-gigas.html" } ] }
     },
     {
       id: "v10", slug: "copper-scroll", status: "published", pending: false,

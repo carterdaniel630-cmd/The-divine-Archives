@@ -20,7 +20,7 @@
 // 0 script errors in each part. It says nothing about how the sound feels in a real headset: that needs Carter.
 const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
-const { fakeXR } = require("./xr-standin");
+const { fakeXR, chooseSite } = require("./xr-standin");
 const ROOT = process.argv[2] || "docs", PORT = +process.env.PORT || 8823;
 const types = { ".html": "text/html", ".js": "text/javascript", ".json": "application/json", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".glb": "model/gltf-binary" };
 const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split("?")[0].split("#")[0]); if (p.endsWith("/")) p += "index.html"; const f = path.join(ROOT, p);
@@ -62,6 +62,7 @@ async function headsetPage(b, snd) {
     await page.evaluate(() => { window.__fx.head = { x: 0, z: 0, yaw: 0 }; }); await frames(3);
     await page.evaluate(([x, z]) => window.__MU.xrPlace(x, z, 0), [AX, AZ + 2.4]); await frames(5);
     for (let k = 0; k < 30; k++) { await page.evaluate((k) => { window.__fx.head.z = -1.4 - k * 0.1; }, k); await page.waitForTimeout(50); if (await page.evaluate(() => window.__MU.away() !== null || window.__MU.xrMove().fade > 0)) break; }
+    await chooseSite(page, "great-pyramid");   // the arch's site chooser (VR-STATUS 000b-1)
     await page.waitForFunction(() => { const s = window.__PG && window.__PG.state(); return window.__MU.away() === "great-pyramid" && s && s.xr && s.built.includes("v") && !s.xr.held && s.xr.move.fade === 0; }, null, { timeout: 90000 }).catch(() => {});
     await frames(5);
   };
