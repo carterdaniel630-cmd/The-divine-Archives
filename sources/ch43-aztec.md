@@ -1,12 +1,13 @@
 # Sources — Chapter 43: The Aztec
 
-Per the project sourcing standard. New standalone chapter split 2026-09 from the former combined Americas chapter (Carter's Stage-0 decision), in the five-section template. Holds the reality of sacrifice apart from the conquerors' impossible numbers and the Quetzalcoatl-Cortés myth.
+Per the project sourcing standard. New standalone chapter split 2026-09 from the former combined Americas chapter (Carter's Stage-0 decision), in the five-section template. Holds the reality of sacrifice apart from the disputed chroniclers' numbers and the Quetzalcoatl-Cortés myth.
 
 ## Sources cited
 - **The Fifth Sun cosmogony, the gods' self-sacrifice at Teotihuacan, the debt of blood** — EBSCO, "Legend of the Fifth Sun"; Britannica, "Aztec religion." https://www.britannica.com/topic/Aztec-religion
 - **Pantheon: Tezcatlipoca, Quetzalcoatl, Huitzilopochtli, Tlaloc, Xipe Totec, Coatlicue, Mictlantecuhtli** — World History Encyclopedia, "Aztec Pantheon." https://www.worldhistory.org/article/1034/aztec-pantheon/
 - **Templo Mayor, the Coyolxauhqui Stone, the Huei Tzompantli skull rack (2015–17 finds)** — World History Encyclopedia, "Templo Mayor"; Science/AAAS, "Feeding the gods." https://www.worldhistory.org/Templo_Mayor/ · https://www.science.org/content/article/feeding-gods-hundreds-skulls-reveal-massive-scale-human-sacrifice-aztec-capital
-- **Human sacrifice scale debate (the impossible 80,400 vs. archaeological reality)** — The Archaeologist, "Separating Propaganda from Archaeological Fact." https://www.thearchaeologist.org/blog/aztec-human-sacrifice-separating-propaganda-from-archaeological-fact
+- **Human sacrifice scale debate (the 80,400 figure vs. archaeological reality)** — The Archaeologist, "Separating Propaganda from Archaeological Fact." https://www.thearchaeologist.org/blog/aztec-human-sacrifice-separating-propaganda-from-archaeological-fact
+- **The 1487 figure disputed (Durán's 80,400; other sources from 20,000 upward; Graulich: 20,000 a minimum, 80,400 possible; the skeptics he answers)** — Michel Graulich, "L'inauguration du temple principal de Mexico en 1487," *Revista Española de Antropología Americana* 21 (1991), pp. 121–143. https://revistas.ucm.es/index.php/REAA/article/download/REAA9191110121A/24510/25671
 - **Calendars and the 52-year New Fire Ceremony** — Britannica, "New Fire Ceremony." https://www.britannica.com/topic/New-Fire-Ceremony
 - **Afterlife destinations (Mictlan, Tlalocan, the sun/hummingbird warriors)** — Mexicolore, "Mictlan and its inhabitants." https://www.mexicolore.co.uk/aztecs/underworld/mictlan-and-its-inhabitants
 - **Nezahualcoyotl, Ometeotl, "flower and song" (with the León-Portilla monotheism-debate note)** — IEP, "Aztec Philosophy." https://iep.utm.edu/aztec-philosophy/
@@ -15,6 +16,12 @@ Per the project sourcing standard. New standalone chapter split 2026-09 from the
 
 ## Notes
 - Coyolxauhqui Stone opening ties architecture to the Coatepec myth (Templo Mayor = Snake Mountain).
-- Not-supported: the 80,400 figure (propaganda), the flat "bloodthirsty" caricature, and the Moctezuma-mistook-Cortés-for-Quetzalcoatl story (likely post-conquest fabrication).
-- Genuinely open: precise sacrifice scale; whether Ometeotl "monotheism" is genuine or a modern (León-Portilla) reconstruction.
+- Not-supported: the flat "bloodthirsty" caricature, and the Moctezuma-mistook-Cortés-for-Quetzalcoatl story (likely post-conquest fabrication).
+- Genuinely open: precise sacrifice scale, including the 80,400 of 1487 (moved here from Not-supported, 2026-12-27, Carter's 3a); whether Ometeotl "monotheism" is genuine or a modern (León-Portilla) reconstruction.
 - Cross-links: Maya (ch29), Inca (ch44); Mesopotamia/Egypt temple-mountains (ch2–3).
+
+**Unlinked 2026-12-27 (build loop, Carter's 2a, `handoff/decisions-2026-12-27-carter-2a-12-dead-links-unlink-note.md`):** https://www.thearchaeologist.org/blog/aztec-human-sacrifice-separating-propaganda-from-archaeological-fact is dead (the weekly link check from GitHub, 2026-12-25 and 2026-12-27; no page making the same claim was found, `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`). The citation stays on the page with the link removed and the words "page no longer online (checked 27 Dec 2026)". No claim changed. The address is kept here for anyone looking for an archived copy.
+
+**Reworded 2026-12-27 (build loop, Carter's 3a, `handoff/decisions-2026-12-27-carter-1a-2a-3a-4a-5a-merges-ch43-shop-first.md`):** the page had said three times, as fact, that the 80,400 of 1487 was "physically impossible" and "conquest propaganda". Its only source for that is the offline blog page above. The scholarly article opened by the build loop (run 21:20, `handoff/replies/2026-12-27-2120-loop-sky-outline-census-fold-ch43.md`), Graulich 1991, argues the opposite: "20.000 est un minimun et 80.400 est possible", and "Ces nombres élevés ne sont pas á mettre en doute en raison de contradictions internes ou d'une impossibilité matérielle quelconque" (spelling as in the scan); he names the figure as Durán's, lists other sources' figures from 20,000 (Codex Telleriano-Remensis) to 80,600 (Chimalpahin), answers Haberland ("démesurément exagérés") and Davies ("manifestement impossible"), and grants that the four-day, one-per-minute arithmetic is the "plus sérieuse" objection. The three places now say scholars disagree and name both sides; the figure moved from "Not supported" to "Genuinely open". No other claim changed.
+- **How it was checked:** the article was read in full text on 2026-12-27 by run 21:20 (about 80% of the scan's text came through; the quotes are from that part). Run 22:15 tried to re-open it and could not (the fetch's permission prompt went unanswered in the unattended run), so the reviewer should re-read it. The year is printed "199l" in the scan; volume 21 is the 1991 volume (to confirm on re-read).
+- **Gap:** the skeptical side (Davies, Haberland) is cited through Graulich's account of it; neither was opened directly. Durán is named as Graulich names him; the *Historia* itself was not opened.

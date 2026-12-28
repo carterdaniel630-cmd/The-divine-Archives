@@ -65,3 +65,5 @@ confident cosmogonies rather than resolving it away.
   Jamison & Brereton (2014), Doniger O'Flaherty (1981) and Sagan's *Cosmos* (1980). May (1994) and
   Lincoln (1986) added beside the existing ex nihilo and cosmic-giant sources. No chapter sentence
   changed. Books confirmed via catalogue and publisher records in search results. ch46 stays pending.
+
+**Unlinked 2026-12-27 (build loop, Carter's 2a, `handoff/decisions-2026-12-27-carter-2a-12-dead-links-unlink-note.md`):** https://opac.tangaza.ac.ke/bib/163609 is dead (the weekly link check from GitHub, 2026-12-25 and 2026-12-27; no page making the same claim was found, `handoff/replies/2026-12-27-1825-loop-dead-links-19.md`). The citation stays on the page with the link removed and the words "page no longer online (checked 27 Dec 2026)". No claim changed. The address is kept here for anyone looking for an archived copy.

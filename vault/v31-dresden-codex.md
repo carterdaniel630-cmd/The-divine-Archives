@@ -64,6 +64,6 @@ The Maya (ch29), the Aztec (ch43), Creation & the First Order (ch46), and The En
 
 *The astronomy*
 
-- Annenberg Learner, "Venus Table from the Dresden Codex", https://www.learner.org/series/art-through-time-a-global-view/writing/venus-table-from-the-dresden-codex/
+- Annenberg Learner, "Venus Table from the Dresden Codex", page no longer online (checked 27 Dec 2026)
 - G. Aldana, "Discovering Discovery: Chich'en Itza, the Dresden Codex Venus Table and 10th Century Mayan Astronomical Innovation", *Journal of Astronomy in Culture* (2016), https://escholarship.org/uc/item/6cr1s6jd
 - F. Martin, "Venus and the Dresden Codex Eclipse Table", *Journal for the History of Astronomy* 26 (1995), https://journals.sagepub.com/doi/abs/10.1177/002182869502602006
