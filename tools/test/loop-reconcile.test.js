@@ -104,3 +104,34 @@ test('a merged PR whose bullet only mentions the live session is flagged', () =>
   const res = reconcile({ status, mergeable: '', current: '', api });
   assert.ok(res.flags.some(f => f.kind === 'pr-state' && f.pr === 300 && /merged on GitHub/.test(f.msg)));
 });
+
+test('primaryPrs: struck subject spans count too (run 03:33 note: #299 line quoted for #300)', () => {
+  const { primaryPrs } = require('../loop-reconcile.js');
+  assert.deepStrictEqual(primaryPrs('- ~~PR #299 lively shop v1 + cross-shelf~~ **live** 2026-12-27 23:19 (main `6a3a09d1`, stacked on #300; Lighthouse green)'), [299]);
+  assert.deepStrictEqual(primaryPrs('- ~~PR #303 Crown of Thorns V06~~ **live** 2026-12-28 03:04 (main `ab3f3ada`)'), [303]);
+  assert.deepStrictEqual(primaryPrs('- ~~#268~~ and **#272** merged'), [268, 272]);
+});
+
+test('a check the line says is still running is not a false green; a red one always is', () => {
+  const { saysStillRunning } = require('../loop-reconcile.js');
+  const lh = { name: 'lighthouse', status: 'in_progress', conclusion: null };
+  const lhRun = { name: 'run:Lighthouse (mobile performance)', status: 'in_progress', conclusion: null };
+  const line = '- **PR #304** (`e8e26aba`): local green; GitHub 7 of 8 green, Lighthouse in progress at 03:37.';
+  assert.strictEqual(saysStillRunning(line, lh), true);
+  assert.strictEqual(saysStillRunning(line, lhRun), true);
+  assert.strictEqual(saysStillRunning('- **PR #304** (`e8e26aba`): all green.', lh), false);
+  assert.strictEqual(saysStillRunning(line, { name: 'lighthouse', status: 'completed', conclusion: 'failure' }), false);
+  assert.strictEqual(saysStillRunning('- **PR #1**: verify running; all green.', lh), false, 'another check named');
+
+  const ok = { status: 'completed', conclusion: 'success' };
+  const api = fakeApi({
+    'pulls/304': { state: 'open', merged_at: null, head: { sha: 'e8e26aba99' } },
+    'commits/e8e26aba99/check-runs?per_page=100': { check_runs: [{ name: 'checks', ...ok }, lh] },
+    'actions/runs?head_sha=e8e26aba99&per_page=100': { workflow_runs: [{ name: 'Lighthouse (mobile performance)', status: 'in_progress', conclusion: null, run_attempt: 1 }] },
+    'pulls/299': { state: 'closed', merged_at: '2026-12-27T23:19:05Z', head: { sha: '6a3a09d1' } },
+    'pulls?state=closed&sort=updated&direction=desc&per_page=50': [],
+  });
+  const status = '## In progress\n' + line + '\n- ~~PR #299 lively shop~~ **live** 2026-12-27 23:19 (main `6a3a09d1`, stacked on #300).\n';
+  const res = reconcile({ status, mergeable: '', current: '', api });
+  assert.deepStrictEqual(res.flags, [], 'no flags: #304 says Lighthouse is running, #300 is context');
+});
