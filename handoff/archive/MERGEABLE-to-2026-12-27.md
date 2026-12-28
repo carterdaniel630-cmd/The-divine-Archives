@@ -1,5 +1,8 @@
 # MERGEABLE: Merged entry moved word for word 2026-12-27 22:48 UTC (build loop run 22:37; LOOP.md cap: last 10 merged)
 
+## Moved 2026-12-28 03:57 UTC, live session (word for word; Merged, oldest bullet, cap 10)
+- **PR #280** Game-Asset Pack One door: **live** `9dad4812` (run 01:41, fast-forward; deploy green). Per item, Carter's yes.
+
 ## Moved 2026-12-28 03:04 live session (word for word; cap last 10 merged)
 - **PR #276** chapter converter `###` → `<h3>`: **live** `c81528a6` (run 01:41; re-synced by merge commit adding only the reviewed diff; GitHub 6/6 green, no Lighthouse for tools-only; deploy green). Per item, Carter's yes.
 

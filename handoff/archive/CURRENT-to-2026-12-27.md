@@ -1,5 +1,11 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Moved 2026-12-28 04:02 UTC, live session (word for word; cap: latest 3)
+## Build loop run 23:00: relic fill Pass 1, Crown of Thorns V06 (2026-12-27 23:14 UTC, from `date -u`)
+- Main unchanged (`eebdd728`). New **PR #303**: atlas's Crown of Thorns viewer ported to the site's three.js as `docs/vault/crown-of-thorns-viewer.html`, linked from V06; Pass 1 fixed 4 plaque lines; V06 pending. Needs independent review, GitHub green, Carter's per-item yes.
+- #301 mergeable but held by the live session's claim on `main` (`CLAIM-merge-300-299.md`). Open: #303, #301, #300, #299 (claim), #291 and #295 (VR), #302 (VR), #265 (VR). Reply: `handoff/replies/2026-12-27-2300-loop-relic-crown-of-thorns.md`.
+
+
 ## Moved 2026-12-28 03:10 live session (word for word)
 ## Live session 22:03–22:43: #296, #297, #298 live (2026-12-27 22:43 UTC, from `date -u`)
 - **Main `eebdd728`** (from `c595eae9`): #296 (10 pages' dead source links unlinked, citations kept), #297 (the same on V76, the Báb's Star Tablet), #298 (Rotunda sky: dotted constellation outline no longer drawn). Carter's "1a 2a 4a"; reviewed 0 findings; local and GitHub green incl. Lighthouse on each head; deploys green. Pages stay pending.
