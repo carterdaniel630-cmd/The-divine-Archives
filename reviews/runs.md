@@ -324,3 +324,4 @@
 2026-12-28 03:31 UTC reviewer loop #304 fixed (1 fix e8e26aba, delta needs review; 1 pre-existing V09 note to Carter; run 03:20)
 2026-12-28 03:35 UTC reviewer loop #304 passed (delta e8e26aba, 0 findings; run 03:33)
 2026-12-28 03:43 UTC reviewer loop #305 need Carter (would pass, 0 findings; per-item merge yes; VR run 03:18)
+2026-12-28 03:50 UTC reviewer loop #306 fixable (1 open finding: substring check-name match; run 03:46)
