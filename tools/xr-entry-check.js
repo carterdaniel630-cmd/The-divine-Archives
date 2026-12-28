@@ -799,14 +799,18 @@ const drawsFlat = (page) => page.evaluate(() => new Promise((ok) => { const a = 
       check(errors.length === 0, `0 script errors${errors.length ? " — " + errors.join(" | ") : ""}`);
       await ctx.close();
     }
-    // d. the arch's fallback when the Great Pyramid is not live (app.js portalTick, Carter's (a), 2026-11-28): the arch reads
+    // d. the arch's fallback when no site ready for the headset is live (app.js portalTick, Carter's (a), 2026-11-28): the arch reads
     // the site list when it is stepped into, so the page's own list is edited first (as it would read were the site's status
     // anything but "live"). Walking in dips the view, then the session ends and the site list opens flat; no visit starts.
     {
       const { ctx, page, errors } = await open(b, { width: 400, height: 300, ua: Q2, xr: { controller: true } });
       const frames = (n) => page.evaluate((n) => new Promise((ok) => { const f0 = window.__fx.frames; const w = () => (window.__fx.frames - f0 >= n ? ok() : setTimeout(w, 30)); w(); }), n);
       await live(page);
-      const ids = await page.evaluate((id) => { const s = window.PILGRIMAGE.sites.find((x) => x.id === id); s.status = "planned"; return window.PILGRIMAGE.sites.filter((x) => x.status === "live").map((x) => x.id); }, "great-pyramid");
+      // every site ready for the headset (app.js XR_READY: since VR-STATUS 000b-2 the Great Pyramid and Newgrange) made not
+      // live, so that no site can open in the headset and the arch falls back
+      const ready = (() => { const m = /const XR_READY = new Set\(\[([^\]]*)\]\)/.exec(fs.readFileSync(path.join(ROOT, "museum/app.js"), "utf8")); return m ? JSON.parse("[" + m[1] + "]") : []; })();
+      check(ready.includes("great-pyramid"), `test setup: the sites ready for the headset read from app.js (${ready.join(", ")})`);
+      const ids = await page.evaluate((rd) => { for (const id of rd) { const s = window.PILGRIMAGE.sites.find((x) => x.id === id); if (s) s.status = "planned"; } return window.PILGRIMAGE.sites.filter((x) => x.status === "live").map((x) => x.id); }, ready);
       const want = ids.length === 1 ? "pilgrimage/" + ids[0] + ".html" : "pilgrimage.html";
       await enter(page, frames, AZ + 2.4);
       const ends = [];
