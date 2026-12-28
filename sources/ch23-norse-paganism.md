@@ -43,3 +43,7 @@ Research was done by web search during drafting (not memory alone), per the proj
   - Also read, not cited: the handrit.is record of Guðvarður Már Gunnlaugsson and Vésteinn Ólason (eds.), *Konungsbók Eddukvæða. Codex Regius* (2001), which dates GKS 2365 4to "1260-1280".
 - **Date, for Carter:** the chapter says "about 1270"; Thorvaldsen says "around 1275"; the manuscript catalogue's range is 1260–1280, which contains both. Per the sourcing standard the chapter's wording is not changed; whether to say "about 1270", "about 1275" or "c. 1260–1280" is put to Carter.
 - No claim changed.
+
+## Codex Regius date (Carter's "5c", 2026-12-28, `handoff/decisions-2026-12-28-carter-11a-9b-8b-5c-6b-4a.md` on `staging/ready-line`)
+- The chapter said "about 1270"; it now says "dated between about 1260 and 1280" (sources list "c. 1260–1280"), Carter's pick. The handrit.is record, read earlier as "not cited", is now cited for the range. Re-opened 2026-12-28 ~21:30 UTC (page reader, a stored copy of unknown date): under "Associated Manuscripts", the row "GKS 2365 4to | Eddukvæði | Iceland | 1260-1280" on the bibliography record "Konungsbók Eddukvæða. Codex Regius" (Guðvarður Már Gunnlaugsson and Vésteinn Ólason, eds., 2001). Opened at https://handrit.is/manuscript/list/bibliography/Gu%C3%B0Gun2001a;jsessionid=F3377001E67C2505F1DA7E3F387DE457?lang=en ; the page cites it without the session id. Reviewer: re-open the cited form. Thorvaldsen's "around 1275" lies inside the range.
+- Re-cleared by Carter with this wording (his choice, live, 2026-12-28).

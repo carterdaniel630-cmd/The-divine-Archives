@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2104,
+ "count": 2106,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -9969,6 +9969,15 @@
    "from": "sources/v88-skull-reliquary-saint-maximin.md"
   },
   {
+   "id": "source:handrit-is/6af0c07dca",
+   "type": "source",
+   "label": "https://handrit.is/manuscript/list/bibliography/Gu%C3%B0Gun2001a;jsessionid=F3377001E67C2505F1DA7E3F387DE457?lang=en",
+   "links": [
+    "chapter:ch23"
+   ],
+   "from": "sources/ch23-norse-paganism.md"
+  },
+  {
    "id": "source:hangeul-go-kr/3dd2462c83",
    "type": "source",
    "label": "https://www.hangeul.go.kr/lang/en/html/education/Hangeul.do",
@@ -12853,6 +12862,15 @@
     "chapter:ch66"
    ],
    "from": "sources/ch66-san-rock-art.md"
+  },
+  {
+   "id": "source:metmuseum-org/ec0021037b",
+   "type": "source",
+   "label": "https://www.metmuseum.org/en/essays/ugarit",
+   "links": [
+    "chapter:ch58"
+   ],
+   "from": "sources/ch58-canaanite-phoenician.md"
   },
   {
    "id": "source:metmuseum-org/f8a6906778",
