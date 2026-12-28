@@ -122,6 +122,10 @@ test('a check the line says is still running is not a false green; a red one alw
   assert.strictEqual(saysStillRunning('- **PR #304** (`e8e26aba`): all green.', lh), false);
   assert.strictEqual(saysStillRunning(line, { name: 'lighthouse', status: 'completed', conclusion: 'failure' }), false);
   assert.strictEqual(saysStillRunning('- **PR #1**: verify running; all green.', lh), false, 'another check named');
+  // Review run 03:46: the check name is a whole word, not a substring.
+  assert.strictEqual(saysStillRunning('- **PR #9**: all green; the latest Lighthouse still running.', { name: 'test', status: 'in_progress' }), false, '"latest" is not "test"');
+  assert.strictEqual(saysStillRunning('- **PR #9**: all green; the safeguard step still running.', { name: 'guard', status: 'queued' }), false, '"safeguard" is not "guard"');
+  assert.strictEqual(saysStillRunning('- **PR #9**: all green; test still running.', { name: 'test', status: 'in_progress' }), true, 'the word itself still counts');
 
   const ok = { status: 'completed', conclusion: 'success' };
   const api = fakeApi({

@@ -143,7 +143,9 @@ function saysStillRunning(text, check) {
   if (check.status === 'completed') return false;
   const word = String(check.name || '').replace(/^run:/, '').split(/[\s(]/)[0].toLowerCase();
   if (!word) return false;
-  return text.split(/[;()]|\.\s|,\s/).some(cl => cl.toLowerCase().includes(word) && STILL.test(cl));
+  // Whole word only: "latest" must not excuse a running `test` check, nor "safeguard" a running `guard` (review run 03:46).
+  const named = new RegExp('(?<![a-z0-9])' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![a-z0-9])');
+  return text.split(/[;()]|\.\s|,\s/).some(cl => named.test(cl.toLowerCase()) && STILL.test(cl));
 }
 
 /* Count "**Answered" paragraphs in a section. */
