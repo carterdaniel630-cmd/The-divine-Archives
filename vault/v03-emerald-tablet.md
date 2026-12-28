@@ -121,7 +121,7 @@ The Tablet is a hinge between the archive's chapters on the **late-antique myste
 ## Sources
 
 *Text and history*
-- The Cabinet, University of Oxford, "The Emerald Tablet of Hermes Trismegistus", https://www.cabinet.ox.ac.uk/emerald-tablet-hermes-trismegistus
+- The Cabinet, University of Oxford, "The Emerald Tablet of Hermes Trismegistus", page no longer online (checked 27 Dec 2026)
 - J. Ruska, *Tabula Smaragdina: Ein Beitrag zur Geschichte der hermetischen Literatur* (Heidelberg, 1926): the standard critical study of the Arabic and Latin versions
 - E. J. Holmyard, "The Emerald Table", *Nature* 112 (1923): English translation of the Jābirian Arabic version
 - Sacred-Texts, "Emerald Tablet of Hermes: Translations" (includes the Latin vulgate and Newton's translation), https://sacred-texts.com/alc/emerald.htm

@@ -3,12 +3,13 @@
 
    The dome shows the real sky over a site the archive writes about: 5,044 stars
    to magnitude 6 (XHIP), the Milky Way (Vieira's outlines), the 88 IAU
-   constellations with their stick figures, names and official boundaries, and
+   constellations with their stick figures and names, and
    the Sun, Moon and planets where they are on the date shown (ephem.js). The sky
    turns with the site's sidereal time.
 
    Tapping the dome finds the constellation whose IAU boundary contains that
-   point (or a planet, the Moon, the horizon). Its card shows what the archive's
+   point (or a planet, the Moon, the horizon); the boundaries are used for
+   this but never drawn (Carter, 2026-12-08). Its card shows what the archive's
    chapters say about it (museum/sky-lore.json, verified against chapter text by
    tools/verify-sky.js), and says so plainly when they say nothing.
    ========================================================================== */
@@ -115,11 +116,11 @@ export function createSky(opt) {
   });
   let starPts = null;
 
-  // ---- constellation figures (all), the highlighted figure and its IAU boundary
+  // ---- constellation figures (all) and the highlighted figure. The IAU boundaries are not drawn
+  // (Carter, 2026-12-08: no dotted outlines for visitors); they stay in the data for tap-to-find.
   const lineMat = new THREE.LineBasicMaterial({ color: "#6f86b8", transparent: true, opacity: 0.34, depthWrite: false, fog: false, clippingPlanes: clip });
   const hiMat = new THREE.LineBasicMaterial({ color: "#f3cf7a", transparent: true, opacity: 0.95, depthWrite: false, fog: false, clippingPlanes: clip });
-  const bdMat = new THREE.LineDashedMaterial({ color: "#d9a950", transparent: true, opacity: 0.6, dashSize: 0.18, gapSize: 0.12, depthWrite: false, fog: false, clippingPlanes: clip });
-  let figLines = null, hiLines = null, hiBound = null, labels = null, labelIdx = {};
+  let figLines = null, hiLines = null, labels = null, labelIdx = {};
   const RL = R - 0.06;
 
   function segs(list, r) {
@@ -127,23 +128,6 @@ export function createSky(opt) {
     list.forEach((l) => { for (let i = 0; i + 3 < l.length; i += 2) { const a = eqVec(l[i] / 100, l[i + 1] / 100).multiplyScalar(r), b = eqVec(l[i + 2] / 100, l[i + 3] / 100).multiplyScalar(r); pos.push(a.x, a.y, a.z, b.x, b.y, b.z); } });
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); return g;
   }
-  // boundaries: densify the long edges along lines of constant declination so they follow the sphere
-  function boundSegs(rings, r) {
-    const pos = [];
-    rings.forEach((ring) => {
-      const n = ring.length / 2;
-      for (let i = 0; i < n; i++) {
-        const a = [ring[i * 2] / 100, ring[i * 2 + 1] / 100], b = [ring[((i + 1) % n) * 2] / 100, ring[((i + 1) % n) * 2 + 1] / 100];
-        let dra = ((b[0] - a[0] + 540) % 360) - 180; const steps = Math.max(1, Math.ceil(Math.abs(dra) / 2));
-        for (let k = 0; k < steps; k++) {
-          const p = eqVec(a[0] + dra * k / steps, a[1] + (b[1] - a[1]) * k / steps).multiplyScalar(r), q = eqVec(a[0] + dra * (k + 1) / steps, a[1] + (b[1] - a[1]) * (k + 1) / steps).multiplyScalar(r);
-          pos.push(p.x, p.y, p.z, q.x, q.y, q.z);
-        }
-      }
-    });
-    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); return g;
-  }
-
   // ---- names: one atlas texture, one mesh of quads lying on the dome, reading from inside
   function buildLabels(cons) {
     const cv = document.createElement("canvas"); cv.width = 2048; cv.height = 1024;
@@ -293,15 +277,13 @@ export function createSky(opt) {
     s.position.copy(d).multiplyScalar(R - 0.2); s.visible = d.y > 0.004; s.userData.alt = Math.asin(d.y) / D2R;
   }
 
-  // ---- highlight a constellation: gold figure, dashed boundary, bright name
+  // ---- highlight a constellation: gold figure, bright name
   function highlight(id) {
     if (st.hiId === id) return; st.hiId = id;
     if (hiLines) { cel.remove(hiLines); hiLines.geometry.dispose(); hiLines = null; }
-    if (hiBound) { cel.remove(hiBound); hiBound.geometry.dispose(); hiBound = null; }
     if (st.hiLabel) tintLabel(st.hiLabel, [0.62, 0.68, 0.86]); st.hiLabel = null;
     const c = id && st.data.cons.find((x) => x.id === id); if (!c) return;
     hiLines = new THREE.LineSegments(segs(c.lines, RL - 0.02), hiMat); hiLines.renderOrder = 4; cel.add(hiLines);
-    hiBound = new THREE.LineSegments(boundSegs(c.bounds, RL), bdMat); hiBound.computeLineDistances(); hiBound.renderOrder = 4; cel.add(hiBound);
     tintLabel(id, [1, 0.86, 0.52]); st.hiLabel = id;
   }
 
@@ -360,7 +342,7 @@ export function createSky(opt) {
         (zod ? `<p>The zodiac is the band of sky along which the Sun, the Moon and the planets travel; this is one of the twelve constellations that gave the signs their names.</p>` : "") +
         (list.length ? loreHtml(list, chapterTitle) : `<p class="mu-contested">The archive has no chapter that writes about this constellation yet, so this card gives only the astronomy.</p>`) +
         (d.mw ? `<div class="mu-actions"><button type="button" class="ghost" data-sky="mw">Also here: the Milky Way</button></div>` : "") +
-        `<p class="mu-meta" style="margin-top:.7rem">Outlined in gold: the constellation's official IAU boundary. The stick figure is a drawing convention, not part of the definition.</p>` + siteNote;
+        `<p class="mu-meta" style="margin-top:.7rem">Drawn in gold: the stick figure, a drawing convention. Officially the IAU defines each constellation by a boundary on the sky, which is not drawn here.</p>` + siteNote;
     }
     if (d.what === "planet") {
       const B = st.bodies[d.id], name = d.id === "lun" ? "The Moon" : PLANET[d.id].name, list = loreFor("planet:" + d.id);

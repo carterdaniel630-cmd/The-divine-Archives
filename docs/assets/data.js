@@ -236,9 +236,9 @@ window.ARCHIVE = {
 
     { id: "ch43", title: "The Aztec", kind: "tradition",
       era: "07-high-medieval", eraLabel: "High Medieval · The Aztec",
-      status: "published", pending: false,
+      status: "published", pending: true,
       source: "eras/07-high-medieval/ch43-aztec-high-medieval.md",
-      summary: "The religion of the Mexica of Tenochtitlan: the cosmos of the Fifth Sun and the debt of blood, the pantheon of Tezcatlipoca, Quetzalcoatl, Huitzilopochtli, and Tlaloc, the Templo Mayor and the Coyolxauhqui stone, the calendars and the New Fire Ceremony, and the poetry of Nezahualcoyotl — with the reality of sacrifice held carefully apart from the conquerors' impossible numbers." },
+      summary: "The religion of the Mexica of Tenochtitlan: the cosmos of the Fifth Sun and the debt of blood, the pantheon of Tezcatlipoca, Quetzalcoatl, Huitzilopochtli, and Tlaloc, the Templo Mayor and the Coyolxauhqui stone, the calendars and the New Fire Ceremony, and the poetry of Nezahualcoyotl — with the reality of sacrifice held carefully apart from the chroniclers' disputed numbers." },
 
     { id: "ch44", title: "The Inca", kind: "tradition",
       era: "07-high-medieval", eraLabel: "High Medieval · The Inca",

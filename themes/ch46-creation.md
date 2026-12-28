@@ -252,7 +252,7 @@ against the **Gnostic** cosmogonies of Chapters 17 and 45.
   of Genesis 1 and Revelation 12*, trans. K. William Whitney Jr. (Grand Rapids: Eerdmans, 2006; German
   original 1895) — the founding statement of the combat-myth (Chaoskampf) reading of Genesis 1 against
   *Enuma Elish* (Marduk/Tiamat), with the tehom/Tiamat link.
-  [Catalogue record](https://opac.tangaza.ac.ke/bib/163609).
+  Catalogue record: page no longer online (checked 27 Dec 2026).
 - John Day, *God's Conflict with the Dragon and the Sea: Echoes of a Canaanite Myth in the Old
   Testament* (Cambridge: Cambridge University Press, 1985) — Baal/Yamm and Yahweh/Leviathan/Rahab; the
   case that the biblical allusions draw on Canaanite rather than Babylonian myth.
