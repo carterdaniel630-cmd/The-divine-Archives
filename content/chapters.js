@@ -3108,6 +3108,7 @@ window.CHAPTERS = {
       </ul>
     </div>
   ` },
+  /* ------------------------------------------------------------------ ch22 */
   ch22: { html: `
     <p class="lead">How a persecuted movement of house-churches became, over five centuries, a church with a canon, a creed, and an emperor — the age of the Fathers, from the letters of a bishop being carried to his death to the councils that fixed what Christians would mean by the word "God."</p>
 
@@ -3231,14 +3232,14 @@ window.CHAPTERS = {
 
     <p>Patristic Christianity is the hinge of this era. It grew directly out of the <strong>early Christianity</strong> and <strong>Second Temple Judaism</strong> of the previous age, and defined itself partly against the <strong>Gnosticism</strong> of its own. Its councils fixed the doctrines that <strong>Islam</strong>, arising in the seventh century, would explicitly reject — the Trinity and the divinity of Christ — even as Islam honored Jesus as prophet and drew on the same Abrahamic inheritance. Its monasticism paralleled ascetic currents in Buddhism and Manichaeism. And the divisions it sealed — Chalcedonian against non-Chalcedonian, and later Greek East against Latin West — still map the Christian world.</p>
 
-    <div class="evidence">
+    <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
         <p>The existence, dating, and content of the major patristic writings; the fact and decisions of the four great councils (325, 381, 431, 451); the reality of the persecutions and of Constantine's turn; the gradual, traceable formation of the canon, with Athanasius's list of 367 as the first surviving complete one; the historical schism of the Oriental Orthodox and Church of the East after Chalcedon. These rest on abundant contemporary documents.</p>
       </div>
       <div class="ev unsupported">
-        <h4>Contested or uncertain</h4>
+        <h4>Genuinely open: contested or uncertain</h4>
         <p>The authenticity and original form of the Ignatian letters (the seven-letter middle recension is the majority view, not a settled fact). The date of the Didache (a century-wide range). Whether the ecumenical council of 553, or only a local synod of 543, condemned Origen. Exactly what sign Constantine saw and used at the Milvian Bridge, given the conflicting accounts of Lactantius and Eusebius. The precise motives behind Constantine's conversion. The dating and authorship of several minor works attributed to the Fathers.</p>
       </div>
       <div class="ev open">
@@ -3898,7 +3899,7 @@ window.CHAPTERS = {
 
     <p>Scholasticism grew from the <strong>patristic Christianity</strong> of the earlier era (Chapter 22) — its Augustine, its creeds — and from the recovered <strong>Aristotle</strong> carried into Europe by the philosophers of <strong>Islam</strong> (Chapter 21). It ran in exact parallel with the <strong>Kabbalah</strong> (26) and <strong>Sufism</strong> (27) of its own age — each straining to order the whole of reality, though scholasticism reached for that order through logic where the mystics reached through love. Its later, nominalist turn helped clear the ground for the <strong>Reformation</strong> (Luther was trained in Ockham's tradition — Chapter 31) and for the <strong>scientific revolution</strong> to come. And its central question — whether, and how far, reason can reach God — has never gone away.</p>
 
-    <div class="evidence">
+    <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
@@ -3909,7 +3910,7 @@ window.CHAPTERS = {
         <p>The <strong>truth of the theological conclusions</strong> — that the Five Ways or the ontological argument <em>succeed</em> in proving God — is a matter of philosophy and faith, not a historical finding; the arguments remain genuinely contested. This chapter records that they were made and how, not that they are valid. The "<strong>double truth</strong>" of the Latin Averroists is itself partly a caricature by their opponents.</p>
       </div>
       <div class="ev open">
-        <h4>A myth worth correcting, and a claim worth limiting</h4>
+        <h4>Genuinely open: a myth worth correcting, and a claim worth limiting</h4>
         <p>The popular "<strong>Dark Ages</strong>" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science. But the opposite overclaim — that it, or 1277, <em>invented</em> modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.</p>
       </div>
     </div>

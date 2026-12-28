@@ -75,7 +75,7 @@ Scholasticism grew from the **patristic Christianity** of the earlier era (Chapt
 
 **Not supported (as history).** The **truth of the theological conclusions** — that the Five Ways or the ontological argument *succeed* in proving God — is a matter of philosophy and faith, not a historical finding; the arguments remain genuinely contested. This chapter records that they were made and how, not that they are valid. The "**double truth**" of the Latin Averroists is itself partly a caricature by their opponents.
 
-**A myth worth correcting, and a claim worth limiting.** The popular "**Dark Ages**" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science. But the opposite overclaim — that it, or 1277, *invented* modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.
+**Genuinely open: a myth worth correcting, and a claim worth limiting.** The popular "**Dark Ages**" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science. But the opposite overclaim — that it, or 1277, *invented* modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.
 
 ## Sources
 
