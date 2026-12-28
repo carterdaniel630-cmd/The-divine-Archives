@@ -195,7 +195,7 @@
    "type": "chapter",
    "label": "Patristic Christianity",
    "era": "06-early-medieval",
-   "status": "published",
+   "status": "pending",
    "href": "chapters/ch22.html",
    "from": "docs/assets/data.js"
   },
@@ -249,7 +249,7 @@
    "type": "chapter",
    "label": "Scholasticism",
    "era": "07-high-medieval",
-   "status": "published",
+   "status": "pending",
    "href": "chapters/ch28.html",
    "from": "docs/assets/data.js"
   },

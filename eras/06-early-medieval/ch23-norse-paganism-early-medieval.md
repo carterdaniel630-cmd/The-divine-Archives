@@ -92,7 +92,7 @@ Norse paganism is the northern survival of the older **Germanic and Celtic** rel
 
 ## Sources
 
-- Poetic Edda, Codex Regius (c. 1270), and its older poems — "Poetic Edda," New World Encyclopedia. https://www.newworldencyclopedia.org/entry/Poetic_Edda
+- Poetic Edda, Codex Regius (c. 1270), and its older poems — Bernt Ø. Thorvaldsen, "The dating of eddic poetry," in C. Larrington, J. Quinn and B. Schorn (eds.), *A Handbook to Eddic Poetry* (Cambridge University Press, 2016), 72–91. https://www.cambridge.org/core/product/identifier/CBO9781316471685A014/type/BOOK_PART ; Frands Herschend, "Codex Regius 2365, 4to: Purposeful Collection and Conscious Composition." https://journals.lub.lu.se/anf/article/download/11655/10340/26792
 - Dating of the source material; skaldic verse reaching to the ninth century — "Edda," Encyclopædia Britannica. https://www.britannica.com/topic/Edda
 - Adam of Bremen and the Temple at Uppsala; the reliability debate — World History Encyclopedia, "Temple at Uppsala." https://www.worldhistory.org/Temple_at_Uppsala/
 - Human sacrifice as real but exceptional — National Museum of Denmark, "Human sacrifices?" https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/religion-magic-death-and-rituals/human-sacrifices/

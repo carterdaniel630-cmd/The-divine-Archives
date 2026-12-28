@@ -439,7 +439,7 @@ the great medieval **Neo-Confucian** synthesis, all of which belong to later cha
 *The Yijing and symbolism*
 - [Britannica: Yijing](https://www.britannica.com/topic/Yijing); on the trigrams, yin/yang,
   and the traditional (legendary) attributions to Fuxi and Confucius.
-- Zhu Xi, the Four Books and the examinations — Stanford Encyclopedia of Philosophy, "Zhu Xi." https://plato.stanford.edu/entries/zhu-xi/ ; New World Encyclopedia, "Four Books" (certified 1313). https://www.newworldencyclopedia.org/entry/Four_Books
+- Zhu Xi, the Four Books and the examinations — Stanford Encyclopedia of Philosophy, "Zhu Xi." https://plato.stanford.edu/entries/zhu-xi/ ; The Pluralism Project, Harvard University, "Four Books" (orthodox from 1313, the basis of the civil service examinations). https://pluralism.org/four-books
 - Wang Yangming — Stanford Encyclopedia of Philosophy, "Wang Yangming" (B. W. Van Norden). https://plato.stanford.edu/entries/wang-yangming/
 
 *Note on sourcing:* Researched from standard reference scholarship (Stanford Encyclopedia

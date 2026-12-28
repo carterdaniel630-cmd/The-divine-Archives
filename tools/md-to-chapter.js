@@ -53,8 +53,17 @@ function parseBlocks(text) {
 // "## The evidence, honestly": three groups (supported / not supported / open). Each group opens
 // with a bold lead, either on a line of its own followed by bullets or paragraphs
 // ("**What's well supported**\n\n- …"), or as the start of a single paragraph ("**Supported.** text").
+// A box's colour comes from its heading's words when they name the tier ("Not supported…", "Genuinely open…",
+// "Claims of faith…"), so a renamed or reordered box is never shown in another tier's colour; otherwise from its place.
+function evidenceClass(label, idx) {
+  const t = label.toLowerCase().replace(/’/g, "'");
+  if (/\bnot supported\b|\bunsupported\b/.test(t)) return "unsupported";
+  if (/\bgenuinely open\b|\bcontested\b|\buncertain\b/.test(t)) return "open";
+  if (/\bwell supported\b|^supported\b/.test(t)) return "supported";
+  if (/\bclaims? of faith\b|\bbeyond history\b/.test(t)) return "faith";
+  return ["supported", "unsupported", "open"][idx] || "open";
+}
 function evidenceHtml(content) {
-  const classes = ["supported", "unsupported", "open"];
   const groups = [];
   for (const b of parseBlocks(content)) {
     const one = b.replace(/\n/g, " ").trim();
@@ -65,7 +74,7 @@ function evidenceHtml(content) {
   }
   let ev = '    <div class="evidence" id="evidence">\n      <div class="evidence-head">&#10022; The evidence, honestly</div>';
   groups.forEach((g, idx) => {
-    ev += `\n      <div class="ev ${classes[idx] || "open"}">\n        <h4>${inline(g.label)}</h4>`;
+    ev += `\n      <div class="ev ${evidenceClass(g.label, idx)}">\n        <h4>${inline(g.label)}</h4>`;
     for (const b of g.blocks) {
       const bl = b.split("\n");
       if (bl.every((l) => /^-\s+/.test(l.trim()) || /^\s+\S/.test(l) || !l.trim()) && /^-\s+/.test(bl[0].trim())) {

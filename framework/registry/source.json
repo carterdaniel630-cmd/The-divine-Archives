@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2098,
+ "count": 2101,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -3450,6 +3450,15 @@
    "from": "sources/ch71-korea.md"
   },
   {
+   "id": "source:cambridge-org/7a614411a4",
+   "type": "source",
+   "label": "https://www.cambridge.org/core/product/identifier/CBO9781316471685A014/type/BOOK_PART",
+   "links": [
+    "chapter:ch23"
+   ],
+   "from": "sources/ch23-norse-paganism.md"
+  },
+  {
    "id": "source:cambridge-org/80bf2d13ea",
    "type": "source",
    "label": "https://www.cambridge.org/core/journals/radiocarbon/article/ams-and-radiometric-dating-of-an-etruscan-linen-book-and-associated-mummy/6E6A6D2D3820FCC6253A82DD90CFA74D",
@@ -4330,6 +4339,15 @@
     "relic:v61"
    ],
    "from": "sources/v61-kojiki.md"
+  },
+  {
+   "id": "source:d-museum-kokugakuin-ac-jp/f5baf2383e",
+   "type": "source",
+   "label": "https://d-museum.kokugakuin.ac.jp/eos/detail/?id=8836",
+   "links": [
+    "chapter:ch25"
+   ],
+   "from": "sources/ch25-shinto.md"
   },
   {
    "id": "source:dacb-org/a551a21b96",
@@ -8985,6 +9003,15 @@
    "from": "sources/ch81-tengri-mongols.md"
   },
   {
+   "id": "source:encyclopedia-com/227923bb64",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/people/philosophy-and-religion/hinduism-biographies/ramakrishna",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
    "id": "source:encyclopedia-com/2501343593",
    "type": "source",
    "label": "https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/yogananda-paramahamsa",
@@ -9064,6 +9091,24 @@
     "chapter:ch63"
    ],
    "from": "sources/ch63-oceania.md"
+  },
+  {
+   "id": "source:encyclopedia-com/630e557cba",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/people/philosophy-and-religion/other-religious-beliefs-biographies/bhagwan-shree-rajneesh",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
+   "id": "source:encyclopedia-com/6c12ecc7a0",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/shinto-honji-suijaku-and-buddhism",
+   "links": [
+    "chapter:ch25"
+   ],
+   "from": "sources/ch25-shinto.md"
   },
   {
    "id": "source:encyclopedia-com/7c48676559",
@@ -11484,6 +11529,15 @@
    "from": "sources/ch67-minoan-crete.md"
   },
   {
+   "id": "source:journals-lub-lu-se/ceaa3cfdbb",
+   "type": "source",
+   "label": "https://journals.lub.lu.se/anf/article/download/11655/10340/26792",
+   "links": [
+    "chapter:ch23"
+   ],
+   "from": "sources/ch23-norse-paganism.md"
+  },
+  {
    "id": "source:journals-plos-org/1b21b48259",
    "type": "source",
    "label": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0066344",
@@ -13600,15 +13654,6 @@
    "from": "sources/ch76-olmec.md"
   },
   {
-   "id": "source:newworldencyclopedia-org/04a3d0de27",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Bhagwan_Rajneesh",
-   "links": [
-    "chapter:ch83"
-   ],
-   "from": "sources/ch83-global-hinduism-guru-movements.md"
-  },
-  {
    "id": "source:newworldencyclopedia-org/1ff4351df9",
    "type": "source",
    "label": "https://www.newworldencyclopedia.org/entry/Spiritualism",
@@ -13616,33 +13661,6 @@
     "chapter:ch36"
    ],
    "from": "sources/ch36-spiritualism.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/921edf89c7",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Shinbutsu_shugo",
-   "links": [
-    "chapter:ch25"
-   ],
-   "from": "sources/ch25-shinto.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/c7d81c16c6",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Four_Books",
-   "links": [
-    "chapter:ch12"
-   ],
-   "from": "sources/ch12-confucianism-daoism.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/cef1bb469c",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Poetic_Edda",
-   "links": [
-    "chapter:ch23"
-   ],
-   "from": "sources/ch23-norse-paganism.md"
   },
   {
    "id": "source:newworldencyclopedia-org/dd79f769a3",
@@ -13661,15 +13679,6 @@
     "chapter:ch58"
    ],
    "from": "sources/ch58-canaanite-phoenician.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/fc85fa8e07",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Sri_Ramakrishna",
-   "links": [
-    "chapter:ch83"
-   ],
-   "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
    "id": "source:next-archnet-org/dc52aa7244",
@@ -14075,6 +14084,15 @@
     "chapter:ch02"
    ],
    "from": "sources/ch02-egypt.md"
+  },
+  {
+   "id": "source:oregonencyclopedia-org/5f9b3b4eca",
+   "type": "source",
+   "label": "https://oregonencyclopedia.org/articles/rajneeshees/pdf",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
    "id": "source:orient-mediterranee-com/0444f954e4",
@@ -14705,6 +14723,15 @@
     "chapter:ch83"
    ],
    "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
+   "id": "source:pluralism-org/aba1e35563",
+   "type": "source",
+   "label": "https://pluralism.org/four-books",
+   "links": [
+    "chapter:ch12"
+   ],
+   "from": "sources/ch12-confucianism-daoism.md"
   },
   {
    "id": "source:pluralism-org/d5495fde06",
