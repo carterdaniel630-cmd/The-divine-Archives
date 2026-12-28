@@ -1,8 +1,6 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 20:13 UTC. VR run 20:11 (scheduled): **no piece; still paused under Carter's 1a.** New decision files since 19:11 (page reads, live source checks) are the build loop's, not VR. No VR PR open except #265 (build loop's to close out), nothing built waiting for VR review. Did not chain; no notification. Reply `replies/vr/2026-12-28-2011-still-paused.md`.
-files since run 18:11. No VR PR open except #265 (build loop's to close out), nothing built waiting for VR review. Did not chain;
-no notification. Reply `replies/vr/2026-12-28-1911-still-paused.md`.
+**As of:** 2026-12-28 21:13 UTC. VR run 21:11 (scheduled): **no piece; still paused under Carter's 1a.** New files since 20:11 (11a 9b 8b 5c 6b 4a, #319 yes, atlas's #314/ch58 note) are the build loop's, not VR. No VR PR open except #265 (build loop's to close out), nothing built waiting for VR review. Did not chain; no notification. Reply `replies/vr/2026-12-28-2111-still-paused.md`.
 **PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the
 walking extras, then 000b-3 Delphi (build pieces; each from `origin/main`, which now carries #309).
 ## Done
