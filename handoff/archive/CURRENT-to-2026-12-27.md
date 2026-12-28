@@ -1,5 +1,10 @@
 # CURRENT archive (moved word for word run 20:41, 2026-12-27, newest first)
 
+## Moved 2026-12-28 03:10 live session (word for word)
+## Live session 22:03–22:43: #296, #297, #298 live (2026-12-27 22:43 UTC, from `date -u`)
+- **Main `eebdd728`** (from `c595eae9`): #296 (10 pages' dead source links unlinked, citations kept), #297 (the same on V76, the Báb's Star Tablet), #298 (Rotunda sky: dotted constellation outline no longer drawn). Carter's "1a 2a 4a"; reviewed 0 findings; local and GitHub green incl. Lighthouse on each head; deploys green. Pages stay pending.
+- Carter's 3a (ch43 reword) and 5a (shop first) were built by the loop as #300 and #299; a separate live claim is merging those: they must re-sync onto `eebdd728` first. Reply: `handoff/replies/2026-12-27-2243-live-296-297-298-live.md`.
+
 ## Build loop run 21:53: #298 green; reverse map of the loop's own operation (2026-12-27 21:59 UTC, from `date -u`)
 - Main unchanged (`c595eae9`). **#298** Lighthouse re-run passed (Museum 63 base, 59 PR, inside budget): all checks green; needs only Carter's per-item yes. #296, #297 the same.
 - Reverse map (Carter's 12-25 order, census 5): `handoff/replies/reverse-map-own-operation-2026-12-27.md`, 14 gaps and a fix queue; the next run reviews it. STATUS/MERGEABLE trimmed to their caps (moved word for word to the archive).
