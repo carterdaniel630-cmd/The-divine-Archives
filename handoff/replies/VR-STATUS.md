@@ -1,9 +1,8 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 07:20 UTC. VR run 07:11 (scheduled): **no piece; paused under Carter's 1a.** Nothing built is waiting for
-review (#309 reviewed 05:11; the build loop's re-syncs of #291/#295/#302/#305 onto `main` `e8e26aba` are its own merge step). Read:
-GitHub 9 of 9 green on all five stack heads (`4403e3ff`, `eb5e5d45`, `8b08321f`, `bd57cbae`, `cd82c72c`). Did not chain; no
-notification (nothing new for Carter). Reply `replies/vr/2026-12-28-0711-paused-no-piece.md`.
+**As of:** 2026-12-28 08:15 UTC. VR run 08:11 (scheduled): **no piece; still paused under Carter's 1a.** Nothing built is waiting
+for review; the five stack PRs (#291/#295/#302/#305/#309) are open at the same heads as 07:11 (the build loop merges them).
+Did not chain; no notification. Reply `replies/vr/2026-12-28-0811-paused-no-piece.md`.
 **PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the
 walking extras, then 000b-3 Delphi (build pieces; each stacked on #309 or after it).
 ## Done
