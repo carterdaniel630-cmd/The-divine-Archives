@@ -230,7 +230,7 @@ window.ARCHIVE = {
       summary: "The great medieval marriage of faith and reason. From Aquinas laying down his pen on the unfinished Summa ('all I have written seems like straw'), through the recovery of Aristotle via the Muslim commentators and the birth of the universities, the disputatio method and Abelard's Sic et Non, Anselm's 'faith seeking understanding' and ontological argument, Aquinas's Five Ways, and the later nominalist turn of Scotus and Ockham; with the parallel Jewish and Islamic projects (Maimonides, Avicenna, Averroes) and a symbology section on the four senses of Scripture and the Gothic cathedral as a 'summa in stone' — recording the great arguments as arguments still contested, not settled proofs, and correcting the 'Dark Ages' myth without overclaiming the reverse." },
     { id: "ch29", title: "The Maya", kind: "tradition",
       era: "07-high-medieval", eraLabel: "High Medieval · The Maya",
-      status: "published", pending: false,
+      status: "published", pending: true,
       source: "eras/07-high-medieval/ch29-maya-high-medieval.md",
       summary: "The rainforest civilization that built the only complete writing system in the ancient Americas and a religion of blood, maize, and precise time: the Popol Vuh and the Hero Twins of Xibalba, the pantheon of Itzamna and Chaak and Kukulkan, kingly bloodletting and the Vision Serpent, the calendars and the 2012 non-apocalypse, and the Sacred Cenote — with the archaeology kept distinct from conquest propaganda and modern myth." },
 

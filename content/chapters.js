@@ -3976,7 +3976,7 @@ window.CHAPTERS = {
     <ul>
       <li><strong>Maya writing</strong> is the achievement: a true <strong>logo-syllabic</strong> script in which signs stand for whole words or for syllables, carved on stelae and painted in the codices, whose modern <strong>decipherment</strong> let the ancient Maya speak in their own voice again — the only fully developed writing system of the pre-Columbian Americas.</li>
       <li>The <strong>calendars</strong> encode time itself: the interlocking tzolkʼin and haabʼ, and the Long Count that fixes any day in a span of millennia. The <strong>Dresden Codex</strong> encodes the synodic cycle of <strong>Venus</strong> — feared as a bringer of war — with an accuracy of hours across centuries, alongside eclipse tables.</li>
-      <li>The temples encode the heavens in stone: at <strong>Chichén Itzá</strong>, the pyramid of <strong>Kukulkan</strong> (El Castillo) is built so that, on the <strong>equinoxes</strong>, the afternoon sun casts a serpent of light and shadow slithering down its northern stairway to meet the carved serpent-head at its foot — the Feathered Serpent descending to earth.</li>
+      <li>The temples encode the heavens in stone: at <strong>Chichén Itzá</strong>, on the pyramid of <strong>Kukulkan</strong> (El Castillo), the afternoon sun around the <strong>equinoxes</strong> casts a serpent of light and shadow slithering down its northern stairway to meet the carved serpent-head at its foot — the Feathered Serpent descending to earth. Whether the builders designed that effect is <strong>contested</strong>: some researchers read it as part of a carefully structured sequence of light and shadow tied to the sun's yearly path, which the Maya may have watched, while Ivan Šprajc and Pedro Sánchez Nava, who photographed it on fifteen days in March 2017, found it changes little over several weeks and judge it prudent to doubt that it was intended.</li>
       <li>The <strong>ceiba world-tree</strong>, carved on the great sarcophagus lid of King <strong>Pakal</strong> at Palenque, encodes the cosmos as an axis joining underworld, earth, and sky — the king shown falling into the jaws of the underworld along it, to be reborn like the Maize God.</li>
     </ul>
 
@@ -3984,7 +3984,7 @@ window.CHAPTERS = {
 
     <p>The Maya are one of three great temple religions of the pre-Columbian Americas treated in this book, beside the <strong>Aztec</strong> (Chapter 43) and the <strong>Inca</strong> (Chapter 44) — three civilizations that never knew the traditions in the rest of these pages, and whose deep parallels with them (divine kingship, cyclical cosmic time, blood offered to sustain the world, and temple-mountains aligned to the sky) arose in complete isolation, an independent answer to the oldest religious questions. Within Mesoamerica the Maya shared much with the <strong>Aztec</strong> — the Feathered Serpent (Kukulkan / Quetzalcoatl), the ballgame, the 260-day count, the debt of blood — inheriting a common heritage that reached back to the Olmec and Teotihuacan. And their sky-aligned pyramids rhyme, across an unbridged ocean, with the temple-mountains of <strong>Mesopotamia</strong> and <strong>Egypt</strong> (Chapters 2–3) in the archive's first era.</p>
 
-    <div class="evidence">
+    <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
@@ -3996,7 +3996,7 @@ window.CHAPTERS = {
       </div>
       <div class="ev open">
         <h4>What's genuinely open</h4>
-        <p>Much Maya myth is still reconstructed from <strong>partial decipherment</strong> and iconography; the fullest text (the Popol Vuh) survives only through hostile, post-conquest transcription; and the <strong>Classic collapse</strong> — why the great southern cities were abandoned around 900 CE (drought, warfare, overpopulation, or all three) — remains one of archaeology's genuine open questions.</p>
+        <p>Much Maya myth is still reconstructed from <strong>partial decipherment</strong> and iconography; the fullest text (the Popol Vuh) survives only through hostile, post-conquest transcription; and the <strong>Classic collapse</strong> — why the great southern cities were abandoned around 900 CE (drought, warfare, overpopulation, or all three) — remains one of archaeology's genuine open questions. So does whether the equinox "serpent" on the Castillo at Chichén Itzá was designed or came about by chance.</p>
       </div>
     </div>
 
@@ -4008,6 +4008,7 @@ window.CHAPTERS = {
         <li>The Maya calendar: the tzolkʼin, haabʼ, Calendar Round, and Long Count, and the 2012 cycle-completion (not an apocalypse) — Smithsonian NMAI, "Living Maya Time"; Mayan.org, "The Mayan Calendar." <a href="https://maya.nmai.si.edu/calendar/calendar-system">https://maya.nmai.si.edu/calendar/calendar-system</a></li>
         <li>Bloodletting, the Vision Serpent, and the ceiba world-tree (axis mundi) — Mayan.org, "The Sacred Ceiba."</li>
         <li>The Sacred Cenote at Chichén Itzá and its sacrificial offerings to Chaac — The Met, "Offerings from the Sacred Cenote."</li>
+        <li>The light-and-shadow serpent on the Castillo at Chichén Itzá, and whether it was intended — Ivan Šprajc and Pedro Francisco Sánchez Nava, "El Sol en Chichén Itzá y Dzibilchaltún: la supuesta importancia de los equinoccios en Mesoamérica," <em>Arqueología Mexicana</em> (issue 149). <a href="https://iaps.zrc-sazu.si/sites/default/files/sprajcsol_chichen_dzibilchaltun_am149.pdf">https://iaps.zrc-sazu.si/sites/default/files/sprajcsol_chichen_dzibilchaltun_am149.pdf</a> ; Mark Milligan, "Temporal patterns in light and shadow at El Castillo," HeritageDaily (30 April 2026), reporting a study by Orlando Casares Contreras, Arturo Montero García, Jesús Galindo Trejo and David Wood Cano in <em>Arqueología Mexicana</em>. <a href="https://www.heritagedaily.com/2026/04/temporal-patterns-in-light-and-shadow-at-el-castillo-implications-for-maya-archaeoastronomy/157941">https://www.heritagedaily.com/2026/04/temporal-patterns-in-light-and-shadow-at-el-castillo-implications-for-maya-archaeoastronomy/157941</a> ; Andrew L. Slayman, "Seeing with Maya Eyes," <em>Archaeology</em> 49:4 (1996). <a href="https://archive.archaeology.org/9607/abstracts/chichen.html">https://archive.archaeology.org/9607/abstracts/chichen.html</a></li>
         <li>The four surviving codices (Dresden's Venus table) and the Maya writing system/decipherment — Britannica, "Pre-Columbian civilizations: The Maya calendar and writing system." <a href="https://www.britannica.com/topic/pre-Columbian-civilizations">https://www.britannica.com/topic/pre-Columbian-civilizations</a></li>
       </ul>
     </div>

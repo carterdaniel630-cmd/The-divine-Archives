@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2097,
+ "count": 2100,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -740,6 +740,15 @@
    "type": "source",
    "label": "https://archive.aramcoworld.com/issue/199405/butterflies.of.egypt.htm",
    "from": "sources/museum-fauna-pilot.md"
+  },
+  {
+   "id": "source:archive-archaeology-org/2055e893c9",
+   "type": "source",
+   "label": "https://archive.archaeology.org/9607/abstracts/chichen.html",
+   "links": [
+    "chapter:ch29"
+   ],
+   "from": "sources/ch29-maya.md"
   },
   {
    "id": "source:archive-archaeology-org/e81af6a05a",
@@ -9996,6 +10005,15 @@
    "from": "sources/v84-hinton-st-mary-mosaic.md"
   },
   {
+   "id": "source:heritagedaily-com/f425212bc8",
+   "type": "source",
+   "label": "https://www.heritagedaily.com/2026/04/temporal-patterns-in-light-and-shadow-at-el-castillo-implications-for-maya-archaeoastronomy/157941",
+   "links": [
+    "chapter:ch29"
+   ],
+   "from": "sources/ch29-maya.md"
+  },
+  {
    "id": "source:heritageireland-ie/d76a9a382b",
    "type": "source",
    "label": "https://heritageireland.ie/places-to-visit/bru-na-boinne-visitor-centre-newgrange-and-knowth/",
@@ -10441,9 +10459,19 @@
    "type": "source",
    "label": "https://iaps.zrc-sazu.si/sites/default/files/sprajcsol_chichen_dzibilchaltun_am149.pdf",
    "links": [
+    "chapter:ch29",
     "site:chichen-itza"
    ],
-   "from": "sources/pilgrimage-chichen-itza.md"
+   "from": "sources/ch29-maya.md"
+  },
+  {
+   "id": "source:iaps-zrc-sazu-si/db5e3374a2",
+   "type": "source",
+   "label": "https://iaps.zrc-sazu.si/sites/default/files/sprajcsanchezequinoxes.pdf",
+   "links": [
+    "chapter:ch29"
+   ],
+   "from": "sources/ch29-maya.md"
   },
   {
    "id": "source:ias-edu/9de619214c",

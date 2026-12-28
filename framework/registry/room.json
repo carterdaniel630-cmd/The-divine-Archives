@@ -524,6 +524,7 @@
    "type": "room",
    "label": "The Maya",
    "parent": "wing:07-high-medieval",
+   "status": "pending",
    "href": "museum.html#ch29",
    "links": [
     "chapter:ch29",
