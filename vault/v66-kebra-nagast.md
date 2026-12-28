@@ -56,7 +56,7 @@ Eastern Orthodoxy (ch60), for the Ethiopian Orthodox Church; Diaspora Religions 
 *The book*
 
 - E. A. Wallis Budge, *The Queen of Sheba and Her Only Son Menyelek* (1922), https://sacred-texts.com/chr/kn/index.htm
-- British Library, "Magdala manuscripts", https://blogs.bl.uk/asian-and-african/ethiopia/
+- British Library, "Magdala manuscripts", page no longer online (checked 27 Dec 2026)
 
 *Magdala and restitution*
 

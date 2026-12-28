@@ -50,9 +50,9 @@ Baháʼí & New Faiths (ch65), with Islam (ch21) and Sufism (ch27) for the Shiʻ
 *The tablet*
 
 - Baháʼí World News Service, "British Library marks bicentenary, exhibits works of the Báb and Baháʼu'lláh", https://news.bahai.org/story/1358/
-- Bicentenary, "The significance of the Báb's Star Tablet", https://bicentenary.bahai.org/the-bab/cards/article-significance-of-the-babs-star-tablet/
+- Bicentenary, "The significance of the Báb's Star Tablet", page no longer online (checked 27 Dec 2026)
 - M. Momen, "The Star Tablet of the Báb", https://bahai-library.com/index.php?file=momen_star_tablet_bab
-- British Library, *Discovering Sacred Texts*, https://www.bl.uk/sacred-texts
+- British Library, *Discovering Sacred Texts*, page no longer online (checked 27 Dec 2026)
 
 *The Báb and his symbols*
 

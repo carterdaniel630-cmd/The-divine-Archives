@@ -238,7 +238,7 @@ function studyBlock(item) {
   return `<section class="study" id="study" data-vault-study="${esc(item.id)}" aria-labelledby="study-h">
   <h2 id="study-h">Study the object</h2>
   <p class="study-rights">${esc(s.rights || "")}</p>
-  ${ext ? `<p class="eyebrow">The holding institution's own viewers</p><ul class="study-external">${ext}</ul>` : ""}
+${s.rendition ? `  <p class="study-rendition"><a href="${esc(s.rendition.href)}">${esc(s.rendition.label)}</a></p>\n` : ""}  ${ext ? `<p class="eyebrow">The holding institution's own viewers</p><ul class="study-external">${ext}</ul>` : ""}
   <p class="study-noscript">${s.manifest
     ? "The interactive viewer (deep zoom, loupe, ink enhancement, region capture and the AI study packet) needs JavaScript. The scans themselves are always available from the institution linked above."
     : "Paste any IIIF manifest into the viewer to study published images; it needs JavaScript."}</p>
