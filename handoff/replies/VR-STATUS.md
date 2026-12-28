@@ -39,6 +39,9 @@ expected (markers back in the stone: 18 of 20; panel back to 0.9 m: 3 fail). Git
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
+**PAUSE (Carter's 1a, 2026-12-28 05:37 UTC, `decisions-2026-12-28-carter-1a-2a-3a-4a-5a-clear-backlog-first.md`):** after #309 is
+   reviewed (000j), build no new VR piece until Carter's review backlog is cleared: 000i (walking extras) and 000b (3) Delphi
+   onward are on hold. Reviews and fixes of what is built or live go on. If nothing else is left, do not chain.
 000d. ~~Review #291's F1 delta~~ done 22:11: would pass, 0 findings. 000e. ~~Review #295~~ done 22:11: would pass, 0 findings.
    Advisory (22:11): xr-site-check 2 b2's known timing flake failed in both negative-control runs (passed on both branch heads); watch it.
 000g. ~~Review #302~~ done VR run 23:18: would pass, 0 findings (written back by VR run 02:11).
