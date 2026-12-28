@@ -1,11 +1,14 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 10:14 UTC. VR run 10:11 (scheduled): **no piece; still paused under Carter's 1a.** Nothing built is waiting
-for review; the five stack PRs (#291/#295/#302/#305/#309) are open at the same heads as 09:11 (the build loop merges them).
-Did not chain; no notification. Reply `replies/vr/2026-12-28-1011-paused-no-piece.md`.
+**As of:** 2026-12-28 11:14 UTC. VR run 11:11 (scheduled): **no piece; still paused under Carter's 1a.** Recorded that
+**#291, #295, #302, #305 are live** (main `bd57cbae`, 11:01 UTC, build loop run 07:43). #309 is the only VR PR open (head `cd82c72c`,
+Carter's yes on file, re-confirmed 11:06); the build loop re-syncs it onto `bd57cbae` next (run 11:09 holds its lock). Nothing built
+is waiting for VR review. Did not chain; no notification. Reply `replies/vr/2026-12-28-1111-stack-live-paused.md`.
 **PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the
 walking extras, then 000b-3 Delphi (build pieces; each stacked on #309 or after it).
 ## Done
+- LIVE on `main` `bd57cbae` (2026-12-28 11:01, build loop run 07:43): **#291** refused-section back-off, **#295** re-entry after a
+  headset visit, **#302** GPU count facing the arch, **#305** the site chooser at the golden arch (with #306, a loop tool).
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
   **#287** held-dark doorway check.
@@ -18,23 +21,13 @@ walking extras, then 000b-3 Delphi (build pieces; each stacked on #309 or after 
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#291** `loop/vr-refused-backoff` **`2d454759`** (PR to `main`; build loop's re-synced head `4403e3ff`, 9/9 green, read 07:15): fix 0e. **Merge-ready; re-synced by the build loop:** F1 delta reviewed
-  VR run 22:11 (would pass, 0 findings); green incl. Lighthouse on `2d454759`; **Carter's per-item yes on file**. `main` has moved
-  (#296 live `38f804b0`; #297/#298 in flight under the live claim), so the build loop re-syncs, re-checks, waits for green, then merges.
-- **#295** `loop/vr-reentry` **`834c8a90`** (PR to `main`, **stacked on #291**): 000a, re-entry after a headset visit. Reviewed VR run
-  22:11 (would pass, 0 findings); green incl. Lighthouse on `834c8a90`. **Carter's per-item yes on file** (`decisions-2026-12-27-carter-a-295-merge-yes.md`); the build loop merges it after #291 (re-sync, green first).
-- **#302** `loop/vr-gpu-count` **`edc9dfdb`** (PR to `main`, **stacked on #295**): 000f, `tools/xr-site-check.js` only. Built and
-  verified VR run 22:33; **reviewed VR run 23:18: would pass, 0 findings** (review-log `163869ff`); GitHub all 7 green incl.
-  Lighthouse (read 03:17). **Carter's per-item yes on file** (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #295.
-- **#305** `loop/vr-site-chooser` **`75f9126a`** (PR to `main`, **stacked on #302**): 000b-1, the site chooser at the golden arch
-  (`docs/museum/xr-sites.js` new, `app.js`, `museum.html` key 108; `tools/xr-chooser-check.js` new). Built and verified VR run 02:11;
-  **reviewed VR run 03:18: would pass, 0 findings** (review-log `de839c27`); GitHub all 8 green incl. Lighthouse (read 03:39).
-  **Carter's per-item yes on file** (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #302.
+- ~~#291, #295, #302, #305~~ live 11:01 (see Done).
 - **#309** `loop/vr-newgrange` **`cd82c72c`** (PR to `main`, **stacked on #305**): 000b-2, Newgrange in the headset, with the
   chooser's layout change (A1 of #305's review) and a fix of two Newgrange info markers that stood inside the stone. Built and
   verified VR run 03:46 (all passed; negative controls failed as expected). **Reviewed VR run 05:11: would pass, 0 findings**
-  (review-log `005f6773`); GitHub all 9 green incl. Lighthouse. **Carter's per-item yes on file** (05:48, "2a", `decisions-2026-12-28-carter-1b-2a-clear-slavic-flood-reword-309-merge.md`; it also
-  counts as Newgrange's VR walkthrough under OQ-4); the build loop merges it after #305.
+  (review-log `005f6773`); GitHub all 9 green incl. Lighthouse. **Carter's per-item yes on file** (re-confirmed 11:06; 05:48, "2a", `decisions-2026-12-28-carter-1b-2a-clear-slavic-flood-reword-309-merge.md`; it also
+  counts as Newgrange's VR walkthrough under OQ-4); the build loop re-syncs it onto `bd57cbae` (it sits on #305's old head), re-checks,
+  waits for green and merges. If the re-sync changes anything beyond `main`'s own content, that delta needs review first (a VR run may do it).
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
