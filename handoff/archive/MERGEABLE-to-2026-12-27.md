@@ -1,5 +1,8 @@
 # MERGEABLE: Merged entry moved word for word 2026-12-27 22:48 UTC (build loop run 22:37; LOOP.md cap: last 10 merged)
 
+## Moved run 10:46, 2026-12-28 (word for word; Merged cap of 10)
+- **PR #279** Books page doors for Vols. I–V: **live** `d6354789` (pushed by run 20:54; deploy green). Per item, Carter's yes.
+
 ## Moved 2026-12-28 03:57 UTC, live session (word for word; Merged, oldest bullet, cap 10)
 - **PR #280** Game-Asset Pack One door: **live** `9dad4812` (run 01:41, fast-forward; deploy green). Per item, Carter's yes.
 
