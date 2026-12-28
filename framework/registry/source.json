@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2097,
+ "count": 2098,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -3448,6 +3448,15 @@
     "chapter:ch71"
    ],
    "from": "sources/ch71-korea.md"
+  },
+  {
+   "id": "source:cambridge-org/7a614411a4",
+   "type": "source",
+   "label": "https://www.cambridge.org/core/product/identifier/CBO9781316471685A014/type/BOOK_PART",
+   "links": [
+    "chapter:ch23"
+   ],
+   "from": "sources/ch23-norse-paganism.md"
   },
   {
    "id": "source:cambridge-org/80bf2d13ea",
@@ -11466,6 +11475,15 @@
    "from": "sources/ch67-minoan-crete.md"
   },
   {
+   "id": "source:journals-lub-lu-se/ceaa3cfdbb",
+   "type": "source",
+   "label": "https://journals.lub.lu.se/anf/article/download/11655/10340/26792",
+   "links": [
+    "chapter:ch23"
+   ],
+   "from": "sources/ch23-norse-paganism.md"
+  },
+  {
    "id": "source:journals-plos-org/1b21b48259",
    "type": "source",
    "label": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0066344",
@@ -13616,15 +13634,6 @@
     "chapter:ch12"
    ],
    "from": "sources/ch12-confucianism-daoism.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/cef1bb469c",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Poetic_Edda",
-   "links": [
-    "chapter:ch23"
-   ],
-   "from": "sources/ch23-norse-paganism.md"
   },
   {
    "id": "source:newworldencyclopedia-org/d3d7d18abb",

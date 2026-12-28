@@ -3354,7 +3354,7 @@ window.CHAPTERS = {
 
     <p>Norse paganism is the northern survival of the older <strong>Germanic and Celtic</strong> religion of the previous era, sharing gods (Odin/Woden/Wotan, Týr/Tiw) and a common Indo-European inheritance. Its magic shadows the <strong>shamanism of the Sámi</strong> to the north. It stood, in this era, as the great pagan counterweight to the advancing <strong>Christianity</strong> whose patristic settlement fills the neighboring chapters — and its symbols, the hammer against the cross, record that contest directly. Long after conversion, its runes and charms fed the <strong>Icelandic folk-magic</strong> grimoires of the early-modern period, and in the twentieth century it was consciously revived as <strong>Ásatrú/Heathenry</strong>, a modern new religious movement that reconstructs the old faith from the same fragmentary sources examined here.</p>
 
-    <div class="evidence">
+    <div class="evidence" id="evidence">
       <div class="evidence-head">&#10022; The evidence, honestly</div>
       <div class="ev supported">
         <h4>What's well supported by the evidence</h4>
@@ -3373,7 +3373,7 @@ window.CHAPTERS = {
     <div class="sources">
       <h3>Sources</h3>
       <ul>
-        <li>Poetic Edda, Codex Regius (c. 1270), and its older poems — "Poetic Edda," New World Encyclopedia. <a href="https://www.newworldencyclopedia.org/entry/Poetic_Edda">https://www.newworldencyclopedia.org/entry/Poetic_Edda</a></li>
+        <li>Poetic Edda, Codex Regius (c. 1270), and its older poems — Bernt Ø. Thorvaldsen, "The dating of eddic poetry," in C. Larrington, J. Quinn and B. Schorn (eds.), <em>A Handbook to Eddic Poetry</em> (Cambridge University Press, 2016), 72–91. <a href="https://www.cambridge.org/core/product/identifier/CBO9781316471685A014/type/BOOK_PART">https://www.cambridge.org/core/product/identifier/CBO9781316471685A014/type/BOOK_PART</a> ; Frands Herschend, "Codex Regius 2365, 4to: Purposeful Collection and Conscious Composition." <a href="https://journals.lub.lu.se/anf/article/download/11655/10340/26792">https://journals.lub.lu.se/anf/article/download/11655/10340/26792</a></li>
         <li>Dating of the source material; skaldic verse reaching to the ninth century — "Edda," Encyclopædia Britannica. <a href="https://www.britannica.com/topic/Edda">https://www.britannica.com/topic/Edda</a></li>
         <li>Adam of Bremen and the Temple at Uppsala; the reliability debate — World History Encyclopedia, "Temple at Uppsala." <a href="https://www.worldhistory.org/Temple_at_Uppsala/">https://www.worldhistory.org/Temple_at_Uppsala/</a></li>
         <li>Human sacrifice as real but exceptional — National Museum of Denmark, "Human sacrifices?" <a href="https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/religion-magic-death-and-rituals/human-sacrifices/">https://en.natmus.dk/historical-knowledge/denmark/prehistoric-period-until-1050-ad/the-viking-age/religion-magic-death-and-rituals/human-sacrifices/</a></li>
