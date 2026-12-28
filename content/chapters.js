@@ -3238,11 +3238,11 @@ window.CHAPTERS = {
         <h4>What's well supported by the evidence</h4>
         <p>The existence, dating, and content of the major patristic writings; the fact and decisions of the four great councils (325, 381, 431, 451); the reality of the persecutions and of Constantine's turn; the gradual, traceable formation of the canon, with Athanasius's list of 367 as the first surviving complete one; the historical schism of the Oriental Orthodox and Church of the East after Chalcedon. These rest on abundant contemporary documents.</p>
       </div>
-      <div class="ev unsupported">
+      <div class="ev open">
         <h4>Genuinely open: contested or uncertain</h4>
         <p>The authenticity and original form of the Ignatian letters (the seven-letter middle recension is the majority view, not a settled fact). The date of the Didache (a century-wide range). Whether the ecumenical council of 553, or only a local synod of 543, condemned Origen. Exactly what sign Constantine saw and used at the Milvian Bridge, given the conflicting accounts of Lactantius and Eusebius. The precise motives behind Constantine's conversion. The dating and authorship of several minor works attributed to the Fathers.</p>
       </div>
-      <div class="ev open">
+      <div class="ev faith">
         <h4>Claims of faith, beyond history's reach</h4>
         <p>Whether the councils' definitions — the Son <em>homoousios</em> with the Father, the full divinity of the Spirit, Christ in two natures — are <em>true</em>; whether the church's decisions were divinely guided; whether Constantine's vision was from God. History can describe how these convictions were reached and what they meant. It cannot adjudicate them, and this chapter does not.</p>
       </div>
@@ -3907,11 +3907,11 @@ window.CHAPTERS = {
       </div>
       <div class="ev unsupported">
         <h4>Not supported (as history)</h4>
-        <p>The <strong>truth of the theological conclusions</strong> — that the Five Ways or the ontological argument <em>succeed</em> in proving God — is a matter of philosophy and faith, not a historical finding; the arguments remain genuinely contested. This chapter records that they were made and how, not that they are valid. The "<strong>double truth</strong>" of the Latin Averroists is itself partly a caricature by their opponents.</p>
+        <p>The <strong>truth of the theological conclusions</strong> — that the Five Ways or the ontological argument <em>succeed</em> in proving God — is a matter of philosophy and faith, not a historical finding; the arguments remain genuinely contested. This chapter records that they were made and how, not that they are valid. The "<strong>double truth</strong>" of the Latin Averroists is itself partly a caricature by their opponents. The popular "<strong>Dark Ages</strong>" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science.</p>
       </div>
       <div class="ev open">
-        <h4>Genuinely open: a myth worth correcting, and a claim worth limiting</h4>
-        <p>The popular "<strong>Dark Ages</strong>" picture of an anti-rational medieval void is false; scholasticism was rigorous and laid real groundwork for later science. But the opposite overclaim — that it, or 1277, <em>invented</em> modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.</p>
+        <h4>Genuinely open: a claim worth limiting</h4>
+        <p>But the opposite overclaim — that it, or 1277, <em>invented</em> modern science — also overreaches; the Duhem thesis is debated, and the truth is long, indirect groundwork, not a single birth.</p>
       </div>
     </div>
 
