@@ -60,3 +60,12 @@ back on the page, with the source logged in `sources/v02-dead-sea-scrolls.md`.
 Pass 1: **PASS after fixes 1–5**, checked against V02 only (no source page opened). For the reviewer and Carter: the Dead Sea
 Scrolls are scripture for living traditions, and the sheet carries Hebrew-like strokes that are not real text (stated on the
 page): a sensitivity call, so NEEDS CARTER by rule, and a merge per item. V02's own source log is 2 of 15 Wikipedia (13%).
+
+## Review F1 (run 11:54) — wording fix, run 12:20
+The review found the model's silhouette (narrow neck, flaring mouth, strong ribs, warm orange) does not match how the
+Cave 1 jars are usually described. No photograph could be opened unattended, so the shape is **not** changed. The page
+no longer claims a likeness: "of the kind found in" and "in the manner of the tall clay jars" are gone; the title line,
+summary, Vault link and model card now say the jar *stands in for* the Cave 1 jars, that its shape and colour are the
+modeller's, and (model card) that they were not checked against photographs and should not be read as a picture of the
+real jars. The code comment calling the profile "documented" now says it is the modeller's intended form. A reshape
+against published photographs stays open for a session that can open them.
