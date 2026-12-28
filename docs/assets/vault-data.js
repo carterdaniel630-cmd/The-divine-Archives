@@ -43,7 +43,7 @@ window.VAULT = {
       }
     },
     {
-      id: "v02", slug: "dead-sea-scrolls", status: "published", pending: false,
+      id: "v02", slug: "dead-sea-scrolls", status: "published", pending: true,
       era: "04-axial-age", year: -100, chapters: ["ch10", "ch16", "ch19", "ch50", "ch17", "ch45"],
       title: "The Dead Sea Scrolls", category: "manuscripts",
       source: "vault/v02-dead-sea-scrolls.md",
@@ -80,6 +80,7 @@ window.VAULT = {
       summary: "Some 900–1,000 manuscripts from eleven caves near Qumran — the oldest copies of the Hebrew Bible, lost scriptures like Enoch and Jubilees, a sect's rules and war-liturgy, cryptic alphabets, a treasure list on copper — and the forgeries that followed them onto the market.",
       study: {
         manifest: "",
+        rendition: { href: "dead-sea-scrolls-viewer.html", label: "Turn a 3D rendition of a clay jar standing in for the scroll jars of Qumran Cave 1, with a rolled scroll and a loose sheet (a rendition, not a replica: its shape and colour are the modeller's, and no real text is shown)" },
         rights: "The Israel Antiquities Authority and the Israel Museum hold copyright in their scroll photography and do not permit republication, so this archive links to their own high-resolution viewers rather than copying the images. Any IIIF-published scans from other collections can be opened in the viewer below.",
         external: [
           { label: "Leon Levy Dead Sea Scrolls Digital Library (IAA) — all fragments, incl. infrared", href: "https://www.deadseascrolls.org.il/" },
