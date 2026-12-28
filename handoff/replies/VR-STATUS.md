@@ -40,6 +40,8 @@ choose a site in the headset (one arch, Pyramid only): to Carter. Reply `replies
    its own headset check: (000b-2) Newgrange, (3) Delphi, (4) Göbekli Tepe, (5) Persepolis, (6) Chichén Itzá, (7) Library of
    Alexandria. **Still to Carter one by one before any build:** Angkor Wat, Borobudur, Mogao, Qumran. Preview sites (Stonehenge,
    Mount Ararat, Golgotha): not until live; Golgotha to Carter first. Each merge is a per-item yes.
+000h. **Headset walking extras: build yes** (Carter's 2b, `decisions-2026-12-28-carter-2b-headset-walking-extras.md`): smooth turn, crouch
+   button, seated parity, all off by default; no jump. Own piece and PR, after 000b-1; merge is a per-item yes.
 000a. ~~Re-entry fix~~ built 19:27 → #295. 000c. ~~F1 on #291~~ fixed 19:27 (`dbdd5628`).
 00. ~~Review #273~~ done 07:08: would pass, 0 findings.
 0a. ~~Fix piece: the hand-back's veil blip~~ built 06:43 → #273 (review above).
@@ -110,10 +112,8 @@ names (not in commit trailers either).
 - ~~More sites in the headset: how do you pick one?~~ answered 12-27 ~23:20: "1a and 2 you tell me": the list panel in the
   headset; the order and split as recommended (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`).
 - **#302 merge yes?** asked once it is reviewed and green (a check fix only; nothing on the site changes).
-- **Headset walking extras (census item 6, per Carter's 3b of 12-27):** stick walking stays opt-in, teleport the default. His
-  12-09 note also asked for smooth turn, a crouch button (for seated players), a small jump, and seated parity. Add them as extra
-  settings, all off by default? (a) all four; (b) smooth turn, crouch button and seated parity, no jump (recommended: a jump is the
-  likeliest of the four to cause sickness); (c) none for now. Nothing of the note is built until he answers.
+- ~~Headset walking extras (census item 6)~~ answered 12-28 ~02:14: "2b", build smooth turn, crouch button and seated parity, all off
+  by default, no jump (`decisions-2026-12-28-carter-2b-headset-walking-extras.md`); Next 000h.
 - **Approved VR merges stuck:** closed 12-27 17:21: #281–#287 merged.
 - ~~#285 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
 - ~~#287 merge yes?~~ answered 12-27 ~04:45: "a", yes to #285, #286, #287 (`decisions-2026-12-27-carter-a-vr-285-286-287-merge-yes.md`); the build loop merges it after #284.
