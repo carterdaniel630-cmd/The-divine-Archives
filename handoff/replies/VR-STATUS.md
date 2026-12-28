@@ -1,6 +1,6 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 19:13 UTC. VR run 19:11 (scheduled): **no piece; still paused under Carter's 1a.** No new decisions or order
+**As of:** 2026-12-28 20:13 UTC. VR run 20:11 (scheduled): **no piece; still paused under Carter's 1a.** New decision files since 19:11 (page reads, live source checks) are the build loop's, not VR. No VR PR open except #265 (build loop's to close out), nothing built waiting for VR review. Did not chain; no notification. Reply `replies/vr/2026-12-28-2011-still-paused.md`.
 files since run 18:11. No VR PR open except #265 (build loop's to close out), nothing built waiting for VR review. Did not chain;
 no notification. Reply `replies/vr/2026-12-28-1911-still-paused.md`.
 **PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the
