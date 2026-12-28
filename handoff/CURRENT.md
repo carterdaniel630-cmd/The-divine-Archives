@@ -6,6 +6,9 @@ the deploy target behind it. Older sections below that say "not pointed" or "not
 time and are kept as written. Build sessions still cannot open the live address; Carter's phone or Muse's crawler is the live check.
 
 
+## Main moved 13:49: #307 live, Dead Sea Scrolls jar to turn (2026-12-28 13:50 UTC, from `date -u`, live session of run 12:50)
+- **Main `f827d65f`** (13:49:12, fast-forward from `114e78b4`): **#307 Vault V02 Dead Sea Scrolls turnable jar** (new viewer `docs/vault/dead-sea-scrolls-viewer.html`; the page says the jar is the modeller's, not a likeness). Carter's "1a" per item (`decisions-2026-12-28-carter-1a-307-merge-yes.md`). All 9 GitHub checks green incl. Lighthouse; local checks green; deploy green. V02 stays pending; a reshape against photographs stays a note.
+
 ## PR list changed: #315 opened (2026-12-28 13:48 UTC, from `date -u`, build loop run 13:42); main unchanged `114e78b4`
 - **#315** weak sources ch12, ch25 (New World Encyclopedia replaced with opened scholarly pages; no claim changed): built this run, needs an independent review and green.
 - **#314** Lighthouse green: waits only on Carter (chapter choice and per-item yes). **#312**, **#313** wait only on Carter. **#307** under the live session's merge claim. VR #265.
