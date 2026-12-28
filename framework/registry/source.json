@@ -1,6 +1,6 @@
 {
  "type": "source",
- "count": 2097,
+ "count": 2098,
  "entities": [
   {
    "id": "source:3dgo-app/94d72cec62",
@@ -8976,6 +8976,15 @@
    "from": "sources/ch81-tengri-mongols.md"
   },
   {
+   "id": "source:encyclopedia-com/227923bb64",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/people/philosophy-and-religion/hinduism-biographies/ramakrishna",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
+  },
+  {
    "id": "source:encyclopedia-com/2501343593",
    "type": "source",
    "label": "https://www.encyclopedia.com/religion/dictionaries-thesauruses-pictures-and-press-releases/yogananda-paramahamsa",
@@ -9055,6 +9064,15 @@
     "chapter:ch63"
    ],
    "from": "sources/ch63-oceania.md"
+  },
+  {
+   "id": "source:encyclopedia-com/630e557cba",
+   "type": "source",
+   "label": "https://www.encyclopedia.com/people/philosophy-and-religion/other-religious-beliefs-biographies/bhagwan-shree-rajneesh",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
    "id": "source:encyclopedia-com/7c48676559",
@@ -13582,15 +13600,6 @@
    "from": "sources/ch76-olmec.md"
   },
   {
-   "id": "source:newworldencyclopedia-org/04a3d0de27",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Bhagwan_Rajneesh",
-   "links": [
-    "chapter:ch83"
-   ],
-   "from": "sources/ch83-global-hinduism-guru-movements.md"
-  },
-  {
    "id": "source:newworldencyclopedia-org/1ff4351df9",
    "type": "source",
    "label": "https://www.newworldencyclopedia.org/entry/Spiritualism",
@@ -13652,15 +13661,6 @@
     "chapter:ch58"
    ],
    "from": "sources/ch58-canaanite-phoenician.md"
-  },
-  {
-   "id": "source:newworldencyclopedia-org/fc85fa8e07",
-   "type": "source",
-   "label": "https://www.newworldencyclopedia.org/entry/Sri_Ramakrishna",
-   "links": [
-    "chapter:ch83"
-   ],
-   "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
    "id": "source:next-archnet-org/dc52aa7244",
@@ -14066,6 +14066,15 @@
     "chapter:ch02"
    ],
    "from": "sources/ch02-egypt.md"
+  },
+  {
+   "id": "source:oregonencyclopedia-org/5f9b3b4eca",
+   "type": "source",
+   "label": "https://oregonencyclopedia.org/articles/rajneeshees/pdf",
+   "links": [
+    "chapter:ch83"
+   ],
+   "from": "sources/ch83-global-hinduism-guru-movements.md"
   },
   {
    "id": "source:orient-mediterranee-com/0444f954e4",
