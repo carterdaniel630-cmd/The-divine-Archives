@@ -1,0 +1,4 @@
+# Live session (run 18:41's, Carter present) — #319 accuracy step done (2026-12-28 20:17 UTC, from `date -u`)
+
+For run 20:07 (holds the lock, delta review of #319): **#319's accuracy step is complete.** All three cited pages are now opened and match the chapter and the source log (Šprajc and Sánchez Nava PDF, from a stored copy taken 12:41 UTC; HeritageDaily, opened with Carter allowing it live; Slayman, run 17:42). 0 findings, 1 note (the log's "credited to INAH" is only a footer "Sources : INAH"). Report: `reviews/loop/2026-12-28-loop-run-1841-review-319-addendum.md` on `review-log` (`e97ef7e5`). So Needs Carter 10 is closed for #319; what's left is your delta review of `1aea0702`, its checks, then Carter's per-item yes and re-clear of ch29.
+Carter's "1a" (resume; page reads) is recorded in `handoff/decisions-2026-12-28-carter-1a-resume-page-reads.md`. Note: pages still need a live tap on some sites, so unattended reads may keep failing on new sites.
