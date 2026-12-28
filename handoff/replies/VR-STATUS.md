@@ -1,11 +1,11 @@
 # VR loop STATUS (overwritten every run)
 
-**As of:** 2026-12-28 05:58 UTC. VR run 05:11 (scheduled): **review batch, #309 reviewed: would pass, 0 findings** (review-log
-`005f6773`, `reviews/loop/2026-12-28-vr-run-0511-review-309.md`). Re-ran on `cd82c72c`: xr-newgrange-check, xr-chooser-check,
-xr-entry-check, builds, verify 19/19, framework 51/0, review-checks 10/0, flat 360/390, baseline; two negative controls FAIL as
-expected (markers back in the stone: 18 of 20; panel back to 0.9 m: 3 fail). GitHub 9 of 9 green incl. Lighthouse. Reply
-`replies/vr/2026-12-28-0511-review-309.md`. **#309 now waits only for Carter's per-item yes and his OQ-4 answer** (asked).
-**PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the walking extras, then 000b-3 Delphi (build pieces; each stacked on #309 or after it).
+**As of:** 2026-12-28 07:20 UTC. VR run 07:11 (scheduled): **no piece; paused under Carter's 1a.** Nothing built is waiting for
+review (#309 reviewed 05:11; the build loop's re-syncs of #291/#295/#302/#305 onto `main` `e8e26aba` are its own merge step). Read:
+GitHub 9 of 9 green on all five stack heads (`4403e3ff`, `eb5e5d45`, `8b08321f`, `bd57cbae`, `cd82c72c`). Did not chain; no
+notification (nothing new for Carter). Reply `replies/vr/2026-12-28-0711-paused-no-piece.md`.
+**PAUSED (Carter's 1a, 05:37 UTC; see Next): do not start 000i or 000b-3 until his review backlog is cleared.** Was next: 000i the
+walking extras, then 000b-3 Delphi (build pieces; each stacked on #309 or after it).
 ## Done
 - LIVE on `main` `46fb4b2f` (2026-12-27 17:21, build loop): **#281** site page pauses its sound when hidden, **#282** inspector link
   buttons, **#283** arcade page keys, **#284** duck only with no stone between, **#285** page-key checks, **#286** arch fallback check,
@@ -19,7 +19,7 @@ expected (markers back in the stone: 18 of 20; panel back to 0.9 m: 3 fail). Git
   #185, #183, #182, #181, the living-ground stack, #166.
 
 ## In progress
-- **#291** `loop/vr-refused-backoff` **`2d454759`** (PR to `main`): fix 0e. **Merge-ready but for a re-sync:** F1 delta reviewed
+- **#291** `loop/vr-refused-backoff` **`2d454759`** (PR to `main`; build loop's re-synced head `4403e3ff`, 9/9 green, read 07:15): fix 0e. **Merge-ready; re-synced by the build loop:** F1 delta reviewed
   VR run 22:11 (would pass, 0 findings); green incl. Lighthouse on `2d454759`; **Carter's per-item yes on file**. `main` has moved
   (#296 live `38f804b0`; #297/#298 in flight under the live claim), so the build loop re-syncs, re-checks, waits for green, then merges.
 - **#295** `loop/vr-reentry` **`834c8a90`** (PR to `main`, **stacked on #291**): 000a, re-entry after a headset visit. Reviewed VR run
@@ -34,8 +34,8 @@ expected (markers back in the stone: 18 of 20; panel back to 0.9 m: 3 fail). Git
 - **#309** `loop/vr-newgrange` **`cd82c72c`** (PR to `main`, **stacked on #305**): 000b-2, Newgrange in the headset, with the
   chooser's layout change (A1 of #305's review) and a fix of two Newgrange info markers that stood inside the stone. Built and
   verified VR run 03:46 (all passed; negative controls failed as expected). **Reviewed VR run 05:11: would pass, 0 findings**
-  (review-log `005f6773`); GitHub all 9 green incl. Lighthouse. **Needs:** Carter's per-item yes (with the OQ-4 question: Newgrange
-  is still pending review; asked 05:58); merges after #305.
+  (review-log `005f6773`); GitHub all 9 green incl. Lighthouse. **Carter's per-item yes on file** (05:48, "2a", `decisions-2026-12-28-carter-1b-2a-clear-slavic-flood-reword-309-merge.md`; it also
+  counts as Newgrange's VR walkthrough under OQ-4); the build loop merges it after #305.
 - **#265** `loop/vr-site-cards`: still OPEN at `6fdf79d8`; its reviewed commits are on `main`. For the build loop to close out (not changed by the VR loop).
 
 ## Next (in order; Carter's 12-25 VR order: #243 → D-B → D-C → rest)
@@ -137,7 +137,7 @@ names (not in commit trailers either).
   headset; the order and split as recommended (`decisions-2026-12-27-carter-1a-2-you-tell-me-vr-site-chooser.md`).
 - ~~#302 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #295.
 - ~~#305 merge yes?~~ answered 12-28 03:52: "a", yes (`decisions-2026-12-28-carter-a-302-305-merge-yes.md`); the build loop merges it after #302.
-- **ASKED 05:58: #309 merge yes** (Newgrange in the headset; reviewed, would pass, 0 findings; all green), and with it a rule
+- ~~ASKED 05:58: #309 merge yes~~ (answered 05:48, see the first line above; kept for the record) and with it a rule
   question: Newgrange is still pending review, and his OQ-4 rule (2026-11-01) curtains pending rooms in VR until their
   walkthrough; the Great Pyramid opened in the headset on his own yes. Recommendation to put: his merge yes counts as Newgrange's
   VR walkthrough, as it did for the Pyramid (stricter rule wins until he says so).
